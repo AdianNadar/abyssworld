@@ -1,0 +1,181 @@
+[
+ {
+  "name": "fish_yellow",
+  "category": "creature",
+  "file": "assets/creatures/fish_yellow.png",
+  "frames": 2,
+  "behaviour": "school; follows a wandering leader, scatters from the player",
+  "desc": "Yellow reef fish with blue fins. Schools of 4-7.",
+  "disposition": "friendly",
+  "hp": 5,
+  "drops": [
+   [
+    "fish_scale",
+    0.6,
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "name": "fish_orange",
+  "category": "creature",
+  "file": "assets/creatures/fish_orange.png",
+  "frames": 2,
+  "behaviour": "school; follows a wandering leader, scatters from the player",
+  "desc": "Orange fish with white bands. Schools near the clearing.",
+  "disposition": "friendly",
+  "hp": 5,
+  "drops": [
+   [
+    "fish_scale",
+    0.6,
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "name": "fish_blue",
+  "category": "creature",
+  "file": "assets/creatures/fish_blue.png",
+  "frames": 2,
+  "behaviour": "school; follows a wandering leader, scatters from the player",
+  "desc": "Blue tang-style fish with yellow tail.",
+  "disposition": "friendly",
+  "hp": 5,
+  "drops": [
+   [
+    "fish_scale",
+    0.6,
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "name": "fish_pink",
+  "category": "creature",
+  "file": "assets/creatures/fish_pink.png",
+  "frames": 2,
+  "behaviour": "school; follows a wandering leader, scatters from the player",
+  "desc": "Tiny pink fry, the smallest school fish.",
+  "disposition": "friendly",
+  "hp": 5,
+  "drops": [
+   [
+    "fish_scale",
+    0.6,
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "name": "fishbone",
+  "category": "fx",
+  "file": "assets/fx/fishbone.png",
+  "desc": "Remains left when a small fish dies; sinks and fades."
+ },
+ {
+  "name": "fishbone_big",
+  "category": "fx",
+  "file": "assets/fx/fishbone_big.png",
+  "desc": "Remains of a big fish (enemies); sinks and fades."
+ },
+ {
+  "name": "bone_bit",
+  "category": "fx",
+  "file": "assets/fx/bone_bit.png",
+  "desc": "Bone fragment burst on death."
+ },
+ {
+  "name": "gore_bit",
+  "category": "fx",
+  "file": "assets/fx/gore_bit.png",
+  "desc": "A little gore burst on death."
+ },
+ {
+  "name": "spikefin",
+  "category": "creature",
+  "file": "assets/creatures/spikefin.png",
+  "frames": 2,
+  "disposition": "hostile",
+  "hp": 24,
+  "damage": 10,
+  "speed": 46,
+  "aggro_range": 80,
+  "attack_range": 10,
+  "attack_cooldown": 1.2,
+  "drops": [
+   [
+    "fang",
+    0.5,
+    1,
+    2
+   ],
+   [
+    "fish_scale",
+    0.8,
+    1,
+    2
+   ]
+  ],
+  "behaviour": "hostile; open water above the reef, chases and lunges",
+  "desc": "Red predator with spined back. Hunts in the open water above the seabed."
+ },
+ {
+  "name": "puffer",
+  "category": "creature",
+  "file": "assets/creatures/puffer.png",
+  "frames": 3,
+  "inflate_frame": 2,
+  "disposition": "passive",
+  "hp": 20,
+  "damage": 12,
+  "speed": 15,
+  "aggro_range": 70,
+  "attack_range": 11,
+  "attack_cooldown": 1.4,
+  "drops": [
+   [
+    "puffer_spine",
+    0.8,
+    1,
+    3
+   ]
+  ],
+  "behaviour": "passive; drifts by the reef, inflates and rams if attacked",
+  "desc": "Lazy reef drifter. Leave it alone, or it puffs up into a spiky ball and fights back."
+ },
+ {
+  "name": "lanternjaw",
+  "category": "creature",
+  "file": "assets/creatures/lanternjaw.png",
+  "frames": 2,
+  "disposition": "hostile",
+  "hp": 40,
+  "damage": 16,
+  "speed": 40,
+  "aggro_range": 96,
+  "attack_range": 12,
+  "attack_cooldown": 1.3,
+  "drops": [
+   [
+    "glow_gland",
+    0.9,
+    1,
+    2
+   ],
+   [
+    "fang",
+    0.4,
+    1,
+    1
+   ]
+  ],
+  "glow": true,
+  "behaviour": "hostile; caves below the reef, glowing lure",
+  "desc": "Deep cave angler. Its lure glows in the dark; its jaw is mostly teeth."
+ }
+]

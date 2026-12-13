@@ -1,0 +1,734 @@
+extends Node2D
+## Data-driven sea creature (stats from assets/creatures/creatures.json).
+##
+## disposition:
+##   friendly  never attacks; flees from the player when hurt
+##   passive   ignores the player until attacked, then turns aggressive for a while
+##   hostile   aggressive whenever the player is inside aggro_range
+## Aggressive creatures chase, and lunge when inside attack_range. They give up when the
+## player gets beyond leash range (aggro_range * 2.5) or the anger timer runs out.
+##
+## ai (fauna.json) adds special behaviours on top:
+##   traverse     dolphins: cross the world in one direction with their pod, then leave
+##   cruise       sunfish / sea bass: slow drifting in a depth band, rarely turning
+##   bottom       dogfish: hugs the seabed stirring sand, buries itself, bursts out in a cloud
+##   crawler      crabs: walk the floor, pause by rubble, scuttle away from the player
+##   nester       lumpsuckers: lay eggs on a kelp frond, roam off and keep coming back
+##   territorial  rockfish: guard a rock, sting on contact, defend when hit but never roam far
+##   ambush       stonefish: motionless rock-camouflage, savage sting on contact, darts once if hit
+##   perch        blennies: sit on rock tops, hop in short bursts, hide in crevices and peek out
+##   drift        big sea stars: drift through open water, slowly turning, arms rippling
+##   crawler + temper (crabs):  skittish (default)  patrol  aggressive  still  hider  hermit  territorial
+## Anything with contact_damage hurts on touch. Fleeing picks a clear escape heading (never
+## into the seabed); `tilt` pitches big swimmers along their velocity.
+
+enum State { WANDER, CHASE, LUNGE, FLEE }
+
+var def: Dictionary
+var world: Node2D
+var player: Node2D
+var hp := 10.0
+var state := State.WANDER
+var vel := Vector2.ZERO
+var home := Vector2.ZERO
+var anger := 0.0            # seconds of aggression left (passive creatures)
+var _wander_to := Vector2.ZERO
+var _t := 0.0
+var _atk_cd := 0.0
+var _lunge_t := 0.0
+var _hurt_flash := 0.0
+var _hp_show := 0.0
+var _rng := RandomNumberGenerator.new()
+var sprite: Sprite2D
+var glow: Sprite2D
+var ai := ""
+var travel_dir := 0.0        # traverse: +1 east / -1 west
+var _buried := false
+var _bury_t := 0.0
+var _pause := 0.0
+var _nest: Node2D           # nester: the egg clutch (child of a kelp segment)
+var _returning := false
+var _stuck_t := 0.0
+var _anim := 0.0
+var _stuck_from := Vector2.ZERO
+var temper := ""
+var _pose := -1             # forced frame (claws raised, in shell, perched)
+var _dim := 1.0             # <1 while hiding in a crevice
+var _mode := 0              # perch: 0 perched, 1 hopping, 2 hidden.  crab: rush / hide phases
+var _timer := 0.0
+var _to_hide := false
+var _surge := 0.0
+var _spin := 0.0
+var _want_dir := 0.0   # sea star: surface normal it's stuck to
+
+
+func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
+	world = w
+	player = w.player
+	def = d
+	_rng.seed = seed_
+	hp = float(d.hp)
+	position = pos
+	home = pos
+	_wander_to = pos
+	sprite = Sprite2D.new()
+	sprite.texture = d.tex
+	sprite.hframes = int(d.frames)
+	add_child(sprite)
+	if d.has("glow_tex"):
+		glow = Sprite2D.new()
+		glow.texture = d.glow_tex
+		glow.hframes = int(d.frames)
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		glow.material = m
+		add_child(glow)
+		var l := PointLight2D.new()
+		l.texture = w._light_tex
+		l.texture_scale = 0.4
+		l.energy = 0.9
+		l.color = Color(0.5, 1.0, 0.9)
+		add_child(l)
+	add_to_group("creatures")
+	ai = str(d.get("ai", ""))
+	temper = str(d.get("temper", ""))
+	if d.get("ground", false) and ai != "star":
+		var fy := _floor_y(position.x, position.y - 4.0)
+		if fy - position.y < 40.0:
+			position.y = fy - _half().y
+			home = position
+	match ai:
+		"drift":
+			_spin = _rng.randf_range(-0.35, 0.35)
+			sprite.rotation = _rng.randf() * TAU
+		"perch":
+			_timer = _rng.randf_range(1.0, 4.0)
+		"traverse":
+			travel_dir = 1.0 if _rng.randf() < 0.5 else -1.0
+		"cruise":
+			vel = Vector2((1.0 if _rng.randf() < 0.5 else -1.0) * float(d.speed), 0)
+		"bottom":
+			_bury_t = _rng.randf_range(8.0, 16.0)
+		"nester":
+			_make_nest()
+
+
+func _make_nest() -> void:
+	var best: Node2D = null
+	var bd := 1e9
+	for k in world.kelps:
+		if is_instance_valid(k):
+			var dd: float = (k.global_position - position).length()
+			if dd < bd:
+				bd = dd
+				best = k
+	if best == null:
+		return
+	var seg: Node2D = best.anchor(_rng.randf_range(0.2, 0.45))
+	if seg == null:
+		return
+	_nest = Sprite2D.new()
+	_nest.texture = load("res://assets/creatures/lump_eggs.png")
+	_nest.position = Vector2(_rng.randf_range(-2, 2), -2)
+	seg.add_child(_nest)
+	home = _nest.global_position + Vector2(6, 0)
+	position = home
+
+
+func aggressive() -> bool:
+	return def.disposition == "hostile" or anger > 0.0
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_atk_cd -= delta
+	anger = maxf(0.0, anger - delta)
+	_hurt_flash = maxf(0.0, _hurt_flash - delta)
+	_hp_show = maxf(0.0, _hp_show - delta)
+	var to_p := player.global_position - global_position
+	var dist := to_p.length()
+	var speed: float = float(def.speed)
+	var aggro: float = float(def.get("aggro_range", 0.0))
+	_check_stuck(delta)
+	if def.has("contact_damage") and not ai in ["crawler", "territorial", "ambush"] \
+			and dist < _half().x + 5.0 and _atk_cd <= 0.0:
+		world.hurt_player(float(def.contact_damage), global_position)        # venom / spines on touch
+		_atk_cd = 0.9
+	if ai != "" and ai != "school" and _special(delta, to_p, dist, speed):
+		_move(delta)
+		_animate()
+		return
+
+	match state:
+		State.WANDER:
+			if aggressive() and dist < aggro and def.disposition != "friendly":
+				state = State.CHASE
+			elif position.distance_to(_wander_to) < 6.0 or _rng.randf() < delta * 0.2:
+				_wander_to = _free_target(home, 60.0, 24.0)
+			_steer((_wander_to - position).normalized() * speed * 0.35, delta, 60.0)
+		State.CHASE:
+			if not aggressive() or dist > aggro * 2.5:
+				state = State.WANDER
+				home = position
+			elif dist < float(def.attack_range) + 10.0 and _atk_cd <= 0.0:
+				state = State.LUNGE
+				_lunge_t = 0.35
+				vel = to_p.normalized() * speed * 2.4
+			else:
+				_steer(to_p.normalized() * speed, delta, 140.0)
+		State.LUNGE:
+			_lunge_t -= delta
+			vel = vel.move_toward(Vector2.ZERO, 120.0 * delta)
+			if dist < float(def.attack_range) and world.ray_first_solid(global_position, player.global_position) == null:
+				world.hurt_player(float(def.damage), global_position)
+				_atk_cd = float(def.attack_cooldown)
+				vel = -to_p.normalized() * speed * 0.8
+				state = State.CHASE
+			elif _lunge_t <= 0.0:
+				_atk_cd = float(def.attack_cooldown) * 0.5
+				state = State.CHASE
+		State.FLEE:
+			if dist > 110.0 or _t > 4.0:
+				state = State.WANDER
+				home = position
+			_steer(_flee_dir(-to_p) * speed * 1.3, delta, 200.0)
+	_move(delta)
+	_animate()
+
+
+## Special behaviours. Return true when handled (skips the generic state machine).
+func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
+	match ai:
+		"traverse":
+			# dolphins: porpoising path with changing depth, speed surges, a quick spooked dash
+			var boost := 1.0
+			if state == State.FLEE:
+				boost = 1.9
+				if _t > 2.5:
+					state = State.WANDER
+			_surge -= delta
+			if _surge < -_rng.randf_range(2.5, 5.0):
+				_surge = _rng.randf_range(0.8, 1.4)
+			if _surge > 0.0:
+				boost *= 1.5
+			var bob := sin(_t * 1.7 + home.x * 0.1) * (9.0 + 7.0 * sin(_t * 0.37 + home.x))
+			var ahead := position + Vector2(travel_dir * 34.0, 8.0)
+			if not world.box_free(ahead, _half() * 1.3) or _floor_y(position.x, position.y) - position.y < 28.0:
+				home.y -= 70.0 * delta                    # terrain ahead / below: climb over it
+			elif home.y < 24.0:
+				home.y += 20.0 * delta
+			var want := Vector2(travel_dir * speed * boost, clampf((home.y + bob - position.y) * 2.2, -45.0, 45.0))
+			_steer(want, delta, 110.0)
+			if position.x < -24.0 or position.x > world.W * world.TILE + 24.0:
+				queue_free()
+			elif (travel_dir > 0.0 and position.x > (world.W - 2) * world.TILE) or (travel_dir < 0.0 and position.x < 2 * world.TILE):
+				queue_free()          # swam off the edge of the map: the pod moves on
+			return true
+		"cruise":
+			if state == State.FLEE:
+				var bolt := float(def.get("flee", 2.5))
+				_steer(_flee_dir(-to_p) * speed * bolt, delta, speed * bolt * 2.0)
+				home.y = position.y
+				if _t > 5.0:
+					state = State.WANDER
+				return true
+			var dir := signf(vel.x) if absf(vel.x) > 0.5 else 1.0
+			if _rng.randf() < delta * 0.02:
+				dir = -dir
+			var want_y := home.y + sin(_t * 0.3) * 10.0
+			_steer(Vector2(dir * speed, clampf(want_y - position.y, -4.0, 4.0)), delta, maxf(6.0, speed * 0.5))
+			return true
+		"bottom":
+			return _bottom(delta, to_p, dist, speed)
+		"crawler":
+			return _crawl(delta, to_p, dist, speed)
+		"ambush":
+			vel.x = move_toward(vel.x, 0.0, 80.0 * delta)
+			vel.y = minf(vel.y + 120.0 * delta, 80.0)          # rests on the bottom like a rock
+			if dist < _half().x + 6.0 and _atk_cd <= 0.0:
+				world.hurt_player(float(def.contact_damage), global_position)
+				_atk_cd = 1.0
+			if state == State.CHASE:                            # hit: one quick dart, then settle again
+				state = State.WANDER
+				anger = 0.0
+				vel = _flee_dir(-to_p) * speed * 2.2
+			return true
+		"perch":
+			return _perch_ai(delta, to_p, dist, speed)
+		"drift":
+			if position.distance_to(_wander_to) < 6.0 or _rng.randf() < delta * 0.12:
+				_wander_to = _free_target(position, 70.0, 40.0)
+			var want := (_wander_to - position).limit_length(1.0) * speed
+			want.y += sin(_t * 0.4 + home.x) * 3.0           # gentle rise and sink
+			_steer(want, delta, 8.0)
+			sprite.rotation += _spin * delta * (1.0 + vel.length() * 0.05)
+			return true
+		"nester":
+			if state == State.FLEE:
+				return false
+			if not is_instance_valid(_nest):
+				ai = ""
+				return false
+			home = _nest.global_position + Vector2(6, 0)
+			if _returning:
+				_steer((home - position).limit_length(1.0) * speed, delta, 50.0)
+				if position.distance_to(home) < 5.0:
+					_pause = _rng.randf_range(1.5, 3.5)      # guard the eggs a while
+					_returning = false
+			elif _pause > 0.0:
+				_pause -= delta
+				_steer((home - position) * 2.0, delta, 40.0)
+				if _pause <= 0.0:
+					_wander_to = _free_target(home, 70.0, 30.0)
+			else:
+				_steer((_wander_to - position).normalized() * speed * 0.5, delta, 40.0)
+				if position.distance_to(_wander_to) < 6.0 or _rng.randf() < delta * 0.1:
+					_returning = true
+			return true
+		"territorial":
+			var half := _half()
+			if dist < half.x + 6.0 and _atk_cd <= 0.0:
+				world.hurt_player(float(def.get("contact_damage", 6)), global_position)   # spines
+				_atk_cd = 0.8
+			var away := position.distance_to(home)
+			if aggressive() and (away > 72.0 or dist > 90.0):
+				anger = 0.0               # never chases far from its rock
+			if aggressive():
+				return false              # generic chase / lunge while defending
+			state = State.WANDER
+			if position.distance_to(_wander_to) < 3.0 or _rng.randf() < delta * 0.3:
+				_wander_to = home + Vector2(_rng.randf_range(-14, 14), _rng.randf_range(-6, 3))
+			_steer((_wander_to - position).normalized() * speed * 0.2, delta, 40.0)
+			return true
+	return false
+
+
+## Every 1.5 s: if it meant to move but barely did, it's wedged against terrain.
+## Pick a fresh reachable target (or turn around) and give it a kick out of the corner.
+func _check_stuck(delta: float) -> void:
+	_stuck_t += delta
+	if _stuck_t < 1.5:
+		return
+	var moved := position.distance_to(_stuck_from)
+	_stuck_t = 0.0
+	_stuck_from = position
+	if _buried or _pause > 0.0 or moved > 4.0:
+		return
+	if ai in ["ambush", "perch"] or (ai == "territorial" and not aggressive()):
+		return
+	if ai == "crawler" and (temper == "still" or _mode == 2 or _pose >= 0):
+		return
+	if ai == "nester" and position.distance_to(home) < 8.0:
+		return
+	match ai:
+		"cruise":
+			vel = Vector2(-signf(vel.x if vel.x != 0.0 else 1.0) * float(def.speed), -4.0)
+			home.y = position.y - 8.0
+		"crawler":
+			_wander_to.x = position.x + (40.0 if _rng.randf() < 0.5 else -40.0)
+			vel.x = signf(_wander_to.x - position.x) * float(def.speed)
+		"traverse":
+			vel.y = -30.0
+		_:
+			_wander_to = _free_target(home, 60.0, 30.0)
+			vel = (_wander_to - position).normalized() * float(def.speed) * 0.6
+			_returning = false
+
+
+## A target near `c` that is open water and in line of sight (falls back to `c`).
+func _free_target(c: Vector2, rx: float, ry: float) -> Vector2:
+	var half := _half()
+	for i in 10:
+		var t := c + Vector2(_rng.randf_range(-rx, rx), _rng.randf_range(-ry, ry))
+		if world.box_free(t, half) and world.ray_first_solid(position, t) == null:
+			return t
+	return position + Vector2(_rng.randf_range(-20, 20), -10)
+
+
+## Escape heading: away from the threat, biased upward, rotated until the path ahead is
+## clear (and, for swimmers, not skimming the seabed). Never straight into terrain.
+func _flee_dir(away: Vector2, look := 40.0) -> Vector2:
+	var base := (away.normalized() + Vector2(0, -0.35)).normalized()
+	var half := _half()
+	for pass_ in 2:
+		for a in [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2]:
+			var d := base.rotated(a)
+			var t := position + d * look
+			if not world.box_free(t, half) or world.ray_first_solid(position, t) != null:
+				continue
+			if pass_ == 0 and _floor_y(t.x, t.y) - t.y < half.y + 12.0:
+				continue
+			return d
+	return Vector2(0, -1)
+
+
+## Blenny: perched -> short hopping bursts -> hide in a crevice when the player comes close.
+func _perch_ai(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
+	_timer -= delta
+	var half := _half()
+	match _mode:
+		0, 2:                                            # perched / hidden
+			vel.x = move_toward(vel.x, 0.0, 60.0 * delta)
+			vel.y = minf(vel.y + 60.0 * delta, 40.0)
+			_pose = int(def.get("perch_frame", 0))
+			if _mode == 2:
+				_dim = 0.55
+				if dist > 64.0 and _timer <= 0.0:
+					_mode = 0                            # coast clear: come out
+					_dim = 1.0
+					_timer = _rng.randf_range(1.0, 3.0)
+				elif _timer <= 0.0:
+					sprite.flip_h = not sprite.flip_h   # peeks out, looks around
+					_timer = _rng.randf_range(0.6, 1.4)
+			else:
+				_dim = 1.0
+				if dist < 44.0 or state == State.FLEE:
+					_choose_perch(true, to_p)
+				elif _timer <= 0.0:
+					if _rng.randf() < 0.5:
+						sprite.flip_h = not sprite.flip_h
+						_timer = _rng.randf_range(0.8, 2.0)
+					else:
+						_choose_perch(false, to_p)
+		1:                                               # hopping in short bursts
+			_pose = -1
+			_dim = 1.0
+			var d := _wander_to - position
+			if fmod(_t, 0.4) < delta * 1.5:
+				vel = d.limit_length(1.0) * speed * (1.8 if _to_hide else 1.2)
+			vel *= 1.0 - 3.0 * delta
+			if d.length() < 3.0 or _timer <= 0.0:
+				position = position.lerp(_wander_to, 0.8) if world.box_free(_wander_to, half) else position
+				_mode = 2 if _to_hide else 0
+				state = State.WANDER
+				_timer = _rng.randf_range(2.0, 4.0) if _to_hide else _rng.randf_range(1.5, 4.5)
+	return true
+
+
+func _choose_perch(hide: bool, to_p: Vector2) -> void:
+	var cells: Dictionary = world._cells
+	var best := Vector2.INF
+	var bd := 1e9
+	var lists: Array = [cells.get("crevice", [])] if hide else [cells.get("rocktop", []), cells.get("crevice", [])]
+	for list in lists:
+		for i in mini(60, list.size()):
+			var c: Vector2i = list[_rng.randi() % list.size()]
+			var p := Vector2(c.x * world.TILE + 4, (c.y + 1) * world.TILE - _half().y - 0.5)
+			var dd := p.distance_to(position)
+			if dd < 12.0 or dd > (110.0 if hide else 56.0):
+				continue
+			if hide and (p - position).dot(to_p) > 0.0 and dd > 30.0:
+				continue                                  # don't hide past the player
+			var score := dd + (0.0 if hide else _rng.randf() * 40.0)
+			if score < bd:
+				bd = score
+				best = p
+	if best == Vector2.INF:
+		if hide:                                         # nowhere to hide: hop away
+			best = position + _flee_dir(-to_p) * 36.0
+		else:
+			_timer = 1.5
+			return
+	_wander_to = best
+	_to_hide = hide
+	_mode = 1
+	_timer = 2.5
+
+
+func _floor_y(x: float, from_y: float) -> float:
+	var cx := int(floor(x / world.TILE))
+	var cy := int(floor(from_y / world.TILE))
+	for y in range(cy, cy + 24):
+		if world.solid.has(Vector2i(cx, y)):
+			return float(y * world.TILE)
+	return from_y + 200.0
+
+
+func _sand_col() -> Color:
+	var c := Vector2i(int(position.x / world.TILE), int(_floor_y(position.x, position.y) / world.TILE))
+	return world.mat_color(int(world.solid.get(c, 0)))
+
+
+func _bottom(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
+	var fy := _floor_y(position.x, position.y)
+	if _buried:
+		vel = Vector2.ZERO
+		_bury_t -= delta
+		if _bury_t <= 0.0:
+			_buried = false                     # gets up on its own after a while
+			_bury_t = _rng.randf_range(8.0, 16.0)
+			world.dust.puff(position + Vector2(0, 3), Vector2(0, -4), _sand_col(), 6)
+			return true
+		if dist < 26.0 or state == State.FLEE:
+			_buried = false                     # disturbed: burst out in a sand cloud
+			state = State.FLEE
+			_t = 0.0
+			world.dust.puff(position + Vector2(0, 3), Vector2(0, -10), _sand_col(), 22)
+			vel = (-to_p.normalized() + Vector2(0, -0.6)) * speed * 2.5
+		return true
+	if state == State.FLEE:
+		_steer(-to_p.normalized() * speed * 2.0, delta, 160.0)
+		if _rng.randf() < delta * 6.0:
+			world.dust.puff(position + Vector2(0, 3), Vector2(0, -4), _sand_col(), 2)
+		if dist > 120.0 or _t > 4.0:
+			state = State.WANDER
+			home = position
+			_bury_t = _rng.randf_range(3.0, 8.0)
+		return true
+	if dist < 40.0 and _rng.randf() < delta * 2.0:
+		state = State.FLEE
+		_t = 0.0
+		world.dust.puff(position + Vector2(0, 3), Vector2(0, -8), _sand_col(), 14)
+		return true
+	_bury_t -= delta
+	var want_y := fy - _half().y - 1.5
+	if position.distance_to(_wander_to) < 6.0 or _rng.randf() < delta * 0.25:
+		_wander_to = Vector2(home.x + _rng.randf_range(-80, 80), want_y)
+	_steer(Vector2(signf(_wander_to.x - position.x) * speed * 0.6, clampf(want_y - position.y, -12, 12)), delta, 40.0)
+	if _rng.randf() < delta * 1.2:                     # nosing through the sand
+		world.dust.puff(position + Vector2(signf(vel.x) * 5.0, 3), Vector2(0, -3), _sand_col(), 2)
+	if _bury_t <= 0.0 and absf(fy - position.y) < 10.0:
+		_buried = true
+		_bury_t = _rng.randf_range(5.0, 9.0)
+		world.dust.puff(position + Vector2(0, 3), Vector2(0, -3), _sand_col(), 6)
+	return true
+
+
+func _crawl(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
+	var want := 0.0
+	var touching := dist < _half().x + 6.0
+	var shelled := temper == "hermit" and _pose == int(def.get("shell_frame", 2))
+	if touching and _atk_cd <= 0.0 and def.has("contact_damage") and not shelled:
+		world.hurt_player(float(def.contact_damage), global_position)   # pinch!
+		_atk_cd = 1.2
+		if temper in ["", "patrol", "still", "hider"]:
+			state = State.FLEE
+			_t = 0.0
+	_timer -= delta
+	_pose = -1
+	_dim = 1.0
+	match temper:
+		"aggressive":                               # raise claws, then rush you; cools off after
+			if _mode == 0 and dist < 56.0 and absf(to_p.y) < 24.0:
+				_mode = 1
+				_timer = 0.35
+			if _mode == 1:
+				_pose = 2
+				if _timer <= 0.0:
+					_mode = 2
+					_timer = 2.5
+			elif _mode == 2:
+				want = signf(to_p.x) * speed * 2.2
+				if _timer <= 0.0 or dist > 110.0:
+					_mode = 3
+					_timer = 3.0
+			elif _mode == 3:
+				want = -signf(to_p.x) * speed * 0.6
+				if _timer <= 0.0:
+					_mode = 0
+			else:
+				want = _wander_x(delta, speed)
+		"territorial":                              # threat display, chases you off its patch
+			var leash := absf(position.x - home.x)
+			if dist < 64.0 and absf(to_p.y) < 30.0:
+				_pose = 2 if dist > 24.0 or fmod(_t, 0.6) < 0.3 else -1
+				if dist < 48.0 and leash < 72.0:
+					want = signf(to_p.x) * speed * 1.6
+			elif leash > 24.0:
+				want = signf(home.x - position.x) * speed
+			else:
+				want = _wander_x(delta, speed) * 0.5
+		"still":                                    # camouflaged; bolts only when you're on it
+			if state == State.FLEE or dist < 30.0:
+				state = State.FLEE
+				want = -signf(to_p.x) * speed * 2.5
+				if dist > 64.0:
+					state = State.WANDER
+		"hider":                                    # runs for the nearest crevice and hides in it
+			if _mode == 0 and (dist < 56.0 or state == State.FLEE):
+				_mode = 1
+				_timer = 3.0
+				_wander_to = _nearest_crevice(to_p)
+			if _mode == 1:
+				want = signf(_wander_to.x - position.x) * speed * 2.5
+				if absf(_wander_to.x - position.x) < 3.0 or _timer <= 0.0:
+					_mode = 2
+					_timer = 2.0
+			elif _mode == 2:
+				_dim = 0.5
+				_pose = 2 if fmod(_t, 2.0) < 0.2 else -1   # a claw pokes out now and then
+				if dist > 80.0 and _timer <= 0.0:
+					_mode = 0
+					state = State.WANDER
+					home = position
+				elif dist <= 80.0:
+					_timer = 2.0
+			else:
+				want = _wander_x(delta, speed)
+		"hermit":                                   # withdraws into its shell
+			if dist < 34.0:
+				_mode = 1
+				_timer = 1.5
+			if _mode == 1:
+				_pose = int(def.get("shell_frame", 2))
+				if _timer <= 0.0:
+					_mode = 0
+			else:
+				want = _wander_x(delta, speed)
+		"patrol":
+			if state == State.FLEE:
+				want = -signf(to_p.x) * speed * 2.0
+				if _t > 1.2:
+					state = State.WANDER
+			else:
+				want = _wander_x(delta, speed)
+		_:                                          # skittish (Kelp Forest crabs)
+			if dist < 36.0 or state == State.FLEE:
+				want = -signf(to_p.x) * speed * 3.0
+				if dist > 70.0:
+					state = State.WANDER
+			else:
+				want = _wander_x(delta, speed)
+	if want == 0.0 and _pause <= 0.0 and temper != "still":
+		_wander_to.x = position.x
+	_want_dir = signf(want)
+	vel.x = move_toward(vel.x, want, 200.0 * delta)
+	vel.y = minf(vel.y + 160.0 * delta, 60.0)             # walks, doesn't swim
+	if absf(vel.x) > 6.0 and _rng.randf() < delta * 3.0:  # kicks up sand / grit as it goes
+		world.dust.puff(position + Vector2(0, _half().y), Vector2(0, -3), _sand_col(), 2)
+	return true
+
+
+## Ordinary walking: pause, pick a spot along the floor, walk to it.
+func _wander_x(delta: float, speed: float) -> float:
+	if _pause > 0.0:
+		_pause -= delta
+		return 0.0
+	if absf(position.x - _wander_to.x) < 3.0:
+		_pause = _rng.randf_range(0.4, 1.8) if _rng.randf() < 0.8 else _rng.randf_range(2.0, 4.0)
+		_wander_to = Vector2(position.x + _rng.randf_range(24, 90) * (1.0 if _rng.randf() < 0.5 else -1.0), position.y)
+		if absf(_wander_to.x - home.x) > 140.0:
+			_wander_to.x = home.x                     # stay in its patch of seabed
+	return signf(_wander_to.x - position.x) * speed
+
+
+func _nearest_crevice(to_p: Vector2) -> Vector2:
+	var best := position - Vector2(signf(to_p.x) * 40.0, 0)
+	var bd := 140.0
+	for c in world._cells.get("crevice", []):
+		var p := Vector2(c.x * world.TILE + 4, c.y * world.TILE + 4)
+		var d := p.distance_to(position)
+		if d < bd and absf(p.y - position.y) < 40.0:
+			bd = d
+			best = p
+	return best
+
+
+func _steer(want: Vector2, delta: float, accel: float) -> void:
+	vel = vel.move_toward(want, accel * delta)
+
+
+func _move(delta: float) -> void:
+	var half := _half()
+	position = world.unstick(position, half)
+	var r: Array = world.slide_move(position, vel, half, delta)
+	position = r[0]
+	vel = r[1]
+	if ai == "crawler":
+		var dir := _want_dir
+		if dir != 0.0 and not world.box_free(position + Vector2(dir * 2.0, 0), half):
+			var up := position + Vector2(dir * 2.0, -float(world.TILE) - 1.0)
+			if world.box_free(up, half) and world.box_free(position + Vector2(0, -float(world.TILE) - 1.0), half):
+				position = up                          # climb a one-block step
+			else:
+				_wander_to.x = position.x - dir * 40.0  # too tall: turn back
+	elif r[2] and ai == "cruise":
+		var dir := signf(vel.x) if vel.x != 0.0 else (-1.0 if sprite.flip_h else 1.0)
+		if not world.box_free(position + Vector2(dir * 2.0, 0), half):
+			vel.x = -dir * float(def.speed)          # nose against a wall: turn around
+		else:
+			home.y += -2.0 if vel.y >= 0.0 else 2.0  # grazed floor/ceiling: drift away from it
+	elif r[2] and state == State.WANDER:
+		_wander_to = _free_target(home, 40.0, 24.0)
+	position.y = maxf(position.y, 8.0)
+
+
+## Collision half-size from the sprite frame (a little smaller than the art).
+func hit_radius() -> float:
+	return maxf(7.0, _half().x * 0.9)
+
+
+func _half() -> Vector2:
+	if def.has("body"):                 # big fins aren't solid: use the body only
+		return Vector2(float(def.body[0]), float(def.body[1]))
+	var w := float(sprite.texture.get_width()) / float(sprite.hframes)
+	var h := float(sprite.texture.get_height())
+	return Vector2(maxf(2.0, w / 2.0 - 3.0), maxf(2.0, h / 2.0 - 3.0))
+
+
+func _animate() -> void:
+	if absf(vel.x) > 2.0 and ai != "crawler" and ai != "drift":
+		sprite.flip_h = vel.x < 0.0
+	var loop := int(def.get("swim_frames", 2))
+	var fps := float(def.get("fps", 4.0)) + vel.length() * (0.12 if loop == 2 else 0.25)
+	_anim += fps * get_process_delta_time()
+	var fr := int(_anim) % loop
+	if ai == "crawler" or ai == "perch":
+		fr = int(_t * 10.0) % 2 if absf(vel.x) > 1.0 else 0
+		if ai == "crawler":
+			sprite.flip_h = false
+	if ai == "ambush":
+		fr = 1 if fmod(_t + home.x, 3.2) < 0.25 else 0      # the gills flare: the only sign it's alive
+	if _pose >= 0:
+		fr = _pose
+	if def.has("tilt"):                                     # pitch along the swim direction
+		var tl := float(def.tilt)
+		var target := clampf(atan2(vel.y, maxf(absf(vel.x), 1.0)), -tl, tl) * (-1.0 if sprite.flip_h else 1.0)
+		sprite.rotation = lerp_angle(sprite.rotation, snappedf(target, 0.08), 0.15)
+	if _buried:
+		fr = int(def.get("buried_frame", 0))
+	if def.has("inflate_frame") and aggressive():
+		fr = int(def.inflate_frame)
+	sprite.frame = fr
+	if glow:
+		glow.frame = fr
+		glow.flip_h = sprite.flip_h
+		glow.modulate.a = 0.7 + 0.3 * sin(_t * 3.0)
+	sprite.modulate = Color(3, 3, 3) if _hurt_flash > 0.0 else Color(_dim, _dim, _dim)
+	sprite.position.y = 2.0 if _dim < 1.0 else 0.0           # tucked down into a crevice
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _hp_show > 0.0 and hp < float(def.hp):
+		var w := 12.0
+		var y := -float(sprite.texture.get_height()) * 0.5 - 4.0
+		draw_rect(Rect2(-w / 2, y, w, 2), Color(0.1, 0.05, 0.1, 0.8))
+		draw_rect(Rect2(-w / 2, y, w * hp / float(def.hp), 2), Color(0.9, 0.25, 0.3))
+
+
+## Called by the player's weapon. Returns true if it died.
+func hurt(amount: float, from: Vector2, knock: float) -> bool:
+	if temper == "hermit" and _pose == int(def.get("shell_frame", 2)):
+		amount *= 0.3                                       # the shell takes most of it
+	hp -= amount
+	_hurt_flash = 0.12
+	_hp_show = 4.0
+	if true:
+		vel += (global_position - from).normalized() * knock
+	Game.popup.emit(global_position + Vector2(0, -8), str(int(amount)), Color(1, 0.85, 0.3))
+	world.dust.puff(global_position, vel * 0.2, Color(0.9, 0.95, 1.0), 4)
+	_buried = false
+	match def.disposition:
+		"friendly":
+			state = State.FLEE
+			_t = 0.0
+			_pause = 0.0
+		_:
+			anger = 20.0
+			state = State.CHASE
+	if hp <= 0.0:
+		world.creature_died(self)
+		return true
+	return false

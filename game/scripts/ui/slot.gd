@@ -1,0 +1,122 @@
+extends Control
+## One item slot (inventory / hotbar / equipment) or one recipe button.
+## Drag & drop moves stacks (Ctrl-drag takes half), Shift-click moves between hotbar and
+## backpack, right-click equips/unequips armour and accessories.
+
+const SIZE := 26
+const BG := Color(0.05, 0.11, 0.22, 0.82)
+const BORDER := Color(0.28, 0.52, 0.72, 0.9)
+const SEL := Color(1.0, 0.84, 0.4)
+
+var ref := {}           # {"kind": "inv"|"equip"|"recipe", "key": ...}
+var hud: Control
+var ghost: Texture2D    # faint placeholder for empty equipment slots
+
+
+func _init(r: Dictionary, h: Control) -> void:
+	ref = r
+	hud = h
+	custom_minimum_size = Vector2(SIZE, SIZE)
+	size = Vector2(SIZE, SIZE)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_entered.connect(func(): hud.hover(self))
+	mouse_exited.connect(func(): hud.hover(null))
+
+
+func stack():
+	if ref.kind == "recipe":
+		var r: Dictionary = Game.recipes[ref.key]
+		return {"id": r.output, "n": int(r.count)}
+	return Game.get_slot(ref)
+
+
+func _draw() -> void:
+	var selected: bool = ref.kind == "inv" and ref.key == Game.selected
+	var craftable := true
+	if ref.kind == "recipe":
+		craftable = Game.can_craft(Game.recipes[ref.key])
+		selected = hud.recipe_sel == ref.key
+	draw_rect(Rect2(Vector2.ZERO, size), BG if craftable else Color(0.04, 0.06, 0.1, 0.8))
+	var bc := SEL if selected else BORDER
+	if ref.kind == "recipe" and not selected:
+		bc = Color(1, 1, 1, 0.95) if craftable else Color(0.2, 0.3, 0.42, 0.8)    # white = can craft now
+	draw_rect(Rect2(Vector2.ZERO, size), bc, false, 2.0 if selected or (ref.kind == "recipe" and craftable) else 1.0)
+	if ref.kind == "recipe" and hud.related(ref.key):
+		draw_rect(Rect2(Vector2(SIZE - 6, 2), Vector2(4, 4)), SEL)                    # uses the clicked item
+	var s = stack()
+	if s == null:
+		if ghost:
+			draw_texture_rect(ghost, Rect2(Vector2(1, 1), Vector2(24, 24)), false, Color(1, 1, 1, 0.18))
+		return
+	var tex: Texture2D = Game.items[s.id].tex
+	draw_icon(self, tex, Rect2(Vector2(1, 1), Vector2(24, 24)), Color(1, 1, 1, 1.0 if craftable else 0.35))
+	if s.n > 1:
+		draw_string(Game.font, Vector2(3, SIZE - 3), str(s.n), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 1, 1))
+	if ref.kind == "inv" and ref.key < Game.HOTBAR and not hud.inv_open:
+		draw_string(Game.font, Vector2(3, 9), str((ref.key + 1) % 10), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.8, 0.9, 1, 0.85))
+
+
+## Icons up to 12px draw at 2x, bigger ones (furniture) fit at 1x.
+static func draw_icon(ci: CanvasItem, tex: Texture2D, box: Rect2, mod := Color.WHITE) -> void:
+	var ts := tex.get_size()
+	var k := 2.0 if maxf(ts.x, ts.y) <= 14.0 else floorf(minf(box.size.x / ts.x, box.size.y / ts.y))
+	k = maxf(k, 1.0)
+	var sz := ts * k
+	var p := (box.position + (box.size - sz) / 2.0).round()
+	ci.draw_texture_rect(tex, Rect2(p, sz), false, mod)
+
+
+func _gui_input(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton and e.pressed):
+		return
+	if ref.kind == "recipe":
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			if hud.recipe_sel == ref.key or e.double_click:
+				hud.craft_selected()
+			else:
+				hud.select_recipe(ref.key)
+		return
+	if e.button_index == MOUSE_BUTTON_LEFT:
+		if e.shift_pressed:
+			hud.quick_move(ref)
+			accept_event()
+		elif ref.kind == "inv":
+			Game.select_any(ref.key)          # use it straight from the inventory
+			var st = Game.get_slot(ref)
+			if st != null:
+				hud.focus_item(st.id)
+	elif e.button_index == MOUSE_BUTTON_RIGHT:
+		hud.quick_equip(ref)
+		accept_event()
+
+
+func _get_drag_data(_p: Vector2):
+	if ref.kind == "recipe":
+		return null
+	var s = Game.get_slot(ref)
+	if s == null or not hud.inv_open:
+		return null
+	var n: int = s.n
+	if Input.is_key_pressed(KEY_CTRL) and s.n > 1:
+		n = s.n / 2
+	var c := Control.new()
+	var tr := TextureRect.new()
+	tr.texture = Game.items[s.id].tex
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.size = Vector2(24, 24)
+	tr.position = Vector2(-12, -12)
+	c.add_child(tr)
+	set_drag_preview(c)
+	return {"ref": ref, "n": n}
+
+
+func _can_drop_data(_p: Vector2, data) -> bool:
+	if ref.kind == "recipe" or not (data is Dictionary and data.has("ref")):
+		return false
+	return Game.accepts(ref, Game.get_slot(data.ref)) and Game.accepts(data.ref, Game.get_slot(ref))
+
+
+func _drop_data(_p: Vector2, data) -> void:
+	Game.move(data.ref, ref, int(data.n))

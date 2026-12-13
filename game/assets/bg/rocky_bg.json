@@ -1,0 +1,23 @@
+[
+ {
+  "name": "rocky_far",
+  "category": "background",
+  "file": "assets/bg/rocky_far.png",
+  "parallax": 0.1,
+  "desc": "Rocky Reef far layer: hazy blue-teal ranks of colossal stone pillars."
+ },
+ {
+  "name": "rocky_mid",
+  "category": "background",
+  "file": "assets/bg/rocky_mid.png",
+  "parallax": 0.25,
+  "desc": "Rocky Reef mid layer: eroded pillars and stacked boulders with warm rust rim light."
+ },
+ {
+  "name": "rocky_near",
+  "category": "background",
+  "file": "assets/bg/rocky_near.png",
+  "parallax": 0.45,
+  "desc": "Rocky Reef near layer: darkest boulders and pillar bases framing the view."
+ }
+]

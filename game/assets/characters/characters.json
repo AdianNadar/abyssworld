@@ -1,0 +1,24 @@
+[
+ {
+  "name": "mer_idle",
+  "category": "character",
+  "file": "assets/characters/mer_idle.png",
+  "frames": 8,
+  "frame_size": [
+   32,
+   32
+  ],
+  "desc": "Player merfolk, idle: upright treading water. Tail wave, fluke flap, sculling arms, drifting hair. 7 fps."
+ },
+ {
+  "name": "mer_swim",
+  "category": "character",
+  "file": "assets/characters/mer_swim.png",
+  "frames": 8,
+  "frame_size": [
+   32,
+   32
+  ],
+  "desc": "Player merfolk, swimming: horizontal, strong tail kick, breaststroke arms, streaming hair. Tilted toward swim direction in-engine; fps scales with speed."
+ }
+]

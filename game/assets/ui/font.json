@@ -1,0 +1,8 @@
+[
+ {
+  "name": "pixel_font",
+  "category": "ui",
+  "file": "assets/ui/pixel_font.png",
+  "desc": "Abyssal Pixel: proportional 5x7 bitmap font with baked outline (BMFont). Size 8 = 1x, 16 = 2x. HUD default font; popups use 16."
+ }
+]

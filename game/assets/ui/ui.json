@@ -1,0 +1,23 @@
+[
+ {
+  "name": "hearts",
+  "category": "ui",
+  "file": "assets/ui/heart_full.png",
+  "desc": "Life hearts (full/empty), 10 hearts = 100 life, top-right HUD. Each heart refills smoothly (fades/fills in) while regenerating."
+ },
+ {
+  "name": "crack",
+  "category": "fx",
+  "file": "assets/fx/crack.png",
+  "frames": 4,
+  "desc": "Mining progress overlay, 4 stages."
+ },
+ {
+  "name": "beacon",
+  "category": "decor",
+  "kind": "landmark",
+  "file": "assets/decor/beacon.png",
+  "desc": "Tide Beacon: spawn point. Glowing pearl on an ancient pedestal, light beam, rising sparkles.",
+  "glow": true
+ }
+]

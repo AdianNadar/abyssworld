@@ -1,0 +1,195 @@
+[
+ {
+  "output": "tide_workbench",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    10
+   ],
+   [
+    "kelp_fiber",
+    3
+   ]
+  ],
+  "station": "",
+  "name": "craft_tide_workbench",
+  "category": "recipe",
+  "file": "assets/items/tide_workbench.png",
+  "desc": "1x Tide Workbench <- 10 Coralstone + 3 Kelp (by hand)"
+ },
+ {
+  "output": "shell_table",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    8
+   ],
+   [
+    "fish_scale",
+    3
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_shell_table",
+  "category": "recipe",
+  "file": "assets/items/shell_table.png",
+  "desc": "1x Shell Table <- 8 Coralstone + 3 Fish Scale (at Tide Workbench)"
+ },
+ {
+  "output": "shell_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    4
+   ],
+   [
+    "fish_scale",
+    1
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_shell_chair",
+  "category": "recipe",
+  "file": "assets/items/shell_chair.png",
+  "desc": "1x Shell Chair <- 4 Coralstone + 1 Fish Scale (at Tide Workbench)"
+ },
+ {
+  "output": "coral_door",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    6
+   ],
+   [
+    "kelp_fiber",
+    2
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_coral_door",
+  "category": "recipe",
+  "file": "assets/items/coral_door.png",
+  "desc": "1x Coral Door <- 6 Coralstone + 2 Kelp (at Tide Workbench)"
+ },
+ {
+  "output": "glow_lantern",
+  "count": 2,
+  "inputs": [
+   [
+    "glow_gland",
+    1
+   ],
+   [
+    "coralstone",
+    2
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_glow_lantern",
+  "category": "recipe",
+  "file": "assets/items/glow_lantern.png",
+  "desc": "2x Glow Lantern <- 1 Glow Gland + 2 Coralstone (at Tide Workbench)"
+ },
+ {
+  "output": "barbed_trident",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_trident",
+    1
+   ],
+   [
+    "fang",
+    4
+   ],
+   [
+    "puffer_spine",
+    3
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_barbed_trident",
+  "category": "recipe",
+  "file": "assets/items/barbed_trident.png",
+  "desc": "1x Barbed Trident <- 1 Gold Trident + 4 Spikefin Fang + 3 Puffer Spine (at Tide Workbench)"
+ },
+ {
+  "output": "sand_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "sand",
+    1
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_sand_wall",
+  "category": "recipe",
+  "file": "assets/items/sand_wall.png",
+  "desc": "4x Sand Wall <- 1 Sand (at Tide Workbench)"
+ },
+ {
+  "output": "hardsand_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "hardsand",
+    1
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_hardsand_wall",
+  "category": "recipe",
+  "file": "assets/items/hardsand_wall.png",
+  "desc": "4x Hardened Sand Wall <- 1 Hardened Sand (at Tide Workbench)"
+ },
+ {
+  "output": "coral_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "coralstone",
+    1
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_coral_wall",
+  "category": "recipe",
+  "file": "assets/items/coral_wall.png",
+  "desc": "4x Coralstone Wall <- 1 Coralstone (at Tide Workbench)"
+ },
+ {
+  "output": "reef_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "reefrock",
+    1
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_reef_wall",
+  "category": "recipe",
+  "file": "assets/items/reef_wall.png",
+  "desc": "4x Reef Rock Wall <- 1 Reef Rock (at Tide Workbench)"
+ },
+ {
+  "output": "cave_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "caverock",
+    1
+   ]
+  ],
+  "station": "tide_workbench",
+  "name": "craft_cave_wall",
+  "category": "recipe",
+  "file": "assets/items/cave_wall.png",
+  "desc": "4x Cave Rock Wall <- 1 Cave Rock (at Tide Workbench)"
+ }
+]

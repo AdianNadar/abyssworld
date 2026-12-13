@@ -1,0 +1,30 @@
+[
+ {
+  "name": "giant_kelp_light",
+  "category": "decor",
+  "kind": "giant_kelp",
+  "desc": "Giant kelp (light green): 1-3 fronds of stacked segments on spring physics. Sways, bends away from the swimming player, shakes when hit and breaks apart after several hits, raining kelp.",
+  "file": "assets/decor/kelp/light_seg_2.png"
+ },
+ {
+  "name": "giant_kelp_medium",
+  "category": "decor",
+  "kind": "giant_kelp",
+  "desc": "Giant kelp (medium green): 1-3 fronds of stacked segments on spring physics. Sways, bends away from the swimming player, shakes when hit and breaks apart after several hits, raining kelp.",
+  "file": "assets/decor/kelp/medium_seg_2.png"
+ },
+ {
+  "name": "giant_kelp_dark",
+  "category": "decor",
+  "kind": "giant_kelp",
+  "desc": "Giant kelp (dark green): 1-3 fronds of stacked segments on spring physics. Sways, bends away from the swimming player, shakes when hit and breaks apart after several hits, raining kelp.",
+  "file": "assets/decor/kelp/dark_seg_2.png"
+ },
+ {
+  "name": "giant_kelp_olive",
+  "category": "decor",
+  "kind": "giant_kelp",
+  "desc": "Giant kelp (olive green): 1-3 fronds of stacked segments on spring physics. Sways, bends away from the swimming player, shakes when hit and breaks apart after several hits, raining kelp.",
+  "file": "assets/decor/kelp/olive_seg_2.png"
+ }
+]

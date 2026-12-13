@@ -1,0 +1,29 @@
+[
+ {
+  "name": "arctic_far",
+  "category": "background",
+  "file": "assets/bg/arctic_far.png",
+  "parallax": 0.1,
+  "desc": "Arctic Waters far layer: stratified glaciers (white firn to glacial blue) fading into the water haze; faint layered seabed."
+ },
+ {
+  "name": "arctic_mid",
+  "category": "background",
+  "file": "assets/bg/arctic_mid.png",
+  "parallax": 0.25,
+  "desc": "Arctic Waters mid layer: bright layered glaciers (tabular, pinnacle, arch, dome) with white-to-deep-blue strata, a glowing core, crevasses and light catching their undersides; ice blocks on the seabed."
+ },
+ {
+  "name": "arctic_near",
+  "category": "background",
+  "file": "assets/bg/arctic_near.png",
+  "parallax": 0.45,
+  "desc": "Arctic Waters near layer: huge dark glaciers framing the top of the view, strata still faintly visible."
+ },
+ {
+  "name": "arctic_whale",
+  "category": "background",
+  "file": "assets/bg/arctic_whale.png",
+  "desc": "Distant whale silhouette: every minute or two a colossal shape glides slowly through the far layer."
+ }
+]

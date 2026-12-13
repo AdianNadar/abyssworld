@@ -1,0 +1,14 @@
+[
+ {
+  "name": "chilled_icon",
+  "category": "ui",
+  "file": "assets/ui/chilled_icon.png",
+  "desc": "Chilled debuff icon: shown under the hotbar while you are cold (Arctic Waters), with the stage (Chilly / Cold / Freezing) and the current speed penalty."
+ },
+ {
+  "name": "ice_bit",
+  "category": "fx",
+  "file": "assets/fx/ice_bit.png",
+  "desc": "Tiny ice fragment: drifts through Arctic water and falls in slow showers from iceberg undersides."
+ }
+]

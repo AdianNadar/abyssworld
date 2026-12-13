@@ -1,0 +1,14 @@
+[
+ {
+  "name": "bubble_s",
+  "category": "fx",
+  "desc": "Small bubble (vents, player trail).",
+  "file": "assets/fx/bubble_s.png"
+ },
+ {
+  "name": "bubble_m",
+  "category": "fx",
+  "desc": "Medium bubble (vents).",
+  "file": "assets/fx/bubble_m.png"
+ }
+]

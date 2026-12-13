@@ -1,0 +1,23 @@
+[
+ {
+  "name": "kelp_far",
+  "category": "background",
+  "file": "assets/bg/kelp_far.png",
+  "parallax": 0.1,
+  "desc": "Kelp Forest far layer: hazy green wall of distant kelp with drifting motes."
+ },
+ {
+  "name": "kelp_mid",
+  "category": "background",
+  "file": "assets/bg/kelp_mid.png",
+  "parallax": 0.25,
+  "desc": "Kelp Forest mid layer: thick olive kelp stands and boulders."
+ },
+ {
+  "name": "kelp_near",
+  "category": "background",
+  "file": "assets/bg/kelp_near.png",
+  "parallax": 0.45,
+  "desc": "Kelp Forest near layer: darkest kelp trunks and rocks framing the view."
+ }
+]

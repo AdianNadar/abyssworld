@@ -1,0 +1,184 @@
+[
+ {
+  "name": "sand",
+  "category": "tile",
+  "desc": "Seabed sand: pale blue-grey silt with ripples. Light lip on exposed tops. Most common surface.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   0,
+   2
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "coral",
+  "category": "tile",
+  "desc": "Coralstone: dusky violet porous reef stone with teal algae on top. Reef hills and the arch.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   3,
+   5
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "reef",
+  "category": "tile",
+  "desc": "Reef rock: dark blue pebbly rock under the seabed; the main underground mass.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   6,
+   8
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "cave",
+  "category": "tile",
+  "desc": "Cave rock: near-black blue stone below ~38 tiles depth.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   9,
+   11
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "copper",
+  "category": "tile",
+  "desc": "Copper ore: reef rock with orange ore nuggets and glints. Starter resource near caves.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   12,
+   14
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "hardsand",
+  "category": "tile",
+  "desc": "Hardened sand: compacted, layered sand under the loose seabed sand (4-14 tiles deep).",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   15,
+   17
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "goldsand",
+  "category": "tile",
+  "desc": "Golden sand: the warm yellow seabed of the Kelp Forest.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   18,
+   20
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "mossrock",
+  "category": "tile",
+  "desc": "Mossy rock: dark Kelp Forest boulders with green algae growing over the exposed tops.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   21,
+   23
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "sediment",
+  "category": "tile",
+  "desc": "Sediment rock: layered orange-brown Rocky Reef stone; boulders, outcrops and the great pillars.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   24,
+   26
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "pebbles",
+  "category": "tile",
+  "desc": "Pebble bed: Rocky Reef seabed packed with orange, red, tan and grey pebbles.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   27,
+   29
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "ice",
+  "category": "tile",
+  "desc": "Sea ice: pale, glassy blue-white ice with fracture lines and glints. The frozen ceiling and the huge icebergs of Arctic Waters; stays luminous deep inside.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   30,
+   32
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "blueice",
+  "category": "tile",
+  "desc": "Glacial ice: dense deep-blue ice with trapped air bubbles; bands and cores inside the big icebergs.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   33,
+   35
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "silt",
+  "category": "tile",
+  "desc": "Arctic silt: flat pale blue-grey seabed of Arctic Waters with faint ripples.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   36,
+   38
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "frostrock",
+  "category": "tile",
+  "desc": "Frost rock: dark grey-blue stone crusted with frost; Arctic seabed boulders and bedrock.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   39,
+   41
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ }
+]

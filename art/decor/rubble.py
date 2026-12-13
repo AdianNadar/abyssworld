@@ -1,0 +1,145 @@
+"""Rubble: small piles that generate along the ground (like Terraria's rubble).
+Purely decorative: any tool or weapon breaks them in one hit and they drop nothing.
+
+mat (which ground it spawns on, see world.gd RUBBLE_MAT):
+  sand   sandy mounds with shells and pebbles      (sand, hardened sand)
+  stone  angular reef-rock chunks                  (reef rock, copper)
+  coral  broken coralstone and dead coral sticks   (coralstone)
+  cave   dark cave-rock scree, the odd glinting crystal (cave rock)
+Sizes: small (1 tile), medium and large (2 tiles wide).
+"""
+import math
+import random
+
+from pixelkit import Canvas, R, ramp, shade
+from pixelkit.catalog import write_manifest
+
+EXPORT = {}
+REVIEW = ["rubble_lineup"]
+
+sand = ramp("rub_sand", "#f0c472", dark=3, light=2, hue_shift=0.02)
+hsand = ramp("rub_hsand", "#c08e52", dark=2, light=2)
+shell = ramp("rub_shell", "#f6d6c8", dark=2, light=1)
+stone = ramp("rub_stone", "#5a80a6", dark=3, light=2)
+coral = ramp("rub_coral", "#7e68aa", dark=3, light=2)
+bone = ramp("rub_bone", "#d8cfe0", dark=2, light=1)
+cave = ramp("rub_cave", "#44507e", dark=2, light=2)
+icer = ramp("rub_ice", "#b8d6ec", dark=3, light=2)
+frost = ramp("rub_frost", "#5a6878", dark=2, light=2)
+
+SIZES = {"s": (8, 5), "m": (12, 6), "l": (16, 8)}
+
+
+def blob(cv, cx, cy, rx, ry, c, rnd, jag=0.12):
+    for y in range(cv.h):
+        for x in range(cv.w):
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            if dx * dx + dy * dy <= 1 + rnd.uniform(-jag, jag):
+                cv.set(x, y, c)
+
+
+def chunk(cv, cx, cy, r, c, rnd):
+    """Angular rock: a jittered polygon."""
+    n = rnd.randint(5, 7)
+    pts = []
+    for i in range(n):
+        a = i / n * math.tau + rnd.uniform(-0.3, 0.3)
+        rr = r * rnd.uniform(0.7, 1.15)
+        pts.append((cx + math.cos(a) * rr * 1.2, cy + math.sin(a) * rr * 0.8))
+    cv.poly(pts, c)
+
+
+def pile(mat, size, seed):
+    rnd = random.Random(seed)
+    w, h = SIZES[size]
+    cv = Canvas(w, h + 1)
+    base = h + 0.5
+    if mat == "sand":
+        blob(cv, w / 2, base, w / 2 - 0.3, h * 0.75, sand[2], rnd, 0.08)       # mound
+        for _ in range(w // 4):
+            blob(cv, rnd.uniform(2, w - 2), base - rnd.uniform(0, h * 0.4), rnd.uniform(1, 2), 1.2,
+                 hsand[2], rnd)
+        for _ in range(1 + w // 8):                                             # shells / pebbles
+            x, y = rnd.randint(1, w - 3), rnd.randint(max(1, h - 4), h - 1)
+            if rnd.random() < 0.6:
+                cv.set(x, y, shell[2]); cv.set(x + 1, y, shell[3]); cv.set(x, y - 1, shell[3])
+            else:
+                cv.set(x, y, hsand[1])
+    elif mat == "stone":
+        n = 2 + w // 4
+        for i in range(n):                                   # bottom row, then a few on top
+            r = rnd.uniform(1.6, 2.4) * (1.15 if size == "l" else 1.0)
+            x = (i + 0.5) / n * w + rnd.uniform(-1, 1)
+            chunk(cv, min(max(x, r), w - r), base - r * 0.8, r, stone[rnd.randint(1, 2)], rnd)
+        for _ in range(max(1, w // 6)):
+            r = rnd.uniform(1.4, 2.0)
+            chunk(cv, rnd.uniform(w * 0.3, w * 0.7), base - h * 0.55, r, stone[rnd.randint(2, 3)], rnd)
+    elif mat == "coral":
+        for _ in range(1 + w // 5):
+            r = rnd.uniform(1.4, 2.4)
+            chunk(cv, rnd.uniform(r, w - r), base - r * 0.6, r, coral[rnd.randint(1, 3)], rnd)
+        for _ in range(1 + w // 6):                                             # dead coral sticks
+            x0 = rnd.uniform(1, w - 2)
+            L = rnd.uniform(2, h - 1)
+            a = rnd.uniform(-0.9, 0.9) - math.pi / 2
+            cv.line(round(x0), h, round(x0 + math.cos(a) * L), round(h + math.sin(a) * L), bone[1])
+    elif mat == "ice":                                                       # frozen rubble: ice chunks + frosted stones
+        n = 2 + w // 4
+        for i in range(n):
+            r = rnd.uniform(1.4, 2.3)
+            x = (i + 0.5) / n * w + rnd.uniform(-1, 1)
+            col = icer[rnd.randint(2, 3)] if rnd.random() < 0.6 else frost[rnd.randint(1, 2)]
+            chunk(cv, min(max(x, r), w - r), base - r * 0.8, r, col, rnd)
+        for _ in range(max(1, w // 6)):
+            chunk(cv, rnd.uniform(w * 0.3, w * 0.7), base - h * 0.55, rnd.uniform(1.2, 1.8), icer[3], rnd)
+        for x in range(w):                                                  # frost dusting on the tops
+            for y in range(h + 1):
+                if cv.get(x, y)[3]:
+                    if rnd.random() < 0.7:
+                        cv.set(x, y, icer[4])
+                    break
+    else:  # cave
+        n = 2 + w // 4
+        for i in range(n):
+            r = rnd.uniform(1.4, 2.2)
+            x = (i + 0.5) / n * w + rnd.uniform(-1, 1)
+            chunk(cv, min(max(x, r), w - r), base - r * 0.8, r, cave[rnd.randint(1, 2)], rnd)
+        for _ in range(max(1, w // 7)):
+            chunk(cv, rnd.uniform(w * 0.3, w * 0.7), base - h * 0.5, 1.5, cave[3], rnd)
+        if rnd.random() < 0.35:
+            x = rnd.randint(2, w - 3)
+            cv.set(x, h - 2, R.crystal[4], 0.9)
+            cv.set(x, h - 3, R.crystal[5], 1.0)
+    shade.light(cv, (-1, -1), hi=1, lo=1)
+    return shade.outline(cv, darken=3)
+
+
+VARIANTS = {"sand": ["s", "s", "m", "m", "l"], "stone": ["s", "s", "m", "m", "l"],
+            "coral": ["s", "m", "m", "l"], "cave": ["s", "s", "m", "l"], "ice": ["s", "s", "m", "m", "l"]}
+DESCS = {"sand": "Sandy rubble: a little mound with shells and pebbles. Sand and hardened sand floors.",
+         "stone": "Stone rubble: loose reef-rock chunks. Reef rock floors.",
+         "coral": "Coral rubble: broken coralstone and bleached coral sticks. Coralstone floors.",
+         "cave": "Cave rubble: dark scree, sometimes with a glinting crystal. Cave floors.",
+         "ice": "Frozen rubble: broken ice chunks and frost-dusted stones. Arctic Waters floors."}
+
+
+def build():
+    out, entries = {}, []
+    for mat, sizes in VARIANTS.items():
+        for i, sz in enumerate(sizes):
+            name = f"rubble_{mat}_{i}"
+            cv = pile(mat, sz, 7 + i * 131 + sum(map(ord, mat)) * 17)       # deterministic seed
+            out[name] = cv
+            EXPORT[name] = f"game/assets/decor/rubble/{name}.png"
+            entries.append(dict(name=name, category="decor", kind="rubble", mat=mat, size=sz,
+                                file=f"assets/decor/rubble/{name}.png", w=cv.w, h=cv.h,
+                                glow=bool((cv.emit > 0).any()), desc=DESCS[mat] + " Breaks in one hit, drops nothing."))
+    write_manifest("assets/decor/rubble/rubble.json", entries)
+    W = sum(c.w + 3 for c in out.values()) + 4
+    lin = Canvas(W, 14)
+    x = 2
+    for c in out.values():
+        lin.paste(c, x, 13 - c.h)
+        x += c.w + 3
+    out["rubble_lineup"] = lin
+    return out

@@ -1,0 +1,30 @@
+[
+ {
+  "name": "bg_far",
+  "category": "background",
+  "file": "assets/bg/bg_far.png",
+  "parallax": 0.1,
+  "desc": "Far layer: colossal tree corals, ruined merfolk towers with faint lit windows, rock spires, bioluminescent specks."
+ },
+ {
+  "name": "bg_mid",
+  "category": "background",
+  "file": "assets/bg/bg_mid.png",
+  "parallax": 0.25,
+  "desc": "Mid layer: large coral trees, a broken stone arch, fallen columns, kelp stands, muted colour accents."
+ },
+ {
+  "name": "bg_near",
+  "category": "background",
+  "file": "assets/bg/bg_near.png",
+  "parallax": 0.45,
+  "desc": "Near layer: darkest; giant kelp stalks and coral heads that frame the playfield."
+ },
+ {
+  "name": "rays",
+  "category": "background",
+  "file": "assets/bg/rays.png",
+  "parallax": 0.0,
+  "desc": "Sunlight shafts, additive, sway slowly, fade out with depth."
+ }
+]
