@@ -20,5 +20,38 @@
    32
   ],
   "desc": "Player merfolk, swimming: horizontal, strong tail kick, breaststroke arms, streaming hair. Tilted toward swim direction in-engine; fps scales with speed."
+ },
+ {
+  "name": "mer_ride",
+  "category": "character",
+  "file": "assets/characters/mer_ride.png",
+  "frames": 6,
+  "frame_size": [
+   32,
+   32
+  ],
+  "desc": "Player merfolk riding the dolphin mount: leaning forward, tail laid back along its back, hands on the dorsal fin, hair streaming."
+ },
+ {
+  "name": "mer_cast",
+  "category": "character",
+  "file": "assets/characters/mer_cast.png",
+  "frames": 3,
+  "frame_size": [
+   32,
+   32
+  ],
+  "desc": "Player merfolk throwing Octo's Arm: wind-up, throw, hold (arm out, braced). The tentacle is drawn in game from the front hand."
+ },
+ {
+  "name": "mer_drink",
+  "category": "character",
+  "file": "assets/characters/mer_drink.png",
+  "frames": 4,
+  "frame_size": [
+   32,
+   32
+  ],
+  "desc": "Player merfolk drinking fish juice: lifts the bottle, tips it, lowers it."
  }
 ]

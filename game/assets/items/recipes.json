@@ -1,60 +1,48 @@
 [
  {
-  "output": "tide_workbench",
+  "output": "coralstone",
   "count": 1,
   "inputs": [
    [
-    "coralstone",
-    10
-   ],
-   [
-    "kelp_fiber",
-    3
+    "coral",
+    1
    ]
   ],
   "station": "",
-  "name": "craft_tide_workbench",
+  "name": "craft_coralstone",
   "category": "recipe",
-  "file": "assets/items/tide_workbench.png",
-  "desc": "1x Tide Workbench <- 10 Coralstone + 3 Kelp (by hand)"
+  "file": "assets/items/coralstone.png",
+  "desc": "1x Coral Block <- 1 Coral (by hand)"
  },
  {
-  "output": "shell_table",
+  "output": "coral_table",
   "count": 1,
   "inputs": [
    [
     "coralstone",
     8
-   ],
-   [
-    "fish_scale",
-    3
    ]
   ],
-  "station": "tide_workbench",
-  "name": "craft_shell_table",
+  "station": "coral_shelf",
+  "name": "craft_coral_table",
   "category": "recipe",
-  "file": "assets/items/shell_table.png",
-  "desc": "1x Shell Table <- 8 Coralstone + 3 Fish Scale (at Tide Workbench)"
+  "file": "assets/items/coral_table.png",
+  "desc": "1x Coral Table <- 8 Coral Block (at Coral Shelf)"
  },
  {
-  "output": "shell_chair",
+  "output": "coral_chair",
   "count": 1,
   "inputs": [
    [
     "coralstone",
     4
-   ],
-   [
-    "fish_scale",
-    1
    ]
   ],
-  "station": "tide_workbench",
-  "name": "craft_shell_chair",
+  "station": "coral_shelf",
+  "name": "craft_coral_chair",
   "category": "recipe",
-  "file": "assets/items/shell_chair.png",
-  "desc": "1x Shell Chair <- 4 Coralstone + 1 Fish Scale (at Tide Workbench)"
+  "file": "assets/items/coral_chair.png",
+  "desc": "1x Coral Chair <- 4 Coral Block (at Coral Shelf)"
  },
  {
   "output": "coral_door",
@@ -69,53 +57,30 @@
     2
    ]
   ],
-  "station": "tide_workbench",
+  "station": "coral_shelf",
   "name": "craft_coral_door",
   "category": "recipe",
   "file": "assets/items/coral_door.png",
-  "desc": "1x Coral Door <- 6 Coralstone + 2 Kelp (at Tide Workbench)"
+  "desc": "1x Coral Door <- 6 Coral Block + 2 Kelp (at Coral Shelf)"
  },
  {
   "output": "glow_lantern",
-  "count": 2,
-  "inputs": [
-   [
-    "glow_gland",
-    1
-   ],
-   [
-    "coralstone",
-    2
-   ]
-  ],
-  "station": "tide_workbench",
-  "name": "craft_glow_lantern",
-  "category": "recipe",
-  "file": "assets/items/glow_lantern.png",
-  "desc": "2x Glow Lantern <- 1 Glow Gland + 2 Coralstone (at Tide Workbench)"
- },
- {
-  "output": "barbed_trident",
   "count": 1,
   "inputs": [
    [
-    "gold_trident",
-    1
+    "biog",
+    3
    ],
    [
-    "fang",
-    4
-   ],
-   [
-    "puffer_spine",
+    "wood",
     3
    ]
   ],
-  "station": "tide_workbench",
-  "name": "craft_barbed_trident",
+  "station": "coral_shelf",
+  "name": "craft_glow_lantern",
   "category": "recipe",
-  "file": "assets/items/barbed_trident.png",
-  "desc": "1x Barbed Trident <- 1 Gold Trident + 4 Spikefin Fang + 3 Puffer Spine (at Tide Workbench)"
+  "file": "assets/items/glow_lantern.png",
+  "desc": "1x Glow Lantern <- 3 Biog + 3 Wood (at Coral Shelf)"
  },
  {
   "output": "sand_wall",
@@ -126,11 +91,11 @@
     1
    ]
   ],
-  "station": "tide_workbench",
+  "station": "coral_shelf",
   "name": "craft_sand_wall",
   "category": "recipe",
   "file": "assets/items/sand_wall.png",
-  "desc": "4x Sand Wall <- 1 Sand (at Tide Workbench)"
+  "desc": "4x Sand Wall <- 1 Sand (at Coral Shelf)"
  },
  {
   "output": "hardsand_wall",
@@ -141,11 +106,11 @@
     1
    ]
   ],
-  "station": "tide_workbench",
+  "station": "coral_shelf",
   "name": "craft_hardsand_wall",
   "category": "recipe",
   "file": "assets/items/hardsand_wall.png",
-  "desc": "4x Hardened Sand Wall <- 1 Hardened Sand (at Tide Workbench)"
+  "desc": "4x Hardened Sand Wall <- 1 Hardened Sand (at Coral Shelf)"
  },
  {
   "output": "coral_wall",
@@ -156,11 +121,11 @@
     1
    ]
   ],
-  "station": "tide_workbench",
+  "station": "coral_shelf",
   "name": "craft_coral_wall",
   "category": "recipe",
   "file": "assets/items/coral_wall.png",
-  "desc": "4x Coralstone Wall <- 1 Coralstone (at Tide Workbench)"
+  "desc": "4x Coralstone Wall <- 1 Coral Block (at Coral Shelf)"
  },
  {
   "output": "reef_wall",
@@ -171,11 +136,11 @@
     1
    ]
   ],
-  "station": "tide_workbench",
+  "station": "coral_shelf",
   "name": "craft_reef_wall",
   "category": "recipe",
   "file": "assets/items/reef_wall.png",
-  "desc": "4x Reef Rock Wall <- 1 Reef Rock (at Tide Workbench)"
+  "desc": "4x Reef Rock Wall <- 1 Reef Rock (at Coral Shelf)"
  },
  {
   "output": "cave_wall",
@@ -186,10 +151,766 @@
     1
    ]
   ],
-  "station": "tide_workbench",
+  "station": "coral_shelf",
   "name": "craft_cave_wall",
   "category": "recipe",
   "file": "assets/items/cave_wall.png",
-  "desc": "4x Cave Rock Wall <- 1 Cave Rock (at Tide Workbench)"
+  "desc": "4x Cave Rock Wall <- 1 Cave Rock (at Coral Shelf)"
+ },
+ {
+  "output": "hull_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_hull_wall",
+  "category": "recipe",
+  "file": "assets/items/hull_wall.png",
+  "desc": "4x Hull Wall <- 1 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "coral_pickaxe",
+  "count": 1,
+  "inputs": [
+   [
+    "coral",
+    8
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_pickaxe",
+  "category": "recipe",
+  "file": "assets/items/coral_pickaxe.png",
+  "desc": "1x Coral Pickaxe <- 8 Coral (at Coral Shelf)"
+ },
+ {
+  "output": "coral_shovel",
+  "count": 1,
+  "inputs": [
+   [
+    "coral",
+    6
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_shovel",
+  "category": "recipe",
+  "file": "assets/items/coral_shovel.png",
+  "desc": "1x Coral Shovel <- 6 Coral (at Coral Shelf)"
+ },
+ {
+  "output": "coral_spear",
+  "count": 1,
+  "inputs": [
+   [
+    "coral",
+    20
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_spear",
+  "category": "recipe",
+  "file": "assets/items/coral_spear.png",
+  "desc": "1x Coral Spear <- 20 Coral (at Coral Shelf)"
+ },
+ {
+  "output": "blender",
+  "count": 1,
+  "inputs": [
+   [
+    "coral",
+    10
+   ],
+   [
+    "coralstone",
+    10
+   ],
+   [
+    "urchin_spike",
+    5
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_blender",
+  "category": "recipe",
+  "file": "assets/items/blender.png",
+  "desc": "1x Blender <- 10 Coral + 10 Coral Block + 5 Urchin Spike (at Coral Shelf)"
+ },
+ {
+  "output": "fish_juice",
+  "count": 1,
+  "inputs": [
+   [
+    "fish_guts",
+    10
+   ],
+   [
+    "coral",
+    5
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_fish_juice",
+  "category": "recipe",
+  "file": "assets/items/fish_juice.png",
+  "desc": "1x Fish Juice <- 10 Fish Guts + 5 Coral (at Blender)"
+ },
+ {
+  "output": "glow_patch",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    1
+   ],
+   [
+    "coral",
+    1
+   ]
+  ],
+  "station": "",
+  "name": "craft_glow_patch",
+  "category": "recipe",
+  "file": "assets/items/glow_patch.png",
+  "desc": "1x Glow Patch <- 1 Biog + 1 Coral (by hand)"
+ },
+ {
+  "output": "coral_shelf",
+  "count": 1,
+  "inputs": [
+   [
+    "coral",
+    8
+   ]
+  ],
+  "station": "",
+  "name": "craft_coral_shelf",
+  "category": "recipe",
+  "file": "assets/items/coral_shelf.png",
+  "desc": "1x Coral Shelf <- 8 Coral (by hand)"
+ },
+ {
+  "output": "loom",
+  "count": 1,
+  "inputs": [
+   [
+    "urchin_spike",
+    5
+   ],
+   [
+    "coral",
+    10
+   ],
+   [
+    "kelp_fiber",
+    20
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_loom",
+  "category": "recipe",
+  "file": "assets/items/loom.png",
+  "desc": "1x Loom <- 5 Urchin Spike + 10 Coral + 20 Kelp (at Coral Shelf)"
+ },
+ {
+  "output": "kelp_rope",
+  "count": 5,
+  "inputs": [
+   [
+    "kelp_fiber",
+    10
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_kelp_rope",
+  "category": "recipe",
+  "file": "assets/items/kelp_rope.png",
+  "desc": "5x Kelp Rope <- 10 Kelp (at Loom)"
+ },
+ {
+  "output": "kelp_fiber",
+  "count": 5,
+  "inputs": [
+   [
+    "kelp_rope",
+    10
+   ]
+  ],
+  "station": "",
+  "name": "craft_kelp_fiber",
+  "category": "recipe",
+  "file": "assets/items/kelp_fiber.png",
+  "desc": "5x Kelp <- 10 Kelp Rope (by hand)"
+ },
+ {
+  "output": "furnace",
+  "count": 1,
+  "inputs": [
+   [
+    "charged_crystal",
+    3
+   ],
+   [
+    "coralstone",
+    15
+   ],
+   [
+    "biog",
+    5
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_furnace",
+  "category": "recipe",
+  "file": "assets/items/furnace.png",
+  "desc": "1x Furnace <- 3 Charged Crystal + 15 Coral Block + 5 Biog (at Coral Shelf)"
+ },
+ {
+  "output": "fish_snack",
+  "count": 1,
+  "inputs": [
+   [
+    "fish_guts",
+    20
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_fish_snack",
+  "category": "recipe",
+  "file": "assets/items/fish_snack.png",
+  "desc": "1x Fish Snack <- 20 Fish Guts (at Furnace)"
+ },
+ {
+  "output": "glass_block",
+  "count": 2,
+  "inputs": [
+   [
+    "sand",
+    1
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_glass_block",
+  "category": "recipe",
+  "file": "assets/items/glass_block.png",
+  "desc": "2x Glass <- 1 Sand (at Furnace)"
+ },
+ {
+  "output": "glass_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "glass_block",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_glass_wall",
+  "category": "recipe",
+  "file": "assets/items/glass_wall.png",
+  "desc": "4x Glass Wall <- 1 Glass (at Coral Shelf)"
+ },
+ {
+  "output": "gunpowder",
+  "count": 1,
+  "inputs": [
+   [
+    "sulphur",
+    1
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_gunpowder",
+  "category": "recipe",
+  "file": "assets/items/gunpowder.png",
+  "desc": "1x Gunpowder <- 1 Sulphur (at Furnace)"
+ },
+ {
+  "output": "iron_bar",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_ore",
+    4
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_iron_bar",
+  "category": "recipe",
+  "file": "assets/items/iron_bar.png",
+  "desc": "1x Iron Bar <- 4 Iron Ore (at Furnace)"
+ },
+ {
+  "output": "anvil",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    8
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_anvil",
+  "category": "recipe",
+  "file": "assets/items/anvil.png",
+  "desc": "1x Anvil <- 8 Iron Bar (at Coral Shelf)"
+ },
+ {
+  "output": "iron_pickaxe",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    8
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_pickaxe",
+  "category": "recipe",
+  "file": "assets/items/iron_pickaxe.png",
+  "desc": "1x Iron Pickaxe <- 8 Iron Bar (at Anvil)"
+ },
+ {
+  "output": "iron_shovel",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    6
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_shovel",
+  "category": "recipe",
+  "file": "assets/items/iron_shovel.png",
+  "desc": "1x Iron Shovel <- 6 Iron Bar (at Anvil)"
+ },
+ {
+  "output": "iron_spike",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    6
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_spike",
+  "category": "recipe",
+  "file": "assets/items/iron_spike.png",
+  "desc": "1x Iron Spike <- 6 Iron Bar (at Anvil)"
+ },
+ {
+  "output": "iron_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_helmet",
+  "category": "recipe",
+  "file": "assets/items/iron_helmet.png",
+  "desc": "1x Iron Helmet <- 10 Iron Bar (at Anvil)"
+ },
+ {
+  "output": "iron_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    15
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_tail",
+  "category": "recipe",
+  "file": "assets/items/iron_tail.png",
+  "desc": "1x Iron Tail Guard <- 15 Iron Bar (at Anvil)"
+ },
+ {
+  "output": "iron_chestplate",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    25
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_chestplate",
+  "category": "recipe",
+  "file": "assets/items/iron_chestplate.png",
+  "desc": "1x Iron Chestplate <- 25 Iron Bar (at Anvil)"
+ },
+ {
+  "output": "iron_spear",
+  "count": 10,
+  "inputs": [
+   [
+    "iron_bar",
+    1
+   ],
+   [
+    "wood",
+    5
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_spear",
+  "category": "recipe",
+  "file": "assets/items/iron_spear.png",
+  "desc": "10x Iron Spear <- 1 Iron Bar + 5 Wood (at Anvil)"
+ },
+ {
+  "output": "iron_plate",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    20
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_plate",
+  "category": "recipe",
+  "file": "assets/items/iron_plate.png",
+  "desc": "1x Iron Plate <- 20 Iron Bar (at Anvil)"
+ },
+ {
+  "output": "coral_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    2
+   ],
+   [
+    "coral",
+    5
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_chest",
+  "category": "recipe",
+  "file": "assets/items/coral_chest.png",
+  "desc": "1x Coral Chest <- 2 Iron Bar + 5 Coral (at Coral Shelf)"
+ },
+ {
+  "output": "wood_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    2
+   ],
+   [
+    "wood",
+    5
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_wood_chest",
+  "category": "recipe",
+  "file": "assets/items/wood_chest.png",
+  "desc": "1x Wood Chest <- 2 Iron Bar + 5 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "wood_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    10
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_wood_helmet",
+  "category": "recipe",
+  "file": "assets/items/wood_helmet.png",
+  "desc": "1x Wood Helmet <- 10 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "wood_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    15
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_wood_tail",
+  "category": "recipe",
+  "file": "assets/items/wood_tail.png",
+  "desc": "1x Wood Tail Guard <- 15 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "wood_chestplate",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    25
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_wood_chestplate",
+  "category": "recipe",
+  "file": "assets/items/wood_chestplate.png",
+  "desc": "1x Wood Chestplate <- 25 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "ghost_charmer",
+  "count": 1,
+  "inputs": [
+   [
+    "fish_soul",
+    10
+   ],
+   [
+    "biog",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_ghost_charmer",
+  "category": "recipe",
+  "file": "assets/items/ghost_charmer.png",
+  "desc": "1x Ghost Charmer <- 10 Fish Soul + 10 Biog (at Anvil)"
+ },
+ {
+  "output": "sulphur_screen",
+  "count": 1,
+  "inputs": [
+   [
+    "sulphur",
+    1
+   ],
+   [
+    "kelp_rope",
+    10
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_sulphur_screen",
+  "category": "recipe",
+  "file": "assets/items/sulphur_screen.png",
+  "desc": "1x Sulphur Screen <- 1 Sulphur + 10 Kelp Rope (at Coral Shelf)"
+ },
+ {
+  "output": "isopod_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "isopod_husk",
+    10
+   ],
+   [
+    "iron_helmet",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_isopod_helmet",
+  "category": "recipe",
+  "file": "assets/items/isopod_helmet.png",
+  "desc": "1x Isopod Helmet <- 10 Isopod Husk + 1 Iron Helmet (at Anvil)"
+ },
+ {
+  "output": "isopod_chestplate",
+  "count": 1,
+  "inputs": [
+   [
+    "isopod_husk",
+    10
+   ],
+   [
+    "iron_chestplate",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_isopod_chestplate",
+  "category": "recipe",
+  "file": "assets/items/isopod_chestplate.png",
+  "desc": "1x Isopod Chestplate <- 10 Isopod Husk + 1 Iron Chestplate (at Anvil)"
+ },
+ {
+  "output": "isopod_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "isopod_husk",
+    10
+   ],
+   [
+    "iron_tail",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_isopod_tail",
+  "category": "recipe",
+  "file": "assets/items/isopod_tail.png",
+  "desc": "1x Isopod Tail Guard <- 10 Isopod Husk + 1 Iron Tail Guard (at Anvil)"
+ },
+ {
+  "output": "fin_potion",
+  "count": 1,
+  "inputs": [
+   [
+    "sharkfin",
+    1
+   ],
+   [
+    "fish_juice",
+    1
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_fin_potion",
+  "category": "recipe",
+  "file": "assets/items/fin_potion.png",
+  "desc": "1x Fin Potion <- 1 Shark Fin + 1 Fish Juice (at Blender)"
+ },
+ {
+  "output": "cooked_mussel",
+  "count": 1,
+  "inputs": [
+   [
+    "mussel",
+    1
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_cooked_mussel",
+  "category": "recipe",
+  "file": "assets/items/cooked_mussel.png",
+  "desc": "1x Cooked Mussel <- 1 Mussel (at Furnace)"
+ },
+ {
+  "output": "crab_delight",
+  "count": 1,
+  "inputs": [
+   [
+    "crab_meat",
+    3
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_crab_delight",
+  "category": "recipe",
+  "file": "assets/items/crab_delight.png",
+  "desc": "1x Crab Delight <- 3 Crab Meat (at Furnace)"
+ },
+ {
+  "output": "crab_axe",
+  "count": 1,
+  "inputs": [
+   [
+    "supercrab_plate",
+    5
+   ],
+   [
+    "coral",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_crab_axe",
+  "category": "recipe",
+  "file": "assets/items/crab_axe.png",
+  "desc": "1x Crab Axe <- 5 Supercrab Plate + 10 Coral (at Anvil)"
+ },
+ {
+  "output": "crabplate_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "supercrab_plate",
+    8
+   ],
+   [
+    "coral",
+    16
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_crabplate_helmet",
+  "category": "recipe",
+  "file": "assets/items/crabplate_helmet.png",
+  "desc": "1x Crabplate Helmet <- 8 Supercrab Plate + 16 Coral (at Anvil)"
+ },
+ {
+  "output": "crabplate_chestpiece",
+  "count": 1,
+  "inputs": [
+   [
+    "supercrab_plate",
+    15
+   ],
+   [
+    "coral",
+    30
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_crabplate_chestpiece",
+  "category": "recipe",
+  "file": "assets/items/crabplate_chestpiece.png",
+  "desc": "1x Crabplate Chestpiece <- 15 Supercrab Plate + 30 Coral (at Anvil)"
+ },
+ {
+  "output": "crabplate_legs",
+  "count": 1,
+  "inputs": [
+   [
+    "supercrab_plate",
+    10
+   ],
+   [
+    "coral",
+    20
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_crabplate_legs",
+  "category": "recipe",
+  "file": "assets/items/crabplate_legs.png",
+  "desc": "1x Crabplate Legs <- 10 Supercrab Plate + 20 Coral (at Anvil)"
+ },
+ {
+  "output": "dynamite",
+  "count": 1,
+  "inputs": [
+   [
+    "charged_crystal",
+    1
+   ],
+   [
+    "sulphur",
+    3
+   ],
+   [
+    "biog",
+    10
+   ],
+   [
+    "wood",
+    3
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_dynamite",
+  "category": "recipe",
+  "file": "assets/items/dynamite.png",
+  "desc": "1x Dynamite <- 1 Charged Crystal + 3 Sulphur + 10 Biog + 3 Wood (at Coral Shelf)"
  }
 ]

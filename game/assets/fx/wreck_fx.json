@@ -1,0 +1,20 @@
+[
+ {
+  "name": "splinter_bit",
+  "category": "fx",
+  "file": "assets/fx/splinter_bit.png",
+  "desc": "Splinters and grit drifting off the wrecks (The Wrecks particles)."
+ },
+ {
+  "name": "ghost_mote",
+  "category": "fx",
+  "file": "assets/fx/ghost_mote.png",
+  "desc": "Pale ghost mote drifting up through the dark inside a wreck (additive)."
+ },
+ {
+  "name": "ghost_shot",
+  "category": "fx",
+  "file": "assets/fx/ghost_shot.png",
+  "desc": "Spectral musket ball fired by drowned musketeers; glows, trails ghost-light."
+ }
+]

@@ -203,3 +203,38 @@ def swim_cycle(n=8):
                            hands=((hand[0] - 1, hand[1] - 0.5), hand),
                            hair_dir=(-1.0, -0.15), head_anchor=(2, 5), flap=0.45, hair_amp=1.2))
     return out
+
+
+def ride_cycle(n=6):
+    """Riding a dolphin, facing right: leaning forward over its back, tail laid back along it,
+    hands gripping the dorsal fin, hair streaming. A gentle bob and tail ripple."""
+    out = []
+    for i in range(n):
+        t = i / n
+        th = 2 * math.pi * t
+        bob = 0.5 * math.sin(th)
+        out.append(MerPose(neck=(19, 9 + bob), axis=(-0.86, 0.5), phase=t, amp=0.9,
+                           hands=((4.0, 4.5 + 0.4 * math.sin(th)), (5.0, 5.0 + 0.4 * math.sin(th))),
+                           hair_dir=(-1.0, -0.25), head_anchor=(2, 6), flap=0.25, hair_amp=1.3))
+    return out
+
+
+def cast_cycle():
+    """Throwing Octo's Arm: 0 wind-up (hand drawn back), 1 throw (arm flung forward),
+    2 hold (arm out, braced, holding on)."""
+    out = []
+    for hand, lean in (((-3.5, 1.0), -0.2), ((7.0, -0.5), 0.35), ((6.5, 0.5), 0.25)):
+        out.append(MerPose(neck=(16, 8), axis=(-0.18 - lean * 0.3, 1.0), phase=0.25, amp=1.4,
+                           hands=((-2.0, 5.0), hand), hair_dir=(-0.8, 0.8), head_anchor=(3, 6),
+                           flap=0.3, hair_amp=0.8))
+    return out
+
+
+def drink_cycle(n=4):
+    """Drinking: the front hand lifts the bottle to the lips, tips it, lowers it."""
+    out = []
+    for i, hand in enumerate(((3.5, 3.0), (2.5, -0.5), (2.0, -1.5), (3.0, 2.0))[:n]):
+        out.append(MerPose(neck=(15.5, 8), axis=(-0.12, 1.0), phase=i / n, amp=1.2,
+                           hands=((-2.5, 5.0), hand), hair_dir=(-0.5, 1.0), head_anchor=(3, 6),
+                           flap=0.3, hair_amp=0.6))
+    return out

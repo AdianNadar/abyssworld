@@ -11,7 +11,7 @@ const SEG_H := 8.0
 const K := 14.0          # spring stiffness toward the ambient pose
 const C := 2.6           # damping (low = floppier, settles slowly)
 const COUPLE := 10.0     # neighbour coupling: makes motion flow along the frond
-const ACTIVE_X := 230.0  # only simulate when this close to the camera centre (px)
+const ACTIVE_X := 400.0  # only simulate when this close to the camera centre (px)
 
 var world: Node2D
 var fronds: Array = []   # {segs: Array[Sprite2D], ang: PackedFloat32Array, vel: PackedFloat32Array, phase, amp, lean, x}

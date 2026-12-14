@@ -274,5 +274,77 @@
   "h": 11,
   "glow": false,
   "desc": "Frozen rubble: broken ice chunks and frost-dusted stones. Arctic Waters floors. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_wreck_0",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "wreck",
+  "size": "s",
+  "file": "assets/decor/rubble/rubble_wreck_0.png",
+  "w": 10,
+  "h": 10,
+  "glow": false,
+  "desc": "Wreck rubble: old crates and barrels, some stove in. The Wrecks floors, decks and holds. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_wreck_1",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "wreck",
+  "size": "s",
+  "file": "assets/decor/rubble/rubble_wreck_1.png",
+  "w": 10,
+  "h": 12,
+  "glow": false,
+  "desc": "Wreck rubble: old crates and barrels, some stove in. The Wrecks floors, decks and holds. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_wreck_2",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "wreck",
+  "size": "s",
+  "file": "assets/decor/rubble/rubble_wreck_2.png",
+  "w": 10,
+  "h": 10,
+  "glow": false,
+  "desc": "Wreck rubble: old crates and barrels, some stove in. The Wrecks floors, decks and holds. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_wreck_3",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "wreck",
+  "size": "m",
+  "file": "assets/decor/rubble/rubble_wreck_3.png",
+  "w": 14,
+  "h": 11,
+  "glow": false,
+  "desc": "Wreck rubble: old crates and barrels, some stove in. The Wrecks floors, decks and holds. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_wreck_4",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "wreck",
+  "size": "l",
+  "file": "assets/decor/rubble/rubble_wreck_4.png",
+  "w": 18,
+  "h": 11,
+  "glow": false,
+  "desc": "Wreck rubble: old crates and barrels, some stove in. The Wrecks floors, decks and holds. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_wreck_5",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "wreck",
+  "size": "l",
+  "file": "assets/decor/rubble/rubble_wreck_5.png",
+  "w": 18,
+  "h": 11,
+  "glow": false,
+  "desc": "Wreck rubble: old crates and barrels, some stove in. The Wrecks floors, decks and holds. Breaks in one hit, drops nothing."
  }
 ]

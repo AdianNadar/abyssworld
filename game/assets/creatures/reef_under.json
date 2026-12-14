@@ -1,0 +1,259 @@
+[
+ {
+  "name": "whitetip",
+  "category": "creature",
+  "file": "assets/creatures/whitetip.png",
+  "frames": 8,
+  "behaviour": "cruiser",
+  "biome": "reef",
+  "ai": "cruiser",
+  "disposition": "passive",
+  "hp": 110,
+  "speed": 20,
+  "burst": 82,
+  "accel": 70,
+  "turn": 2.4,
+  "attack_turn": 3.0,
+  "damage": 16,
+  "close": 34,
+  "snap_chance": 0.25,
+  "attack_range": 10,
+  "attack_cooldown": 1.0,
+  "give_up": 300,
+  "chase_time": 12.0,
+  "rest": 6.0,
+  "swim_frames": 6,
+  "bite_frame": 6,
+  "fps": 5.0,
+  "body": [
+   20,
+   5
+  ],
+  "body_off": -1,
+  "mouth": 24,
+  "climb": 0.8,
+  "tilt": 0.6,
+  "flip_cd": 0.6,
+  "behind": 0.25,
+  "turn_keep": 0.6,
+  "drops": [
+   [
+    "sharkfin",
+    0.5,
+    1,
+    1
+   ]
+  ],
+  "desc": "Whitetip reef shark: a slender grey shark with bright white tips on its dorsal fin and tail, patrolling the big reef caverns. Leaves you alone - unless you hit it, or now and then when you swim right up to it - then it hunts you for a while before calming down.",
+  "rarity": "rare",
+  "rarity_name": "Rare"
+ },
+ {
+  "name": "tang",
+  "category": "creature",
+  "file": "assets/creatures/tang.png",
+  "frames": 5,
+  "behaviour": "shoal",
+  "biome": "reef",
+  "ai": "shoal",
+  "disposition": "passive",
+  "hp": 14,
+  "speed": 18,
+  "burst": 80,
+  "accel": 170,
+  "turn": 5.0,
+  "damage": 6,
+  "attack_range": 7,
+  "attack_cooldown": 1.1,
+  "anger_time": 10.0,
+  "alert_range": 120,
+  "swim_frames": 4,
+  "bite_frame": 4,
+  "fps": 6.0,
+  "body": [
+   5,
+   4
+  ],
+  "body_off": 0,
+  "mouth": 8,
+  "climb": 1.0,
+  "tilt": 1.0,
+  "flip_cd": 0.12,
+  "behind": 0.12,
+  "turn_keep": 0.85,
+  "pack": [
+   3,
+   4
+  ],
+  "drops": [],
+  "desc": "Blue tang: royal-blue reef fish with a black palette mark and a yellow tail, in groups of 3-4. Harmless until you hit one - then the whole group turns on you.",
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "moray",
+  "category": "creature",
+  "file": "assets/creatures/moray.png",
+  "frames": 2,
+  "behaviour": "moray",
+  "biome": "reef",
+  "ai": "moray",
+  "disposition": "hostile",
+  "hp": 45,
+  "damage": 14,
+  "reach": 44,
+  "trigger": 56,
+  "strike_speed": 260.0,
+  "retract_speed": 45.0,
+  "attack_cooldown": 1.6,
+  "body_w": 5,
+  "drops": [],
+  "body_col": "#5e7a34",
+  "spot_col": "#2e3c1a",
+  "belly_col": "#9aac5a",
+  "desc": "Moray eel: lives in a burrow in the cave walls with only its head showing, jaws working. Swim close in front of it and it springs out a set distance and bites, then slides back in.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
+ },
+ {
+  "name": "seahorse_yellow",
+  "category": "creature",
+  "file": "assets/creatures/seahorse_yellow.png",
+  "frames": 2,
+  "behaviour": "hover",
+  "biome": "reef",
+  "ai": "hover",
+  "disposition": "friendly",
+  "hp": 6,
+  "speed": 5,
+  "body": [
+   3,
+   6
+  ],
+  "group": "seahorse",
+  "drops": [],
+  "desc": "Seahorse (yellow): bobs upright near the coral, fins fluttering, hardly moving.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
+ },
+ {
+  "name": "seahorse_orange",
+  "category": "creature",
+  "file": "assets/creatures/seahorse_orange.png",
+  "frames": 2,
+  "behaviour": "hover",
+  "biome": "reef",
+  "ai": "hover",
+  "disposition": "friendly",
+  "hp": 6,
+  "speed": 5,
+  "body": [
+   3,
+   6
+  ],
+  "group": "seahorse",
+  "drops": [],
+  "desc": "Seahorse (orange): bobs upright near the coral, fins fluttering, hardly moving.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
+ },
+ {
+  "name": "reef_snail",
+  "category": "creature",
+  "file": "assets/creatures/reef_snail.png",
+  "frames": 3,
+  "behaviour": "crawler",
+  "biome": "reef",
+  "ai": "crawler",
+  "temper": "hermit",
+  "disposition": "friendly",
+  "hp": 6,
+  "speed": 4,
+  "shell_frame": 2,
+  "drops": [],
+  "desc": "Reef snail: creeps along the cave floor under a banded spiral shell and pulls back inside when you come near.",
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "cardinalfish",
+  "category": "creature",
+  "file": "assets/creatures/cardinalfish.png",
+  "frames": 2,
+  "behaviour": "school",
+  "biome": "reef",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 4,
+  "school": {
+   "count": [
+    5,
+    9
+   ],
+   "speed": 14,
+   "jitter": 0.6,
+   "span": [
+    70,
+    40
+   ]
+  },
+  "drops": [],
+  "desc": "Cardinalfish: little copper-orange fish with a dark bar and huge eyes, hanging in loose groups in the reef caves.",
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "chromis",
+  "category": "creature",
+  "file": "assets/creatures/chromis.png",
+  "frames": 2,
+  "behaviour": "school",
+  "biome": "reef",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 4,
+  "school": {
+   "count": [
+    6,
+    10
+   ],
+   "speed": 22,
+   "jitter": 1.0,
+   "span": [
+    110,
+    50
+   ]
+  },
+  "drops": [],
+  "desc": "Blue-green chromis: tiny turquoise fish flickering through the caverns in busy schools.",
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "fairy_basslet",
+  "category": "creature",
+  "file": "assets/creatures/fairy_basslet.png",
+  "frames": 2,
+  "behaviour": "school",
+  "biome": "reef",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 4,
+  "school": {
+   "count": [
+    3,
+    5
+   ],
+   "speed": 16,
+   "jitter": 1.4,
+   "span": [
+    60,
+    34
+   ]
+  },
+  "drops": [],
+  "desc": "Fairy basslet: violet at the front, yellow at the back, darting about in small groups.",
+  "rarity": "common",
+  "rarity_name": "Common"
+ }
+]

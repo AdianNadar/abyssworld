@@ -1,0 +1,81 @@
+extends Sprite2D
+## A thrown Sulphur Screen: arcs toward where it was aimed (slowed by the water), bursts
+## into a black cloud after its fuse, or as soon as it touches a creature or the ground.
+
+var world: Node2D
+var vel := Vector2.ZERO
+var fuse := 1.0
+var dmg := 20.0
+var spear := false             # Iron Spear: fast shallow arc, hits one creature, sticks in walls
+var _stuck := -1.0
+const RADIUS := 28.0
+
+
+func setup(w: Node2D, def: Dictionary, from: Vector2, to: Vector2) -> void:
+	world = w
+	texture = def.tex
+	position = from
+	fuse = float(def.get("fuse", 1.0))
+	dmg = float(def.get("damage", 20))
+	var d := (to - from)
+	vel = d.normalized() * clampf(d.length() * 2.2, 90.0, 190.0) + Vector2(0, -20)
+	z_index = 2
+	spear = def.get("kind", "") == "spear"
+	if spear:
+		vel = d.normalized() * float(def.get("speed", 330))
+		rotation = vel.angle() + PI / 4.0
+
+
+func _physics_process(delta: float) -> void:
+	if spear:
+		_spear(delta)
+		return
+	fuse -= delta
+	vel.y += 110.0 * delta                      # sinks as it goes
+	vel = vel.move_toward(Vector2.ZERO, 40.0 * delta)
+	var nxt := position + vel * delta
+	rotation += vel.x * delta * 0.05
+	var hit: bool = world.solid.has(Vector2i((nxt / 8.0).floor()))
+	if not hit:
+		for c in get_tree().get_nodes_in_group("creatures"):
+			var rr := 7.0
+			if c.has_method("hit_radius"):
+				rr = c.hit_radius()
+			if c.global_position.distance_to(nxt) < rr + 2.0:
+				hit = true
+				break
+	if hit or fuse <= 0.0:
+		world.explode(position, RADIUS, dmg, true)
+		queue_free()
+		return
+	position = nxt
+
+
+func _spear(delta: float) -> void:
+	if _stuck >= 0.0:                            # stuck in a wall: fades away
+		_stuck += delta
+		modulate.a = 1.0 - _stuck
+		if _stuck >= 1.0:
+			queue_free()
+		return
+	vel.y += 70.0 * delta
+	var nxt := position + vel * delta
+	rotation = vel.angle() + PI / 4.0
+	if world.solid.has(Vector2i((nxt / 8.0).floor())):
+		_stuck = 0.0
+		return
+	for c in get_tree().get_nodes_in_group("creatures"):
+		var rr := 7.0
+		if c.has_method("hit_radius"):
+			rr = c.hit_radius()
+		if c.global_position.distance_to(nxt) < rr + 2.0:
+			c.hurt(dmg * Game.damage_mult() * randf_range(0.9, 1.1), position, 110.0)
+			world.dust.puff(nxt, Vector2.ZERO, Color(0.9, 0.3, 0.3), 4)
+			queue_free()
+			return
+	for sc in world.fish_root.get_children():
+		if sc.has_method("hit_segment"):
+			sc.hit_segment(position, nxt, dmg)
+	position = nxt
+	if position.distance_to(world.player.global_position) > 600.0:
+		queue_free()

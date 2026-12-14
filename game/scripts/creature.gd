@@ -18,6 +18,7 @@ extends Node2D
 ##   ambush       stonefish: motionless rock-camouflage, savage sting on contact, darts once if hit
 ##   perch        blennies: sit on rock tops, hop in short bursts, hide in crevices and peek out
 ##   drift        big sea stars: drift through open water, slowly turning, arms rippling
+##   anchor       sea anemones: rooted to the floor, tentacles waving through the frames
 ##   crawler + temper (crabs):  skittish (default)  patrol  aggressive  still  hider  hermit  territorial
 ## Anything with contact_damage hurts on touch. Fleeing picks a clear escape heading (never
 ## into the seabed); `tilt` pitches big swimmers along their velocity.
@@ -52,6 +53,10 @@ var _stuck_t := 0.0
 var _anim := 0.0
 var _stuck_from := Vector2.ZERO
 var temper := ""
+var _trav_t := 0.0              # dolphins: stuck check
+var _trav_x := 0.0
+var _leaving := false
+var _float := 0.0               # ghost lice: seconds left drifting off the ground
 var _pose := -1             # forced frame (claws raised, in shell, perched)
 var _dim := 1.0             # <1 while hiding in a crevice
 var _mode := 0              # perch: 0 perched, 1 hopping, 2 hidden.  crab: rush / hide phases
@@ -137,7 +142,12 @@ func _make_nest() -> void:
 
 
 func aggressive() -> bool:
-	return def.disposition == "hostile" or anger > 0.0
+	return def.disposition == "hostile" or anger > 0.0 or _lured()
+
+
+## Evil Pearl held: even passive / friendly creatures come for you (ambient travellers excepted).
+func _lured() -> bool:
+	return Game.lured() and not ai in ["traverse", "school"]
 
 
 func _process(delta: float) -> void:
@@ -150,19 +160,27 @@ func _process(delta: float) -> void:
 	var dist := to_p.length()
 	var speed: float = float(def.speed)
 	var aggro: float = float(def.get("aggro_range", 0.0))
+	if _lured():
+		aggro = maxf(aggro, 56.0)
+	aggro *= Game.lure_k()
 	_check_stuck(delta)
 	if def.has("contact_damage") and not ai in ["crawler", "territorial", "ambush"] \
 			and dist < _half().x + 5.0 and _atk_cd <= 0.0:
-		world.hurt_player(float(def.contact_damage), global_position)        # venom / spines on touch
+		world.hurt_player(float(def.contact_damage), global_position, self)        # venom / spines on touch
 		_atk_cd = 0.9
-	if ai != "" and ai != "school" and _special(delta, to_p, dist, speed):
+	if ai == "anchor":                                       # rooted (sea anemones): only sways
+		vel = Vector2.ZERO
+		_animate()
+		return
+	var lure_chase := _lured() and (dist < aggro or state in [State.CHASE, State.LUNGE])
+	if ai != "" and ai != "school" and not lure_chase and _special(delta, to_p, dist, speed):
 		_move(delta)
 		_animate()
 		return
 
 	match state:
 		State.WANDER:
-			if aggressive() and dist < aggro and def.disposition != "friendly":
+			if aggressive() and dist < aggro and (def.disposition != "friendly" or _lured()):
 				state = State.CHASE
 			elif position.distance_to(_wander_to) < 6.0 or _rng.randf() < delta * 0.2:
 				_wander_to = _free_target(home, 60.0, 24.0)
@@ -171,7 +189,7 @@ func _process(delta: float) -> void:
 			if not aggressive() or dist > aggro * 2.5:
 				state = State.WANDER
 				home = position
-			elif dist < float(def.attack_range) + 10.0 and _atk_cd <= 0.0:
+			elif dist < float(def.get("attack_range", 8)) + 10.0 and _atk_cd <= 0.0:
 				state = State.LUNGE
 				_lunge_t = 0.35
 				vel = to_p.normalized() * speed * 2.4
@@ -180,13 +198,13 @@ func _process(delta: float) -> void:
 		State.LUNGE:
 			_lunge_t -= delta
 			vel = vel.move_toward(Vector2.ZERO, 120.0 * delta)
-			if dist < float(def.attack_range) and world.ray_first_solid(global_position, player.global_position) == null:
-				world.hurt_player(float(def.damage), global_position)
-				_atk_cd = float(def.attack_cooldown)
+			if dist < float(def.get("attack_range", 8)) and world.ray_first_solid(global_position, player.global_position) == null:
+				world.hurt_player(float(def.get("damage", 4)), global_position, self)
+				_atk_cd = float(def.get("attack_cooldown", 1.2))
 				vel = -to_p.normalized() * speed * 0.8
 				state = State.CHASE
 			elif _lunge_t <= 0.0:
-				_atk_cd = float(def.attack_cooldown) * 0.5
+				_atk_cd = float(def.get("attack_cooldown", 1.2)) * 0.5
 				state = State.CHASE
 		State.FLEE:
 			if dist > 110.0 or _t > 4.0:
@@ -212,18 +230,26 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 				_surge = _rng.randf_range(0.8, 1.4)
 			if _surge > 0.0:
 				boost *= 1.5
-			var bob := sin(_t * 1.7 + home.x * 0.1) * (9.0 + 7.0 * sin(_t * 0.37 + home.x))
-			var ahead := position + Vector2(travel_dir * 34.0, 8.0)
-			if not world.box_free(ahead, _half() * 1.3) or _floor_y(position.x, position.y) - position.y < 28.0:
-				home.y -= 70.0 * delta                    # terrain ahead / below: climb over it
-			elif home.y < 24.0:
-				home.y += 20.0 * delta
-			var want := Vector2(travel_dir * speed * boost, clampf((home.y + bob - position.y) * 2.2, -45.0, 45.0))
+			# the lane: the nearest open band of water in the columns ahead (over or under
+			# rocks, masts and wrecks), so the pod flows round tall things instead of ramming them
+			var lane: float = world.dolphin_lane(position.x + travel_dir * 48.0, home.y)
+			home.y = move_toward(home.y, lane, 90.0 * delta)
+			var bob := sin(_t * 1.7 + home.x * 0.1) * (6.0 + 4.0 * sin(_t * 0.37 + home.x))
+			var want := Vector2(travel_dir * speed * boost, clampf((home.y + bob - position.y) * 2.2, -55.0, 55.0))
 			_steer(want, delta, 110.0)
-			if position.x < -24.0 or position.x > world.W * world.TILE + 24.0:
-				queue_free()
-			elif (travel_dir > 0.0 and position.x > (world.W - 2) * world.TILE) or (travel_dir < 0.0 and position.x < 2 * world.TILE):
-				queue_free()          # swam off the edge of the map: the pod moves on
+			_trav_t += delta                              # truly stuck for 2.5 s: the pod gives up and leaves
+			if _trav_t > 2.5:
+				if absf(position.x - _trav_x) < 12.0:
+					_leaving = true
+				_trav_t = 0.0
+				_trav_x = position.x
+			var rng_x: Vector2 = world.dolphin_range()
+			if position.x < rng_x.x - 8.0 or position.x > rng_x.y + 8.0:
+				_leaving = true                           # out of the open waters they roam: they move on
+			if _leaving:
+				sprite.modulate.a -= delta * 1.2
+				if sprite.modulate.a <= 0.05:
+					queue_free()
 			return true
 		"cruise":
 			if state == State.FLEE:
@@ -247,7 +273,7 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 			vel.x = move_toward(vel.x, 0.0, 80.0 * delta)
 			vel.y = minf(vel.y + 120.0 * delta, 80.0)          # rests on the bottom like a rock
 			if dist < _half().x + 6.0 and _atk_cd <= 0.0:
-				world.hurt_player(float(def.contact_damage), global_position)
+				world.hurt_player(float(def.contact_damage), global_position, self)
 				_atk_cd = 1.0
 			if state == State.CHASE:                            # hit: one quick dart, then settle again
 				state = State.WANDER
@@ -263,6 +289,16 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 			want.y += sin(_t * 0.4 + home.x) * 3.0           # gentle rise and sink
 			_steer(want, delta, 8.0)
 			sprite.rotation += _spin * delta * (1.0 + vel.length() * 0.05)
+			return true
+		"hover":
+			# seahorses: upright, bobbing in place near their coral, drifting a little now and then
+			if state == State.FLEE:
+				return false
+			if position.distance_to(_wander_to) < 3.0 or _rng.randf() < delta * 0.15:
+				_wander_to = _free_target(home, 16.0, 10.0)
+			var want := (_wander_to - position).limit_length(1.0) * speed
+			want.y += sin(_t * 1.6 + home.x) * 2.5
+			_steer(want, delta, 10.0)
 			return true
 		"nester":
 			if state == State.FLEE:
@@ -289,7 +325,7 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 		"territorial":
 			var half := _half()
 			if dist < half.x + 6.0 and _atk_cd <= 0.0:
-				world.hurt_player(float(def.get("contact_damage", 6)), global_position)   # spines
+				world.hurt_player(float(def.get("contact_damage", 6)), global_position, self)   # spines
 				_atk_cd = 0.8
 			var away := position.distance_to(home)
 			if aggressive() and (away > 72.0 or dist > 90.0):
@@ -500,7 +536,7 @@ func _crawl(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 	var touching := dist < _half().x + 6.0
 	var shelled := temper == "hermit" and _pose == int(def.get("shell_frame", 2))
 	if touching and _atk_cd <= 0.0 and def.has("contact_damage") and not shelled:
-		world.hurt_player(float(def.contact_damage), global_position)   # pinch!
+		world.hurt_player(float(def.contact_damage), global_position, self)   # pinch!
 		_atk_cd = 1.2
 		if temper in ["", "patrol", "still", "hider"]:
 			state = State.FLEE
@@ -509,6 +545,22 @@ func _crawl(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 	_pose = -1
 	_dim = 1.0
 	match temper:
+		"louse":                                    # ghost lice: walk the ground, scuttle at you, now and then float
+			if _float > 0.0:
+				_float -= delta
+				_pose = int(def.get("float_frame", 2))
+				want = signf(to_p.x) * speed * 0.7 if dist < 90.0 else _wander_x(delta, speed) * 0.6
+				vel.x = move_toward(vel.x, want, 60.0 * delta)
+				vel.y = move_toward(vel.y, -6.0 + sin(_t * 2.0) * 8.0 if _float > 0.6 else 30.0, 50.0 * delta)
+				_want_dir = signf(want)
+				return true
+			if _rng.randf() < delta * float(def.get("float_chance", 0.0)) and world.box_free(position + Vector2(0, -12), _half()):
+				_float = _rng.randf_range(1.6, 3.2)           # kicks off and drifts a little way
+				vel.y = -34.0
+			elif dist < 80.0 and absf(to_p.y) < 30.0:
+				want = signf(to_p.x) * speed * 1.8
+			else:
+				want = _wander_x(delta, speed)
 		"aggressive":                               # raise claws, then rush you; cools off after
 			if _mode == 0 and dist < 56.0 and absf(to_p.y) < 24.0:
 				_mode = 1
@@ -675,11 +727,14 @@ func _animate() -> void:
 	_anim += fps * get_process_delta_time()
 	var fr := int(_anim) % loop
 	if ai == "crawler" or ai == "perch":
-		fr = int(_t * 10.0) % 2 if absf(vel.x) > 1.0 else 0
+		fr = int(_t * (6.0 if def.get("side_view", false) else 10.0)) % 2 if absf(vel.x) > 1.0 else 0
 		if ai == "crawler":
-			sprite.flip_h = false
+			sprite.flip_h = vel.x < -1.0 if def.get("side_view", false) and absf(vel.x) > 1.0 else (sprite.flip_h if def.get("side_view", false) else false)
 	if ai == "ambush":
-		fr = 1 if fmod(_t + home.x, 3.2) < 0.25 else 0      # the gills flare: the only sign it's alive
+		fr = 1 if fmod(_t + home.x, 3.2) < 0.25 else 0
+	elif ai == "anchor":                                    # tentacles wave through the frames, each at its own phase
+		fr = int(_t * float(def.get("fps", 4.0)) + home.x * 0.37) % loop
+		sprite.flip_h = int(home.x) % 2 == 0      # the gills flare: the only sign it's alive
 	if _pose >= 0:
 		fr = _pose
 	if def.has("tilt"):                                     # pitch along the swim direction
@@ -695,7 +750,7 @@ func _animate() -> void:
 		glow.frame = fr
 		glow.flip_h = sprite.flip_h
 		glow.modulate.a = 0.7 + 0.3 * sin(_t * 3.0)
-	sprite.modulate = Color(3, 3, 3) if _hurt_flash > 0.0 else Color(_dim, _dim, _dim)
+	sprite.modulate = Color(3, 3, 3) if _hurt_flash > 0.0 else Color(_dim, _dim, _dim, float(def.get("alpha", 1.0)))
 	sprite.position.y = 2.0 if _dim < 1.0 else 0.0           # tucked down into a crevice
 	queue_redraw()
 

@@ -1,0 +1,328 @@
+[
+ {
+  "name": "bull_shark",
+  "category": "creature",
+  "file": "assets/creatures/bull_shark.png",
+  "frames": 10,
+  "behaviour": "hunter",
+  "biome": "wrecks",
+  "ai": "hunter",
+  "disposition": "hostile",
+  "hp": 260,
+  "speed": 26,
+  "burst": 96,
+  "accel": 70,
+  "turn": 2.2,
+  "attack_turn": 2.8,
+  "damage": 30,
+  "notice": 170,
+  "attack_range": 12,
+  "attack_cooldown": 0.9,
+  "give_up": 420,
+  "chase_time": 22.0,
+  "rest": 5.0,
+  "swim_frames": 8,
+  "bite_frame": 8,
+  "fps": 5.0,
+  "body": [
+   34,
+   8
+  ],
+  "body_off": -2,
+  "mouth": 40,
+  "climb": 0.6,
+  "tilt": 0.6,
+  "flip_cd": 0.9,
+  "behind": 0.3,
+  "turn_keep": 0.62,
+  "drops": [
+   [
+    "sharkfin",
+    0.5,
+    1,
+    1
+   ]
+  ],
+  "desc": "Bull shark: a thick, muscular predator more than twice your length with a broad blunt snout and a tall dorsal. The first natural hunter that truly hunts you: it picks you up from far off, pursues over long distances with powerful tail strokes, bites hard, swings round and comes back again. Uncommon, and the most dangerous thing in the Wrecks.",
+  "rarity": "rare",
+  "rarity_name": "Rare"
+ },
+ {
+  "name": "barracuda",
+  "category": "creature",
+  "file": "assets/creatures/barracuda.png",
+  "frames": 8,
+  "behaviour": "ambusher",
+  "biome": "wrecks",
+  "ai": "ambusher",
+  "disposition": "hostile",
+  "hp": 55,
+  "speed": 14,
+  "burst": 210,
+  "accel": 380,
+  "turn": 3.0,
+  "damage": 17,
+  "sight": 150,
+  "attack_range": 10,
+  "attack_cooldown": 2.4,
+  "swim_frames": 6,
+  "dash_frame": 6,
+  "bite_frame": 7,
+  "fps": 5.0,
+  "body": [
+   18,
+   3
+  ],
+  "body_off": 0,
+  "mouth": 24,
+  "climb": 0.9,
+  "tilt": 0.9,
+  "flip_cd": 0.3,
+  "behind": 0.25,
+  "turn_keep": 0.5,
+  "drops": [
+   [
+    "fleeting_charm",
+    0.05,
+    1,
+    1
+   ]
+  ],
+  "desc": "Barracuda: long, narrow and silver with a jutting jaw of fangs. Hangs almost still near the wrecks, watching. The moment it has a clear line to you it rockets in, snaps once and carries on straight past, then swims off and lines up again. It never simply chases.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
+ },
+ {
+  "name": "ghostfish",
+  "category": "creature",
+  "file": "assets/creatures/ghostfish.png",
+  "frames": 6,
+  "behaviour": "ghost",
+  "biome": "wrecks",
+  "ai": "ghost",
+  "disposition": "hostile",
+  "hp": 24,
+  "speed": 20,
+  "burst": 125,
+  "accel": 240,
+  "turn": 6.0,
+  "damage": 11,
+  "notice": 120,
+  "attack_range": 8,
+  "attack_cooldown": 1.3,
+  "swim_frames": 6,
+  "fps": 6.0,
+  "body": [
+   6,
+   3
+  ],
+  "body_off": 1,
+  "mouth": 11,
+  "climb": 1.3,
+  "tilt": 1.3,
+  "flip_cd": 0.15,
+  "behind": 0.1,
+  "turn_keep": 0.85,
+  "pack": [
+   2,
+   3
+  ],
+  "alpha": 0.72,
+  "drops": [
+   [
+    "fish_soul",
+    0.25,
+    1,
+    1
+   ]
+  ],
+  "desc": "Ghostfish: pale, see-through spectral fish trailing veil fins and a faint ghost-light, spine showing, eyes glowing. They hang motionless, then burst away in jerky darts, change direction in an instant and ram you in small groups, dart back, and come again.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
+ },
+ {
+  "name": "red_snapper",
+  "category": "creature",
+  "file": "assets/creatures/red_snapper.png",
+  "frames": 5,
+  "behaviour": "shoal",
+  "biome": "wrecks",
+  "ai": "shoal",
+  "disposition": "passive",
+  "hp": 16,
+  "speed": 16,
+  "burst": 78,
+  "accel": 160,
+  "turn": 5.0,
+  "damage": 7,
+  "attack_range": 7,
+  "attack_cooldown": 1.1,
+  "anger_time": 11.0,
+  "alert_range": 130,
+  "swim_frames": 4,
+  "bite_frame": 4,
+  "fps": 6.0,
+  "body": [
+   6,
+   3
+  ],
+  "body_off": 0,
+  "mouth": 10,
+  "climb": 1.0,
+  "tilt": 1.0,
+  "flip_cd": 0.12,
+  "behind": 0.12,
+  "turn_keep": 0.85,
+  "pack": [
+   5,
+   8
+  ],
+  "drops": [],
+  "desc": "Red snapper: rosy red schooling fish with big eyes, common around the wrecks. Harmless in tight schools - until you hit one. Then the whole school nearby turns on you and bites together, before it calms down and regroups.",
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "octopus",
+  "category": "creature",
+  "file": "assets/creatures/octopus.png",
+  "frames": 4,
+  "behaviour": "octopus",
+  "biome": "wrecks",
+  "ai": "octopus",
+  "disposition": "hostile",
+  "hp": 70,
+  "speed": 22,
+  "jet": 120,
+  "damage": 9,
+  "grab_damage": 5,
+  "grab_time": 1.6,
+  "notice": 70,
+  "reach": 36,
+  "attack_cooldown": 2.2,
+  "arm_len": 24,
+  "body": [
+   6,
+   6
+  ],
+  "skirt_y": 10,
+  "roots": [
+   -10.5,
+   -7.5,
+   -4.5,
+   -1.5,
+   1.5,
+   4.5,
+   7.5,
+   10.5
+  ],
+  "arm_col": "#a4483a",
+  "arm_dark": "#3c1416",
+  "sucker": "#f0c0aa",
+  "drops": [
+   [
+    "kelp_fiber",
+    0.0,
+    0,
+    0
+   ]
+  ],
+  "desc": "Octopus: lurks on wreck timber and rocks, its skin shifting to match what it clings to. Eight arms move on their own, curling, reaching and gripping the surface as it crawls. Come close and it lashes out, grabbing you and holding on while it squeezes, then jets off into the wreckage in a cloud of ink.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
+ },
+ {
+  "name": "drowned_cutlass",
+  "category": "creature",
+  "file": "assets/creatures/drowned_cutlass.png",
+  "frames": 15,
+  "behaviour": "sailor",
+  "biome": "wrecks",
+  "ai": "sailor",
+  "disposition": "hostile",
+  "weapon": "cutlass",
+  "hp": 90,
+  "speed": 30,
+  "chase": 46,
+  "damage": 20,
+  "notice": 120,
+  "reach": 24,
+  "windup": 0.5,
+  "swing": 0.16,
+  "recover": 0.55,
+  "attack_cooldown": 1.0,
+  "swim_frames": 8,
+  "idle_frames": 4,
+  "lunge_frame": 12,
+  "brace_frame": 13,
+  "recoil_frame": 14,
+  "shoulder": [
+   20,
+   14
+  ],
+  "arm": "assets/creatures/drowned_cutlass_arm.png",
+  "body": [
+   5,
+   12
+  ],
+  "drops": [
+   [
+    "ghostly_curse",
+    0.05,
+    1,
+    1
+   ]
+  ],
+  "desc": "Drowned sailor (cutlass): the ghost of a deckhand in a torn striped shirt and bandana, pale and gaunt with glowing eyes, hair and shirt tails drifting. Floats through the wrecks with a weightless flutter, finds its way to you around the timbers, then raises its cutlass, holds it back and slashes in a wide arc.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
+ },
+ {
+  "name": "drowned_musket",
+  "category": "creature",
+  "file": "assets/creatures/drowned_musket.png",
+  "frames": 15,
+  "behaviour": "sailor",
+  "biome": "wrecks",
+  "ai": "sailor",
+  "disposition": "hostile",
+  "weapon": "musket",
+  "hp": 70,
+  "speed": 26,
+  "chase": 34,
+  "damage": 16,
+  "notice": 170,
+  "keep": [
+   70,
+   120
+  ],
+  "aim": 0.85,
+  "reload": 1.8,
+  "shot_speed": 125,
+  "swim_frames": 8,
+  "idle_frames": 4,
+  "lunge_frame": 12,
+  "brace_frame": 13,
+  "recoil_frame": 14,
+  "shoulder": [
+   20,
+   14
+  ],
+  "arm": "assets/creatures/drowned_musket_arm.png",
+  "body": [
+   5,
+   12
+  ],
+  "drops": [
+   [
+    "ghostly_curse",
+    0.05,
+    1,
+    1
+   ]
+  ],
+  "desc": "Drowned sailor (musket): a long-coated, tricorned ghost that keeps its distance. It levels its musket and visibly aims - a glint gathers at the muzzle - then fires a glowing spectral ball. Too close and it backs off or slips behind wreckage to line up another shot.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
+ }
+]

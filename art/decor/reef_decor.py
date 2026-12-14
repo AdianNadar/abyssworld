@@ -8,6 +8,7 @@ kind (where world.gd places it):
   sand       small seabed details
   kelp       short kelp
   cave       cave-floor glowing life
+  brain      big brain-coral mounds (reef underground floors, now and then on the reef top)
 Giant kelp is assembled in-engine from segments (assets/decor/kelp/).
 """
 from pixelkit import Canvas, R, ramp
@@ -94,6 +95,11 @@ def build():
     add("barrel_sponge", D.barrel_sponge(sponge, 1), "coral", "Barrel sponge with dark open top.")
     add("bubble_coral", D.bubble_coral(C["lime"], 2, 7, glow=True), "coral",
         "Bubble coral: translucent glowing spheres.")
+    # --- big brain coral mounds
+    for i, (cn, w, h) in enumerate([("lime", 15, 8), ("pink", 18, 10), ("orange", 13, 7), ("teal", 16, 9),
+                                    ("yellow", 12, 6)]):
+        add(f"brain_big_{cn}", D.brain_coral(C[cn], 20 + i, w, h), "brain",
+            f"Big brain coral mound ({cn}), its surface folded into maze-like grooves. Reef underground.")
     # --- big showpieces
     add("tree_pink", D.tree_coral(C["pink"], 3, 2.2, GLOW["magenta"]), "coral_big",
         "Large tree coral (pink) with glowing magenta tips. Reef landmark piece.", 0.6)

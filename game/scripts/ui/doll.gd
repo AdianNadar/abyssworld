@@ -39,14 +39,9 @@ func _can_drop_data(_p: Vector2, data) -> bool:
 	if not (data is Dictionary and data.has("ref")):
 		return false
 	var s = Game.get_slot(data.ref)
-	return s != null and Game.items[s.id].type in ["armor", "accessory"]
+	return s != null and Game.items[s.id].type in ["armor", "accessory", "mount", "hook"]
 
 
 func _drop_data(_p: Vector2, data) -> void:
 	var d: Dictionary = Game.items[Game.get_slot(data.ref).id]
-	var key: String
-	if d.type == "armor":
-		key = d.slot
-	else:
-		key = "acc1" if Game.equip.acc1 == null else ("acc2" if Game.equip.acc2 == null else "acc1")
-	Game.move(data.ref, {"kind": "equip", "key": key})
+	Game.move(data.ref, {"kind": "equip", "key": get_parent().get_parent().equip_key(d)})

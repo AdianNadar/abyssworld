@@ -18,6 +18,7 @@ import numpy as np
 
 from pixelkit import Canvas, ramp, shade
 from pixelkit.catalog import write_manifest
+from art.creatures.rarity import tag
 
 EXPORT = {}
 REVIEW = ["bigfish_frames", "fauna_lineup"]
@@ -599,7 +600,7 @@ SPECIES = {
                    school={"count": [5, 9], "speed": 22, "jitter": 0.5, "span": [150, 70]},
                    desc="Kelp perch: silvery-olive schools gliding through the mid-water between the fronds.")),
     "dogfish": (dogfish, SWIM + 1, dict(biome="kelp", ai="bottom", disposition="friendly", hp=30, speed=30,
-                buried_frame=SWIM, swim_frames=SWIM, fps=7,
+                buried_frame=SWIM, swim_frames=SWIM, fps=7, drops=[["sharkfin", 0.5, 1, 1]],
                 desc="Dogfish: spotted bottom shark. Kicks up sand, buries itself, bursts away in a sand cloud when approached.")),
     "rockfish": (rockfish, 2, dict(biome="kelp", ai="territorial", disposition="passive", hp=30, damage=12, speed=34,
                  aggro_range=56, attack_range=10, attack_cooldown=1.3, contact_damage=8,
@@ -666,7 +667,7 @@ def build():
         out[name] = cv
         EXPORT[name] = f"game/assets/creatures/{name}.png"
         entries.append(dict(name=name, category="creature", file=f"assets/creatures/{name}.png", frames=n,
-                            behaviour=extra["ai"], drops=[], **extra))
+                            behaviour=extra["ai"], **({"drops": []} | extra)))
     for c, (bc, sc, tc) in URCHIN_COLS.items():
         for sz, r in URCHIN_SIZES.items():
             for fl in (False, True):
@@ -675,7 +676,7 @@ def build():
                     out[name] = urchin_body(c, r)
                 EXPORT[name] = f"game/assets/creatures/urchin_{c}_{sz}.png"
                 entries.append(dict(name=name, category="creature", file=f"assets/creatures/urchin_{c}_{sz}.png",
-                    frames=1, ai="urchin", behaviour="urchin", drops=[], biome="rocky", disposition="friendly",
+                    frames=1, ai="urchin", behaviour="urchin", drops=[["urchin_flesh", 1.0, 1, 1], ["urchin_spike", 1.0, 1, 1]], biome="rocky", disposition="friendly",
                     hp=int(6 + r * 3), speed=5 if fl else 0, radius=r, spike_len=round(r * 1.3 + 6, 1),
                     spikes=int(14 + r * 2.5), spike_col=sc, tip_col=tc, contact_damage=int(6 + r * 1.5),
                     floating=fl, group="urchin_float" if fl else "urchin",
@@ -686,7 +687,7 @@ def build():
     EXPORT["lump_eggs"] = "game/assets/creatures/lump_eggs.png"
     entries.append(dict(name="lump_eggs", category="fx", file="assets/creatures/lump_eggs.png",
                         desc="Lumpsucker egg nest, attached to a kelp frond; falls when the kelp breaks."))
-    write_manifest("assets/creatures/fauna.json", entries)
+    write_manifest("assets/creatures/fauna.json", tag(entries))
     items = list(out.values())
     W = sum(c.w + 3 for c in items) + 4
     LH = max(c.h for c in items) + 2

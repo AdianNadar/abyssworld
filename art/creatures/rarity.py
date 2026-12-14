@@ -1,0 +1,58 @@
+"""Creature rarity tiers. Every creature manifest entry gets a `rarity` from here (by its name,
+else its Fishapedia group); a creature without one stops the build, so new creatures must be
+given a tier.
+
+  common      everywhere in its biome, seen all the time
+  uncommon    regular, but you won't meet one every minute
+  rare        an encounter you notice
+  super_rare  a real find
+  hidden      secret creatures (only under special conditions)
+  unique      bosses and minibosses: one of a kind
+"""
+
+TIERS = ["common", "uncommon", "rare", "super_rare", "hidden", "unique"]
+TIER_NAMES = {"common": "Common", "uncommon": "Uncommon", "rare": "Rare", "super_rare": "Super Rare",
+              "hidden": "Hidden", "unique": "Unique"}
+
+RARITY = {
+    # common
+    "fish_yellow": "common", "fish_orange": "common", "fish_blue": "common", "fish_pink": "common",
+    "puffer": "common", "wrasse": "common", "damselfish": "common", "kelp_perch": "common", "crab": "common",
+    "clownfish": "common", "blenny": "common", "rock_crab": "common", "rock_crab_red": "common",
+    "rock_crab_pebble": "common", "rock_crab_purple": "common", "rock_crab_hermit": "common", "seastar": "common",
+    "urchin": "common", "urchin_float": "common", "penguin": "common", "arctic_char": "common", "cod": "common",
+    "red_snapper": "common", "tang": "common", "reef_snail": "common", "cardinalfish": "common", "chromis": "common",
+    "fairy_basslet": "common", "ghost_louse": "common", "greenling": "common", "sea_cucumber": "common",
+    "plankton": "common", "krill": "common", "sea_angel": "common", "lumpsucker": "common",
+    "arctic_anemone": "common", "kelp_bass": "common",
+    # uncommon
+    "spikefin": "uncommon", "lanternjaw": "uncommon", "dogfish": "uncommon", "rockfish": "uncommon",
+    "seabass": "uncommon", "lionfish": "uncommon", "stonefish": "uncommon", "rock_crab_large": "uncommon",
+    "lions_mane": "uncommon", "sea_spider_young": "uncommon", "ghostfish": "uncommon", "barracuda": "uncommon",
+    "drowned_cutlass": "uncommon", "drowned_musket": "uncommon", "seahorse": "uncommon", "moray": "uncommon",
+    "ghost_eel": "uncommon", "bonefish": "uncommon", "grouper_young": "uncommon", "moss_monster": "uncommon",
+    "wolffish": "uncommon", "walrus_calf": "uncommon", "octopus": "uncommon",
+    # rare
+    "sunfish": "rare", "dolphin": "rare", "narwhal": "rare", "sea_spider": "rare", "walrus": "rare",
+    "bull_shark": "rare", "whitetip": "rare", "grouper": "rare", "ghost_louse_large": "rare",
+    "greenland_shark_young": "rare",
+    # super rare
+    "greenland_shark": "super_rare", "blobfish": "super_rare",
+    # hidden: only appear in the King Crabnaut fight
+    "crab_knight": "hidden",
+    # unique: bosses
+    "king_crabnaut": "unique",
+}
+
+
+def tag(entries):
+    """Give every creature entry its rarity (+ a display name); returns the list."""
+    for e in entries:
+        if e.get("category", "creature") != "creature":
+            continue
+        r = RARITY.get(e["name"]) or RARITY.get(e.get("group", ""))
+        if r is None:
+            raise KeyError(f"creature {e['name']!r} has no rarity tier: add it to art/creatures/rarity.py")
+        e["rarity"] = r
+        e["rarity_name"] = TIER_NAMES[r]
+    return entries

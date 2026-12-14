@@ -1,40 +1,59 @@
 extends Node
-var f := 0
-var dir := "C:/Users/adian_sn4ei98/abyssal/art/out/shots/"
-var dol: Node2D
-var d0 := Vector2.ZERO
-func _near(name_pre: String) -> Node2D:
-	for c in get_tree().get_nodes_in_group("creatures"):
-		if str(c.def.name).begins_with(name_pre):
-			return c
-	return null
-func _process(_d: float) -> void:
-	f += 1
-	var w: Node2D = Game.world
-	if w == null: return
-	if f == 5: w.load_biome("rocky")
-	if f == 20:
-		var u := _near("urchin_float")
-		w.player.position = u.global_position + Vector2(-36, -8)
-	if f == 50: get_viewport().get_texture().get_image().save_png(dir + "rkc_urchin2.png")
-	if f == 60:
-		var u := _near("urchin_")
-		w.player.position = u.global_position + Vector2(-30, -16)
-	if f == 90: get_viewport().get_texture().get_image().save_png(dir + "rkc_urchin3.png")
-	if f == 100:
-		var s := _near("seastar")
-		w.player.position = s.global_position + Vector2(-34, 0)
-	if f == 140: get_viewport().get_texture().get_image().save_png(dir + "rkc_star.png")
-	if f == 150:
-		w.load_biome("reef")
-	if f == 160:
-		w._spawn_dolphin_pod()
-		dol = _near("dolphin")
-		w.player.position = dol.global_position + Vector2(20, -10)
-	if f == 175:
-		d0 = dol.position
-		dol.hurt(5.0, dol.global_position + Vector2(0, -20), 60.0)
-	if f == 235:
-		print("DOLPHIN moved after hit ", int(d0.distance_to(dol.position)), " vel ", dol.vel.round())
-		get_viewport().get_texture().get_image().save_png(dir + "rkc_dolphin.png")
-	if f == 240: get_tree().quit()
+
+const OUT := "C:/Users/adian_sn4ei98/AppData/Local/Temp/claude/s/937369403479/scratchpad/shots/"
+var w = null
+var hud = null
+var spot := Vector2.ZERO
+
+
+func _shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_tree().root.get_texture().get_image().save_png(OUT + name + ".png")
+	print("SHOT ", name)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+		hud.set_paused(false)
+		w.player.global_position = spot
+		w.player.velocity = Vector2.ZERO
+
+
+func _sel(id: String) -> void:
+	for i in Game.INV_SIZE:
+		if Game.inv[i] != null and Game.inv[i].id == id:
+			var j = Game.inv[0]
+			Game.inv[0] = Game.inv[i]
+			Game.inv[i] = j
+			Game.select(0)
+			return
+
+
+func _ready() -> void:
+	await get_tree().create_timer(3.0).timeout
+	w = Game.world
+	hud = get_node("/root/GameRoot/HUD/Root")
+	spot = w.player.global_position + Vector2(0, -24)
+	var it = w.get_node_or_null("Interact")
+	print("interact ", it, " harpoon dmg ", Game.items["harpoon"].damage, " lance ", Game.items["crab_lance"].range, " ", Game.items["crab_lance"].cooldown)
+	_sel("crab_lance")
+	await _frames(10)
+	it.debug_use = true
+	await _frames(8)
+	await _shot("l_thrust")
+	it.debug_use = false
+	await _frames(150)
+	_sel("sand_launcher")
+	print("sand ", Game.count_item("sand"))
+	await _frames(5)
+	it.debug_use = true
+	await _frames(3)
+	await _shot("s_fire")
+	it.debug_use = false
+	await _frames(5)
+	await _shot("s_fly")
+	print("sand after ", Game.count_item("sand"))
+	it.debug_use = false
+	await _frames(30)
+	get_tree().quit()

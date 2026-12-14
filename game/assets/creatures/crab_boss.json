@@ -1,0 +1,90 @@
+[
+ {
+  "name": "king_crabnaut",
+  "category": "creature",
+  "file": "assets/creatures/king_crabnaut.png",
+  "frames": 1,
+  "behaviour": "boss_crab",
+  "ai": "boss_crab",
+  "biome": "rocky",
+  "disposition": "hostile",
+  "boss": true,
+  "boss_n": 1,
+  "title": "King Crabnaut",
+  "hp": 2500,
+  "contact_damage": 10,
+  "pincer_damage": 25,
+  "slam_damage": 20,
+  "slam_radius": 40,
+  "speed": 38,
+  "dash": 150,
+  "colours": [
+   "purple",
+   "brown",
+   "grey"
+  ],
+  "body": [
+   26,
+   15
+  ],
+  "drops": [
+   [
+    "supercrab_plate",
+    1.0,
+    5,
+    10
+   ],
+   [
+    "crab_meat",
+    1.0,
+    9,
+    9
+   ],
+   [
+    "crab_relic",
+    1.0,
+    1,
+    1
+   ]
+  ],
+  "drop_one": [
+   "crab_lance",
+   "sand_launcher",
+   "crabulet"
+  ],
+  "only_drops": true,
+  "parts": "assets/creatures/crab_boss/",
+  "desc": "King Crabnaut: a colossal crab (12 x 8 blocks) wearing a little gold crown, sleeping in the ancient marble arena beneath the Rocky Reef until its statue is struck. Scuttles on the floor and the ceiling, swings and slams its great claws, leaps between floor and roof, and at half health hides in its shell and calls three Crab Knights. Comes in dark purple, dark brown or dark grey. Drops 5-10 Supercrab Plates, 9 Crab Meat, the Shiny Gold Relic and one of the Crab Lance, Sand Launcher or Crabulet (each equally likely).",
+  "rarity": "unique",
+  "rarity_name": "Unique"
+ },
+ {
+  "name": "crab_knight",
+  "category": "creature",
+  "file": "assets/creatures/crab_knight.png",
+  "frames": 1,
+  "behaviour": "crab_knight",
+  "ai": "crab_knight",
+  "biome": "rocky",
+  "disposition": "hostile",
+  "hp": 120,
+  "contact_damage": 15,
+  "speed": 46,
+  "colours": [
+   "purple",
+   "brown",
+   "grey"
+  ],
+  "body": [
+   12,
+   14
+  ],
+  "drops": [],
+  "only_drops": true,
+  "sheet": "assets/creatures/crab_boss/knight_",
+  "sheet_frames": 6,
+  "desc": "Crab Knight: a big armoured crab with a spiked, crested shell and eyes on stalks, called up out of the floor by King Crabnaut. Scuttles and hops at you and hooks you with its claws up close. While any knight lives, the king can't be hurt. Matches the king's colour.",
+  "rarity": "hidden",
+  "rarity_name": "Hidden"
+ }
+]

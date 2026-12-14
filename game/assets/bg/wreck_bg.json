@@ -1,0 +1,29 @@
+[
+ {
+  "name": "wreck_far",
+  "category": "background",
+  "file": "assets/bg/wreck_far.png",
+  "parallax": 0.1,
+  "desc": "The Wrecks far layer: hazy hulks, mast stumps and rigging barely visible in the grey-blue murk."
+ },
+ {
+  "name": "wreck_mid",
+  "category": "background",
+  "file": "assets/bg/wreck_mid.png",
+  "parallax": 0.25,
+  "desc": "The Wrecks mid layer: enormous broken galleons (one heeled over, one snapped in two) with tattered sails, slack rigging, rim-lit planking, torn gaps and faint ghost-green windows."
+ },
+ {
+  "name": "wreck_near",
+  "category": "background",
+  "file": "assets/bg/wreck_near.png",
+  "parallax": 0.45,
+  "desc": "The Wrecks near layer: near-black fragments framing the view - a vast bow rearing from the sand, rib timbers, a leaning mast, debris."
+ },
+ {
+  "name": "wreck_ghostship",
+  "category": "background",
+  "file": "assets/bg/wreck_ghostship.png",
+  "desc": "Ghost ship: now and then a pale, translucent galleon glides slowly through the far water."
+ }
+]

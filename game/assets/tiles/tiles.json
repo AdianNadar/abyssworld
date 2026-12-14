@@ -52,26 +52,13 @@
   "has_wall": true
  },
  {
-  "name": "copper",
-  "category": "tile",
-  "desc": "Copper ore: reef rock with orange ore nuggets and glints. Starter resource near caves.",
-  "file": "assets/tiles/terrain_atlas.png",
-  "atlas_rows": [
-   12,
-   14
-  ],
-  "variants": 3,
-  "edge_masks": 16,
-  "has_wall": true
- },
- {
   "name": "hardsand",
   "category": "tile",
   "desc": "Hardened sand: compacted, layered sand under the loose seabed sand (4-14 tiles deep).",
   "file": "assets/tiles/terrain_atlas.png",
   "atlas_rows": [
-   15,
-   17
+   12,
+   14
   ],
   "variants": 3,
   "edge_masks": 16,
@@ -83,8 +70,8 @@
   "desc": "Golden sand: the warm yellow seabed of the Kelp Forest.",
   "file": "assets/tiles/terrain_atlas.png",
   "atlas_rows": [
-   18,
-   20
+   15,
+   17
   ],
   "variants": 3,
   "edge_masks": 16,
@@ -96,8 +83,8 @@
   "desc": "Mossy rock: dark Kelp Forest boulders with green algae growing over the exposed tops.",
   "file": "assets/tiles/terrain_atlas.png",
   "atlas_rows": [
-   21,
-   23
+   18,
+   20
   ],
   "variants": 3,
   "edge_masks": 16,
@@ -109,8 +96,8 @@
   "desc": "Sediment rock: layered orange-brown Rocky Reef stone; boulders, outcrops and the great pillars.",
   "file": "assets/tiles/terrain_atlas.png",
   "atlas_rows": [
-   24,
-   26
+   21,
+   23
   ],
   "variants": 3,
   "edge_masks": 16,
@@ -122,8 +109,8 @@
   "desc": "Pebble bed: Rocky Reef seabed packed with orange, red, tan and grey pebbles.",
   "file": "assets/tiles/terrain_atlas.png",
   "atlas_rows": [
-   27,
-   29
+   24,
+   26
   ],
   "variants": 3,
   "edge_masks": 16,
@@ -135,8 +122,8 @@
   "desc": "Sea ice: pale, glassy blue-white ice with fracture lines and glints. The frozen ceiling and the huge icebergs of Arctic Waters; stays luminous deep inside.",
   "file": "assets/tiles/terrain_atlas.png",
   "atlas_rows": [
-   30,
-   32
+   27,
+   29
   ],
   "variants": 3,
   "edge_masks": 16,
@@ -148,8 +135,8 @@
   "desc": "Glacial ice: dense deep-blue ice with trapped air bubbles; bands and cores inside the big icebergs.",
   "file": "assets/tiles/terrain_atlas.png",
   "atlas_rows": [
-   33,
-   35
+   30,
+   32
   ],
   "variants": 3,
   "edge_masks": 16,
@@ -161,8 +148,8 @@
   "desc": "Arctic silt: flat pale blue-grey seabed of Arctic Waters with faint ripples.",
   "file": "assets/tiles/terrain_atlas.png",
   "atlas_rows": [
-   36,
-   38
+   33,
+   35
   ],
   "variants": 3,
   "edge_masks": 16,
@@ -174,8 +161,164 @@
   "desc": "Frost rock: dark grey-blue stone crusted with frost; Arctic seabed boulders and bedrock.",
   "file": "assets/tiles/terrain_atlas.png",
   "atlas_rows": [
+   36,
+   38
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "wrecksand",
+  "category": "tile",
+  "desc": "Wreck sand: muted grey-beige seabed sand of The Wrecks, old and undisturbed, with faint ripples.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
    39,
    41
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "graverock",
+  "category": "tile",
+  "desc": "Grave rock: dark grey stone of The Wrecks; seabed rocks, half-buried stones and bedrock.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   42,
+   44
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "hull",
+  "category": "tile",
+  "desc": "Hull planks: dark, waterlogged ship planking with staggered butt joints, rusted nails and pale barnacles; grey silt settles on exposed tops. The shells of the great wrecks.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   45,
+   47
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "deck",
+  "category": "tile",
+  "desc": "Deck boards: bleached grey-brown boards with rot spots; decks, platforms and broken floors inside the wrecks.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   48,
+   50
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "beam",
+  "category": "tile",
+  "desc": "Ship timber: heavy dark beams with vertical grain; masts, ribs, keels and support posts.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   51,
+   53
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "sulphur",
+  "category": "tile",
+  "desc": "Sulphurstone: black sulphurous stone with yellow sulphur specks around superhot vents. Too hard for any tool yet.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   54,
+   56
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "magma",
+  "category": "tile",
+  "desc": "Magma: glowing orange-red molten rock with bright cracks at a vent's opening. Burns anything that touches it.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   57,
+   59
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "glass",
+  "category": "tile",
+  "desc": "Glass: pale clear-blue glass block with diagonal sheen, smelted from sand at the furnace.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   60,
+   62
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "iron",
+  "category": "tile",
+  "desc": "Iron ore: reef rock studded with rusty iron nuggets; veins deep underground in every biome.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   63,
+   65
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "marble",
+  "category": "tile",
+  "desc": "Ancient marble: whitish dressed stone with grey veins; the rocky arena's walls, floor and pillars. Can't be mined.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   66,
+   68
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "plantmush",
+  "category": "tile",
+  "desc": "Plant mush: soft, packed green plant matter in deposits through the Kelp Forest underground.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   69,
+   71
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "deepfrost",
+  "category": "tile",
+  "desc": "Deep frost rock: the darker frost-rock of the Arctic underground; used for its cave walls.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   72,
+   74
   ],
   "variants": 3,
   "edge_masks": 16,

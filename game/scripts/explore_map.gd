@@ -5,8 +5,11 @@ extends Node
 const REVEAL_R := 15
 const UNSEEN := Color(0.02, 0.03, 0.06, 1.0)
 const MAP_COL := [Color8(232, 214, 168), Color8(150, 112, 192), Color8(64, 104, 140),
-	Color8(48, 56, 92), Color8(214, 134, 70), Color8(168, 126, 80), Color8(230, 166, 60), Color8(70, 110, 60), Color8(176, 96, 56), Color8(170, 130, 96),
-	Color8(196, 226, 246), Color8(96, 146, 206), Color8(150, 168, 186), Color8(84, 98, 118)]
+	Color8(48, 56, 92), Color8(168, 126, 80), Color8(230, 166, 60), Color8(70, 110, 60), Color8(176, 96, 56), Color8(170, 130, 96),
+	Color8(196, 226, 246), Color8(96, 146, 206), Color8(150, 168, 186), Color8(84, 98, 118),
+	Color8(164, 154, 134), Color8(76, 80, 88), Color8(96, 78, 62), Color8(120, 104, 86), Color8(70, 58, 50),
+	Color8(52, 48, 58), Color8(255, 110, 40), Color8(180, 220, 236), Color8(214, 140, 84), Color8(226, 222, 212),
+	Color8(100, 160, 64), Color8(56, 66, 84)]
 const WALL_COL := Color8(22, 34, 60)
 
 var world: Node2D

@@ -5,6 +5,7 @@ attacked) | hostile (attacks inside aggro_range). drops: [item, chance, min, max
 """
 from pixelkit import Canvas, ramp, shade
 from pixelkit.catalog import write_manifest
+from art.creatures.rarity import tag
 
 SPECIES = {
     # name: (body base, fin base, stripe base or None, length, height)
@@ -139,12 +140,12 @@ def fish(body, fin, stripe, L, H, frame):
 
 
 def build():
-    combat = dict(disposition="friendly", hp=5, drops=[["fish_scale", 0.6, 1, 1]])
+    combat = dict(disposition="friendly", hp=5, drops=[])
     descs = {"fish_yellow": "Yellow reef fish with blue fins. Schools of 4-7.",
              "fish_orange": "Orange fish with white bands. Schools near the clearing.",
              "fish_blue": "Blue tang-style fish with yellow tail.",
              "fish_pink": "Tiny pink fry, the smallest school fish."}
-    write_manifest("assets/creatures/creatures.json", [
+    write_manifest("assets/creatures/creatures.json", tag([
         {"name": k, "category": "creature", "file": f"assets/creatures/{k}.png", "frames": 2,
          "behaviour": "school; follows a wandering leader, scatters from the player", "desc": d, **combat}
         for k, d in descs.items()] + [
@@ -156,20 +157,20 @@ def build():
         dict(name="gore_bit", category="fx", file="assets/fx/gore_bit.png", desc="A little gore burst on death."),
         dict(name="spikefin", category="creature", file="assets/creatures/spikefin.png", frames=2,
              disposition="hostile", hp=24, damage=10, speed=46, aggro_range=80, attack_range=10,
-             attack_cooldown=1.2, drops=[["fang", 0.5, 1, 2], ["fish_scale", 0.8, 1, 2]],
+             attack_cooldown=1.2, drops=[],
              behaviour="hostile; open water above the reef, chases and lunges",
              desc="Red predator with spined back. Hunts in the open water above the seabed."),
         dict(name="puffer", category="creature", file="assets/creatures/puffer.png", frames=3, inflate_frame=2,
              disposition="passive", hp=20, damage=12, speed=15, aggro_range=70, attack_range=11,
-             attack_cooldown=1.4, drops=[["puffer_spine", 0.8, 1, 3]],
+             attack_cooldown=1.4, drops=[],
              behaviour="passive; drifts by the reef, inflates and rams if attacked",
              desc="Lazy reef drifter. Leave it alone, or it puffs up into a spiky ball and fights back."),
         dict(name="lanternjaw", category="creature", file="assets/creatures/lanternjaw.png", frames=2,
              disposition="hostile", hp=40, damage=16, speed=40, aggro_range=96, attack_range=12,
-             attack_cooldown=1.3, drops=[["glow_gland", 0.9, 1, 2], ["fang", 0.4, 1, 1]], glow=True,
+             attack_cooldown=1.3, drops=[["biog", 1.0, 5, 5]], only_drops=True, glow=True,
              behaviour="hostile; caves below the reef, glowing lure",
              desc="Deep cave angler. Its lure glows in the dark; its jaw is mostly teeth."),
-    ])
+    ]))
     out = {}
     for name, (b, f, s, L, H) in SPECIES.items():
         br = ramp(name + "_b", b, dark=2, light=2)

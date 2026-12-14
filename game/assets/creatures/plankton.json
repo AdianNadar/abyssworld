@@ -1,0 +1,256 @@
+[
+ {
+  "name": "plankton_reef",
+  "category": "creature",
+  "file": "assets/creatures/plankton_reef.png",
+  "frames": 2,
+  "behaviour": "swarm",
+  "ai": "swarm",
+  "disposition": "friendly",
+  "hp": 1,
+  "drops": [
+   [
+    "fish_guts",
+    0.1,
+    1,
+    1
+   ]
+  ],
+  "only_drops": true,
+  "colors": [
+   "#ff5ad2",
+   "#5af0ff",
+   "#ffe05a",
+   "#7aff8a",
+   "#b48cff",
+   "#ff9a4a"
+  ],
+  "additive": true,
+  "band": "surface",
+  "group": "plankton",
+  "school": {
+   "count": [
+    45,
+    70
+   ],
+   "span": [
+    170,
+    60
+   ],
+   "speed": 10
+  },
+  "desc": "Reef plankton: big glittering swarms of tiny glowing motes in every colour, drifting and swirling near the surface. They part round you and burst apart when you strike.",
+  "biome": "reef",
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "plankton_kelp",
+  "category": "creature",
+  "file": "assets/creatures/plankton_kelp.png",
+  "frames": 2,
+  "behaviour": "swarm",
+  "ai": "swarm",
+  "disposition": "friendly",
+  "hp": 1,
+  "drops": [
+   [
+    "fish_guts",
+    0.1,
+    1,
+    1
+   ]
+  ],
+  "only_drops": true,
+  "colors": [
+   "#d8f05a",
+   "#f0c85a",
+   "#9af0a0",
+   "#c8e890"
+  ],
+  "additive": false,
+  "band": "surface",
+  "group": "plankton",
+  "school": {
+   "count": [
+    35,
+    55
+   ],
+   "span": [
+    150,
+    60
+   ],
+   "speed": 8
+  },
+  "desc": "Kelp plankton: drifting clouds of golden-green diatom chains catching the light between the kelp.",
+  "biome": "kelp",
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "plankton_arctic",
+  "category": "creature",
+  "file": "assets/creatures/plankton_arctic.png",
+  "frames": 2,
+  "behaviour": "swarm",
+  "ai": "swarm",
+  "disposition": "friendly",
+  "hp": 1,
+  "drops": [
+   [
+    "fish_guts",
+    0.1,
+    1,
+    1
+   ]
+  ],
+  "only_drops": true,
+  "colors": [
+   "#c8ecff",
+   "#8ad8ff",
+   "#e8f8ff",
+   "#a0c8ff"
+  ],
+  "additive": true,
+  "band": "under_ice",
+  "group": "plankton",
+  "school": {
+   "count": [
+    35,
+    55
+   ],
+   "span": [
+    150,
+    50
+   ],
+   "speed": 9
+  },
+  "desc": "Arctic plankton: pale blue copepods kicking along in loose clouds just under the ice.",
+  "biome": "arctic",
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "plankton_wrecks",
+  "category": "creature",
+  "file": "assets/creatures/plankton_wrecks.png",
+  "frames": 2,
+  "behaviour": "swarm",
+  "ai": "swarm",
+  "disposition": "friendly",
+  "hp": 1,
+  "drops": [
+   [
+    "fish_guts",
+    0.1,
+    1,
+    1
+   ]
+  ],
+  "only_drops": true,
+  "colors": [
+   "#f4f8f4",
+   "#dce8e4",
+   "#c8e0dc"
+  ],
+  "additive": true,
+  "band": "surface",
+  "group": "plankton",
+  "school": {
+   "count": [
+    35,
+    55
+   ],
+   "span": [
+    160,
+    60
+   ],
+   "speed": 6
+  },
+  "desc": "Wreck plankton: white, ghostly motes drifting slowly over the wrecks.",
+  "biome": "wrecks",
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "sea_angel",
+  "category": "creature",
+  "file": "assets/creatures/sea_angel.png",
+  "frames": 2,
+  "behaviour": "swarm",
+  "ai": "swarm",
+  "disposition": "friendly",
+  "hp": 1,
+  "drops": [],
+  "only_drops": true,
+  "colors": [
+   "#d8f0ff",
+   "#b8e0ff",
+   "#e8f8ff"
+  ],
+  "additive": true,
+  "band": "under",
+  "group": "sea_angel",
+  "school": {
+   "count": [
+    18,
+    22
+   ],
+   "span": [
+    70,
+    44
+   ],
+   "speed": 7
+  },
+  "desc": "Sea angels: tiny see-through sea snails that flap little wing lobes, drifting in clusters of about 20 through the Arctic caves. Each one that bumps you bursts, stings for 2 damage and now and then (10%) leaves you Stung Cold: 50% slower for a second.",
+  "biome": "arctic",
+  "contact_damage": 2,
+  "sting": "angel_sting",
+  "sting_chance": 0.1,
+  "sting_time": 1.0,
+  "rarity": "common",
+  "rarity_name": "Common"
+ },
+ {
+  "name": "krill",
+  "category": "creature",
+  "file": "assets/creatures/krill.png",
+  "frames": 2,
+  "behaviour": "swarm",
+  "ai": "swarm",
+  "disposition": "friendly",
+  "hp": 1,
+  "drops": [
+   [
+    "fish_guts",
+    0.1,
+    1,
+    1
+   ]
+  ],
+  "only_drops": true,
+  "colors": [
+   "#ff9a8a",
+   "#ffb4a0",
+   "#f08070"
+  ],
+  "additive": false,
+  "band": "mid",
+  "group": "krill",
+  "school": {
+   "count": [
+    30,
+    50
+   ],
+   "span": [
+    130,
+    60
+   ],
+   "speed": 14
+  },
+  "desc": "Krill: little pink shrimp swarming through the Arctic's open water in flickering clouds that scatter when you lunge.",
+  "biome": "arctic",
+  "rarity": "common",
+  "rarity_name": "Common"
+ }
+]

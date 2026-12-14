@@ -18,7 +18,9 @@
    5
   ],
   "tilt": 0.5,
-  "desc": "Friendly dolphins: pods of 2-3 sweep across the reef in one direction, then leave."
+  "desc": "Friendly dolphins: pods of 2-3 sweep across the reef in one direction, then leave.",
+  "rarity": "rare",
+  "rarity_name": "Rare"
  },
  {
   "name": "sunfish",
@@ -39,7 +41,9 @@
    18,
    17
   ],
-  "desc": "Ocean sunfish: rare, enormous and slow, sculling its tall fins high in the water column."
+  "desc": "Ocean sunfish: rare, enormous and slow, sculling its tall fins high in the water column.",
+  "rarity": "rare",
+  "rarity_name": "Rare"
  },
  {
   "name": "lumpsucker",
@@ -53,7 +57,9 @@
   "disposition": "friendly",
   "hp": 8,
   "speed": 18,
-  "desc": "Lumpsucker: lumpy little fish that builds an egg nest on a kelp frond, roams, then returns to it."
+  "desc": "Lumpsucker: lumpy little fish that builds an egg nest on a kelp frond, roams, then returns to it.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "wrasse",
@@ -78,7 +84,9 @@
     60
    ]
   },
-  "desc": "Small wrasse: busy green-blue fish darting between kelp fronds in small groups."
+  "desc": "Small wrasse: busy green-blue fish darting between kelp fronds in small groups.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "damselfish",
@@ -103,7 +111,9 @@
     30
    ]
   },
-  "desc": "Orange damselfish (garibaldi): rare bright-orange loners or pairs guarding their own patch of kelp or rock."
+  "desc": "Orange damselfish (garibaldi): rare bright-orange loners or pairs guarding their own patch of kelp or rock.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "kelp_perch",
@@ -128,7 +138,9 @@
     70
    ]
   },
-  "desc": "Kelp perch: silvery-olive schools gliding through the mid-water between the fronds."
+  "desc": "Kelp perch: silvery-olive schools gliding through the mid-water between the fronds.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "dogfish",
@@ -136,7 +148,14 @@
   "file": "assets/creatures/dogfish.png",
   "frames": 7,
   "behaviour": "bottom",
-  "drops": [],
+  "drops": [
+   [
+    "sharkfin",
+    0.5,
+    1,
+    1
+   ]
+  ],
   "biome": "kelp",
   "ai": "bottom",
   "disposition": "friendly",
@@ -145,7 +164,9 @@
   "buried_frame": 6,
   "swim_frames": 6,
   "fps": 7,
-  "desc": "Dogfish: spotted bottom shark. Kicks up sand, buries itself, bursts away in a sand cloud when approached."
+  "desc": "Dogfish: spotted bottom shark. Kicks up sand, buries itself, bursts away in a sand cloud when approached.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "rockfish",
@@ -164,7 +185,9 @@
   "attack_range": 10,
   "attack_cooldown": 1.3,
   "contact_damage": 8,
-  "desc": "Rockfish: spiny and territorial. Sits by its rock; touching it hurts, hitting it makes it defend its patch."
+  "desc": "Rockfish: spiny and territorial. Sits by its rock; touching it hurts, hitting it makes it defend its patch.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "seabass",
@@ -187,7 +210,9 @@
    5
   ],
   "tilt": 0.35,
-  "desc": "Giant sea bass: big and slow, patrolling the open gaps in the forest."
+  "desc": "Giant sea bass: big and slow, patrolling the open gaps in the forest.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "crab_red_s",
@@ -203,7 +228,9 @@
   "speed": 23,
   "contact_damage": 4,
   "group": "crab",
-  "desc": "Red crab (small): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble."
+  "desc": "Red crab (small): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "crab_red_m",
@@ -219,7 +246,9 @@
   "speed": 26,
   "contact_damage": 5,
   "group": "crab",
-  "desc": "Red crab (medium): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble."
+  "desc": "Red crab (medium): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "crab_red_l",
@@ -235,7 +264,9 @@
   "speed": 30,
   "contact_damage": 6,
   "group": "crab",
-  "desc": "Red crab (large): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble."
+  "desc": "Red crab (large): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "crab_sand_s",
@@ -251,7 +282,9 @@
   "speed": 23,
   "contact_damage": 4,
   "group": "crab",
-  "desc": "Sand crab (small): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble."
+  "desc": "Sand crab (small): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "crab_sand_m",
@@ -267,7 +300,9 @@
   "speed": 26,
   "contact_damage": 5,
   "group": "crab",
-  "desc": "Sand crab (medium): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble."
+  "desc": "Sand crab (medium): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "crab_sand_l",
@@ -283,7 +318,9 @@
   "speed": 30,
   "contact_damage": 6,
   "group": "crab",
-  "desc": "Sand crab (large): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble."
+  "desc": "Sand crab (large): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "crab_blue_s",
@@ -299,7 +336,9 @@
   "speed": 23,
   "contact_damage": 4,
   "group": "crab",
-  "desc": "Blue crab (small): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble."
+  "desc": "Blue crab (small): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "crab_blue_m",
@@ -315,7 +354,9 @@
   "speed": 26,
   "contact_damage": 5,
   "group": "crab",
-  "desc": "Blue crab (medium): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble."
+  "desc": "Blue crab (medium): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "crab_blue_l",
@@ -331,7 +372,9 @@
   "speed": 30,
   "contact_damage": 6,
   "group": "crab",
-  "desc": "Blue crab (large): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble."
+  "desc": "Blue crab (large): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "lionfish",
@@ -357,7 +400,9 @@
    5
   ],
   "tilt": 0.25,
-  "desc": "Lionfish: big, banded and venomous. Charges anything that comes close; its spines hit very hard."
+  "desc": "Lionfish: big, banded and venomous. Charges anything that comes close; its spines hit very hard.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "clownfish",
@@ -382,7 +427,9 @@
     26
    ]
   },
-  "desc": "Clownfish: small orange-and-white groups circling rocks and pillar bases."
+  "desc": "Clownfish: small orange-and-white groups circling rocks and pillar bases.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "stonefish",
@@ -398,7 +445,9 @@
   "speed": 40,
   "contact_damage": 22,
   "ground": true,
-  "desc": "Stonefish: camouflaged as a pebbly rock, never moves. Touching it is very painful."
+  "desc": "Stonefish: camouflaged as a pebbly rock, never moves. Touching it is very painful.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "blenny",
@@ -418,7 +467,9 @@
    3,
    2
   ],
-  "desc": "Blenny: perches on rock tops, hops in short bursts, darts into crevices and peeks out."
+  "desc": "Blenny: perches on rock tops, hops in short bursts, darts into crevices and peeks out.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "rock_crab_orange",
@@ -435,7 +486,9 @@
   "speed": 20,
   "contact_damage": 6,
   "group": "rock_crab",
-  "desc": "Orange rock crab: the common crab, patrolling rock surfaces. Pinches when touched."
+  "desc": "Orange rock crab: the common crab, patrolling rock surfaces. Pinches when touched.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "rock_crab_red",
@@ -451,7 +504,9 @@
   "hp": 8,
   "speed": 30,
   "contact_damage": 8,
-  "desc": "Red crab: twitchy and aggressive; raises its claws and rushes you when you get close."
+  "desc": "Red crab: twitchy and aggressive; raises its claws and rushes you when you get close.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "rock_crab_pebble",
@@ -467,7 +522,9 @@
   "hp": 3,
   "speed": 34,
   "contact_damage": 3,
-  "desc": "Pebble crab: tiny and speckled like the pebbles; sits still until you're right on it."
+  "desc": "Pebble crab: tiny and speckled like the pebbles; sits still until you're right on it.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "rock_crab_purple",
@@ -483,7 +540,9 @@
   "hp": 7,
   "speed": 26,
   "contact_damage": 5,
-  "desc": "Purple crab: unusual colouring; bolts into the nearest rock crevice when approached."
+  "desc": "Purple crab: unusual colouring; bolts into the nearest rock crevice when approached.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "rock_crab_hermit",
@@ -500,7 +559,9 @@
   "speed": 8,
   "contact_damage": 4,
   "shell_frame": 2,
-  "desc": "Hermit crab: trundles across the sand in a shell, withdraws into it when you come near."
+  "desc": "Hermit crab: trundles across the sand in a shell, withdraws into it when you come near.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "rock_crab_large",
@@ -516,7 +577,9 @@
   "hp": 30,
   "speed": 22,
   "contact_damage": 14,
-  "desc": "Large rock crab: big and territorial; raises its claws and chases you off its boulder."
+  "desc": "Large rock crab: big and territorial; raises its claws and chases you off its boulder.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "seastar_orange_m",
@@ -537,7 +600,9 @@
    5.5,
    5.5
   ],
-  "desc": "Orange sea star: big as you are, drifting and slowly turning through open water, arms rippling."
+  "desc": "Orange sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "seastar_orange_l",
@@ -558,7 +623,9 @@
    7.5,
    7.5
   ],
-  "desc": "Orange sea star: big as you are, drifting and slowly turning through open water, arms rippling."
+  "desc": "Orange sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "seastar_red_m",
@@ -579,7 +646,9 @@
    5.5,
    5.5
   ],
-  "desc": "Red sea star: big as you are, drifting and slowly turning through open water, arms rippling."
+  "desc": "Red sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "seastar_red_l",
@@ -600,7 +669,9 @@
    7.5,
    7.5
   ],
-  "desc": "Red sea star: big as you are, drifting and slowly turning through open water, arms rippling."
+  "desc": "Red sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "seastar_purple_m",
@@ -621,7 +692,9 @@
    5.5,
    5.5
   ],
-  "desc": "Purple sea star: big as you are, drifting and slowly turning through open water, arms rippling."
+  "desc": "Purple sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "seastar_purple_l",
@@ -642,7 +715,9 @@
    7.5,
    7.5
   ],
-  "desc": "Purple sea star: big as you are, drifting and slowly turning through open water, arms rippling."
+  "desc": "Purple sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "seastar_brown_m",
@@ -663,7 +738,9 @@
    5.5,
    5.5
   ],
-  "desc": "Brown sea star: big as you are, drifting and slowly turning through open water, arms rippling."
+  "desc": "Brown sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "seastar_brown_l",
@@ -684,7 +761,9 @@
    7.5,
    7.5
   ],
-  "desc": "Brown sea star: big as you are, drifting and slowly turning through open water, arms rippling."
+  "desc": "Brown sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_purple_s",
@@ -693,7 +772,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 21,
@@ -706,7 +798,9 @@
   "contact_damage": 13,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_purple_s",
@@ -715,7 +809,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 21,
@@ -728,7 +835,9 @@
   "contact_damage": 13,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_purple_m",
@@ -737,7 +846,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 25,
@@ -750,7 +872,9 @@
   "contact_damage": 15,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_purple_m",
@@ -759,7 +883,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 25,
@@ -772,7 +909,9 @@
   "contact_damage": 15,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_purple_l",
@@ -781,7 +920,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 30,
@@ -794,7 +946,9 @@
   "contact_damage": 18,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_purple_l",
@@ -803,7 +957,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 30,
@@ -816,7 +983,9 @@
   "contact_damage": 18,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_black_s",
@@ -825,7 +994,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 21,
@@ -838,7 +1020,9 @@
   "contact_damage": 13,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_black_s",
@@ -847,7 +1031,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 21,
@@ -860,7 +1057,9 @@
   "contact_damage": 13,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_black_m",
@@ -869,7 +1068,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 25,
@@ -882,7 +1094,9 @@
   "contact_damage": 15,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_black_m",
@@ -891,7 +1105,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 25,
@@ -904,7 +1131,9 @@
   "contact_damage": 15,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_black_l",
@@ -913,7 +1142,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 30,
@@ -926,7 +1168,9 @@
   "contact_damage": 18,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_black_l",
@@ -935,7 +1179,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 30,
@@ -948,7 +1205,9 @@
   "contact_damage": 18,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_darkred_s",
@@ -957,7 +1216,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 21,
@@ -970,7 +1242,9 @@
   "contact_damage": 13,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_darkred_s",
@@ -979,7 +1253,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 21,
@@ -992,7 +1279,9 @@
   "contact_damage": 13,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_darkred_m",
@@ -1001,7 +1290,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 25,
@@ -1014,7 +1316,9 @@
   "contact_damage": 15,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_darkred_m",
@@ -1023,7 +1327,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 25,
@@ -1036,7 +1353,9 @@
   "contact_damage": 15,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_darkred_l",
@@ -1045,7 +1364,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 30,
@@ -1058,7 +1390,9 @@
   "contact_damage": 18,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_darkred_l",
@@ -1067,7 +1401,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 30,
@@ -1080,7 +1427,9 @@
   "contact_damage": 18,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_brown_s",
@@ -1089,7 +1438,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 21,
@@ -1102,7 +1464,9 @@
   "contact_damage": 13,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_brown_s",
@@ -1111,7 +1475,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 21,
@@ -1124,7 +1501,9 @@
   "contact_damage": 13,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_brown_m",
@@ -1133,7 +1512,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 25,
@@ -1146,7 +1538,9 @@
   "contact_damage": 15,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_brown_m",
@@ -1155,7 +1549,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 25,
@@ -1168,7 +1575,9 @@
   "contact_damage": 15,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_brown_l",
@@ -1177,7 +1586,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 30,
@@ -1190,7 +1612,9 @@
   "contact_damage": 18,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in."
+  "desc": "Seabed sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "urchin_float_brown_l",
@@ -1199,7 +1623,20 @@
   "frames": 1,
   "ai": "urchin",
   "behaviour": "urchin",
-  "drops": [],
+  "drops": [
+   [
+    "urchin_flesh",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "urchin_spike",
+    1.0,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "disposition": "friendly",
   "hp": 30,
@@ -1212,7 +1649,9 @@
   "contact_damage": 18,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking."
+  "desc": "Floating sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "lump_eggs",

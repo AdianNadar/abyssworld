@@ -255,7 +255,7 @@ func _stalker(delta: float, to_p: Vector2) -> void:
 					d = -heading
 				want_dir = Vector2(d.x, d.y * 0.4).normalized()
 			_keep_band(0.4, 0.85)
-			var notice := _f("notice", 78.0) * (0.5 if _dark > 0.5 else 1.0)
+			var notice := (_f("notice", 78.0) * Game.lure_k()) * (0.5 if _dark > 0.5 else 1.0)
 			if (dist < notice or anger > 0.0) and _atk_cd <= 0.0 and _sees_player():
 				_interest()
 		"interest":                                     # a slow, deliberate turn toward you
@@ -336,7 +336,7 @@ func _charger(delta: float, to_p: Vector2) -> void:
 					_timer = _rng.randf_range(4.0, 8.0)
 					_target = home + Vector2(_rng.randf_range(-120, 120), _rng.randf_range(-40, 40))
 			want_dir = (_target - position).normalized()
-			if dist < _f("aggro_range", 84.0) and _atk_cd <= 0.0 and _sees_player():
+			if dist < (_f("aggro_range", 84.0) * Game.lure_k()) and _atk_cd <= 0.0 and _sees_player():
 				state = "turn"
 				anger = _f("chase_time", 9.0)
 				_timer = 3.0
@@ -429,6 +429,8 @@ func _end_charge() -> void:
 func _pod(delta: float, to_p: Vector2) -> void:
 	var dist := to_p.length()
 	var cruise := _f("speed", 17.0)
+	if Game.lured() and dist < 70.0 * Game.lure_k():         # Evil Pearl: the passive turn on you
+		anger = maxf(anger, 1.0)
 	if anger > 0.0:
 		if state not in ["charge", "swing"]:
 			state = "charge"

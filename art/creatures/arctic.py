@@ -28,6 +28,7 @@ import random
 
 from pixelkit import Canvas, ramp, shade
 from pixelkit.catalog import write_manifest
+from art.creatures.rarity import tag
 
 from art.creatures.fauna import bend, eye, finish, sheet, EYE
 
@@ -493,9 +494,10 @@ SPECIES = {
                 desc="Penguins: packs of 2-5 in loose formation. Flipper strokes then long glides, rolling to follow their "
                      "path; curious swimmers that come close, then burst away. Completely harmless.")),
     "greenland_shark": (gshark, SHARK_SWIM + SHARK_BITE, dict(A, ai="stalker", disposition="hostile", hp=380,
-                speed=14, burst=60, accel=18, turn=0.9, attack_turn=1.6, damage=40, notice=130, attack_range=18,
+                speed=10.5, burst=45, accel=13.5, turn=0.9, attack_turn=1.6, damage=40, notice=130, attack_range=18,
                 attack_cooldown=1.6, approaches=6, give_up=260, rest=6.0, swim_frames=SHARK_SWIM, bite_frame=SHARK_SWIM, fps=2.0,
                 body=[60, 11], body_off=-4, mouth=64, tilt=0.42, climb=0.42, flip_cd=2.4, behind=0.7, turn_keep=0.55, sink_dark=True,
+                drops=[["sharkfin", 0.5, 1, 1]],
                 desc="Greenland shark: a slow, scarred giant five times your length, with a clouded, faintly glowing "
                      "eye and a jaw full of teeth. It cruises the deep water, sometimes sinking into the dark. When it "
                      "notices you it turns, surges and bites, swings round and comes back again and again; it only gives "
@@ -554,8 +556,8 @@ def build():
         out[name] = cv
         EXPORT[name] = f"game/assets/creatures/{name}.png"
         entries.append(dict(name=name, category="creature", file=f"assets/creatures/{name}.png", frames=len(frames),
-                            behaviour=extra["ai"], drops=[], **extra))
-    write_manifest("assets/creatures/arctic.json", entries)
+                            behaviour=extra["ai"], **({"drops": []} | extra)))
+    write_manifest("assets/creatures/arctic.json", tag(entries))
     items = list(out.values())
     W = sum(c.w // SPECIES[k][1] + 3 for k, c in out.items()) + 4
     LH = max(c.h for c in items) + 2

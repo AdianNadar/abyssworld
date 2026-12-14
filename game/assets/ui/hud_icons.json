@@ -1,0 +1,74 @@
+[
+ {
+  "name": "buff_juiced",
+  "category": "ui",
+  "file": "assets/ui/buff_juiced.png",
+  "desc": "Juiced buff (from Fish Juice): +15% swim speed, double regen and +5% damage for 30 s. Gold rim = buff."
+ },
+ {
+  "name": "debuff_seasick",
+  "category": "ui",
+  "file": "assets/ui/debuff_seasick.png",
+  "desc": "Sea Sick debuff: follows a Fish Juice for 60 s; you can't drink another until it wears off."
+ },
+ {
+  "name": "debuff_dark_lure",
+  "category": "ui",
+  "file": "assets/ui/debuff_dark_lure.png",
+  "desc": "Dark Lure debuff: shown while the Evil Pearl is held; creatures notice you from twice as far and even passive ones attack."
+ },
+ {
+  "name": "fishapedia_icon",
+  "category": "ui",
+  "file": "assets/ui/fishapedia_icon.png",
+  "desc": "Fishapedia button (top of the HUD, or B): opens the bestiary of every creature you have encountered."
+ },
+ {
+  "name": "buff_snacked",
+  "category": "ui",
+  "file": "assets/ui/buff_snacked.png",
+  "desc": "Snacked buff (from a Fish Snack, 5 min): +10% attack speed, damage and regen, +5% speed and everything else."
+ },
+ {
+  "name": "debuff_scalding",
+  "category": "ui",
+  "file": "assets/ui/debuff_scalding.png",
+  "desc": "Scalding debuff: in the superheated water around a vent; damage grows the closer you are."
+ },
+ {
+  "name": "debuff_burned",
+  "category": "ui",
+  "file": "assets/ui/debuff_burned.png",
+  "desc": "Burned debuff: touched vent magma; burns for 5 s."
+ },
+ {
+  "name": "debuff_vaporising",
+  "category": "ui",
+  "file": "assets/ui/debuff_vaporising.png",
+  "desc": "Vaporising debuff: inside a vent opening, 25 damage per second."
+ },
+ {
+  "name": "buff_finned",
+  "category": "ui",
+  "file": "assets/ui/buff_finned.png",
+  "desc": "Finned buff (from a Fin Potion, 3 min): +20% swim speed; creatures notice you from 10% further away."
+ },
+ {
+  "name": "debuff_stung",
+  "category": "ui",
+  "file": "assets/ui/debuff_stung.png",
+  "desc": "Stung debuff: a ghost eel's sting; 3 damage per second for 6 s."
+ },
+ {
+  "name": "buff_guarded",
+  "category": "ui",
+  "file": "assets/ui/buff_guarded.png",
+  "desc": "Guarded buff (full isopod armour set): for 2 s after you are hit you take 50% less damage."
+ },
+ {
+  "name": "debuff_angel_sting",
+  "category": "ui",
+  "file": "assets/ui/debuff_angel_sting.png",
+  "desc": "Stung Cold debuff: a sea angel's sting (10% chance per touch); 50% slower for 1 s."
+ }
+]

@@ -8,14 +8,9 @@
   "desc": "Yellow reef fish with blue fins. Schools of 4-7.",
   "disposition": "friendly",
   "hp": 5,
-  "drops": [
-   [
-    "fish_scale",
-    0.6,
-    1,
-    1
-   ]
-  ]
+  "drops": [],
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "fish_orange",
@@ -26,14 +21,9 @@
   "desc": "Orange fish with white bands. Schools near the clearing.",
   "disposition": "friendly",
   "hp": 5,
-  "drops": [
-   [
-    "fish_scale",
-    0.6,
-    1,
-    1
-   ]
-  ]
+  "drops": [],
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "fish_blue",
@@ -44,14 +34,9 @@
   "desc": "Blue tang-style fish with yellow tail.",
   "disposition": "friendly",
   "hp": 5,
-  "drops": [
-   [
-    "fish_scale",
-    0.6,
-    1,
-    1
-   ]
-  ]
+  "drops": [],
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "fish_pink",
@@ -62,14 +47,9 @@
   "desc": "Tiny pink fry, the smallest school fish.",
   "disposition": "friendly",
   "hp": 5,
-  "drops": [
-   [
-    "fish_scale",
-    0.6,
-    1,
-    1
-   ]
-  ]
+  "drops": [],
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "fishbone",
@@ -107,22 +87,11 @@
   "aggro_range": 80,
   "attack_range": 10,
   "attack_cooldown": 1.2,
-  "drops": [
-   [
-    "fang",
-    0.5,
-    1,
-    2
-   ],
-   [
-    "fish_scale",
-    0.8,
-    1,
-    2
-   ]
-  ],
+  "drops": [],
   "behaviour": "hostile; open water above the reef, chases and lunges",
-  "desc": "Red predator with spined back. Hunts in the open water above the seabed."
+  "desc": "Red predator with spined back. Hunts in the open water above the seabed.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "puffer",
@@ -137,16 +106,11 @@
   "aggro_range": 70,
   "attack_range": 11,
   "attack_cooldown": 1.4,
-  "drops": [
-   [
-    "puffer_spine",
-    0.8,
-    1,
-    3
-   ]
-  ],
+  "drops": [],
   "behaviour": "passive; drifts by the reef, inflates and rams if attacked",
-  "desc": "Lazy reef drifter. Leave it alone, or it puffs up into a spiky ball and fights back."
+  "desc": "Lazy reef drifter. Leave it alone, or it puffs up into a spiky ball and fights back.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "lanternjaw",
@@ -162,20 +126,17 @@
   "attack_cooldown": 1.3,
   "drops": [
    [
-    "glow_gland",
-    0.9,
-    1,
-    2
-   ],
-   [
-    "fang",
-    0.4,
-    1,
-    1
+    "biog",
+    1.0,
+    5,
+    5
    ]
   ],
+  "only_drops": true,
   "glow": true,
   "behaviour": "hostile; caves below the reef, glowing lure",
-  "desc": "Deep cave angler. Its lure glows in the dark; its jaw is mostly teeth."
+  "desc": "Deep cave angler. Its lure glows in the dark; its jaw is mostly teeth.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  }
 ]

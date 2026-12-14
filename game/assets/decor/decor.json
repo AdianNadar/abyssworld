@@ -192,6 +192,66 @@
   "glow": true
  },
  {
+  "name": "brain_big_lime",
+  "category": "decor",
+  "kind": "brain",
+  "desc": "Big brain coral mound (lime), its surface folded into maze-like grooves. Reef underground.",
+  "file": "assets/decor/brain_big_lime.png",
+  "w": 17,
+  "h": 11,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "brain_big_pink",
+  "category": "decor",
+  "kind": "brain",
+  "desc": "Big brain coral mound (pink), its surface folded into maze-like grooves. Reef underground.",
+  "file": "assets/decor/brain_big_pink.png",
+  "w": 20,
+  "h": 12,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "brain_big_orange",
+  "category": "decor",
+  "kind": "brain",
+  "desc": "Big brain coral mound (orange), its surface folded into maze-like grooves. Reef underground.",
+  "file": "assets/decor/brain_big_orange.png",
+  "w": 15,
+  "h": 10,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "brain_big_teal",
+  "category": "decor",
+  "kind": "brain",
+  "desc": "Big brain coral mound (teal), its surface folded into maze-like grooves. Reef underground.",
+  "file": "assets/decor/brain_big_teal.png",
+  "w": 18,
+  "h": 11,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "brain_big_yellow",
+  "category": "decor",
+  "kind": "brain",
+  "desc": "Big brain coral mound (yellow), its surface folded into maze-like grooves. Reef underground.",
+  "file": "assets/decor/brain_big_yellow.png",
+  "w": 14,
+  "h": 8,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
   "name": "tree_pink",
   "category": "decor",
   "kind": "coral_big",

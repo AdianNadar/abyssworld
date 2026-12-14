@@ -1,0 +1,573 @@
+extends "res://scripts/swimmer.gd"
+## The Wrecks' fish (assets/creatures/wrecks.json). Same heavy-animal locomotion as the Arctic
+## swimmers (nose-first, `climb` pitch limit, quick flips, look-ahead, unwedging); new ai:
+##   hunter    bull shark: patrols open water and above the hulls. Spots you from far off and
+##             pursues for a long time (chase_time), leading its target; bites, carries on
+##             past, swings round and comes again. Can't reach you? It circles, waiting.
+##   ambusher  barracuda: hangs nearly still, turning to watch you. With a clear line it
+##             tenses (a short tell), then dashes in a locked straight line, bites once and
+##             shoots on past; then swims off to a new spot and hovers again. Never chases.
+##   ghost     ghostfish: translucent, glowing; hovers, twitches, then bursts. Small groups take
+##             turns ramming you: dart in (with sideways jinks), hit, dart back, hover, again.
+##   cruiser   whitetip reef shark (reef underground): the hunter's moves, but passive: it only
+##             turns on you when hit, or now and then (snap_chance per second) when you swim
+##             within `close` px of it.
+##   eel       ghost eel (wrecks underground): winds through the caves; sees you -> slides in and
+##             bites, and the bite stings (def.sting buff), then backs off and comes again.
+##   bonefish  bonefish (wrecks underground): drifts; sees you -> shudders (tell), then zooms in
+##             a locked straight line and bursts into bones on whatever it hits (world.bone_burst).
+##   grouper   grouper (wrecks underground): a slow, heavy, camouflaged fish that ignores you
+##             unless you come within `close` px - then it lumbers after you and bites.
+##   shoal     red snapper: schools around the wrecks. Hit one and every snapper in
+##             alert_range turns on you, biting in staggered runs until anger_time runs out,
+##             then they regroup round their leader.
+## Attack runs ask world.take_attack() first (at most a few attackers at once).
+
+var glow: Sprite2D
+var _trail: Array = []            # ghost: recent positions for the fading trail
+var _trail_t := 0.0
+var _lock := Vector2.ZERO         # barracuda: locked dash direction
+var _dash_left := 0.0
+var _bit := false                 # this run has already bitten
+var _chase := 0.0                 # shark: seconds spent pursuing this time
+var _unseen := 0.0
+var _orbit := 1.0
+var _jink := 0.0
+var _hover_y := 0.0
+
+
+func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
+	super.setup(w, d, pos, seed_)
+	if d.has("glow_tex"):
+		glow = Sprite2D.new()
+		glow.texture = d.glow_tex
+		glow.hframes = int(d.frames)
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		glow.material = m
+		add_child(glow)
+		var l := PointLight2D.new()
+		l.texture = w._light_tex
+		l.texture_scale = 0.3
+		l.energy = 0.6
+		l.color = Color(0.55, 1.0, 0.85)
+		add_child(l)
+	_orbit = 1.0 if _rng.randf() < 0.5 else -1.0
+	_hover_y = pos.y
+	if ai == "ambusher" or ai == "ghost":
+		speed = 0.0
+	_slot = Vector2(_rng.randf_range(-22, -6), _rng.randf_range(-12, 12))
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_timer -= delta
+	_atk_cd -= delta
+	anger = maxf(0.0, anger - delta)
+	_hurt_flash = maxf(0.0, _hurt_flash - delta)
+	_hp_show = maxf(0.0, _hp_show - delta)
+	_frame_over = -1
+	turn_k = 1.0
+	accel_k = 1.0
+	var to_p := player.global_position - global_position
+	match ai:
+		"hunter", "cruiser", "grouper": _hunter(delta, to_p)
+		"eel": _eel(delta, to_p)
+		"bonefish":
+			if _bonefish(delta, to_p):
+				return
+		"ambusher": _ambusher(delta, to_p)
+		"ghost": _ghost(delta, to_p)
+		"shoal": _shoal(delta, to_p)
+	if not (ai == "ambusher" and state == "dash"):
+		_avoid(delta)
+	_locomote(delta)
+	_animate(delta)
+	if ai == "ghost":
+		_trail_t -= delta
+		if _trail_t <= 0.0:
+			_trail_t = 0.05
+			_trail.push_front(global_position)
+			if _trail.size() > 9:
+				_trail.pop_back()
+	queue_redraw()
+
+
+# ------------------------------------------------------------------ helpers
+## Top of whatever is below (seabed or wreck timber), in px.
+func _floor_y(x: float) -> float:
+	var cx := clampi(int(x / world.TILE), 0, world.W - 1)
+	var y: int = world.surface[cx]
+	if not world._wood_top.is_empty():
+		y = mini(y, world._wood_top[cx])
+	return y * world.TILE
+
+
+## Keep between `lo` px below the sea top and `hi` px above the floor.
+func _keep_alt(lo: float, hi: float) -> void:
+	if position.y > world.surface[clampi(int(position.x / world.TILE), 0, world.W - 1)] * world.TILE + 8.0:
+		return                                          # underground: the caves set the bounds
+	if position.y < lo:
+		want_dir = Vector2(want_dir.x, absf(want_dir.y) + 0.3).normalized()
+	elif position.y > _floor_y(position.x) - hi:
+		want_dir = Vector2(want_dir.x, -absf(want_dir.y) - 0.3).normalized()
+
+
+func _bite_if_close(range_: float) -> bool:
+	if _bit:
+		return false
+	var mp := mouth()
+	if mp.distance_to(player.global_position) < range_ + 6.0 \
+			or global_position.distance_to(player.global_position) < body().y + 7.0:
+		world.hurt_player(_f("damage", 10.0), mp)
+		_bit = true
+		return true
+	return false
+
+
+func _release() -> void:
+	world.drop_attack(self)
+
+
+# ------------------------------------------------------------------ bull shark
+func _hunter(delta: float, to_p: Vector2) -> void:
+	var dist := to_p.length()
+	var cruise := _f("speed", 26.0)
+	var sees := _sees_player()
+	_unseen = 0.0 if sees else _unseen + delta
+	match state:
+		"cruise":
+			want_speed = cruise
+			if _timer <= 0.0:
+				_timer = _rng.randf_range(6.0, 12.0)
+				var d := heading.rotated(_rng.randf_range(-0.8, 0.8))
+				if _rng.randf() < 0.3 or absf(position.x - home.x) > 400.0:
+					d = Vector2(signf(home.x - position.x), 0)
+				want_dir = Vector2(d.x, d.y * 0.4).normalized()
+			_keep_alt(30.0, 26.0)
+			var spotted := dist < _f("notice", 170.0) * Game.lure_k() and sees
+			if ai == "grouper":                         # only when you come close
+				spotted = sees and dist < _f("close", 40.0) * Game.lure_k()
+			if ai == "cruiser":                         # passive unless hit, or you crowd it
+				spotted = sees and dist < _f("close", 34.0) * Game.lure_k() \
+						and _rng.randf() < delta * _f("snap_chance", 0.25) * (3.0 if Game.lured() else 1.0)
+				if spotted:
+					anger = 12.0
+			if (spotted or anger > 0.0) and _atk_cd <= 0.0:
+				state = "hunt"
+				_chase = 0.0
+				_bit = false
+		"hunt":                                         # long pursuit, leading the target
+			_chase += delta
+			var lead: Vector2 = player.global_position + player.velocity * clampf(dist / 120.0, 0.0, 0.7)
+			var mp := mouth()
+			if world.take_attack(self):
+				want_dir = (lead - mp + (mp - global_position) * 0.2).normalized()
+				want_speed = _f("burst", 96.0)
+				accel_k = 1.4
+				turn_k = _f("attack_turn", 2.8) / _f("turn", 2.2)
+				if _bite_if_close(_f("attack_range", 12.0)):
+					state = "bite"
+					_timer = 0.45
+					player.velocity += heading * 90.0
+			else:                                       # others are on you: circle, menacing
+				var side := Vector2(-to_p.y, to_p.x).normalized() * _orbit
+				want_dir = (side + to_p.normalized() * clampf((dist - 90.0) / 60.0, -1.0, 1.0)).normalized()
+				want_speed = cruise * 1.5
+			if _unseen > 3.0:                           # you're inside a hull: prowl round it
+				var side := Vector2(-to_p.y, to_p.x).normalized() * _orbit
+				want_dir = (side * 0.8 + to_p.normalized() * 0.3).normalized()
+				want_speed = cruise * 1.3
+				_keep_alt(30.0, 18.0)
+			if _chase > _f("chase_time", 22.0) or dist > _f("give_up", 420.0) or _unseen > 9.0:
+				_give_up()
+		"bite":
+			_frame_over = int(def.bite_frame) + (0 if _timer > 0.25 else 1)
+			want_speed = _f("burst", 96.0) * 0.8
+			turn_k = 0.3
+			if _timer <= 0.0:
+				state = "pass"
+				_timer = _rng.randf_range(1.0, 1.6)
+		"pass":                                         # carries on past, then swings round
+			want_speed = _f("burst", 96.0) * 0.6
+			turn_k = 0.4
+			_release()
+			if _timer <= 0.0:
+				state = "hunt"
+				_bit = false
+				_atk_cd = 0.0
+
+
+func _give_up() -> void:
+	_release()
+	state = "cruise"
+	anger = 0.0
+	_atk_cd = _f("rest", 5.0)
+	_timer = _rng.randf_range(4.0, 8.0)
+	want_dir = Vector2(-signf(player.global_position.x - position.x), 0)
+	if want_dir.x == 0.0:
+		want_dir = Vector2.RIGHT
+
+
+# ------------------------------------------------------------------ ghost eel
+func _eel(delta: float, to_p: Vector2) -> void:
+	var dist := to_p.length()
+	var cruise := _f("speed", 20.0)
+	match state:
+		"cruise":                                       # winding slowly through the caves
+			want_speed = cruise
+			if _timer <= 0.0:
+				_timer = _rng.randf_range(2.0, 5.0)
+				var d := heading.rotated(_rng.randf_range(-1.0, 1.0))
+				if position.distance_to(home) > 220.0:
+					d = (home - position).normalized()
+				want_dir = d
+			want_dir = want_dir.rotated(sin(_t * 1.7) * 0.9 * delta)
+			if _atk_cd <= 0.0 and dist < _f("notice", 110.0) * Game.lure_k() and _sees_player():
+				state = "hunt"
+				_chase = 0.0
+				_bit = false
+		"hunt":
+			_chase += delta
+			if world.take_attack(self):
+				want_dir = (player.global_position - mouth() + (mouth() - global_position) * 0.2).normalized()
+				want_speed = _f("burst", 70.0)
+				accel_k = 1.5
+				turn_k = _f("attack_turn", 4.0) / _f("turn", 3.0)
+				if _bite_if_close(_f("attack_range", 8.0)):
+					if def.has("sting"):
+						Game.add_buff(str(def.sting), _f("sting_time", 6.0))
+					state = "retreat"
+					_timer = _rng.randf_range(0.8, 1.4)
+			else:
+				want_dir = Vector2(-to_p.y, to_p.x).normalized() * _orbit
+				want_speed = cruise
+			if _chase > 14.0 or dist > 280.0:
+				_release()
+				state = "cruise"
+				_atk_cd = 3.0
+		"retreat":                                      # backs off, then comes again
+			_frame_over = int(def.bite_frame) if _timer > 0.6 else -1
+			_release()
+			want_dir = -to_p.normalized()
+			want_speed = _f("burst", 70.0) * 0.6
+			if _timer <= 0.0:
+				state = "cruise"
+				_timer = 0.0
+				_atk_cd = _f("attack_cooldown", 1.6)
+
+
+# ------------------------------------------------------------------ bonefish
+## Returns true while zooming (it moves itself in a locked straight line, no steering).
+func _bonefish(delta: float, to_p: Vector2) -> bool:
+	var dist := to_p.length()
+	sprite.offset = Vector2.ZERO
+	match state:
+		"cruise", "hunt":                               # drifting in the dark
+			want_speed = _f("speed", 6.0)
+			if _timer <= 0.0:
+				_timer = _rng.randf_range(3.0, 6.0)
+				var d := Vector2.from_angle(_rng.randf() * TAU) * Vector2(1.0, 0.4)
+				if position.distance_to(home) > 80.0:
+					d = home - position
+				want_dir = d.normalized()
+			if dist < _f("notice", 130.0) * Game.lure_k() and _sees_player():
+				state = "tell"
+				_timer = _f("tell", 0.45)
+		"tell":                                         # shudders, eyes flaring
+			want_speed = 0.0
+			speed = move_toward(speed, 0.0, 60.0 * delta)
+			want_dir = to_p.normalized()
+			turn_k = 4.0
+			_frame_over = int(def.get("tell_frame", 2))
+			sprite.offset = Vector2(_rng.randi_range(-1, 1), _rng.randi_range(-1, 1))
+			if _timer <= 0.0:
+				_lock = to_p.normalized()
+				state = "zoom"
+				_dash_left = 3.0
+				face = 1.0 if _lock.x >= 0.0 else -1.0
+				_p = atan2(_lock.y, absf(_lock.x))
+				_pitch = _p
+		"zoom":                                         # locked: it can't turn now
+			_frame_over = int(def.get("zoom_frame", 3))
+			_dash_left -= delta
+			var step := _lock * _f("zoom", 230.0) * delta
+			var n := maxi(1, int(ceil(step.length() / 3.0)))
+			for i in n:
+				var np := global_position + step / n
+				var nose := np + _lock * _f("mouth", 10.0) * 0.6
+				var hit: bool = world.solid.has(Vector2i((nose / world.TILE).floor())) \
+						or nose.distance_to(player.global_position) < 9.0 or _dash_left <= 0.0
+				if not hit:
+					for c in get_tree().get_nodes_in_group("creatures"):
+						if c != self and c.global_position.distance_to(nose) < 7.0:
+							hit = true
+							break
+				if hit:
+					world.bone_burst(self, nose, _f("blast", 26.0), _f("damage", 22.0))
+					return true
+				global_position = np
+			_animate(delta)
+			queue_redraw()
+			return true
+	return false
+
+
+# ------------------------------------------------------------------ barracuda
+func _ambusher(delta: float, to_p: Vector2) -> void:
+	var dist := to_p.length()
+	var cruise := _f("speed", 14.0)
+	match state:
+		"cruise":                                       # hangs nearly still, watching
+			var drift := Vector2(sin(_t * 0.3) * 0.6, (_hover_y - position.y) * 0.05)
+			want_dir = drift.normalized() if drift.length() > 0.05 else Vector2(face, 0)
+			want_speed = cruise * clampf(drift.length(), 0.0, 1.0)
+			if dist < (_f("sight", 150.0) * Game.lure_k()) and dist > 28.0:
+				want_dir = Vector2(to_p.x, to_p.y * 0.5).normalized()   # turns to keep you in view
+				want_speed = 3.0
+				if _atk_cd <= 0.0 and _sees_player() and _aimed(to_p) and world.take_attack(self):
+					state = "tense"
+					_timer = 0.38
+		"tense":                                        # the tell: draws back a touch, body rigid
+			want_dir = to_p.normalized()
+			want_speed = -10.0
+			accel_k = 3.0
+			turn_k = 2.0
+			_frame_over = int(def.dash_frame)
+			if _timer <= 0.0:
+				var aim: Vector2 = player.global_position + player.velocity * clampf(dist / 260.0, 0.0, 0.4)
+				_lock = (aim - global_position).normalized()
+				var climb := _f("climb", 0.9)
+				if absf(atan2(_lock.y, absf(_lock.x))) > climb or _lock.x * face < 0.0:
+					state = "cruise"                    # lost the angle: wait for another chance
+					_atk_cd = 0.6
+					_release()
+				else:
+					state = "dash"
+					_bit = false
+					_dash_left = dist + 70.0
+					_set_heading(_lock)
+					speed = _f("burst", 210.0) * 0.6
+		"dash":                                         # locked straight line, through and past
+			want_dir = _lock
+			want_speed = _f("burst", 210.0)
+			accel_k = 4.0
+			turn_k = 0.05
+			_frame_over = int(def.dash_frame)
+			_dash_left -= speed * delta
+			if _bite_if_close(_f("attack_range", 10.0)):
+				_frame_over = int(def.bite_frame)
+			if _dash_left <= 0.0 or _blocked_t > 0.0:
+				state = "glide"
+				_timer = 0.7
+				_release()
+		"glide":
+			want_speed = cruise
+			turn_k = 0.3
+			if _bit:
+				_frame_over = int(def.bite_frame) if _timer > 0.5 else -1
+			if _timer <= 0.0:
+				state = "reposition"
+				_timer = _rng.randf_range(2.0, 3.5)
+				var away := -to_p.normalized()
+				var side := Vector2(-to_p.y, to_p.x).normalized() * (1.0 if _rng.randf() < 0.5 else -1.0)
+				_target = player.global_position + (away * 0.4 + side).normalized() * _rng.randf_range(100.0, 140.0)
+				_target.y = minf(_target.y, _floor_y(_target.x) - 20.0)
+		"reposition":                                   # swims off to a new vantage point
+			want_dir = (_target - position).normalized()
+			want_speed = cruise * 4.0
+			if _timer <= 0.0 or position.distance_to(_target) < 12.0:
+				state = "cruise"
+				_hover_y = position.y
+				_atk_cd = _f("attack_cooldown", 2.4)
+
+
+# ------------------------------------------------------------------ ghostfish
+func _ghost(delta: float, to_p: Vector2) -> void:
+	var dist := to_p.length()
+	var burst := _f("burst", 125.0)
+	match state:
+		"cruise":                                       # eerie hover, then a sudden dart
+			want_speed = move_toward(want_speed, 0.0, 60.0 * delta)
+			want_dir = Vector2(face, sin(_t * 1.7) * 0.4).normalized()
+			if _timer <= 0.0:
+				_timer = _rng.randf_range(1.2, 3.0)
+				want_dir = Vector2.from_angle(_rng.randf() * TAU)
+				if position.distance_to(home) > 120.0:
+					want_dir = (home - position).normalized()
+				_set_heading(want_dir)
+				speed = burst * 0.7
+				want_speed = burst * 0.2
+			_keep_alt(20.0, 10.0)
+			if dist < (_f("notice", 120.0) * Game.lure_k()) and _atk_cd <= 0.0 and _sees_player() and world.take_attack(self):
+				state = "hover"
+				_timer = _rng.randf_range(0.3, 0.7)
+		"hover":                                        # freezes, facing you: the tell
+			want_dir = to_p.normalized()
+			want_speed = 0.0
+			accel_k = 6.0
+			turn_k = 3.0
+			if _timer <= 0.0:
+				state = "ram"
+				_bit = false
+				_timer = 1.4
+				_jink = 0.0
+				speed = burst * 0.5
+		"ram":                                          # darts in, jinking sideways
+			_jink -= delta
+			var d := to_p.normalized()
+			if _jink <= 0.0:
+				_jink = _rng.randf_range(0.18, 0.35)
+				_orbit = -_orbit
+			want_dir = (d + Vector2(-d.y, d.x) * _orbit * 0.35).normalized()
+			want_speed = burst
+			accel_k = 3.0
+			if _bite_if_close(_f("attack_range", 8.0)) or _timer <= 0.0:
+				state = "retreat"
+				_timer = _rng.randf_range(0.5, 0.9)
+				_set_heading(-d.rotated(_rng.randf_range(-0.6, 0.6)))
+				speed = burst * 0.8
+		"retreat":
+			want_dir = -to_p.normalized()
+			want_speed = burst * 0.7
+			if _timer <= 0.0:
+				_release()
+				state = "cruise"
+				_timer = _rng.randf_range(0.4, 1.0)
+				_atk_cd = _f("attack_cooldown", 1.3) * _rng.randf_range(0.8, 1.6)
+				if dist > 260.0:
+					_atk_cd = 3.0
+
+
+# ------------------------------------------------------------------ red snapper
+func _shoal(delta: float, to_p: Vector2) -> void:
+	var dist := to_p.length()
+	var cruise := _f("speed", 16.0)
+	if Game.lured() and dist < 70.0 * Game.lure_k():         # Evil Pearl: the passive turn on you
+		anger = maxf(anger, 1.0)
+	if anger > 0.0:
+		match state:
+			"charge":
+				var mp := mouth()
+				want_dir = (player.global_position - mp + (mp - global_position) * 0.2).normalized()
+				want_speed = _f("burst", 78.0)
+				accel_k = 2.0
+				turn_k = 1.4
+				if _atk_cd <= 0.0 and _bite_if_close(_f("attack_range", 7.0)):
+					_frame_over = int(def.bite_frame)
+					_atk_cd = _f("attack_cooldown", 1.1)
+					state = "swing"
+					_timer = _rng.randf_range(0.5, 1.0)
+				elif to_p.dot(heading) < -12.0:
+					state = "swing"
+					_timer = _rng.randf_range(0.3, 0.6)
+			_:
+				want_speed = cruise * 2.0
+				if _timer <= 0.0:
+					state = "charge"
+					_bit = false
+		if dist > 260.0:
+			anger = 0.0
+		return
+	if state in ["charge", "swing"]:                    # calm again: regroup round the leader
+		state = "regroup"
+		_timer = 4.0
+	var lead := leader()
+	want_speed = cruise
+	if lead == self:
+		if _timer <= 0.0:
+			_timer = _rng.randf_range(4.0, 9.0)
+			var d := heading.rotated(_rng.randf_range(-0.9, 0.9))
+			if _rng.randf() < 0.3 or position.distance_to(home) > 160.0:
+				d = (home - position).normalized()
+			want_dir = Vector2(d.x, d.y * 0.6).normalized()
+		_keep_alt(30.0, 6.0)
+		want_speed = cruise * (0.6 if state == "regroup" else 1.0)
+		if state == "regroup" and _timer <= 0.0:
+			state = "cruise"
+	else:
+		var goal: Vector2 = lead.position + Vector2(_slot.x * signf(lead.face), _slot.y)
+		var d := goal - position
+		want_dir = (d * 0.05 + lead.heading).normalized() if d.length() < 30.0 else d.normalized()
+		want_speed = cruise * clampf(0.7 + d.length() / 40.0, 0.5, 2.6)
+		for m in pack:                                  # personal space inside the school
+			if m != self and is_instance_valid(m) and m.position.distance_to(position) < 7.0:
+				want_dir = (want_dir + (position - m.position).normalized() * 0.6).normalized()
+	if dist < 26.0 and anger <= 0.0:                     # shy: veer away when you swim right in
+		want_dir = (want_dir - to_p.normalized() * 0.8).normalized()
+		want_speed = cruise * 2.0
+
+
+func _alert_shoal() -> void:
+	for m in (pack if not pack.is_empty() else [self]):
+		if is_instance_valid(m) and m.is_in_group("creatures") \
+				and m.global_position.distance_to(global_position) < _f("alert_range", 130.0):
+			m.anger = _f("anger_time", 11.0) * (1.0 if m == self else _rng.randf_range(0.7, 1.0))
+			m._atk_cd = 0.0 if m == self else _rng.randf_range(0.2, 1.5)   # staggered, not all at once
+			m.state = "swing"
+			m._timer = 0.0 if m == self else _rng.randf_range(0.1, 0.9)
+
+
+# ------------------------------------------------------------------ drawing
+func _animate(delta: float) -> void:
+	super._animate(delta)
+	if def.has("alpha"):
+		var a := _f("alpha", 0.72) * (0.85 + 0.15 * sin(_t * 2.3))
+		sprite.modulate.a = a if _hurt_flash <= 0.0 else 1.0
+	if glow:
+		glow.frame = sprite.frame
+		glow.scale = sprite.scale
+		glow.rotation = sprite.rotation
+		glow.modulate.a = 0.75 + 0.25 * sin(_t * 3.0) + (0.4 if state in ["hover", "ram"] else 0.0)
+
+
+func _draw() -> void:
+	super._draw()
+	if ai == "ghost" and _trail.size() > 1:
+		var col := Color(0.6, 1.0, 0.88)
+		for i in range(1, _trail.size()):
+			var a: Vector2 = _trail[i - 1] - global_position
+			var b: Vector2 = _trail[i] - global_position
+			col.a = 0.22 * (1.0 - float(i) / _trail.size())
+			draw_line(a.round(), b.round(), col, 1.0)
+
+
+# ------------------------------------------------------------------ combat
+func hurt(amount: float, from: Vector2, knock: float) -> bool:
+	hp -= amount
+	_hurt_flash = 0.12
+	_hp_show = 4.0
+	var mass := clampf(body().x * body().y / 30.0, 1.0, 14.0)
+	_knock += (global_position - from).normalized() * knock * 1.2 / mass
+	Game.popup.emit(global_position + Vector2(0, -body().y - 4), str(int(amount)), Color(1, 0.85, 0.3))
+	world.dust.puff(global_position, Vector2(0, -6), Color(0.9, 0.95, 1.0), 4)
+	match ai:
+		"eel":
+			if state == "cruise":
+				state = "hunt"
+				_atk_cd = 0.0
+				_chase = 0.0
+				_bit = false
+		"hunter", "cruiser", "grouper":
+			anger = 30.0
+			_atk_cd = 0.0
+			if state == "cruise":
+				state = "hunt"
+				_chase = 0.0
+		"ambusher":
+			if state == "cruise":
+				_atk_cd = 0.0
+		"ghost":
+			if state in ["cruise", "hover"]:            # struck: it vanishes back, then returns
+				state = "retreat"
+				_timer = 0.5
+				_set_heading(-(from - global_position).normalized())
+				speed = _f("burst", 125.0)
+		"shoal":
+			_alert_shoal()
+	if hp <= 0.0:
+		_release()
+		world.creature_died(self)
+		return true
+	return false

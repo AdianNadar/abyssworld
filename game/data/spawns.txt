@@ -1,0 +1,152 @@
+# ============================================================================
+#  ABYSSAL - creature spawn table
+#  Edit this file, save, and restart the game (or press F8 for a new world).
+#  Lines starting with # are comments. Columns are separated by spaces.
+# ============================================================================
+#
+# HOW SPAWNING WORKS
+#  * Creatures only exist around the player. Every `interval` seconds the spawner
+#    looks at the zone you are in (the biome, and whether you are on the surface or
+#    down in its underground caves) and tries to add a few creatures from that
+#    zone's list.
+#  * They appear between `spawn_near` and `spawn_far` tiles from you (out of
+#    sight), and are removed again once they are more than `despawn` tiles away.
+#  * Every creature has POINTS (1-4: small and harmless = 1, giant or deadly = 4)
+#    and a CLASS (hostile or passive). All creatures within `cap_radius` tiles add
+#    their points to their class. A creature only spawns if its points still fit
+#    under that class's cap (hostile_cap / passive_cap).
+#  * Crowding: the world is cut into `density_cell` x `density_cell` tile squares.
+#    A square never gets more than `density_cap` points of creatures; if one gets
+#    crowded, the extras out of sight are removed. Creatures also push apart so they
+#    don't overlap (small schooling fish and plankton are left alone).
+#  * Schools of small fish and plankton swarms are part of the world itself and
+#    are not on this list.
+#
+# ---------------------------------------------------------------------------
+[settings]
+interval      1.0     # seconds between spawn checks
+per_check     2       # most new creatures (or packs) added per check
+start_fill    12      # spawn checks run at the start so the area isn't empty
+spawn_near    24      # tiles: never spawns closer than this
+spawn_far     50      # tiles: spawns within this distance
+despawn       75      # tiles: creatures further than this are removed
+cap_radius    55      # tiles: creatures within this count against the caps
+hostile_cap   22      # points of hostile creatures allowed around you
+passive_cap   30      # points of passive / friendly creatures allowed around you
+density_cell  10      # tiles: size of a crowding square
+density_cap   7       # points allowed in one crowding square
+separation    1       # 1 = creatures push apart so they don't overlap, 0 = off
+dolphin_pods  1       # 1 = dolphin pods swim through the Reef and Kelp Forest now and then
+#
+# ---------------------------------------------------------------------------
+# ZONE LISTS
+#  [biome]        the surface / open water of a biome
+#  [biome.under]  the biome's underground caves (below its upper rock layer)
+#
+#  name     creature, or a Fishapedia group (a random member is picked)
+#  max      most of it alive at once (packs count each member)
+#  habitat  where it can appear (habitats are listed at the bottom)
+#  chance   0-1: chance each check that this line is tried at all (rarity)
+#  points   1-4: how much of its class cap it uses
+#  class    hostile | passive
+# ---------------------------------------------------------------------------
+# name                 max  habitat        chance  points  class
+[reef]
+puffer                 4    reef           1.0     1       passive
+spikefin               2    open           1.0     2       hostile
+sunfish                1    upper          0.25    4       passive
+lanternjaw             3    cave           1.0     2       hostile
+
+[reef.under]
+whitetip               2    under_open     1.0     3       passive
+tang                   8    under_open     1.0     1       passive
+moray                  4    burrow         1.0     2       hostile
+lanternjaw             3    under_open     1.0     2       hostile
+seahorse               4    coral_spot     1.0     1       passive
+reef_snail             6    under          1.0     1       passive
+
+[rocky]
+rock_crab              9    rock           1.0     1       passive
+rock_crab_red          5    floor          1.0     1       passive
+rock_crab_pebble       6    pebble         1.0     1       passive
+rock_crab_purple       4    crevice        1.0     1       passive
+rock_crab_hermit       4    sand           1.0     1       passive
+rock_crab_large        3    boulder        1.0     2       passive
+stonefish              3    stonebed       1.0     2       hostile
+blenny                 9    rocktop        1.0     1       passive
+seastar                10   drift          1.0     1       passive
+urchin                 12   boulder        1.0     1       passive
+urchin_float           8    drift          1.0     1       passive
+lionfish               3    open           1.0     2       hostile
+lanternjaw             2    cave           1.0     2       hostile
+
+[rocky.under]
+crab                   32   under          1.0     1       passive
+urchin                 6    under          1.0     1       passive
+
+[kelp]
+lumpsucker             6    kelp           1.0     1       passive
+dogfish                4    seabed         1.0     2       passive
+rockfish               5    rock           1.0     2       hostile
+seabass                5    open           1.0     2       passive
+crab                   8    seabed         1.0     1       passive
+lanternjaw             2    cave           1.0     2       hostile
+
+[kelp.under]
+kelp_bass              9    under_open     1.0     2       passive
+moss_monster           3    veg            1.0     3       hostile
+sea_cucumber           8    under          1.0     1       passive
+
+[arctic]
+penguin                8    under_ice      0.8     1       passive
+lions_mane             5    water          1.0     2       hostile
+sea_spider             3    floor          1.0     3       hostile
+sea_spider_young       5    floor          1.0     2       hostile
+narwhal                3    open_mid       0.45    4       passive
+greenland_shark        1    deep_open      0.15    4       hostile
+walrus                 1    mid            0.5     4       hostile
+
+[arctic.under]
+wolffish               3    under_open     1.0     3       hostile
+greenland_shark        1    under_open     0.2     4       hostile
+greenland_shark_young  3    under_open     0.4     3       hostile
+blobfish               1    under_open     0.03    1       passive
+arctic_anemone         14   under          1.0     1       passive
+
+[wrecks]
+red_snapper            16   wreck_near     1.0     1       passive
+ghostfish              9    wreck_near     0.8     2       hostile
+barracuda              4    open_wreck     1.0     2       hostile
+bull_shark             2    hull_open      0.7     4       hostile
+octopus                5    wreck_surface  1.0     3       hostile
+drowned_cutlass        5    wreck_in       1.0     3       hostile
+drowned_musket         4    wreck_post     1.0     3       hostile
+
+[wrecks.under]
+drowned                5    under          1.0     3       hostile
+ghost_eel              4    under_open     1.0     2       hostile
+bonefish               6    under_open     1.0     2       hostile
+ghostfish              4    under_open     1.0     2       hostile
+grouper                5    under_open     1.0     3       hostile
+ghost_louse            14   infest         1.0     1       hostile
+
+# ---------------------------------------------------------------------------
+# HABITATS
+#  surface (all biomes):  open (mid water), upper (high water), reef (just above
+#      the seabed), cave (generator caves), seabed (on the seabed), drift (open
+#      water near the seabed), kelp (by a giant kelp), rock (on a rock top)
+#  Rocky Reef:  rocktop, pebble, sand, crevice, boulder, floor, stonebed
+#  Arctic:      under_ice, water, floor, open_mid, deep_open, mid
+#  Wrecks:      wreck_near, open_wreck, hull_open, wreck_surface, wreck_in, wreck_post
+#  underground: under (on a cave floor), under_open (open cave water), burrow (a
+#      hole in a cave wall), coral_spot (next to cave coral), veg (among the kelp-
+#      cave plants), infest (a ghost-lice infestation spot in the wreck caves)
+#
+# SPECIAL NAMES (they do a bit more when they spawn)
+#  crab (rocky.under)  a random rock crab    urchin  a random urchin
+#  drowned             a cutlass or musket drowned sailor
+#  grouper             an adult, often with 0-2 young
+#  ghost_louse         an infestation: 3-5 lice, now and then a large one
+#  arctic_anemone      a cluster of 3-6 anemones along the floor
+#  packs (tangs, kelp bass, moss monsters, penguins, narwhals...) spawn as a group
+# ============================================================================

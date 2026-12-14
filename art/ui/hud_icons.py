@@ -1,0 +1,344 @@
+"""Status-effect icons and HUD buttons.
+
+  buff_juiced     : 20x20 buff icon (gold rim): a red fish-juice droplet with a rising chevron.
+  debuff_seasick  : 20x20 debuff icon (red rim): a queasy green spiral.
+  debuff_dark_lure: 20x20 debuff icon (red rim): the violet evil pearl with a slit eye.
+  fishapedia_icon : 24x24 HUD button: a teal-bound book with a fish on its cover.
+All drawn 1:1 in UI pixels (the HUD is 640x360). Buffs use a gold rim, debuffs a red one;
+the HUD prints the time left under each icon.
+"""
+from pixelkit import Canvas, ramp
+from pixelkit.catalog import write_manifest
+
+EXPORT = {"buff_juiced": "game/assets/ui/buff_juiced.png",
+          "debuff_seasick": "game/assets/ui/debuff_seasick.png",
+          "debuff_dark_lure": "game/assets/ui/debuff_dark_lure.png",
+          "fishapedia_icon": "game/assets/ui/fishapedia_icon.png",
+          "buff_snacked": "game/assets/ui/buff_snacked.png",
+          "debuff_scalding": "game/assets/ui/debuff_scalding.png",
+          "debuff_burned": "game/assets/ui/debuff_burned.png",
+          "debuff_vaporising": "game/assets/ui/debuff_vaporising.png",
+          "buff_finned": "game/assets/ui/buff_finned.png",
+          "debuff_stung": "game/assets/ui/debuff_stung.png",
+          "buff_guarded": "game/assets/ui/buff_guarded.png",
+          "debuff_angel_sting": "game/assets/ui/debuff_angel_sting.png"}
+REVIEW = list(EXPORT)
+W, H = 320, 180
+
+
+def _frame(good: bool) -> Canvas:
+    """Bevelled tile: gold rim for buffs, red rim for debuffs, dark-blue inside."""
+    rim = ramp("buff_rim" if good else "debuff_rim", "#d8a838" if good else "#b03438", dark=2, light=2)
+    ins = ramp("buff_in", "#1c3456", dark=2, light=1)
+    cv = Canvas(20, 20)
+    cv.rect(0, 0, 19, 19, rim[0])
+    cv.rect(1, 1, 18, 18, rim[2])
+    for y in range(2, 18):
+        for x in range(2, 18):
+            cv.set(x, y, ins[1] if (x + y) % 7 else ins[2])
+    cv.line(1, 1, 18, 1, rim[4]); cv.line(1, 1, 1, 18, rim[3])
+    cv.line(2, 18, 18, 18, rim[1]); cv.line(18, 2, 18, 18, rim[1])
+    return cv
+
+
+def _stamp(cv: Canvas, rows, pal: dict, ox: int, oy: int) -> None:
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                cv.set(x + ox, y + oy, pal[ch])
+
+
+DROP = [
+    "....#....",
+    "....#....",
+    "...#r#...",
+    "...#r#...",
+    "..#rrr#..",
+    "..#rrr#..",
+    ".#rrhrr#.",
+    ".#rhrrr#.",
+    "#rrhrrrd#",
+    "#rrrrrrd#",
+    "#rrrrrdd#",
+    ".#rrrdd#.",
+    "..##d##..",
+    "....#....",
+]
+
+CHEV = ["..y..", ".yyy.", "yy.yy"]
+
+
+def buff_juiced():
+    cv = _frame(True)
+    j = ramp("juice_icon", "#d8303c", dark=2, light=2)
+    _stamp(cv, DROP, {"#": j[0], "r": j[2], "h": j[4], "d": j[1]}, 3, 3)
+    _stamp(cv, CHEV, {"y": (255, 226, 120)}, 12, 3)
+    _stamp(cv, CHEV, {"y": (220, 170, 70)}, 12, 7)
+    return cv
+
+
+SPIRAL = [
+    "...ggggg...",
+    "..g.....g..",
+    ".g..ggg..g.",
+    "g..g...g..g",
+    "g.g..g..g.g",
+    "g.g.g.g.g.g",
+    "g.g..gg.g.g",
+    "g..g....g..",
+    ".g..gggg...",
+    "..g......g.",
+    "...gggggg..",
+]
+
+
+def debuff_seasick():
+    cv = _frame(False)
+    g = ramp("sick_icon", "#7ccc4c", dark=2, light=2)
+    _stamp(cv, SPIRAL, {"g": g[3]}, 4, 3)
+    for x, y in [(9, 8), (10, 9), (8, 10)]:
+        cv.set(x, y, g[4])
+    # little bubbles of nausea
+    cv.set(15, 15, g[2]); cv.set(16, 14, g[1]); cv.set(4, 16, g[2])
+    return cv
+
+
+PEARL = [
+    "....####....",
+    "..##pppp##..",
+    ".#pphhpppp#.",
+    ".#phhpppppd#",
+    "#pppppppppd#",
+    "#ppyyyyyypd#",
+    "#pyyekeyypd#",
+    "#ppyyyyyypd#",
+    ".#pppppppdd#",
+    ".#ppppppdd#.",
+    "..##dddd##..",
+    "....####....",
+]
+
+
+def debuff_dark_lure():
+    cv = _frame(False)
+    p = ramp("lure_icon", "#8a3cc8", dark=2, light=2)
+    _stamp(cv, PEARL, {"#": p[0], "p": p[2], "h": p[4], "d": p[1],
+                       "y": (240, 200, 90), "e": (120, 20, 30), "k": (20, 6, 16)}, 4, 4)
+    # wisps drifting off it
+    for x, y in [(3, 3), (16, 4), (15, 15), (3, 15), (16, 10)]:
+        cv.set(x, y, p[3])
+    return cv
+
+
+FISH = [
+    "....#####.....##",
+    "..##ffffl#...#f#",
+    ".#fffffffl#.#ff#",
+    "#feffffffff#fff#",
+    "#ffffffffffffff#",
+    ".#ffffffffd#.#f#",
+    "..##fffdd##...##",
+    "....#####.......",
+]
+
+
+def fishapedia_icon():
+    """Thick book seen from the front: teal leather cover, gold corners, page block on the right."""
+    cov = ramp("book_cov", "#1f8a8c", dark=2, light=2)
+    pg = ramp("book_pg", "#e8dcc0", dark=1, light=1)
+    au = (240, 196, 84)
+    cv = Canvas(24, 24)
+    # page block (visible on the right / bottom edge)
+    cv.rect(3, 2, 22, 22, cov[0])
+    for y in range(3, 22):
+        cv.set(21, y, pg[1] if y % 2 else pg[0])
+    for x in range(4, 21):
+        cv.set(x, 21, pg[1] if x % 2 else pg[0])
+    # cover
+    for y in range(2, 21):
+        for x in range(2, 21):
+            cv.set(x, y, cov[2])
+    cv.rect(1, 1, 20, 20, cov[0], fill=False)
+    cv.line(2, 2, 19, 2, cov[4]); cv.line(2, 2, 2, 19, cov[3])
+    cv.line(4, 2, 4, 19, cov[1])                          # spine crease
+    cv.line(3, 2, 3, 19, cov[3])
+    # gold corners + title band
+    for (x, y) in [(18, 2), (19, 2), (19, 3), (18, 19), (19, 19), (19, 18)]:
+        cv.set(x, y, au)
+    cv.line(7, 15, 17, 15, au); cv.line(8, 17, 16, 17, (200, 150, 60))
+    # fish emblem
+    f = ramp("book_fish", "#f0b048", dark=1, light=2)
+    _stamp(cv, FISH, {"#": f[0], "f": f[2], "l": f[3], "d": f[1], "e": (24, 18, 30)}, 4, 5)
+    return cv
+
+
+SNACK = [
+    "..........cc",
+    ".........c.c",
+    "...####.cc..",
+    ".##ffff#c...",
+    "#fhffffff#..",
+    "#ffffffff#..",
+    "#ffffffdf#..",
+    ".#fffddf#...",
+    "..######....",
+    ".c..........",
+    "c...........",
+]
+FLAME = [
+    ".....o.....",
+    "....oo.....",
+    "....ooo..o.",
+    "...ooyo.oo.",
+    "..ooyyoooo.",
+    "..oyyyyyoo.",
+    ".ooyywyyyo.",
+    ".oyywwwyyo.",
+    ".oyywwwyyo.",
+    "..oyywyyo..",
+    "...ooooo...",
+]
+DROPLET = [
+    "...#...",
+    "..#w#..",
+    ".#www#.",
+    "#wwwww#",
+    "#wwwhw#",
+    ".#www#.",
+    "..###..",
+]
+
+
+def buff_snacked():
+    cv = _frame(True)
+    f = ramp("snack_icon", "#c8843c", dark=2, light=2)
+    _stamp(cv, SNACK, {"#": f[0], "f": f[2], "h": f[4], "d": f[1], "c": (138, 90, 58)}, 4, 4)
+    _stamp(cv, CHEV, {"y": (255, 226, 120)}, 12, 13)
+    return cv
+
+
+def debuff_scalding():
+    """Scalding water: an orange-hot droplet with steam wisps."""
+    cv = _frame(False)
+    o = ramp("scald_icon", "#f07828", dark=2, light=2)
+    _stamp(cv, DROPLET, {"#": o[0], "w": o[2], "h": o[4]}, 6, 9)
+    for x, y in [(6, 3), (7, 4), (6, 5), (7, 6), (11, 3), (12, 4), (11, 5), (12, 6)]:
+        cv.set(x, y, (220, 230, 240))
+    return cv
+
+
+def debuff_burned():
+    cv = _frame(False)
+    _stamp(cv, FLAME, {"o": (220, 80, 30), "y": (255, 170, 50), "w": (255, 240, 170)}, 4, 4)
+    return cv
+
+
+def debuff_vaporising():
+    """Vaporising: a white-hot core boiling away into steam."""
+    cv = _frame(False)
+    _stamp(cv, FLAME, {"o": (255, 120, 40), "y": (255, 220, 120), "w": (255, 255, 255)}, 4, 6)
+    for x, y in [(3, 3), (5, 2), (9, 3), (12, 2), (15, 3), (16, 5), (4, 5)]:
+        cv.set(x, y, (230, 236, 244))
+    return cv
+
+
+FIN = [
+    ".....#....",
+    "....#f#...",
+    "....#ff#..",
+    "...#fffh#.",
+    "..#fffffh#",
+    ".#ffffffff",
+    "##########",
+]
+
+
+def buff_finned():
+    """Finned: a grey shark fin cutting through blue water, with a rising chevron."""
+    cv = _frame(True)
+    f = ramp("fin_icon", "#8a96a2", dark=2, light=2)
+    w = ramp("fin_water", "#2c8ce0", dark=1, light=2)
+    _stamp(cv, FIN, {"#": f[0], "f": f[2], "h": f[4]}, 2, 5)
+    for x in range(2, 14):
+        cv.set(x, 12, w[2] if x % 3 else w[3])
+        cv.set(x, 13, w[1])
+    _stamp(cv, CHEV, {"y": (255, 226, 120)}, 13, 3)
+    return cv
+
+
+def debuff_stung():
+    """Stung: a pale ghostly barb sunk in, with a sickly cyan welt pulsing round it."""
+    cv = _frame(False)
+    g = ramp("sting_icon", "#7ee8d0", dark=2, light=2)
+    for (x, y) in [(5, 14), (6, 13), (7, 12), (8, 11), (9, 10), (10, 9), (11, 8), (12, 7), (13, 6), (14, 5)]:
+        cv.set(x, y, g[3])
+        cv.set(x + 1, y + 1, g[1])
+    cv.set(14, 4, (240, 255, 250)); cv.set(15, 4, g[4]); cv.set(15, 5, g[2])          # barb tip
+    for (x, y) in [(4, 12), (3, 14), (5, 16), (7, 16), (8, 14), (3, 11), (9, 16)]:     # the welt
+        cv.set(x, y, g[2] if (x + y) % 2 else g[0])
+    return cv
+
+
+def debuff_angel_sting():
+    """Stung Cold: a little sea angel (wing lobes, orange gut) over pale-blue frost streaks."""
+    cv = _frame(False)
+    ice = ramp("angel_icon", "#a8dcff", dark=2, light=2)
+    for (x, y) in [(3, 15), (4, 14), (5, 15), (14, 15), (15, 14), (16, 15), (6, 16), (13, 16)]:   # frost
+        cv.set(x, y, ice[1])
+    for y in range(6, 14):                                                   # clear body
+        cv.set(9, y, ice[3]); cv.set(10, y, ice[2])
+    cv.set(9, 5, ice[4]); cv.set(10, 5, ice[3])
+    for (x, y) in [(8, 7), (7, 6), (6, 5), (5, 4), (11, 7), (12, 6), (13, 5), (14, 4), (6, 4), (13, 4), (7, 5), (12, 5)]:
+        cv.set(x, y, ice[3])                                                 # wing lobes
+    cv.set(9, 9, (255, 150, 60)); cv.set(10, 9, (240, 120, 50)); cv.set(9, 10, (230, 110, 50))   # orange gut
+    return cv
+
+
+SHELL = [
+    "...aaaaaa...",
+    "..abcbcbca..",
+    ".abcbcbcbca.",
+    ".acacacacaa.",
+    "abcbcbcbcbca",
+    "abbbbbbbbbba",
+    ".a.a.a.a.a..",
+]
+
+
+def buff_guarded():
+    """Guarded: a curled isopod shell plate with a pale shield glint."""
+    cv = _frame(True)
+    r = ramp("guard_icon", "#a49cb4", dark=2, light=2)
+    _stamp(cv, SHELL, {"a": r[0], "b": r[2], "c": r[4]}, 4, 7)
+    for (x, y) in [(10, 3), (9, 4), (11, 4), (10, 5)]:
+        cv.set(x, y, (230, 240, 255))
+    return cv
+
+
+def build():
+    write_manifest("assets/ui/hud_icons.json", [
+        {"name": "buff_juiced", "category": "ui", "file": "assets/ui/buff_juiced.png",
+         "desc": "Juiced buff (from Fish Juice): +15% swim speed, double regen and +5% damage for 30 s. Gold rim = buff."},
+        {"name": "debuff_seasick", "category": "ui", "file": "assets/ui/debuff_seasick.png",
+         "desc": "Sea Sick debuff: follows a Fish Juice for 60 s; you can't drink another until it wears off."},
+        {"name": "debuff_dark_lure", "category": "ui", "file": "assets/ui/debuff_dark_lure.png",
+         "desc": "Dark Lure debuff: shown while the Evil Pearl is held; creatures notice you from twice as far and even passive ones attack."},
+        {"name": "fishapedia_icon", "category": "ui", "file": "assets/ui/fishapedia_icon.png",
+         "desc": "Fishapedia button (top of the HUD, or B): opens the bestiary of every creature you have encountered."},
+        {"name": "buff_snacked", "category": "ui", "file": "assets/ui/buff_snacked.png",
+         "desc": "Snacked buff (from a Fish Snack, 5 min): +10% attack speed, damage and regen, +5% speed and everything else."},
+        {"name": "debuff_scalding", "category": "ui", "file": "assets/ui/debuff_scalding.png",
+         "desc": "Scalding debuff: in the superheated water around a vent; damage grows the closer you are."},
+        {"name": "debuff_burned", "category": "ui", "file": "assets/ui/debuff_burned.png",
+         "desc": "Burned debuff: touched vent magma; burns for 5 s."},
+        {"name": "debuff_vaporising", "category": "ui", "file": "assets/ui/debuff_vaporising.png",
+         "desc": "Vaporising debuff: inside a vent opening, 25 damage per second."},
+        {"name": "buff_finned", "category": "ui", "file": "assets/ui/buff_finned.png",
+         "desc": "Finned buff (from a Fin Potion, 3 min): +20% swim speed; creatures notice you from 10% further away."},
+        {"name": "debuff_stung", "category": "ui", "file": "assets/ui/debuff_stung.png",
+         "desc": "Stung debuff: a ghost eel's sting; 3 damage per second for 6 s."},
+        {"name": "buff_guarded", "category": "ui", "file": "assets/ui/buff_guarded.png",
+         "desc": "Guarded buff (full isopod armour set): for 2 s after you are hit you take 50% less damage."},
+        {"name": "debuff_angel_sting", "category": "ui", "file": "assets/ui/debuff_angel_sting.png",
+         "desc": "Stung Cold debuff: a sea angel's sting (10% chance per touch); 50% slower for 1 s."}])
+    return {k: globals()[k]() for k in EXPORT}

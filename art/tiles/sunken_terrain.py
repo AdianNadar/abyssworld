@@ -32,20 +32,40 @@ pebble_cols = [ramp("peb_orange", "#e0803c", dark=2, light=2), ramp("peb_red", "
                ramp("peb_tan", "#d4b080", dark=2, light=2), ramp("peb_grey", "#8a8a8e", dark=2, light=2)]
 beigelip = ramp("beigelip", "#ecd8a8", dark=2, light=2)
 hardsand = ramp("hardsand", "#b8864e", dark=3, light=2, hue_shift=0.02)
-copper_ore = ramp("copper_ore", "#e08a4a", dark=2, light=2)
 ice = ramp("ice", "#b4d2ea", dark=3, light=2, hue_shift=0.01)              # arctic: pale glassy ice
 frostlip = ramp("frostlip", "#e6f4fc", dark=2, light=2)
 blueice = ramp("blueice", "#5486c0", dark=3, light=2, hue_shift=0.01)      # arctic: dense glacial ice
 silt = ramp("silt", "#8c9eae", dark=3, light=2, hue_shift=0.015)           # arctic: pale blue-grey silt
 siltlip = ramp("siltlip", "#c2d0dc", dark=2, light=2)
 frostrock = ramp("frostrock", "#4a5668", dark=3, light=2, hue_shift=0.015)  # arctic: ice-crusted stone
+wrecksand = ramp("wrecksand", "#a49a86", dark=3, light=2, hue_shift=0.01)  # wrecks: muted grey-beige sand
+wrecklip = ramp("wrecklip", "#c2baa6", dark=2, light=2)
+graverock = ramp("graverock", "#4c5058", dark=3, light=2, hue_shift=0.01)  # wrecks: dark grey stone
+dustlip = ramp("dustlip", "#8c887c", dark=2, light=2)                      # grey silt settled on old wood
+hullwood = ramp("hullwood", "#4c3e34", dark=3, light=2, hue_shift=0.01)    # wrecks: dark waterlogged hull planks
+deckwood = ramp("deckwood", "#6c5e50", dark=3, light=2, hue_shift=0.01)    # wrecks: bleached deck boards
+beamwood = ramp("beamwood", "#3c332e", dark=3, light=2, hue_shift=0.01)    # wrecks: heavy dark timber (masts, ribs)
+barnacle = ramp("barnacle", "#b8b4a4", dark=1, light=1)
+sulphur = ramp("sulphurstone", "#2a2630", dark=3, light=2, hue_shift=0.01)  # vent: black sulphurous stone
+sulphlip = ramp("sulphlip", "#c8b440", dark=2, light=2)                     # yellow sulphur crust
+sulphspeck = ramp("sulphspeck", "#d8c848", dark=1, light=2)
+magma = ramp("magma", "#c84a18", dark=2, light=3, hue_shift=-0.02)          # vent: glowing magma
+magmalip = ramp("magmalip", "#ffb040", dark=2, light=2)
+glass = ramp("glass", "#9cc8dc", dark=2, light=3, hue_shift=0.01)           # furnace: glass blocks
+glasslip = ramp("glasslip", "#e0f4fc", dark=1, light=1)
+iron_ore = ramp("iron_ore", "#d0905c", dark=3, light=3, hue_shift=-0.01)    # bright rusty iron chunks
+ironrock = ramp("ironrock", "#3a4250", dark=3, light=2, hue_shift=0.01)    # plain grey host stone
+marble = ramp("marble", "#d6d2c8", dark=4, light=1, hue_shift=0.01)        # rocky arena: ancient whitish marble
+plantmush = ramp("plantmush", "#4e8a34", dark=3, light=2, hue_shift=0.02)  # kelp underground: packed green plant mush
+mushlip = ramp("mushlip", "#8cc04a", dark=2, light=2)
+deepfrost = ramp("deepfrost", "#2c3546", dark=3, light=2, hue_shift=0.015)  # arctic underground: darker frost-rock wall
+marblevein = ramp("marblevein", "#8e909c", dark=1, light=1)
 
 DESCS = {
     "sand": "Seabed sand: pale blue-grey silt with ripples. Light lip on exposed tops. Most common surface.",
     "coral": "Coralstone: dusky violet porous reef stone with teal algae on top. Reef hills and the arch.",
     "reef": "Reef rock: dark blue pebbly rock under the seabed; the main underground mass.",
     "cave": "Cave rock: near-black blue stone below ~38 tiles depth.",
-    "copper": "Copper ore: reef rock with orange ore nuggets and glints. Starter resource near caves.",
     "hardsand": "Hardened sand: compacted, layered sand under the loose seabed sand (4-14 tiles deep).",
     "goldsand": "Golden sand: the warm yellow seabed of the Kelp Forest.",
     "sediment": "Sediment rock: layered orange-brown Rocky Reef stone; boulders, outcrops and the great pillars.",
@@ -55,6 +75,18 @@ DESCS = {
     "blueice": "Glacial ice: dense deep-blue ice with trapped air bubbles; bands and cores inside the big icebergs.",
     "silt": "Arctic silt: flat pale blue-grey seabed of Arctic Waters with faint ripples.",
     "frostrock": "Frost rock: dark grey-blue stone crusted with frost; Arctic seabed boulders and bedrock.",
+    "wrecksand": "Wreck sand: muted grey-beige seabed sand of The Wrecks, old and undisturbed, with faint ripples.",
+    "graverock": "Grave rock: dark grey stone of The Wrecks; seabed rocks, half-buried stones and bedrock.",
+    "hull": "Hull planks: dark, waterlogged ship planking with staggered butt joints, rusted nails and pale barnacles; grey silt settles on exposed tops. The shells of the great wrecks.",
+    "deck": "Deck boards: bleached grey-brown boards with rot spots; decks, platforms and broken floors inside the wrecks.",
+    "sulphur": "Sulphurstone: black sulphurous stone with yellow sulphur specks around superhot vents. Too hard for any tool yet.",
+    "magma": "Magma: glowing orange-red molten rock with bright cracks at a vent's opening. Burns anything that touches it.",
+    "marble": "Ancient marble: whitish dressed stone with grey veins; the rocky arena's walls, floor and pillars. Can't be mined.",
+    "iron": "Iron ore: reef rock studded with rusty iron nuggets; veins deep underground in every biome.",
+    "glass": "Glass: pale clear-blue glass block with diagonal sheen, smelted from sand at the furnace.",
+    "plantmush": "Plant mush: soft, packed green plant matter in deposits through the Kelp Forest underground.",
+    "deepfrost": "Deep frost rock: the darker frost-rock of the Arctic underground; used for its cave walls.",
+    "beam": "Ship timber: heavy dark beams with vertical grain; masts, ribs, keels and support posts.",
 }
 
 # (name, ramp, style, specks, lip)
@@ -63,7 +95,6 @@ MATERIALS = [
     ("coral", coral, "porous", 2, algae),
     ("reef", reef, "pebble", 2, algae),
     ("cave", cave, "pebble", 2, None),
-    ("copper", reef, "pebble", 1, algae),
     ("hardsand", hardsand, "strata", 2, sandlip),
     ("goldsand", goldsand, "ripple", 2, goldlip),
     ("mossrock", mossrock, "pebble", 2, moss),
@@ -73,7 +104,68 @@ MATERIALS = [
     ("blueice", blueice, "pebble", 1, frostlip),
     ("silt", silt, "ripple", 2, siltlip),
     ("frostrock", frostrock, "pebble", 2, frostlip),
+    ("wrecksand", wrecksand, "ripple", 2, wrecklip),
+    ("graverock", graverock, "pebble", 2, dustlip),
+    ("hull", hullwood, "planks", 0, dustlip),
+    ("deck", deckwood, "boards", 0, dustlip),
+    ("beam", beamwood, "beam", 0, dustlip),
+    ("sulphur", sulphur, "pebble", 0, sulphlip),
+    ("magma", magma, "porous", 1, magmalip),
+    ("glass", glass, "ripple", 0, glasslip),
+    ("iron", ironrock, "pebble", 1, None),
+    ("marble", marble, "ripple", 0, None),
+    ("plantmush", plantmush, "porous", 2, mushlip),
+    ("deepfrost", deepfrost, "pebble", 2, frostlip),
 ]
+WOOD = ("planks", "boards", "beam")
+
+
+def wood(rmp, v, style):
+    """Plank textures. planks: 4px hull strakes with staggered butt joints, nails, barnacles.
+    boards: wider bleached deck boards with rot spots. beam: vertical-grain heavy timber."""
+    rr = random.Random(700 + v * 17 + len(style))
+    b = len(rmp) // 2
+    t = block(rmp, 0, "ripple", 0)
+    t.rect(0, 0, 7, 7, rmp[b])
+    if style == "beam":
+        for x in range(8):
+            tone = rmp[b] if x % 4 else rmp[b - 1]
+            for y in range(8):
+                t.set(x, y, tone)
+        for _ in range(4):                                   # vertical grain streaks
+            x, y = rr.randrange(8), rr.randrange(8)
+            for k in range(rr.randint(2, 4)):
+                t.set(x, (y + k) % 8, rmp[b + 1] if rr.random() < 0.6 else rmp[b - 1])
+        if v == 1:                                           # a knot
+            t.set(5, 3, rmp[b - 2]); t.set(5, 4, rmp[b - 1]); t.set(4, 3, rmp[b + 1])
+        return t
+    board = 4
+    for y in range(8):
+        k = y // board
+        tone = [rmp[b], rmp[b - 1], rmp[b + 1]][(k + v) % 3] if style == "boards" else [rmp[b], rmp[b - 1]][(k + v) % 2]
+        for x in range(8):
+            t.set(x, y, tone)
+        if y % board == board - 1:
+            for x in range(8):
+                t.set(x, y, rmp[b - 2])                      # seam between strakes
+    for k in range(8 // board):                               # butt joint + nails per strake
+        jx = (rr.randrange(8) + k * 3) % 8
+        for y in range(k * board, k * board + board - 1):
+            t.set(jx, y, rmp[b - 2])
+        t.set((jx + 1) % 8, k * board + 1, (150, 96, 70))    # rusted nail
+        for _ in range(2):                                    # grain
+            gx, gy = rr.randrange(8), k * board + rr.randrange(board - 1)
+            for i in range(rr.randint(2, 3)):
+                t.set((gx + i) % 8, gy, rmp[b + 1] if style == "boards" else rmp[b - 1])
+    if style == "boards":                                     # rot spots
+        for _ in range(2):
+            x, y = rr.randrange(8), rr.randrange(8)
+            t.set(x, y, rmp[b - 2]); t.set((x + 1) % 8, y, rmp[b - 1])
+    else:                                                     # barnacles
+        for _ in range(1 + v % 2):
+            x, y = rr.randrange(8), rr.randrange(7)
+            t.set(x, y, barnacle[2]); t.set(x, y + 1, barnacle[0])
+    return t
 
 
 def _ice_detail(t, rmp, v, bubbles):
@@ -95,9 +187,62 @@ def _ice_detail(t, rmp, v, bubbles):
 
 
 
+def ore_chunks(t, ore, rr, v):
+    """A few ore chunks, different in every variant: one fat nugget, a pair, or a scatter of
+    specks. Dark rim, warm body, pale glint; most of the block stays host stone."""
+    layouts = [[(3, 2)], [(2, 2), (2, 1)], [(2, 1), (1, 1), (1, 2)]]
+    taken = []
+    for (w, h) in layouts[v % 3]:
+        for _ in range(20):
+            x0, y0 = rr.randrange(1, 8 - w), rr.randrange(1, 8 - h)
+            if all(abs(x0 - a) > 2 or abs(y0 - b) > 2 for a, b in taken):
+                break
+        taken.append((x0, y0))
+        cells = [(x0 + i, y0 + j) for j in range(h) for i in range(w)]
+        for (x, y) in cells:
+            for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                q = (x + dx, y + dy)
+                if q not in cells and 0 <= q[0] < 8 and 0 <= q[1] < 8:
+                    t.set(q[0], q[1], ore[0])
+        for (x, y) in cells:
+            t.set(x, y, ore[3] if (x - x0) + (y - y0) < 1 else ore[2])
+        if w * h > 1:
+            t.set(x0, y0, ore[-1])
+            t.set(x0 + w - 1, y0 + h - 1, ore[1])
+
+
+def marble_block(t, v):
+    """Polished ancient marble, no joints: a smooth pale face with a faint diagonal sheen.
+    v0 carries a soft grey vein, v1 a short hairline crack, v2 a small chipped corner -
+    so a wall reads as one polished, partly cracked surface rather than bricks."""
+    rr = random.Random(930 + v)
+    for y in range(8):
+        for x in range(8):
+            k = (x + y + v * 3) % 9                     # sparse, broken diagonal sheen
+            t.set(x, y, marble[5] if k == 2 and (x * 5 + y * 3 + v) % 4 else marble[4])
+    t.set(rr.randrange(8), rr.randrange(8), marble[3])  # a touch of clouding
+    if v == 0:                                          # a soft vein drifting across
+        x = rr.randrange(8)
+        for y in range(8):
+            if y % 4 != 3:
+                t.set(x % 8, y, marblevein[2])
+            x += rr.choice((0, 1))
+    elif v == 1:                                        # a short hairline crack
+        x, y = rr.randrange(2, 6), rr.randrange(0, 3)
+        for k in range(5):
+            t.set(x, y, marble[2] if k == 2 else marble[3])
+            x = max(0, min(7, x + rr.choice((-1, 0, 1))))
+            y += 1
+    else:                                               # a small chip off one corner
+        t.set(7, 0, marble[2]); t.set(6, 0, marble[3]); t.set(7, 1, marble[3])
+
+
 def textures(i, name, rmp, style, n):
     out = []
     for v in range(VARIANTS):
+        if style in WOOD:
+            out.append(wood(rmp, v, style))
+            continue
         t = block(rmp, 10 * i + v, style, n + v)
         if name == "pebbles":
             for k, pr in enumerate(pebble_cols):
@@ -117,8 +262,30 @@ def textures(i, name, rmp, style, n):
             rr = random.Random(90 + v)
             for _ in range(2):
                 t.set(rr.randrange(8), rr.randrange(8), frostlip[2])
-        if name == "copper":
-            pebbles(t, copper_ore, random.Random(99 + v), 2, glint=True)
+        if name == "sulphur":                        # yellow sulphur specks
+            rr = random.Random(130 + v)
+            t.set(rr.randrange(8), rr.randrange(8), sulphspeck[1])
+        if name == "magma":                          # bright glowing cracks
+            rr = random.Random(150 + v)
+            x, y = rr.randrange(8), 0
+            for k in range(8):
+                t.set(x % 8, y, magma[-1] if k % 3 else magma[-2])
+                x += rr.choice((-1, 0, 1))
+                y += 1
+            for _ in range(2):
+                t.set(rr.randrange(8), rr.randrange(8), magma[-1])
+        if name == "glass":
+            for y in range(8):
+                for x in range(8):
+                    t.set(x, y, glass[3])
+            for k in range(8):                       # sheen and frame
+                t.set(k, 0, glass[4]); t.set(0, k, glass[4]); t.set(k, 7, glass[1]); t.set(7, k, glass[1])
+            for k in range(3):
+                t.set(2 + k, 4 - k, glass[-1]); t.set(4 + k, 5 - k, glass[-2])
+        if name == "iron":
+            ore_chunks(t, iron_ore, random.Random(170 + v), v)
+        if name == "marble":
+            marble_block(t, v)
         out.append(t)
     return out
 
@@ -126,24 +293,27 @@ def textures(i, name, rmp, style, n):
 def build():
     rows, walls, mats = [], [], {}
     for i, (name, rmp, style, n, lip) in enumerate(MATERIALS):
-        texs = textures(i, name, rmp, style, n)
-        sets = [autotiles(t, rmp, lip, seed=i * 10 + v) for v, t in enumerate(texs)]
+        si = i + (1 if i >= 4 else 0)        # seeds as before copper (slot 4) was removed: looks unchanged
+        texs = textures(si, name, rmp, style, n)
+        sets = [autotiles(t, rmp, lip, seed=si * 10 + v) for v, t in enumerate(texs)]
         rows += sets
         walls.append([wall(t, tint=(6, 12, 30), k=0.36) for t in texs])
-        mats["SCRAOHGMXPIBLF"[i]] = sets
+        mats["SCRAHGMXPIBLFWKUDYZQVNEJT"[i]] = sets
     write_manifest("assets/tiles/tiles.json", [
         {"name": name, "category": "tile", "desc": DESCS[name], "file": "assets/tiles/terrain_atlas.png",
          "atlas_rows": [i * VARIANTS, i * VARIANTS + VARIANTS - 1], "variants": VARIANTS, "edge_masks": 16,
          "has_wall": True}
         for i, (name, *_ ) in enumerate(MATERIALS)])
     # item icons (8x8; the UI draws them 2x): isolated block + framed wall swatch
-    item_ids = ["sand", "coralstone", "reefrock", "caverock", "copper_ore", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
-                "ice", "blue_ice", "silt", "frost_rock"]
-    wall_ids = ["sand_wall", "coral_wall", "reef_wall", "cave_wall", None, "hardsand_wall", None, None, None, None,
-                "ice_wall", None, None, None]
+    item_ids = ["sand", "coralstone", "reefrock", "caverock", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
+                "ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", None, None, None, None, None, "glass_block", "iron_ore", None,
+                "plant_mush", None]
+    wall_ids = ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", None, None, None, None,
+                "ice_wall", None, None, None, None, None, "hull_wall", None, None, None, None, "glass_wall", None, None, None, None]
     out_icons = {}
     for i, (name, rmp, *_ ) in enumerate(MATERIALS):
-        out_icons[item_ids[i]] = rows[i * VARIANTS][0]
+        if item_ids[i]:
+            out_icons[item_ids[i]] = rows[i * VARIANTS][0]
         if wall_ids[i]:
             w = walls[i][0].copy()
             for k in range(8):
@@ -161,7 +331,7 @@ def build():
         "SSRRRRRAAARRRRHHHHHHHHSSSS",
         "SRRRRR....RRRRRRRRRRRRRRRR",
         "RRRRR......RRRAARR....RRRR",
-        "RRRCC.......RRRRR......OOO",
+        "RRRCC.......RRRRR......NNN",
         "GGGGGGMMMMGGGGGGGGMMMGGGGG",
         "CCCCCCC..CCCCCCCCCC..CCCCC",
         "....XX.....X.......XXX....",
@@ -176,6 +346,14 @@ def build():
         "......F..........FF.......",
         "LLLLLFFFLLLLLLLLLFFFFLLLLL",
         "LLLLLLLLLLLLLLLLLLLLLLLLLL",
+        "..........................",
+        "....Y.........DDDDDDD.....",
+        "....Y.......UUU.....U.....",
+        "..DDDDDDD..UU..Y....UU....",
+        "....Y.....UU...Y.....U....",
+        "WWWWYWWWWUUWWWWYWWWWWUWKKW",
+        "WWWWWWKKWWWWWWWWWWWKKKKKWW",
+        "KKKKKKKKKKKKKKKKKKKKKKKKKK",
     ]
     out = {"terrain_atlas": atlas_grid(rows), "walls_atlas": atlas_grid(walls),
            "terrain_preview": preview_map(test, mats)}

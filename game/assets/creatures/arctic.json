@@ -34,7 +34,9 @@
   ],
   "curious": 70,
   "shy": 30,
-  "desc": "Penguins: packs of 2-5 in loose formation. Flipper strokes then long glides, rolling to follow their path; curious swimmers that come close, then burst away. Completely harmless."
+  "desc": "Penguins: packs of 2-5 in loose formation. Flipper strokes then long glides, rolling to follow their path; curious swimmers that come close, then burst away. Completely harmless.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "greenland_shark",
@@ -42,14 +44,21 @@
   "file": "assets/creatures/greenland_shark.png",
   "frames": 10,
   "behaviour": "stalker",
-  "drops": [],
+  "drops": [
+   [
+    "sharkfin",
+    0.5,
+    1,
+    1
+   ]
+  ],
   "biome": "arctic",
   "ai": "stalker",
   "disposition": "hostile",
   "hp": 380,
-  "speed": 14,
-  "burst": 60,
-  "accel": 18,
+  "speed": 10.5,
+  "burst": 45,
+  "accel": 13.5,
   "turn": 0.9,
   "attack_turn": 1.6,
   "damage": 40,
@@ -74,7 +83,9 @@
   "behind": 0.7,
   "turn_keep": 0.55,
   "sink_dark": true,
-  "desc": "Greenland shark: a slow, scarred giant five times your length, with a clouded, faintly glowing eye and a jaw full of teeth. It cruises the deep water, sometimes sinking into the dark. When it notices you it turns, surges and bites, swings round and comes back again and again; it only gives up once you get well away."
+  "desc": "Greenland shark: a slow, scarred giant five times your length, with a clouded, faintly glowing eye and a jaw full of teeth. It cruises the deep water, sometimes sinking into the dark. When it notices you it turns, surges and bites, swings round and comes back again and again; it only gives up once you get well away.",
+  "rarity": "super_rare",
+  "rarity_name": "Super Rare"
  },
  {
   "name": "walrus",
@@ -118,7 +129,9 @@
    2
   ],
   "calf": "walrus_calf",
-  "desc": "Walrus: huge, bulky and very aggressive. Usually trailed by one or two calves. Come anywhere near and it turns on you, lowers its head and charges tusks-first, again and again; touch a calf and it comes for you. Tusk hits are brutal."
+  "desc": "Walrus: huge, bulky and very aggressive. Usually trailed by one or two calves. Come anywhere near and it turns on you, lowers its head and charges tusks-first, again and again; touch a calf and it comes for you. Tusk hits are brutal.",
+  "rarity": "rare",
+  "rarity_name": "Rare"
  },
  {
   "name": "walrus_calf",
@@ -158,7 +171,9 @@
   "behind": 0.25,
   "turn_keep": 0.7,
   "young": true,
-  "desc": "Walrus calf: greyer, big-headed and tusk-less, tagging along behind its mother. Feisty: it joins her charges and butts you itself, and hurting it brings the mother down on you."
+  "desc": "Walrus calf: greyer, big-headed and tusk-less, tagging along behind its mother. Feisty: it joins her charges and butts you itself, and hurting it brings the mother down on you.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "narwhal",
@@ -197,7 +212,9 @@
   "flip_cd": 1.5,
   "behind": 0.5,
   "turn_keep": 0.6,
-  "desc": "Narwhal: elegant pods of 2-3 travelling together with slow fluke strokes. Passive, until you hurt one: then the whole pod turns and charges with their spiral tusks until it cools off."
+  "desc": "Narwhal: elegant pods of 2-3 travelling together with slow fluke strokes. Passive, until you hurt one: then the whole pod turns and charges with their spiral tusks until it cools off.",
+  "rarity": "rare",
+  "rarity_name": "Rare"
  },
  {
   "name": "lions_mane",
@@ -225,7 +242,9 @@
   "tentacle_tip": "#ffe2c4",
   "arm_col": "#c8483a",
   "arm_hi": "#f08a5a",
-  "desc": "Lion's mane jellyfish: a glowing orange bell trailing tentacles twice your length. The bell pulses it gently along; every tentacle sways on its own and lags behind turns. Bell and tentacles both sting. Only the bell can be hurt; when it dies the tentacles go limp and drift down."
+  "desc": "Lion's mane jellyfish: a glowing orange bell trailing tentacles twice your length. The bell pulses it gently along; every tentacle sways on its own and lags behind turns. Bell and tentacles both sting. Only the bell can be hurt; when it dies the tentacles go limp and drift down.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "sea_spider",
@@ -263,7 +282,9 @@
   "leg_band": "#e4c098",
   "claw_col": "#c07040",
   "claw_tip": "#2a1a16",
-  "desc": "Giant sea spider: an enormous spider crab with legs far longer than you are tall. Walks the seabed on eight independently stepping legs, pauses, then patrols on. Get close and it rears up, claws raised, and swings them outward in a wide, readable sweep that hits very hard."
+  "desc": "Giant sea spider: an enormous spider crab with legs far longer than you are tall. Walks the seabed on eight independently stepping legs, pauses, then patrols on. Get close and it rears up, claws raised, and swings them outward in a wide, readable sweep that hits very hard.",
+  "rarity": "rare",
+  "rarity_name": "Rare"
  },
  {
   "name": "sea_spider_young",
@@ -303,7 +324,9 @@
   "leg_band": "#ecc8a0",
   "claw_col": "#c87a48",
   "claw_tip": "#2a1a16",
-  "desc": "Young sea spider: a small spider crab picking over the silt on spindly legs. Rears and snips at you like the adults, just much weaker."
+  "desc": "Young sea spider: a small spider crab picking over the silt on spindly legs. Rears and snips at you like the adults, just much weaker.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
  },
  {
   "name": "arctic_char",
@@ -329,7 +352,9 @@
     60
    ]
   },
-  "desc": "Arctic char: silver-grey schools of 5-12 with pink-orange bellies, weaving around the ice."
+  "desc": "Arctic char: silver-grey schools of 5-12 with pink-orange bellies, weaving around the ice.",
+  "rarity": "common",
+  "rarity_name": "Common"
  },
  {
   "name": "cod",
@@ -355,6 +380,8 @@
     36
    ]
   },
-  "desc": "Atlantic cod: heavy mottled fish alone or in twos and threes, keeping low near rocks; swims off when approached."
+  "desc": "Atlantic cod: heavy mottled fish alone or in twos and threes, keeping low near rocks; swims off when approached.",
+  "rarity": "common",
+  "rarity_name": "Common"
  }
 ]

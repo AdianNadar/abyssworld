@@ -24,22 +24,86 @@ var _dash_cd := 0.0
 var light: PointLight2D
 var bubbles: CPUParticles2D
 var _speed_mult := 1.0
+var _dash_range_k := 1.0
+var _dash_cd_k := 1.0
+# --- kelp rope: swim up/down onto a rope to climb it; left/right or dash lets go
+var climbing := false
+var _rope_x := 0
+const CLIMB_SPEED := 46.0
 var _flash := 0.0
+var held_by: Node2D = null      # an octopus holding on: pulled to hold_at; dash or struggle breaks free
+var hold_at := Vector2.ZERO
+var struggle := 0.0             # rises with each swim key tap while held
+# --- dolphin mount (R / click the whistle)
+var ride_speed := 165.0
+var _dolphin: Sprite2D
+var _dol_anim := 0.0
+# --- Octo's Arm hook (Q / click it): a curling tentacle fired toward the cursor
+var hook := {}                  # {} = idle; state fly / block / grab / back
+var _hook_cd := 0.0
+var _arm: Node2D
+var _drink_t := 0.0
+const HOOK_SPEED := 300.0
+const HOOK_COL := Color("#a4483a")
+const HOOK_RIM := Color("#3c1416")
+const HOOK_SUCK := Color("#f0c0aa")
 
 
 func _ready() -> void:
 	var frames := SpriteFrames.new()
 	_add_anim(frames, "idle", load("res://assets/characters/mer_idle.png"), 8, 7.0)
 	_add_anim(frames, "swim", load("res://assets/characters/mer_swim.png"), 8, 12.0)
+	_add_anim(frames, "ride", load("res://assets/characters/mer_ride.png"), 6, 7.0)
+	_add_anim(frames, "cast", load("res://assets/characters/mer_cast.png"), 3, 1.0)
+	_add_anim(frames, "drink", load("res://assets/characters/mer_drink.png"), 4, 7.0)
 	sprite.sprite_frames = frames
 	sprite.play("idle")
 	_make_bubbles()
+	_arm = Node2D.new()
+	_arm.z_index = 1
+	_arm.draw.connect(_draw_arm)
+	add_child(_arm)
 	Game.stats_changed.connect(_on_stats)
 	_on_stats()
 
 
 func _on_stats() -> void:
-	_speed_mult = Game.stats().speed / 100.0
+	var st := Game.stats()
+	_speed_mult = st.speed / 100.0                  # every speed item adds % over base speed
+	_dash_range_k = st.dash_range / 100.0
+	_dash_cd_k = 100.0 / st.dash_recharge           # +70% recharge speed -> cooldown / 1.7
+
+
+## Rope climbing. Returns true while holding a rope (movement handled here).
+func _tick_rope(delta: float, dir: Vector2) -> bool:
+	var world: Node2D = get_parent()
+	var c := Vector2i((global_position / 8.0).floor())
+	if not climbing:
+		if Game.riding or dir.y == 0.0 or absf(dir.x) > 0.4 or _dash_t > 0.0:
+			return false
+		for dx in [0, -1, 1]:
+			for dy in [0, -1, 1]:
+				if world.ropes.has(c + Vector2i(dx, dy)):
+					climbing = true
+					_rope_x = c.x + dx
+					break
+			if climbing:
+				break
+		if not climbing:
+			return false
+	var span: Vector2i = world.rope_span_near(_rope_x, c.y)
+	if span.x > span.y or Input.is_action_just_pressed("dash") or absf(dir.x) > 0.5 or held_by != null or Game.riding:
+		climbing = false
+		return false
+	var row := clampi(c.y, span.x, span.y)
+	var tx: float = _rope_x * 8.0 + 4.0 + world.rope_sway(Vector2i(_rope_x, row))
+	var top := span.x * 8.0 + 2.0
+	var bot := (span.y + 1) * 8.0 - 2.0
+	var vy := dir.y * CLIMB_SPEED * maxf(1.0, _speed_mult * 0.5)
+	if (global_position.y <= top and vy < 0.0) or (global_position.y >= bot and vy > 0.0):
+		vy = 0.0
+	velocity = Vector2((tx - global_position.x) * 14.0, vy + (clampf(global_position.y, top, bot) - global_position.y) * 8.0)
+	return true
 
 
 func flash(t: float) -> void:
@@ -76,21 +140,54 @@ func _make_bubbles() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var cold_k := 1.0 - Game.cold_slow()
+	var cold_k := (1.0 - Game.cold_slow()) * (0.5 if Game.buffs.has("angel_sting") else 1.0)   # sea angel sting
 	var dir := Input.get_vector("move_left", "move_right", "swim_up", "swim_down")
 	_dash_cd -= delta
+	_hook_cd -= delta
+	_drink_t -= delta
+	if Input.is_action_just_pressed("ride") and Game.equip.get("mount") != null:
+		toggle_ride(Game.items[Game.equip.mount.id])
+	if Input.is_action_just_pressed("hook") and Game.equip.get("hook") != null:
+		fire_hook(get_global_mouse_position(), Game.items[Game.equip.hook.id])
+	if _tick_hook(delta, dir):
+		move_and_slide()
+		_animate(delta)
+		return
+
+	if held_by != null:
+		if not is_instance_valid(held_by) or not held_by.is_in_group("creatures"):
+			held_by = null
+		else:
+			for a in ["move_left", "move_right", "swim_up", "swim_down"]:
+				if Input.is_action_just_pressed(a):
+					struggle += 0.18
+			if Input.is_action_just_pressed("dash") and _dash_cd <= 0.0:
+				struggle += 1.0
+				_dash_cd = dash_cooldown * 0.5
+			var pull := (hold_at - global_position) * 9.0 + dir * 22.0
+			velocity = velocity.lerp(pull, 1.0 - exp(-10.0 * delta))
+			move_and_slide()
+			_animate(delta)
+			return
+
+	if _tick_rope(delta, dir):
+		move_and_slide()
+		_animate(delta)
+		return
 
 	if Input.is_action_just_pressed("dash") and _dash_cd <= 0.0:
 		var d := dir if dir != Vector2.ZERO else Vector2(facing, 0)
 		velocity = d.normalized() * dash_speed * _speed_mult * cold_k
-		_dash_t = dash_time
-		_dash_cd = dash_cooldown
+		_dash_t = dash_time * _dash_range_k
+		_dash_cd = dash_cooldown * _dash_cd_k
 		bubbles.restart()
 
+	var top := ride_speed if Game.riding else swim_speed
+	var acc := swim_accel * (1.8 if Game.riding else 1.0) * maxf(1.0, _speed_mult)
 	if _dash_t > 0.0:
 		_dash_t -= delta
 	elif dir != Vector2.ZERO:
-		velocity = velocity.move_toward(dir * swim_speed * _speed_mult * cold_k, swim_accel * cold_k * delta)
+		velocity = velocity.move_toward(dir * top * _speed_mult * cold_k, acc * cold_k * delta)
 	else:
 		velocity = velocity.move_toward(Vector2(0, sink_speed), water_drag * delta)
 
@@ -129,6 +226,37 @@ func _animate(delta: float) -> void:
 		facing = signf(velocity.x)
 	sprite.flip_h = facing < 0.0
 	var target := 0.0
+	_arm.queue_redraw()
+	if Game.riding:
+		sprite.play("ride")
+		sprite.speed_scale = clampf(0.6 + speed / ride_speed, 0.6, 1.8)
+		var ra := atan2(velocity.y, absf(velocity.x)) if speed > 15.0 else 0.0
+		target = clampf(ra, -0.7, 0.7) * facing
+		sprite.rotation = lerp_angle(sprite.rotation, target, 1.0 - exp(-turn_rate * delta))
+		_dol_anim += delta * (5.0 + speed * 0.06)
+		_dolphin.frame = int(_dol_anim) % _dolphin.hframes
+		_dolphin.flip_h = facing < 0.0
+		_dolphin.rotation = sprite.rotation
+		_dolphin.position = Vector2(-2.0 * facing, 8.0).rotated(sprite.rotation)
+		_dolphin.modulate.a = sprite.modulate.a
+		bubbles.emitting = speed > 60.0
+		return
+	if not hook.is_empty() and hook.state != "back":
+		sprite.play("cast")
+		sprite.speed_scale = 0.0
+		sprite.frame = 0 if hook.state == "fly" and hook.s < 10.0 else (1 if hook.state == "fly" else 2)
+		var ha: Vector2 = hook.tip - global_position
+		if absf(ha.x) > 2.0:
+			facing = signf(ha.x)
+			sprite.flip_h = facing < 0.0
+		sprite.rotation = lerp_angle(sprite.rotation, 0.0, 1.0 - exp(-turn_rate * delta))
+		bubbles.emitting = speed > 40.0
+		return
+	if _drink_t > 0.0:
+		sprite.play("drink")
+		sprite.speed_scale = 1.0
+		sprite.rotation = lerp_angle(sprite.rotation, 0.0, 1.0 - exp(-turn_rate * delta))
+		return
 	if speed > 22.0:
 		sprite.play("swim")
 		sprite.speed_scale = clampf(speed / swim_speed, 0.7, 2.2) * anim_k
@@ -139,3 +267,187 @@ func _animate(delta: float) -> void:
 		sprite.speed_scale = anim_k
 	sprite.rotation = lerp_angle(sprite.rotation, target, 1.0 - exp(-turn_rate * delta))
 	bubbles.emitting = speed > 40.0
+
+
+
+# ------------------------------------------------------------------ drink
+func drink() -> void:
+	_drink_t = 0.6
+
+
+# ------------------------------------------------------------------ dolphin mount
+func toggle_ride(def: Dictionary) -> void:
+	var w := get_parent()
+	if Game.riding:
+		Game.riding = false
+		if _dolphin:
+			_dolphin.queue_free()
+			_dolphin = null
+		w.dust.puff(global_position + Vector2(0, 8), Vector2(0, -8), Color(0.85, 0.95, 1.0), 10)
+		return
+	Game.riding = true
+	ride_speed = float(def.get("speed", 165.0))
+	_dolphin = Sprite2D.new()
+	var dd: Dictionary = Game.creatures.get(str(def.get("mount", "dolphin")), {})
+	_dolphin.texture = dd.get("tex")
+	_dolphin.hframes = int(dd.get("frames", 8))
+	add_child(_dolphin)
+	move_child(_dolphin, sprite.get_index())          # under the rider
+	w.dust.puff(global_position + Vector2(0, 8), Vector2(0, -8), Color(0.85, 0.95, 1.0), 14)
+	Game.popup.emit(global_position + Vector2(0, -16), "Riding", Color(0.7, 0.95, 1.0))
+
+
+# ------------------------------------------------------------------ Octo's Arm
+## Where the tentacle leaves the mermaid (her front hand in the cast / ride poses).
+func hand() -> Vector2:
+	return global_position + (Vector2(7.0 * facing, -2.5) if Game.riding else Vector2(7.5 * facing, -7.0))
+
+
+## The arm's path from the hand: out along `dir`, curling more the further it reaches.
+func _hook_point(s: float) -> Vector2:
+	var d: Vector2 = hook.dir
+	var perp := Vector2(-d.y, d.x) * float(hook.bend)
+	var R := float(hook.range)
+	return hand() + d * s + perp * (s * s / R) * 0.45
+
+
+func fire_hook(target: Vector2, def: Dictionary) -> void:
+	if not hook.is_empty():
+		unhook()                                         # second press lets go
+		return
+	if _hook_cd > 0.0:
+		return
+	var d := (target - hand()).normalized() if target != hand() else Vector2(facing, 0)
+	facing = signf(d.x) if absf(d.x) > 0.05 else facing
+	var perp := Vector2(-d.y, d.x)
+	var bend := -1.0 if perp.y > 0.0 else 1.0          # curls upward
+	if absf(perp.y) < 0.2:
+		bend = facing * (1.0 if d.y < 0.0 else -1.0)
+	hook = {"state": "fly", "dir": d, "bend": bend, "s": 0.0, "tip": hand(), "t": 0.0,
+			"range": float(def.get("range", 10)) * 8.0, "hold": float(def.get("hold", 5.0)),
+			"cd": float(def.get("cooldown", 2.0)), "anchor": Vector2.ZERO, "c": null}
+
+
+func unhook() -> void:
+	if hook.is_empty():
+		return
+	if hook.state in ["block", "grab"]:
+		hook.state = "back"
+		hook.s = hook.tip.distance_to(hand())
+	elif hook.state == "fly":
+		hook.state = "back"
+
+
+## Advances the hook. Returns true when it is steering the player this frame.
+func _tick_hook(delta: float, dir: Vector2) -> bool:
+	if hook.is_empty():
+		return false
+	var w := get_parent()
+	hook.t += delta
+	match hook.state:
+		"fly":
+			var prev: Vector2 = hook.tip
+			hook.s += HOOK_SPEED * delta
+			var tip := _hook_point(hook.s)
+			if w.ray_first_solid(prev, tip) != null:     # grabbed a block
+				hook.anchor = w.clip_to_solid(prev, tip) - (tip - prev).normalized() * 1.0
+				hook.tip = hook.anchor
+				hook.state = "block"
+				hook.t = 0.0
+				_hook_cd = hook.cd
+				w.dust.puff(hook.anchor, Vector2.ZERO, Color(0.8, 0.6, 0.6), 5)
+				return false
+			for c in get_tree().get_nodes_in_group("creatures"):
+				if not c.visible or c.get("def") == null:
+					continue
+				var hit := false
+				if c.has_method("hit_test"):
+					hit = c.hit_test(prev, tip)
+				else:
+					hit = Geometry2D.get_closest_point_to_segment(c.global_position, prev, tip).distance_to(c.global_position) < 7.0
+				if hit:
+					hook.c = c
+					hook.state = "grab"
+					hook.t = 0.0
+					hook.off = tip - c.global_position
+					_hook_cd = hook.cd
+					c.hurt(3.0 * Game.damage_mult(), hand(), 0.0)
+					Game.encounter(c.def)
+					break
+			hook.tip = tip
+			if hook.state == "fly" and hook.s >= hook.range:
+				hook.state = "back"
+			return false
+		"back":
+			hook.s -= HOOK_SPEED * 1.8 * delta
+			if hook.s <= 0.0:
+				hook = {}
+				return false
+			hook.tip = hand() + (hook.tip - hand()).limit_length(hook.s)
+			return false
+		"block":                                        # reel in, then hang there
+			hook.tip = hook.anchor
+			var to: Vector2 = hook.anchor - hand()
+			if (dir != Vector2.ZERO and hook.t > 0.25) or hook.t > hook.hold or Input.is_action_just_pressed("dash"):
+				unhook()
+				return false
+			if to.length() > 6.0:
+				velocity = velocity.move_toward(to.normalized() * 230.0, 900.0 * delta)
+			else:
+				velocity = Vector2.ZERO                  # stuck fast
+			return true
+		"grab":
+			var c = hook.c
+			if c == null or not is_instance_valid(c) or not c.is_in_group("creatures") \
+					or hook.t > hook.hold or (dir != Vector2.ZERO and hook.t > 0.25) or Input.is_action_just_pressed("dash"):
+				unhook()
+				return false
+			hook.tip = c.global_position + hook.off
+			var kg: float = float(c.def.get("kg", 1.0))
+			if kg > Game.PLAYER_KG:                         # it's heavier: it drags you along
+				var to: Vector2 = hook.tip - hand()
+				var gap := to.length() - 10.0
+				velocity = velocity.move_toward(to.normalized() * clampf(gap * 6.0, 0.0, 260.0), 1200.0 * delta)
+				return true
+			var want: Vector2 = hand() + (hook.tip - hand()).normalized() * 10.0 - hook.off
+			var np: Vector2 = c.global_position.move_toward(want, (200.0 - kg * 4.0) * delta)
+			if w.box_free(np, Vector2(3, 3)):
+				c.global_position = np
+			return false
+	return false
+
+
+func _draw_arm() -> void:
+	if hook.is_empty():
+		return
+	var h := hand() - global_position
+	var tip: Vector2 = hook.tip - global_position
+	var pts: Array[Vector2] = []
+	var n := maxi(6, int(h.distance_to(tip) / 1.5))
+	var taut := 1.0
+	if hook.state == "fly":
+		for i in n + 1:
+			var s: float = hook.s * i / n
+			pts.append(_hook_point(s) - global_position)
+	else:
+		taut = 0.35 if hook.state in ["block", "grab"] else 0.6
+		var d := tip - h
+		var perp := Vector2(-d.y, d.x).normalized() * float(hook.bend)
+		for i in n + 1:
+			var t := float(i) / n
+			pts.append(h.lerp(tip, t) + perp * sin(t * PI) * d.length() * 0.12 * taut
+					+ perp * sin(t * PI * 3.0 + hook.t * 8.0) * 0.8 * t)
+	var rad: Array[float] = []
+	for i in pts.size():
+		rad.append(lerpf(1.9, 0.8, float(i) / maxf(1, pts.size() - 1)))
+	for i in pts.size():
+		_arm.draw_circle(pts[i].round(), rad[i] + 1.0, HOOK_RIM)
+	for i in pts.size():
+		_arm.draw_circle(pts[i].round(), rad[i], HOOK_COL.darkened(0.12 if i % 4 < 2 else 0.0))
+	for i in range(3, pts.size() - 1, 3):
+		var d2: Vector2 = (pts[i + 1] - pts[i - 1]).normalized()
+		var side := Vector2(-d2.y, d2.x) * float(hook.bend)
+		_arm.draw_rect(Rect2((pts[i] + side * rad[i] * 0.7).round(), Vector2.ONE), HOOK_SUCK)
+	var e: Vector2 = pts[pts.size() - 1]                 # curled tip
+	_arm.draw_circle(e.round(), 1.6, HOOK_RIM)
+	_arm.draw_circle(e.round(), 1.0, HOOK_COL.lightened(0.15))

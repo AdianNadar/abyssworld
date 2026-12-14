@@ -125,7 +125,7 @@ func _process(delta: float) -> void:
 func _think(delta: float) -> void:
 	var to_p := player.global_position - global_position
 	var dist := to_p.length()
-	var aggro := float(def.aggro_range)
+	var aggro := float(def.aggro_range) * Game.lure_k()
 	var speed := float(def.speed)
 	match state:
 		"walk":

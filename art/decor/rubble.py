@@ -3,7 +3,7 @@ Purely decorative: any tool or weapon breaks them in one hit and they drop nothi
 
 mat (which ground it spawns on, see world.gd RUBBLE_MAT):
   sand   sandy mounds with shells and pebbles      (sand, hardened sand)
-  stone  angular reef-rock chunks                  (reef rock, copper)
+  stone  angular reef-rock chunks                  (reef rock)
   coral  broken coralstone and dead coral sticks   (coralstone)
   cave   dark cave-rock scree, the odd glinting crystal (cave rock)
 Sizes: small (1 tile), medium and large (2 tiles wide).
@@ -49,7 +49,28 @@ def chunk(cv, cx, cy, r, c, rnd):
     cv.poly(pts, c)
 
 
+def wreck_pile(size, seed):
+    """Wreck rubble: breakable crates, barrels and plank heaps."""
+    from art.decor import wreck_decor as wd
+    rnd = random.Random(seed)
+    w, h = SIZES[size]
+    cv = Canvas(w, 11)
+    if size == "s":
+        cv.paste(wd.crate(8, 8, seed, broken=rnd.random() < 0.4) if seed % 2 else wd.barrel(8, 10, seed), 0, 11 - (8 if seed % 2 else 10))
+    elif size == "m":
+        cv.paste(wd.barrel(7, 9, seed), 0, 2)
+        cv.paste(wd.crate(6, 6, seed + 1), 6, 5)
+    else:
+        cv.paste(wd.crate(9, 9, seed, broken=True), 0, 2)
+        cv.paste(wd.plank(9, 2, seed), 7, 9)
+        cv.paste(wd.barrel(7, 8, seed + 2, broken=True), 9, 3)
+    shade.light(cv, (-1, -1), hi=1, lo=1)
+    return shade.outline(cv, darken=3).trim()
+
+
 def pile(mat, size, seed):
+    if mat == "wreck":
+        return wreck_pile(size, seed)
     rnd = random.Random(seed)
     w, h = SIZES[size]
     cv = Canvas(w, h + 1)
@@ -115,11 +136,13 @@ def pile(mat, size, seed):
 
 
 VARIANTS = {"sand": ["s", "s", "m", "m", "l"], "stone": ["s", "s", "m", "m", "l"],
-            "coral": ["s", "m", "m", "l"], "cave": ["s", "s", "m", "l"], "ice": ["s", "s", "m", "m", "l"]}
+            "coral": ["s", "m", "m", "l"], "cave": ["s", "s", "m", "l"], "ice": ["s", "s", "m", "m", "l"],
+            "wreck": ["s", "s", "s", "m", "l", "l"]}
 DESCS = {"sand": "Sandy rubble: a little mound with shells and pebbles. Sand and hardened sand floors.",
          "stone": "Stone rubble: loose reef-rock chunks. Reef rock floors.",
          "coral": "Coral rubble: broken coralstone and bleached coral sticks. Coralstone floors.",
          "cave": "Cave rubble: dark scree, sometimes with a glinting crystal. Cave floors.",
+         "wreck": "Wreck rubble: old crates and barrels, some stove in. The Wrecks floors, decks and holds.",
          "ice": "Frozen rubble: broken ice chunks and frost-dusted stones. Arctic Waters floors."}
 
 
@@ -132,7 +155,7 @@ def build():
             out[name] = cv
             EXPORT[name] = f"game/assets/decor/rubble/{name}.png"
             entries.append(dict(name=name, category="decor", kind="rubble", mat=mat, size=sz,
-                                file=f"assets/decor/rubble/{name}.png", w=cv.w, h=cv.h,
+                                file=f"assets/decor/rubble/{name}.png", w=int(cv.w), h=int(cv.h),
                                 glow=bool((cv.emit > 0).any()), desc=DESCS[mat] + " Breaks in one hit, drops nothing."))
     write_manifest("assets/decor/rubble/rubble.json", entries)
     W = sum(c.w + 3 for c in out.values()) + 4

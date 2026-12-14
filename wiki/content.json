@@ -1,0 +1,156 @@
+{
+  "_readme": "Hand-written wiki text. Edit freely, then run `py wiki/build.py` (or `py catalog.py`). Game numbers (stats, drops, recipes, spawns) are NOT written here: they come from the game's own data files.",
+  "site": {
+    "title": "Abyssal",
+    "subtitle": "O-Fish-ial Wiki",
+    "tagline": "Everything that swims, sinks, glows or bites beneath the waves."
+  },
+  "home": {
+    "intro": [
+      "Abyssal is an underwater sandbox adventure. You play a merfolk diver who explores a hand-crafted ocean of five biomes, mines and builds, crafts gear, records every creature in the Fishapedia and takes on the bosses sleeping in the deep.",
+      "This wiki is generated from the game's own data files, so every stat, drop, recipe and spawn table here matches the build it was made from."
+    ],
+    "quick": [
+      {"label": "Getting started", "href": "#/page/start"},
+      {"label": "Controls", "href": "#/page/controls"},
+      {"label": "King Crabnaut", "href": "#/boss/king_crabnaut"},
+      {"label": "Crafting", "href": "#/crafting"},
+      {"label": "Tester notes", "href": "#/page/testers"}
+    ]
+  },
+  "pages": {
+    "start": {
+      "title": "Getting started",
+      "sections": [
+        {"h": "Your first dive", "p": [
+          "You start at the Tide Beacon on the Beginner Reef, in the middle of the world. The reef is the gentlest biome: open sand, coral and only a few hostile fish.",
+          "Break coral for Coral and mine sand and rock with your excavator. Turn coral into Coral Blocks by hand, then build a Coral Shelf: it is the basic crafting place and unlocks walls, furniture and coral tools."
+        ]},
+        {"h": "Crafting stations", "p": [
+          "Most recipes need you to stand near a station. Stations are furniture: craft one, place it and stand close by. The Crafting Guide (open with the inventory) shows every recipe tree, what an item is used in, and where raw materials come from."
+        ]},
+        {"h": "Getting stronger", "p": [
+          "Smelt iron ore at the Furnace into Iron Bars, then build an Anvil for iron tools, armour and weapons. Armour pieces add defense; full sets give a set bonus.",
+          "Food and potions give buffs (shown as icons under your hearts). Fish Juice heals and makes you Juiced, but leaves you Seasick for a while."
+        ]},
+        {"h": "Going deeper", "p": [
+          "Every biome has an underground below its rock layer, with its own caves, creatures and secrets. The deeper you go, the darker it gets: carry lanterns or glow patches.",
+          "Deep under the Rocky Reef lies an ancient marble arena with a great crab statue. Strike it only when you're ready."
+        ]},
+        {"h": "The Fishapedia", "p": [
+          "Swim close to a creature (or let it come to you) to record it. Press B to open the Fishapedia: it lists every creature by biome with its stats, drops and rarity. Bosses have their own section at the top."
+        ]}
+      ]
+    },
+    "controls": {
+      "title": "Controls",
+      "table": [
+        ["W A S D", "Swim"],
+        ["Space / Shift", "Dash"],
+        ["Left mouse", "Use the selected item: mine toward the cursor, place, attack, drink"],
+        ["Right mouse", "Dig walls, open/close doors, open chests, light dynamite"],
+        ["Right-click / double-click / E over a slot", "Equip gear"],
+        ["1 - 0, mouse wheel", "Select a hotbar slot"],
+        ["= / - or Ctrl + wheel", "Zoom 50% - 200% (pixel-perfect)"],
+        ["I / Tab / E", "Inventory, crafting, Crafting Guide and equipment"],
+        ["R", "Ride your mount"],
+        ["Q", "Fire your hook"],
+        ["B", "Fishapedia"],
+        ["M", "Map (drag to pan, wheel to zoom)"],
+        ["P", "Pause"],
+        ["F11 / Alt + Enter", "Fullscreen"],
+        ["Esc", "Close panels"]
+      ]
+    },
+    "testers": {
+      "title": "Tester notes",
+      "sections": [
+        {"h": "Test worlds", "p": [
+          "F6 loads the full world (the default). F1 - F5 load a single biome on its own: Beginner Reef, Kelp Forest, Rocky Reef, Arctic Waters, The Wrecks. F8 makes a new world with a new seed.",
+          "Starting the game with `-- --start=arena` puts you beside the crab statue in the Rocky Reef's arena. `-- --biome=rocky` (or reef, kelp, arctic, wrecks) starts in a test world."
+        ]},
+        {"h": "Debug keys", "p": [
+          "K deals debug damage to you (to test hearts, regeneration and death)."
+        ]},
+        {"h": "The test kit", "p": [
+          "Test builds start with a kit of gear (iron armour, weapons, tools, accessories, mounts and the boss's special drops) so you can try things out quickly. It is not part of a real playthrough."
+        ]},
+        {"h": "Reporting a bug", "p": [
+          "Say what you were doing, which biome and how deep, what you expected and what happened. A screenshot helps a lot, and so does the wiki page of the item or creature involved."
+        ]}
+      ]
+    }
+  },
+  "biome_order": ["reef", "kelp", "rocky", "arctic", "wrecks"],
+  "biomes": {
+    "reef": {
+      "summary": "The home biome at the centre of the world: open pale sand, coral gardens and gentle water. Safe for beginners, with a layered reef, a superhot vent and caverns full of coral below.",
+      "bg_prefix": "bg.",
+      "systems": ["Beginner Reef", "Layered reef", "Reef underground", "Superhot vent", "Moray burrows", "Whitetip reef shark", "Seahorses"]
+    },
+    "kelp": {
+      "summary": "A forest of towering multi-coloured kelp over golden sand, lit green and gold. Below it lies a sponge of bubble caverns overgrown with plants.",
+      "bg_prefix": "kelp_bg",
+      "systems": ["Kelp Forest", "Giant kelp", "Kelp underground"]
+    },
+    "rocky": {
+      "summary": "A hazard biome about awareness: rugged rock, pillars and crevices hiding stonefish, lionfish and crabs. Beneath it runs an ant-nest of tunnels leading to the ancient arena of King Crabnaut.",
+      "bg_prefix": "rocky_bg",
+      "systems": ["Rocky Reef", "Rocky Reef wildlife", "Sea urchins", "Rocky underground", "Mussel stacks", "Crab arena"]
+    },
+    "arctic": {
+      "summary": "Cold, quiet and sparse: an ice shelf with huge icebergs hanging from it, frozen seabed and big, dangerous animals. The cold slows you down.",
+      "bg_prefix": "arctic_bg",
+      "systems": ["Arctic Waters", "Cold", "Arctic wildlife", "Arctic underground"]
+    },
+    "wrecks": {
+      "summary": "A graveyard of sunken ships on grey sand, haunted by predators, ghosts and drowned sailors. Wreck holds hide loot chests; underground, whole ships lie buried in cavern halls.",
+      "bg_prefix": "wreck_bg",
+      "systems": ["The Wrecks", "Wreck wildlife", "Wrecks underground", "Wreck loot", "Ghost lice", "Bonefish", "Groupers", "Ghost eel & Stung"]
+    }
+  },
+  "bosses": {
+    "king_crabnaut": {
+      "where": "Rocky Reef underground, in the ancient marble arena at the bottom of the tunnels.",
+      "summon": [
+        "Find the arena: a great jagged cave with polished marble walls and a crab statue in the middle. There is only one way in.",
+        "Strike the statue. It resonates and glows, the entrance seals with marble, and three seconds later King Crabnaut claws his way out of the roof.",
+        "After he is beaten the statue lies cracked. Strike it again and offer 100 Fish Guts to rebuild it and fight him again."
+      ],
+      "phases": [
+        {"h": "Phase 1", "p": "He scuttles sideways back and forth past you on the floor and the ceiling, alternating 10 seconds of scuttling with 10 seconds of jumping between floor and roof. Attacks: a 4-swing pincer combo (alternating claws, each after a short rush) and a claw slam that sends out a shockwave."},
+        {"h": "Watch his eyes", "p": "Before every leap, hop or drop he crouches and pulls his eyes into his head. Get out from under him."},
+        {"h": "The shell", "p": "At half health he tucks into his shell and three Crab Knights dig out of the floor. He can't be hurt until they are all dead."},
+        {"h": "Phase 2", "p": "His eyes pop back out and he fights 25% faster, with quicker attacks."}
+      ],
+      "tips": [
+        "Long reach helps: spears and the harpoon let you hit him while staying out of his claws.",
+        "Leaving the arena (going 80 tiles away, or dying) ends the fight and resets it."
+      ]
+    }
+  },
+  "system_groups": [
+    {"name": "The world", "systems": ["Full world", "Biomes (test worlds)", "Underground", "Terrain materials", "Auto-tiling", "Spawn beacon", "Arrival Reef landmarks", "Explore map"]},
+    {"name": "Player & combat", "systems": ["Life", "Combat", "Equipment & stats", "Equipping", "Status effects", "Item use", "Attack slots", "Dash stats", "Mount combat", "Death remains"]},
+    {"name": "Mining & building", "systems": ["Mining", "Building", "Doors", "Chests", "Rubble", "Fragments", "Kelp rope", "Glow patch"]},
+    {"name": "Crafting", "systems": ["Crafting", "Crafting Guide", "Stations", "Furnace", "Anvil", "Iron", "Inventory", "Drops & pickups", "Fish drops & juice"]},
+    {"name": "Creatures", "systems": ["Fishapedia", "Creatures & aggro", "Fauna behaviours", "Spawn director", "Underground life", "Fish schools", "Plankton & krill swarms", "Plankton"]},
+    {"name": "Bosses", "systems": ["Crab arena", "Boss event", "King Crabnaut"]},
+    {"name": "Gear & gadgets", "systems": ["Dolphin mount", "Octo's Arm", "Evil Pearl", "Dynamite", "Magma charges", "Sulphur deposits", "Sulphur Screen", "Iron Spear", "Cutlass", "Harpoon", "Ghost Charmer", "Ghostly Curse", "Book of Souls", "Isopod armour & Guarded", "Shark fins & Fin Potion", "Wood", "Wreck underground chests"]},
+    {"name": "Look & feel", "systems": ["Camera", "Screen layout", "Fullscreen", "Pause", "Pixel font", "Light rays", "Ground darkness", "Depth darkness", "Player light", "Glow layer", "Plant/coral sway", "Bubble vents", "Marine snow", "Sediment puffs", "Parallax"]}
+  ],
+  "item_classes": ["Weapon", "Tool", "Armour", "Accessory", "Consumable", "Material", "Block", "Wall", "Station", "Decor", "Mount", "Hook"],
+  "stat_labels": {
+    "damage": ["Damage", ""], "range": ["Reach", "px"], "reach": ["Reach", "tiles"], "cooldown": ["Use time", "s"],
+    "knockback": ["Knockback", ""], "power": ["Mining power", ""], "soft_bonus": ["Soft-ground bonus", "x"], "tier": ["Tier", ""],
+    "defense": ["Defense", ""], "regen": ["Regeneration", "/s"], "speed": ["Speed", "%"], "dash_range": ["Dash distance", "%"],
+    "dash_recharge": ["Dash recharge", "%"], "mining_speed": ["Mining speed", "%"], "mining_range": ["Mining range", "%"],
+    "light_bonus": ["Light", "%"], "knockback_resist": ["Knockback resist", "%"], "crab_resist": ["Crab damage taken", "% less"],
+    "scanner": ["Scanner range", "tiles"], "heal": ["Heals", "life"], "buff": ["Buff", ""], "buff_time": ["Buff time", "s"],
+    "sick_time": ["Seasick", "s"], "light": ["Light", ""], "stack": ["Stack", ""], "slot": ["Slot", ""], "set": ["Set", ""],
+    "ally": ["Summons", ""], "ally_damage": ["Ally damage", ""], "ammo": ["Ammo", ""], "blast": ["Blast radius", "px"],
+    "blast_tiles": ["Blast radius", "tiles"], "fuse": ["Fuse", "s"], "chest": ["Storage", "stacks"], "w": ["Width", "cells"],
+    "h": ["Height", "cells"], "hold": ["Hold", "s"], "mount": ["Mount", ""], "style": ["Style", ""], "kind": ["Kind", ""],
+    "relic": ["Message", ""]
+  }
+}

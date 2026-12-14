@@ -1,7 +1,8 @@
 extends Control
 ## One item slot (inventory / hotbar / equipment) or one recipe button.
 ## Drag & drop moves stacks (Ctrl-drag takes half), Shift-click moves between hotbar and
-## backpack, right-click equips/unequips armour and accessories.
+## backpack, right-click equips/unequips armour, accessories, mounts and hooks. Left-click also
+## opens the item in the Crafting Guide.
 
 const SIZE := 26
 const BG := Color(0.05, 0.11, 0.22, 0.82)
@@ -80,11 +81,15 @@ func _gui_input(e: InputEvent) -> void:
 		if e.shift_pressed:
 			hud.quick_move(ref)
 			accept_event()
+		elif e.double_click and ref.kind in ["inv", "chest", "equip"] and hud.equip_slot(ref):
+			accept_event()                    # double-click gear to wear it (or take it off)
 		elif ref.kind == "inv":
 			Game.select_any(ref.key)          # use it straight from the inventory
 			var st = Game.get_slot(ref)
 			if st != null:
 				hud.focus_item(st.id)
+		elif ref.kind == "equip" and Game.get_slot(ref) != null:
+			hud.focus_item(Game.get_slot(ref).id)     # show it in the Crafting Guide
 	elif e.button_index == MOUSE_BUTTON_RIGHT:
 		hud.quick_equip(ref)
 		accept_event()
