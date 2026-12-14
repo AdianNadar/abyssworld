@@ -488,6 +488,9 @@ def build():
         name = f"drowned_{kind}_arm"
         out[name] = weapon_arm(kind)
         EXPORT[name] = f"game/assets/creatures/{name}.png"
+    for e in entries:                       # 1 in 20 of everything in The Wrecks drops a ghost pearl fragment
+        if e.get("category") == "creature":
+            e["drops"] = list(e.get("drops", [])) + [["ghost_pearl_fragment", 0.05, 1, 1]]
     write_manifest("assets/creatures/wrecks.json", tag(entries))
     lin_keys = list(SPECIES)
     W = sum(out[k].w // SPECIES[k][1] + 3 for k in lin_keys) + 4

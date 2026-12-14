@@ -9,7 +9,7 @@ const MAP_COL := [Color8(232, 214, 168), Color8(150, 112, 192), Color8(64, 104, 
 	Color8(196, 226, 246), Color8(96, 146, 206), Color8(150, 168, 186), Color8(84, 98, 118),
 	Color8(164, 154, 134), Color8(76, 80, 88), Color8(96, 78, 62), Color8(120, 104, 86), Color8(70, 58, 50),
 	Color8(52, 48, 58), Color8(255, 110, 40), Color8(180, 220, 236), Color8(214, 140, 84), Color8(226, 222, 212),
-	Color8(100, 160, 64), Color8(56, 66, 84)]
+	Color8(100, 160, 64), Color8(56, 66, 84), Color8(236, 190, 70), Color8(210, 200, 172)]
 const WALL_COL := Color8(22, 34, 60)
 
 var world: Node2D
@@ -46,9 +46,26 @@ func colour(p: Vector2i) -> Color:
 
 
 func cell_changed(p: Vector2i) -> void:
+	if world != null and world._built:
+		world.edited[p] = true                   # saved with the world
 	if img and world.in_world(p) and seen[p.y * world.W + p.x]:
 		img.set_pixelv(p, colour(p))
 		_dirty = true
+
+
+## A saved world's explored map (world.save_state "map", zstd-compressed `seen`).
+func load_seen(data: PackedByteArray, n: int) -> void:
+	if n != world.W * world.H:
+		return
+	var s := data.decompress(n, FileAccess.COMPRESSION_ZSTD)
+	if s.size() != n:
+		return
+	seen = s
+	var i := s.find(1)
+	while i >= 0:
+		img.set_pixel(i % world.W, i / world.W, colour(Vector2i(i % world.W, i / world.W)))
+		i = s.find(1, i + 1)
+	texture.update(img)
 
 
 func _process(delta: float) -> void:

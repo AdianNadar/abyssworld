@@ -60,7 +60,7 @@ func hit_radius() -> float:
 ## A swing from a to b hits the eel anywhere along its body (burrow mouth to head).
 func hit_test(a: Vector2, b: Vector2) -> bool:
 	var q := Geometry2D.get_closest_points_between_segments(a, b, den + out_dir * 2.0, global_position)
-	return q[0].distance_to(q[1]) < _f("body_w", 5.0) * 0.5 + 4.0
+	return q[0].distance_to(q[1]) < _f("body_w", 5.0) * 0.5 + 7.0
 
 
 func _process(delta: float) -> void:

@@ -93,7 +93,7 @@ func reach() -> float:
 
 
 func hit_radius() -> float:
-	return radius + 3.0
+	return radius + 6.0
 
 
 func _half() -> Vector2:

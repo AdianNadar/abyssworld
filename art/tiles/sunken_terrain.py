@@ -1,6 +1,7 @@
 """Sunken Gardens terrain. Exports to the Godot project:
   terrain_atlas.png : column = 4-bit neighbour mask, row = material*3 + variant
-  walls_atlas.png   : column = variant, row = material
+  walls_atlas.png   : column = variant, row = material (first band: natural generated walls,
+                      second band: crafted walls, row = material + len(MATERIALS))
 Material order MUST match `enum Mat` in game/scripts/world.gd.
 """
 import random
@@ -60,8 +61,12 @@ plantmush = ramp("plantmush", "#4e8a34", dark=3, light=2, hue_shift=0.02)  # kel
 mushlip = ramp("mushlip", "#8cc04a", dark=2, light=2)
 deepfrost = ramp("deepfrost", "#2c3546", dark=3, light=2, hue_shift=0.015)  # arctic underground: darker frost-rock wall
 marblevein = ramp("marblevein", "#8e909c", dark=1, light=1)
+boneblk = ramp("boneblock", "#cfc4a6", dark=3, light=1, hue_shift=0.01)       # wreck bone cave: bone blocks
+goldplate = ramp("goldplate", "#d8a838", dark=3, light=2, hue_shift=0.03)    # wreck treasure shrine: gold-plated stone
 
 DESCS = {
+    "bone": "Bone: great bleached bones grown into the rock of the wrecks' bone caves; its walls are grave rock patched with bones.",
+    "goldplate": "Gold-plated stone: riveted gold plates over old stone; the walls and floor of the wrecks' treasure shrines.",
     "sand": "Seabed sand: pale blue-grey silt with ripples. Light lip on exposed tops. Most common surface.",
     "coral": "Coralstone: dusky violet porous reef stone with teal algae on top. Reef hills and the arch.",
     "reef": "Reef rock: dark blue pebbly rock under the seabed; the main underground mass.",
@@ -116,7 +121,10 @@ MATERIALS = [
     ("marble", marble, "ripple", 0, None),
     ("plantmush", plantmush, "porous", 2, mushlip),
     ("deepfrost", deepfrost, "pebble", 2, frostlip),
+    ("goldplate", goldplate, "ripple", 0, None),
+    ("bone", boneblk, "porous", 1, None),
 ]
+NAT_ROWS = 40    # the walls atlas: natural rows 0..NAT_ROWS-1 (spare rows padded), crafted rows from NAT_ROWS (== world.NAT)
 WOOD = ("planks", "boards", "beam")
 
 
@@ -237,6 +245,75 @@ def marble_block(t, v):
         t.set(7, 0, marble[2]); t.set(6, 0, marble[3]); t.set(7, 1, marble[3])
 
 
+def gold_plate(t, v):
+    """Riveted gold plates: a bright face with a seam, rivets at the corners and a glint."""
+    for y in range(8):
+        for x in range(8):
+            t.set(x, y, goldplate[3] if (x + y) % 7 else goldplate[4])
+    for x in range(8):
+        t.set(x, 7, goldplate[1])                      # plate seam
+    for y in range(8):
+        t.set(7, y, goldplate[1])
+    for (x, y) in ((1, 1), (5, 1), (1, 5), (5, 5)):
+        t.set(x, y, goldplate[5])
+    if v == 1:
+        t.set(3, 2, goldplate[5]); t.set(3, 3, (255, 250, 220)); t.set(2, 3, goldplate[5])
+    if v == 2:
+        t.set(4, 4, goldplate[2]); t.set(5, 4, goldplate[2])
+
+
+def bone_block(t, v):
+    """Bone: bleached, porous bone with a darker marrow pit or two and a lighter ridge."""
+    rr = random.Random(300 + v)
+    for _ in range(2):
+        x, y = rr.randrange(1, 7), rr.randrange(1, 7)
+        t.set(x, y, boneblk[0]); t.set(x + 1, y, boneblk[1])
+    for x in range(8):
+        if rr.random() < 0.5:
+            t.set(x, 1 + v, boneblk[-1])
+
+
+def bone_patches(w, seed):
+    """Patches of bones on a grave-rock wall: rough, patchy little femurs and knuckles."""
+    rr = random.Random(seed)
+    bc = (150, 142, 120)
+    hi = (178, 170, 146)
+    for _ in range(rr.randint(1, 2)):
+        x, y = rr.randrange(0, 6), rr.randrange(0, 8)
+        horiz = rr.random() < 0.5
+        L = rr.randint(3, 5)
+        for k in range(L):
+            px, py = (x + k, y) if horiz else (x, (y + k) % 8)
+            if 0 <= px < 8:
+                w.set(px, py, bc)
+        ex, ey = (x + L - 1, y) if horiz else (x, (y + L - 1) % 8)
+        for (dx, dy) in ((0, -1), (0, 1)) if horiz else ((-1, 0), (1, 0)):
+            if 0 <= ex + dx < 8 and 0 <= ey + dy < 8:
+                w.set(ex + dx, ey + dy, hi)
+    if rr.random() < 0.6:                              # a knuckle bone
+        x, y = rr.randrange(1, 7), rr.randrange(1, 7)
+        w.set(x, y, hi); w.set(x + 1, y, bc); w.set(x, y + 1, bc)
+    return w
+
+
+def natural_wall(t, seed):
+    """Natural (generated) background wall: darker and rough - broken stone with deep cracks -
+    so it never looks like a crafted wall. Natural walls drop nothing when broken."""
+    w = wall(t, tint=(4, 8, 20), k=0.26)
+    rr = random.Random(seed)
+    dark = tuple(int(c * 0.55) for c in w.get(0, 0)[:3])
+    for _ in range(2):                                 # deep jagged cracks
+        x, y = rr.randrange(8), 0
+        while y < 8:
+            w.set(x, y, dark)
+            x = max(0, min(7, x + rr.choice((-1, 0, 1))))
+            y += 1
+    for _ in range(3):                                 # pitted spots
+        x, y = rr.randrange(8), rr.randrange(8)
+        w.set(x, y, tuple(int(c * 0.7) for c in w.get(x, y)[:3]))
+    return w
+
+
 def textures(i, name, rmp, style, n):
     out = []
     for v in range(VARIANTS):
@@ -254,6 +331,10 @@ def textures(i, name, rmp, style, n):
                 for k in range(rr.randint(2, 3)):
                     t.set(x, y + k, sediment[0])
                     x = max(0, min(7, x + rr.choice((-1, 0, 1))))
+        if name == "goldplate":
+            gold_plate(t, v)
+        if name == "bone":
+            bone_block(t, v)
         if name == "ice":
             _ice_detail(t, rmp, v, 0)
         if name == "blueice":
@@ -291,14 +372,21 @@ def textures(i, name, rmp, style, n):
 
 
 def build():
-    rows, walls, mats = [], [], {}
+    rows, walls, nat, mats = [], [], [], {}
     for i, (name, rmp, style, n, lip) in enumerate(MATERIALS):
         si = i + (1 if i >= 4 else 0)        # seeds as before copper (slot 4) was removed: looks unchanged
         texs = textures(si, name, rmp, style, n)
         sets = [autotiles(t, rmp, lip, seed=si * 10 + v) for v, t in enumerate(texs)]
         rows += sets
         walls.append([wall(t, tint=(6, 12, 30), k=0.36) for t in texs])
-        mats["SCRAHGMXPIBLFWKUDYZQVNEJT"[i]] = sets
+        if name == "bone":                    # bone walls: the wrecks' grave-rock wall patched with bones
+            grave = textures(14 + 1, "graverock", graverock, "pebble", 2)
+            nat.append([bone_patches(natural_wall(t, 14 * 31 + v), 900 + v) for v, t in enumerate(grave)])
+        else:
+            nat.append([natural_wall(t, si * 31 + v) for v, t in enumerate(texs)])
+        mats["SCRAHGMXPIBLFWKUDYZQVNEJTO1"[i]] = sets
+    while len(nat) < NAT_ROWS:                # spare natural rows: new materials never shift crafted walls
+        nat.append(nat[3])
     write_manifest("assets/tiles/tiles.json", [
         {"name": name, "category": "tile", "desc": DESCS[name], "file": "assets/tiles/terrain_atlas.png",
          "atlas_rows": [i * VARIANTS, i * VARIANTS + VARIANTS - 1], "variants": VARIANTS, "edge_masks": 16,
@@ -307,9 +395,9 @@ def build():
     # item icons (8x8; the UI draws them 2x): isolated block + framed wall swatch
     item_ids = ["sand", "coralstone", "reefrock", "caverock", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
                 "ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", None, None, None, None, None, "glass_block", "iron_ore", None,
-                "plant_mush", None]
+                "plant_mush", None, None, None]
     wall_ids = ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", None, None, None, None,
-                "ice_wall", None, None, None, None, None, "hull_wall", None, None, None, None, "glass_wall", None, None, None, None]
+                "ice_wall", None, None, None, None, None, "hull_wall", None, None, None, None, "glass_wall", None, None, None, None, None, None]
     out_icons = {}
     for i, (name, rmp, *_ ) in enumerate(MATERIALS):
         if item_ids[i]:
@@ -355,7 +443,7 @@ def build():
         "WWWWWWKKWWWWWWWWWWWKKKKKWW",
         "KKKKKKKKKKKKKKKKKKKKKKKKKK",
     ]
-    out = {"terrain_atlas": atlas_grid(rows), "walls_atlas": atlas_grid(walls),
+    out = {"terrain_atlas": atlas_grid(rows), "walls_atlas": atlas_grid(nat + walls),   # rows 0..NAT_ROWS-1 natural, then crafted
            "terrain_preview": preview_map(test, mats)}
     out.update({"icon_" + k: v for k, v in out_icons.items()})
     return out

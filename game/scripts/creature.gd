@@ -707,8 +707,10 @@ func _move(delta: float) -> void:
 
 
 ## Collision half-size from the sprite frame (a little smaller than the art).
-func hit_radius() -> float:
-	return maxf(7.0, _half().x * 0.9)
+func hit_radius() -> float:              # generous: the whole drawn creature, fins included
+	var w := float(sprite.texture.get_width()) / float(maxi(1, sprite.hframes)) * absf(sprite.scale.x)
+	var h := float(sprite.texture.get_height()) / float(maxi(1, sprite.vframes)) * absf(sprite.scale.y)
+	return maxf(8.0, maxf(w, h) * 0.5)
 
 
 func _half() -> Vector2:

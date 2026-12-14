@@ -103,6 +103,13 @@ crabr = ramp("crabplate", "#7a4a2c", dark=2, light=3)                # King Crab
 crabmeat = ramp("crab_meat", "#f0d0c0", dark=2, light=1)
 crabred = ramp("crab_shell_red", "#c4483a", dark=2, light=2)
 sandr = ramp("launcher_sand", "#d8b870", dark=2, light=2)
+lashr = ramp("kelp_lash", "#3e8a38", dark=2, light=2)
+icer = ramp("icecaster", "#8ed8f8", dark=2, light=2)
+boatr = ramp("row_boat", "#8a5a34", dark=2, light=2)
+vaultr = ramp("iron_vault", "#6a7480", dark=2, light=2)
+gpearl = ramp("ghost_pearl", "#b8a8f0", dark=2, light=2)
+resor = ramp("resonant", "#f4eef2", dark=3, light=1, hue_shift=-0.02)
+resop = ramp("resonant_pink", "#f0c8d8", dark=2, light=1)
 
 
 def rope_seg():
@@ -446,6 +453,20 @@ GLOW_PATCH = """
 .gGg.g....g.
 gaaaaGaaaGag
 aabaabaabaab
+"""
+POCKET_WATCH = """
+.....cc.....
+....c..c....
+....cddc....
+..aaaaaaaa..
+.abWWWWWWba.
+abWWWkWWWWba
+abWWWkWWWWba
+abWkWkkkWWba
+abWWWWWWWWba
+abWWWWWWWWba
+.abWWWWWWba.
+..aabbbbaa..
 """
 HOME_PEARL = """
 ....aaaa....
@@ -977,17 +998,17 @@ CHARGED_CRYSTAL = """
 """
 MAGMA_CHARGE = """
 ......a.........
-.....aYa........
-.....aYda.......
-.....aYda...a...
-.....aYda..aYa..
-.a...aYda..aYda.
-aYa..aYda..aYda.
-aYda.aYdaa.aYda.
-aYdaaaYdaYa.Yda.
-aYdaaYYdaYdaYda.
-aYdaaYYdaYdaYdaa
-aYdaaYYdaYdaYdYa
+.....aWa........
+....aYWda.......
+....aYWda...a...
+....aYWdda.aWa..
+.a..aYWOda.aWda.
+aWa.aYWOdaaYWda.
+aWdaaYWOdaaYWda.
+aYWdaYWOdaYWOda.
+aYWdaYWOdaYWOdaa
+aYWOaYWOdaYWOdWa
+aYWOaYWOdaYWOdYa
 aOOOOOOOOOOOOOOa
 aOOOOOOOOOOOOOOa
 .aaaaaaaaaaaaaa.
@@ -1277,7 +1298,7 @@ SOURCES = {
     "crab_relic": "Dropped by King Crabnaut.",
     "fish_scanner": "Given at the start (testing kit).",
     "plant_mush": "Dig the green plant-mush deposits in the Kelp Forest underground.",
-    "algae": "Harvest algae clumps on the reef and in the Kelp Forest caves.",
+    "algae": "Harvest algae clumps on the reef and in the Kelp Forest caves; moss monsters drop 1-5.",
     "cucumber": "Dropped by sea cucumbers in the Kelp Forest underground.",
     "gloop": "Dropped by blobfish (2-3), rare in the Arctic underground.",
     "sand": "Dig the seabed almost anywhere (Beginner Reef, Rocky Reef).",
@@ -1302,9 +1323,9 @@ SOURCES = {
     "iron_ore": "Mine iron veins deep underground in every biome (needs a tier 2 pickaxe, e.g. the Coral Pickaxe).",
     "fish_soul": "Ghostfish drop (25%), The Wrecks.",
     "ghostly_curse": "Ghost pirate drop (5%), The Wrecks. You also start with one.",
-    "harpoon": "Found in sea chests inside the wrecks.",
-    "cutlass": "Found in sea chests inside the wrecks.",
-    "book_of_souls": "Starting item (not obtainable in the world yet).",
+    "harpoon": "Chests in The Wrecks (one of three treasures, 1 in 6 chests).",
+    "cutlass": "Chests in The Wrecks (one of three treasures, 1 in 6 chests).",
+    "book_of_souls": "In the starting chest beside the Tide Beacon of every new world.",
     "sulphur": "Hit the yellow sulphur deposits around a superhot vent (they grow back).",
     "isopod_husk": "Dropped by ghost lice (the big drifting isopods infesting the wrecks underground).",
     "sharkfin": "Dropped by sharks half the time: whitetip reef sharks, bull sharks, Greenland sharks and dogfish.",
@@ -1320,13 +1341,235 @@ SOURCES = {
     "shell_shovel": "Starting gear.",
     "reef_excavator": "Starting gear.",
     "home_pearl": "Starting gear.",
+    "pocket_watch": "Found in the starting chest beside the Tide Beacon.",
     "evil_pearl": "Starting gear.",
-    "mini_trident": "Starting gear.",
+    "mini_trident": "Starting gear (in the starting chest beside the Tide Beacon).",
     "dolphin_mount": "Starting gear.",
     "octo_arm": "Starting gear.",
     "shell_helm": "Starting gear.", "scale_mail": "Starting gear.", "fin_greaves": "Starting gear.",
     "pearl_charm": "Starting gear.", "current_anklet": "Starting gear.",
+    "fish_skinner": "Underground chests of the Beginner Reef (20%).",
+    "burrowing_claws": "Loose chests in the Rocky Reef underground (20%).",
+    "kelp_lash": "Underground chests of the Kelp Forest (20%).",
+    "icecaster": "Underground chests of Arctic Waters (20%).",
+    "row_boat": "Chests in The Wrecks (one of three treasures, 1 in 6 chests).",
+    "ghost_pearl_fragment": "One in every wreck chest; 1 in 20 creatures of The Wrecks drop one.",
+    "resonant_crystal": "Rare white crystal clusters deep underground; mine with the Crab Axe or better.",
 }
+
+
+BURROWING_CLAWS = """
+.W....W...W.
+.b....b...b.
+.bW...bW..bW
+.ab...ab..ab
+.ab...ab..ab
+..aa..aa..aa
+..daddaddad.
+.ddddddddddd
+.hddhddhddd.
+..hh.hh.hh..
+"""
+FISH_SKINNER = """
+.........W
+........ab
+.......ab.
+......ab..
+.....ab...
+..g.ab....
+..gab.....
+...g......
+..hh......
+.h........
+"""
+KELP_LASH = """
+...aabba....
+.ab.....ba..
+a.........b.
+a..........b
+.b.........a
+..ba......b.
+....baaab...
+........b...
+.......hh...
+......hh....
+.....hh.....
+....h.......
+"""
+ICECASTER = """
+.....W.....
+....WcW....
+...WcccW...
+..WccbccW..
+...WcccW...
+....WcW....
+.....W.....
+.....h.....
+....ghg....
+.....h.....
+.....h.....
+.....h.....
+.....h.....
+....hh.....
+"""
+ROW_BOAT = """
+.........r....
+........r.....
+aa.....r....aa
+abaaaaaaaaaaba
+abbbbbbbbbbbba
+.abccccccccba.
+..abbbbbbbba..
+...aaaaaaaa...
+"""
+CHAIN = """
+..aa..
+.a..a.
+.a..a.
+..ab..
+..bb..
+.b..b.
+.b..b.
+..ba..
+..aa..
+.a..a.
+.a..a.
+..aa..
+"""
+PEARL_FRAG = """
+..aW....
+.abba...
+abbbba..
+.abbbba.
+..abbba.
+...aaa..
+"""
+EMPTY_PEARL = """
+...aaaa...
+..abbbba..
+.abWccbba.
+abWc..cbba
+abc....cba
+abc....cba
+abbc..ccba
+.abbccbba.
+..abbbba..
+...aaaa...
+"""
+IRON_VAULT = """
+aaaaaaaaaaaaaaaa
+abbbbbbbbbbbbbba
+abWWWWWWWWWWWWba
+abWccccccccccWba
+abWc.aaaa..ccWba
+abWca.gg.a.ccWba
+abWcagGGga.hcWba
+abWca.gg.a.hcWba
+abWc.aaaa..ccWba
+abWccccccccccWba
+abWWWWWWWWWWWWba
+abbbbbbbbbbbbbba
+aaaaaaaaaaaaaaaa
+.aa..........aa.
+"""
+RESONANT = """
+.....W......
+....WcW.....
+....WcW..W..
+..W.WcW.WcW.
+.WcWWcWWWcW.
+.WccWcWcWpW.
+.WcpWcWccW..
+..WcWcWpcW..
+..WcccccW...
+...aaaaa....
+"""
+
+
+def boat_frames():
+    """Row Boat ride sheet: 4 frames, 40x26 each, facing right. A planked hull (4 x 3 tiles)
+    that hides the rider's tail, a seat rim, and an oar sweeping through one stroke."""
+    import math
+    frames = []
+    for f in range(4):
+        cv = Canvas(40, 26)
+        for y in range(12, 22):                          # hull: wide rim, narrowing keel
+            inset = max(0, (y - 14)) * 2 // 2 + (1 if y >= 19 else 0)
+            for x in range(4 + inset, 36 - inset):
+                k = 3 if y == 12 else (2 if (y - 12) % 3 else 1)
+                if x in (4 + inset, 35 - inset):
+                    k = 0
+                cv.set(x, y, boatr[k])
+        for x in (3, 36):                                # bow and stern posts
+            for y in range(9, 13):
+                cv.set(x, y, boatr[1])
+        for x in range(8, 33, 6):                        # plank nails
+            cv.set(x, 15, boatr[4])
+        a = math.radians([-60, -25, 15, -20][f])         # oar: pivot at the rim, sweeping the stroke
+        px, py = 22, 12
+        for i in range(-5, 15):
+            x = round(px + math.sin(a) * i)
+            y = round(py + math.cos(a) * i)
+            if 0 <= x < 40 and 0 <= y < 26:
+                cv.set(x, y, wood[3] if i < 10 else wood[4])
+                if i >= 10:
+                    for ox in (-1, 1):
+                        if 0 <= x + ox < 40:
+                            cv.set(x + ox, y, wood[4])
+        frames.append(shade.outline(cv, darken=3))
+    sheet = Canvas(160, 26)
+    for i, fr in enumerate(frames):
+        sheet.paste(fr, i * 40, 0)
+    return sheet
+
+
+def chain_seg():
+    """One 8px link of hanging iron chain (two links per cell)."""
+    cv = Canvas(4, 8)
+    for y in range(8):
+        k = y % 4
+        if k in (0, 3):
+            cv.set(1, y, ironi[3]); cv.set(2, y, ironi[3])
+        else:
+            cv.set(0 if k == 1 else 3, y, ironi[2]); cv.set(3 if k == 1 else 0, y, ironi[1])
+    return cv
+
+
+def resonant_cluster(w, h, seed):
+    """A big quartz cluster of resonant crystal: separate hexagonal prisms fanning out from a
+    rocky foot, each with a shaded left face, a bright right face, a pale ridge and a pointed
+    tip; a pink blush toward the base. Its glow layer is the bright parts."""
+    import random as _r
+    rr = _r.Random(seed)
+    cv = Canvas(w, h)
+    prisms = [(-0.35, 3, h - 9), (0.4, 3, h - 8), (-0.12, 4, h - 2), (0.15, 4, h - 4), (0.0, 3, h - 12)]
+    xs = [3, w - 5, w // 2 - 2, w // 2 + 2, w // 2]
+    for (lean, bw, tall), x0 in sorted(zip(prisms, xs), key=lambda p: -p[0][2]):   # tallest at the back
+        for y in range(tall):
+            yy = h - 2 - y
+            cx = x0 + lean * y
+            tip = tall - y                                   # rows left to the top
+            half = min(bw, tip)                              # narrows to a point
+            for dx in range(-half, half + 1):
+                x = int(round(cx + dx * 0.5))
+                if not 0 <= x < w:
+                    continue
+                if dx == -half:
+                    col = resor[1]                           # dark left edge
+                elif dx == half:
+                    col = resor[4]                           # bright right edge
+                elif dx < 0:
+                    col = resor[2]                           # shaded face
+                elif dx == 0:
+                    col = (255, 255, 255) if tip > 2 else resor[4]   # the ridge
+                else:
+                    col = resor[3]
+                if y < 4 and dx != half:
+                    col = resop[2] if dx < 0 else resop[3]   # pink blush at the base
+                cv.set(x, yy, col)
+    for x in range(1, w - 1):                                # a rocky foot
+        cv.set(x, h - 1, (62, 58, 72) if rr.random() < 0.7 else (84, 78, 96))
+    return shade.outline(cv, darken=3)
 
 
 def build():
@@ -1350,6 +1593,8 @@ def build():
         "fish_guts": icon(GUTS, {"a": gutr[1], "b": gutr[3]}),
         "glow_patch": icon(GLOW_PATCH, {"a": stone[1], "b": stone[2], "g": glandr[2], "G": glandr[3], "Y": glandr[4]},
                            glow={"g": 0.5, "G": 0.9, "Y": 1.0}),
+        "pocket_watch": icon(POCKET_WATCH, {"a": R.gold[1], "b": R.gold[3], "c": R.gold[2], "d": R.gold[4],
+                                            "W": pearl[-1], "k": (40, 34, 52)}),
         "home_pearl": icon(HOME_PEARL, {"a": pearl[1], "b": pearl[3], "W": pearl[-1], "G": R.crystal[3], "Y": R.crystal[5]},
                            glow={"G": 0.6, "Y": 1.0}),
         "evil_pearl": icon(EVIL_PEARL, {"a": evil[0], "b": evil[1], "c": evil[2], "R": (200, 40, 70), "r": (255, 110, 120)},
@@ -1424,6 +1669,18 @@ def build():
         "crabplate_legs": icon(GREAVES, {"a": crabr[0], "b": crabr[2], "c": crabr[4]}),
         "neptune_wings": icon(NEPTUNE_WINGS, {"a": goldr[1], "b": teal[1], "c": teal[3], "G": pearl[-1]},
                               glow={"G": 0.8}),
+        "burrowing_claws": icon(BURROWING_CLAWS, {"a": bone[1], "b": bone[3], "W": bone[4], "d": wood[1], "h": wood[0]}),
+        "fish_skinner": icon(FISH_SKINNER, {"a": ironi[1], "b": ironi[3], "W": ironi[4], "g": goldr[2], "h": wood[1]}),
+        "kelp_lash": icon(KELP_LASH, {"a": lashr[1], "b": lashr[3], "h": wood[1]}),
+        "icecaster": icon(ICECASTER, {"c": icer[3], "b": icer[2], "W": icer[4], "h": wood[1], "g": goldr[2]},
+                          glow={"c": 0.5, "W": 0.9}),
+        "row_boat": icon(ROW_BOAT, {"a": boatr[0], "b": boatr[2], "c": boatr[3], "r": wood[2]}),
+        "chain": icon(CHAIN, {"a": ironi[2], "b": ironi[3]}),
+        "ghost_pearl_fragment": icon(PEARL_FRAG, {"a": gpearl[1], "b": gpearl[3], "W": gpearl[4]}, glow={"b": 0.5, "W": 0.9}),
+        "empty_ghost_pearl": icon(EMPTY_PEARL, {"a": gpearl[0], "b": gpearl[2], "c": gpearl[3], "W": gpearl[4]},
+                                  glow={"c": 0.4, "W": 0.8}),
+        "resonant_crystal": icon(RESONANT, {"a": (70, 66, 80), "c": resor[3], "p": resop[2], "W": resor[4]},
+                                 glow={"c": 0.4, "W": 0.7, "p": 0.4}),
     }
     for k, cv in tool_icons.items():
         EXPORT[k] = f"game/assets/items/{k}.png"
@@ -1442,6 +1699,8 @@ def build():
         "loom": icon(LOOM, {"a": wood[1], "b": wood[2], "g": kelpr[2], "W": roper[3], "k": kelpr[1]}),
         "coral_chest": icon(CHEST, {"a": coralp[0], "b": coralp[2], "c": coralp[3], "g": ironi[2], "G": ironi[4]}),
         "wood_chest": icon(CHEST, {"a": wood[0], "b": wood[1], "c": wood[2], "g": ironi[2], "G": ironi[4]}),
+        "iron_vault": icon(IRON_VAULT, {"a": vaultr[0], "b": vaultr[2], "c": vaultr[1], "W": vaultr[3], "g": goldr[1],
+                                        "G": goldr[3], "h": vaultr[4]}),
         "crab_relic": relic(),
         "coral_door": door(False),
         "coral_door_open": door(True),
@@ -1467,13 +1726,30 @@ def build():
     out["beacon"] = bcn
     EXPORT["beacon"] = "game/assets/decor/beacon.png"
     for k, art, cols, gl in (
-            ("magma_charge", MAGMA_CHARGE, {"a": mag[0], "O": mag[2], "Y": mag[4], "d": mag[1]},
-             {"O": 0.5, "Y": 1.0, "d": 0.4}),
+            ("magma_charge", MAGMA_CHARGE, {"a": mag[0], "O": mag[2], "Y": mag[4], "d": mag[1], "W": (255, 236, 200)},
+             {"O": 0.5, "Y": 1.0, "d": 0.4, "W": 1.0}),
             ("sulphur_deposit", SULPHUR_DEPOSIT, {"a": sulr[0], "b": sulr[2], "c": sulr[1], "W": sulr[4]}, {"W": 0.4})):
         out[k] = icon(art, cols, glow=gl)
         EXPORT[k] = f"game/assets/decor/{k}.png"
     out["kelp_rope_seg"] = rope_seg()
     EXPORT["kelp_rope_seg"] = "game/assets/items/kelp_rope_seg.png"
+    out["row_boat_ride"] = boat_frames()
+    EXPORT["row_boat_ride"] = "game/assets/items/row_boat_ride.png"
+    out["chain_seg"] = chain_seg()
+    EXPORT["chain_seg"] = "game/assets/items/chain_seg.png"
+    rc = resonant_cluster(16, 24, 7)                    # the big crystal (world + placed): player-sized
+    out["resonant_crystal_big"] = rc
+    EXPORT["resonant_crystal_big"] = "game/assets/decor/resonant_crystal.png"
+    rg = rc.copy()
+    for y in range(rg.h):
+        for x in range(rg.w):
+            c = rg.get(x, y)
+            if c[3] and sum(c[:3]) > 420:
+                rg.set(x, y, (255, 240, 248, 200))
+            else:
+                rg.set(x, y, (0, 0, 0, 0))
+    out["resonant_crystal_glow"] = rg
+    EXPORT["resonant_crystal_glow"] = "game/assets/decor/resonant_crystal_glow.png"
     out["sand_blob"] = sand_blob()
     EXPORT["sand_blob"] = "game/assets/fx/sand_blob.png"
     out["beam"] = beam()
@@ -1481,7 +1757,7 @@ def build():
 
     items = [
         # blocks: "tile" = Mat index in world.gd; hardness in seconds at tool power 1
-        dict(id="sand", name="Sand", type="block", tile=0, desc="Loose seabed sand."),
+        dict(id="sand", name="Sand", type="block", tile=0, is_ammo=True, desc="Loose seabed sand. Also ammo for the Sand Launcher (fits the ammo slots)."),
         dict(id="coralstone", name="Coral Block", type="block", tile=1, desc="Porous violet coral stone. Mined on the reef, or made from coral."),
         dict(id="reefrock", name="Reef Rock", type="block", tile=2, desc="Dense blue rock."),
         dict(id="caverock", name="Cave Rock", type="block", tile=3, desc="Hard dark stone from the depths."),
@@ -1618,6 +1894,8 @@ def build():
              desc="Your first trident: coral prongs on a driftwood shaft. Click to thrust toward the cursor."),
         dict(id="coral_spear", name="Coral Spear", type="weapon", damage=14, range=46, cooldown=0.8, knockback=130,
              desc="A long coral-tipped spear. Reaches much further, but each thrust is slow."),
+        dict(id="pocket_watch", name="Pocket Watch", type="accessory", slot="acc", clock=True,
+             desc="A brass pocket watch that still ticks. Tells the time of day: carry it (or wear it in an accessory slot) and the time shows under the minimap. Click it to check the time."),
         dict(id="home_pearl", name="Home Pearl", type="utility", use="home",
              desc="Gaze into it to be swept back to the Tide Beacon. Click to use."),
         dict(id="evil_pearl", name="Evil Pearl", type="utility", use="lure",
@@ -1671,6 +1949,33 @@ def build():
              desc="Take 50% less damage from crabs. A Crab Knight follows you and fights whatever attacks you."),
         dict(id="crab_relic", name="Shiny Gold Relic", type="furniture", w=3, h=3, relic="You slayed King Crabnaut!",
              desc="A gleaming gold trophy of King Crabnaut. Place it (3 x 3) and tap it to remember your victory."),
+        dict(id="iron_vault", name="Iron Vault", type="furniture", w=2, h=2, chest=30, vault=True,
+             desc="A big iron vault: 30 stacks. Every vault in a world opens the same shared storage, whoever opens it, "
+                  "so all your characters share it. Only usable once placed. Right-click to open."),
+        dict(id="burrowing_claws", name="Burrowing Claws", type="accessory", slot="acc", mining_speed=30,
+             desc="Hard digging claws strapped over the hands. +30% mining speed."),
+        dict(id="fish_skinner", name="Fish Skinner", type="weapon", style="sword", damage=12, range=14, cooldown=0.28,
+             knockback=60, desc="A small, quick skinning knife. Slashes a short arc in front of you. 12 damage."),
+        dict(id="kelp_lash", name="Kelp Lash", type="weapon", style="whip", damage=8, range=32, cooldown=0.3, knockback=40,
+             desc="A whip of braided kelp. Cracks toward the cursor up to 4 tiles away, hitting everything along it. Fast. 8 damage."),
+        dict(id="icecaster", name="Icecaster", type="weapon", style="icecaster", damage=10, range=160, cooldown=0.55,
+             desc="Click: an ice crystal forms above you over half a second, then shoots point-first at the closest enemy "
+                  "on screen (20 tiles), fast. 10 damage. With nothing to shoot, each click grows the waiting crystal "
+                  "(up to 3x: 8, 16, 24 damage) until an enemy comes close."),
+        dict(id="row_boat", name="Row Boat", type="mount", mount="boat", speed=150,
+             desc="A little rowing boat (4 x 3). Rows sideways fast but builds speed slowly (full speed after 4s) and "
+                  "carries its momentum when you turn; sinks slowly (half a tile a second) as you row. Put it in the "
+                  "mount slot and press R."),
+        dict(id="chain", name="Chain", type="rope", place=True,
+             desc="Iron chain. Hangs and climbs like rope: place it under a block or on the end of another chain."),
+        dict(id="ghost_pearl_fragment", name="Ghost Pearl Fragment", type="material", glow=True,
+             desc="A glowing shard of a ghost pearl. Five make an Empty Ghost Pearl."),
+        dict(id="empty_ghost_pearl", name="Empty Ghost Pearl", type="material", glow=True,
+             desc="A hollow, faintly glowing pearl. Something is meant to fill it..."),
+        dict(id="resonant_crystal", name="Resonant Crystal", type="furniture", w=2, h=3, light_col="f4dcea", light=0.8,
+             resonant=True, sprite="assets/decor/resonant_crystal.png",
+             desc="A player-sized cluster of white quartz with a pink blush. It glows with a soft pulse, and when struck it "
+                  "rings out an expanding wave of light (every 3s). Mined with the Crab Axe or better; place it anywhere."),
         dict(id="coral_door", name="Coral Door", type="furniture", w=1, h=3, door=True,
              sprite="assets/items/coral_door.png", sprite_open="assets/items/coral_door_open.png",
              desc="Blocks the way when closed. Right-click to open or close."),
@@ -1742,6 +2047,9 @@ def build():
         dict(output="crabplate_helmet", count=1, inputs=[["supercrab_plate", 8], ["coral", 16]], station="anvil"),
         dict(output="crabplate_chestpiece", count=1, inputs=[["supercrab_plate", 15], ["coral", 30]], station="anvil"),
         dict(output="crabplate_legs", count=1, inputs=[["supercrab_plate", 10], ["coral", 20]], station="anvil"),
+        dict(output="iron_vault", count=1, inputs=[["iron_bar", 10]], station="anvil"),
+        dict(output="chain", count=5, inputs=[["iron_bar", 1]], station=S),
+        dict(output="empty_ghost_pearl", count=1, inputs=[["ghost_pearl_fragment", 5]], station=S),
         dict(output="dynamite", count=1, inputs=[["charged_crystal", 1], ["sulphur", 3], ["biog", 10], ["wood", 3]], station=S),
     ]
     names = {it["id"]: it["name"] for it in items}

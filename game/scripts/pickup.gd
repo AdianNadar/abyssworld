@@ -38,9 +38,10 @@ func _process(delta: float) -> void:
 				queue_free()
 				return
 			n = left
-			if _full_cd <= 0.0:
+			var now := Time.get_ticks_msec()
+			if now - Game.full_msg_ms > 20000 or Game.full_msg_ms == 0:   # at most every 20 s, for all pickups
+				Game.full_msg_ms = now
 				Game.popup.emit(global_position, "Inventory full", Color(1, 0.5, 0.4))
-				_full_cd = 2.0
 			vel = -to.normalized() * 30.0
 			_t = 0.0
 	else:

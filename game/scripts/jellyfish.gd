@@ -279,7 +279,7 @@ func _draw_tentacles() -> void:
 ## Only the bell is vulnerable.
 func hit_test(a: Vector2, b: Vector2) -> bool:
 	var bc := global_position + Vector2(0, -2).rotated(sprite.rotation)
-	return Geometry2D.get_closest_point_to_segment(bc, a, b).distance_to(bc) < float(def.bell[0]) + 2.0
+	return Geometry2D.get_closest_point_to_segment(bc, a, b).distance_to(bc) < float(def.bell[0]) + 5.0
 
 
 ## A weapon passing through the tentacles pushes them aside (they are unharmed).
@@ -299,7 +299,7 @@ func brush(a: Vector2, b: Vector2) -> void:
 
 
 func hit_radius() -> float:
-	return float(def.bell[0]) + 2.0
+	return float(def.bell[0]) + 5.0
 
 
 func hurt(amount: float, from: Vector2, knock: float) -> bool:

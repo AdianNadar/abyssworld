@@ -46,6 +46,13 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(SIZE - 6, 2), Vector2(4, 4)), SEL)                    # uses the clicked item
 	var s = stack()
 	if s == null:
+		if ref.kind == "trash":                         # a little bin
+			var c := Color(0.6, 0.75, 0.9, 0.35)
+			draw_rect(Rect2(8, 7, 10, 2), c)
+			draw_rect(Rect2(11, 5, 4, 2), c)
+			draw_rect(Rect2(9, 10, 8, 10), c, false, 1.0)
+			for x in [11, 13, 15]:
+				draw_line(Vector2(x, 12), Vector2(x, 18), c)
 		if ghost:
 			draw_texture_rect(ghost, Rect2(Vector2(1, 1), Vector2(24, 24)), false, Color(1, 1, 1, 0.18))
 		return
@@ -53,7 +60,7 @@ func _draw() -> void:
 	draw_icon(self, tex, Rect2(Vector2(1, 1), Vector2(24, 24)), Color(1, 1, 1, 1.0 if craftable else 0.35))
 	if s.n > 1:
 		draw_string(Game.font, Vector2(3, SIZE - 3), str(s.n), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 1, 1))
-	if ref.kind == "inv" and ref.key < Game.HOTBAR and not hud.inv_open:
+	if ref.kind == "inv" and ref.key < Game.HOTBAR and not hud.inv_open and not Touch.active():   # number keys: keyboard only
 		draw_string(Game.font, Vector2(3, 9), str((ref.key + 1) % 10), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.8, 0.9, 1, 0.85))
 
 
@@ -120,6 +127,8 @@ func _get_drag_data(_p: Vector2):
 func _can_drop_data(_p: Vector2, data) -> bool:
 	if ref.kind == "recipe" or not (data is Dictionary and data.has("ref")):
 		return false
+	if ref.kind == "trash":
+		return data.ref.kind != "trash"                 # anything can be thrown away
 	return Game.accepts(ref, Game.get_slot(data.ref)) and Game.accepts(data.ref, Game.get_slot(ref))
 
 

@@ -12,6 +12,8 @@ const SPOT := {"head": Vector2(15, 5), "body": Vector2(15, 13), "legs": Vector2(
 
 func _ready() -> void:
 	frames = load("res://assets/characters/mer_idle.png")
+	material = Game.look_material()
+	Game.look_changed.connect(func(): Game.set_look(material, Game.look))
 	custom_minimum_size = Vector2(32, 32) * K
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP

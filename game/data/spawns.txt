@@ -95,6 +95,7 @@ lanternjaw             2    cave           1.0     2       hostile
 [kelp.under]
 kelp_bass              9    under_open     1.0     2       passive
 moss_monster           3    veg            1.0     3       hostile
+moss_monster           7    moss_lair      1.0     3       hostile   # the moss monster lair: many more
 sea_cucumber           8    under          1.0     1       passive
 
 [arctic]
@@ -126,6 +127,7 @@ drowned_musket         4    wreck_post     1.0     3       hostile
 drowned                5    under          1.0     3       hostile
 ghost_eel              4    under_open     1.0     2       hostile
 bonefish               6    under_open     1.0     2       hostile
+bonefish               9    bone_cave      1.0     2       hostile   # the bone cave: many more
 ghostfish              4    under_open     1.0     2       hostile
 grouper                5    under_open     1.0     3       hostile
 ghost_louse            14   infest         1.0     1       hostile

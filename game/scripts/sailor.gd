@@ -508,7 +508,7 @@ func hit_test(a: Vector2, b: Vector2) -> bool:
 
 
 func hit_radius() -> float:
-	return 8.0
+	return 13.0
 
 
 func hurt(amount: float, from: Vector2, knock: float) -> bool:

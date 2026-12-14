@@ -13,7 +13,8 @@ signal biome_entered(title: String)   # crossed into another biome of the full w
 
 const INV_SIZE := 40
 const HOTBAR := 10
-const EQUIP_SLOTS := ["head", "body", "legs", "acc1", "acc2", "acc3", "acc4", "acc5", "acc6", "acc7", "mount", "hook"]
+const EQUIP_SLOTS := ["head", "body", "legs", "acc1", "acc2", "acc3", "acc4", "acc5", "acc6", "acc7", "mount", "hook", "potion",
+	"ammo1", "ammo2", "ammo3"]   # ammo slots: stacks of ammo items (is_ammo), used before the bag
 const PLAYER_KG := 30.0
 ## Timed effects on the player (shown with their time left under the hotbar).
 const BUFFS := {
@@ -73,6 +74,8 @@ var max_life := 100.0
 var life := 100.0
 var font: Font            # Abyssal Pixel (assets/ui/pixel_font.fnt), size 8 = 1x
 var regen_delay := 0.0     # regeneration pauses briefly after taking damage
+var input_locked := false  # true while the world map is open: the player can't move or act
+var full_msg_ms := 0                    # last "Inventory full" popup (shown at most every 20 s)
 var ui_blocking := false   # true while the mouse is over UI (world ignores clicks)
 var world: Node = null
 var cold := 0.0
@@ -90,7 +93,7 @@ func _ready() -> void:
 	# The project opens windowed (so test runs never flash fullscreen); real play goes
 	# fullscreen here. Tests: --shot=..., --windowed, or a test autoload.
 	var args: Array = Array(OS.get_cmdline_args()) + Array(OS.get_cmdline_user_args())
-	var testing: bool = args.has("--windowed") or args.has("--headless") or args.any(func(a): return str(a).begins_with("--shot")) \
+	var testing: bool = args.has("--windowed") or args.has("--headless") or args.any(func(a): return str(a).begins_with("--shot") or str(a).begins_with("--structs")) \
 			or ProjectSettings.has_setting("autoload/T")
 	if not testing:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -126,12 +129,54 @@ func _ready() -> void:
 			dr.append(["biog", 1.0, 1, 2])
 			d["drops"] = dr
 	inv.resize(INV_SIZE)
-	for s in EQUIP_SLOTS:
-		equip[s] = null
+	for sl in EQUIP_SLOTS:
+		equip[sl] = null
+	var lf := FileAccess.open("res://data/looks.json", FileAccess.READ)
+	if lf:
+		looks = JSON.parse_string(lf.get_as_text())
+
+
+## Empty bag, no gear, full life, no effects: the state before a character is loaded.
+func reset_player() -> void:
+	inv.clear()
+	inv.resize(INV_SIZE)
+	for sl in EQUIP_SLOTS:
+		equip[sl] = null
+	trash = null
+	buffs.clear()
+	seen.clear()
+	selected = 0
+	max_life = 100.0
+	life = 100.0
+	cold = 0.0
+	cold_exposure = 0.0
+	cold_warmth = 0.0
+	regen_delay = 0.0
+	riding = false
+	chest = null
+	boss = {}
+	scan = {}
+	look = {"hair": 0, "skin": 0, "tail": 0, "top": 0}
+	char_name = ""
+	inventory_changed.emit()
+	buffs_changed.emit()
+	stats_changed.emit()
+	life_changed.emit()
+
+
+## A brand-new character: the starting gear only (the trident, juice and building bits wait
+## in the starting chest beside the Tide Beacon of every new world).
+func starter_kit() -> void:
+	for pair in [["reef_excavator", 1], ["shell_shovel", 1], ["home_pearl", 1]]:
+		add_item(pair[0], pair[1])
+
+
+## The developer test kit (test worlds, smoke tests, running game.tscn directly).
+func give_test_kit() -> void:
 	for pair in [["mini_trident", 1], ["reef_excavator", 1], ["shell_shovel", 1], ["octo_arm", 1],
 			["fish_juice", 5], ["home_pearl", 1], ["evil_pearl", 1], ["glow_lantern", 12], ["sand", 80],
 			["coralstone", 60], ["hardsand", 40], ["sand_wall", 60], ["kelp_fiber", 6], ["dolphin_mount", 1], ["loom", 1], ["deadmans_mining_kit", 1], ["fish_scanner", 1],
-			["fish_juice", 10]]:
+			["fish_juice", 10], ["pocket_watch", 1]]:
 		add_item(pair[0], pair[1])
 	equip["hook"] = {"id": "octo_arm", "n": 1}       # ready on Q / R from the start
 	equip["mount"] = {"id": "dolphin_mount", "n": 1}
@@ -150,6 +195,121 @@ func _ready() -> void:
 			add_item(moved.id, moved.n)
 	for id in ["crab_lance", "sand_launcher", "crabulet"]:    # test kit: King Crabnaut's special drops
 		add_item(id, 1)
+	inventory_changed.emit()
+	stats_changed.emit()
+
+
+# ------------------------------------------------------------------ character (save files)
+var char_name := ""
+var look := {"hair": 0, "skin": 0, "tail": 0, "top": 0}   # option index per slot (data/looks.json)
+var looks := {}
+signal look_changed
+
+
+func _stack_ok(st) -> bool:
+	return st is Dictionary and items.has(str(st.get("id", ""))) and int(st.get("n", 0)) > 0
+
+
+func char_data() -> Dictionary:
+	var eq := {}
+	for sl in EQUIP_SLOTS:
+		eq[sl] = equip[sl]
+	return {"name": char_name, "look": look.duplicate(), "inv": inv.duplicate(true), "equip": eq.duplicate(true),
+		"life": life, "seen": seen.keys(), "selected": selected, "trash": trash}
+
+
+func apply_char(d: Dictionary) -> void:
+	reset_player()
+	char_name = str(d.get("name", "Diver"))
+	var lk: Dictionary = d.get("look", {})
+	for k in look:
+		look[k] = int(lk.get(k, 0))
+	var src: Array = d.get("inv", [])
+	for i in mini(src.size(), INV_SIZE):
+		inv[i] = {"id": str(src[i].id), "n": int(src[i].n)} if _stack_ok(src[i]) else null
+	var eq: Dictionary = d.get("equip", {})
+	for sl in EQUIP_SLOTS:
+		var st = eq.get(sl)
+		equip[sl] = {"id": str(st.id), "n": int(st.n)} if _stack_ok(st) and accepts({"kind": "equip", "key": sl}, st) else null
+	for k in d.get("seen", []):
+		seen[str(k)] = true
+	selected = clampi(int(d.get("selected", 0)), 0, INV_SIZE - 1)
+	var tr = d.get("trash")
+	trash = {"id": str(tr.id), "n": int(tr.n)} if _stack_ok(tr) else null
+	_apply_curse()
+	life = clampf(float(d.get("life", max_life)), 1.0, max_life)
+	inventory_changed.emit()
+	stats_changed.emit()
+	life_changed.emit()
+	look_changed.emit()
+
+
+## Palette-swap colours for a look: [src, dst] arrays (data/looks.json; fin follows the tail).
+func look_colors(lk: Dictionary) -> Array:
+	var src := PackedVector3Array()
+	var dst := PackedVector3Array()
+	if looks.is_empty():
+		return [src, dst]
+	var slots: Dictionary = looks.slots
+	var pairs := []
+	for slot in ["hair", "skin", "tail", "top"]:
+		var opts: Array = looks.options[slot]
+		var o: Dictionary = opts[clampi(int(lk.get(slot, 0)), 0, opts.size() - 1)]
+		pairs.append([slots[slot], o.ramp])
+		if slot == "tail":
+			pairs.append([slots["fin"], o.fin])
+	for pr in pairs:
+		for i in mini(pr[0].size(), pr[1].size()):
+			var a: Array = pr[0][i]
+			var b: Array = pr[1][i]
+			src.append(Vector3(a[0], a[1], a[2]) / 255.0)
+			dst.append(Vector3(b[0], b[1], b[2]) / 255.0)
+	return [src, dst]
+
+
+const PALETTE_SHADER := preload("res://shaders/palette_swap.gdshader")
+
+
+## A material that recolours the mermaid sheets to look `lk` (default: this character's).
+func look_material(lk = null) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = PALETTE_SHADER
+	set_look(m, look if lk == null else lk)
+	return m
+
+
+func set_look(m: ShaderMaterial, lk: Dictionary) -> void:
+	var cs := look_colors(lk)
+	var src: PackedVector3Array = cs[0]
+	var dst: PackedVector3Array = cs[1]
+	src.resize(32)
+	dst.resize(32)
+	m.set_shader_parameter("count", cs[0].size())
+	m.set_shader_parameter("src", src)
+	m.set_shader_parameter("dst", dst)
+
+
+# ------------------------------------------------------------------ world clock (Pocket Watch)
+## Minutes since midnight in the world; one in-game minute per real second (a 24-minute day).
+var world_minutes := 480.0
+
+
+func clock_text() -> String:
+	var m := int(world_minutes) % 1440
+	var h := m / 60
+	return "%d:%02d %s" % [12 if h % 12 == 0 else h % 12, m % 60, "AM" if h < 12 else "PM"]
+
+
+## Carrying a clock item (Pocket Watch) anywhere in the bag or an accessory slot.
+func has_clock() -> bool:
+	for st in inv:
+		if st != null and items[st.id].get("clock", false):
+			return true
+	for sl in EQUIP_SLOTS:
+		var st = equip[sl]
+		if st != null and items[st.id].get("clock", false):
+			return true
+	return false
 
 
 func _json(path: String) -> Array:
@@ -210,6 +370,30 @@ func remove_item(id: String, n: int) -> void:
 			if s.n <= 0:
 				inv[i] = null
 	inventory_changed.emit()
+
+
+## Ammo: the ammo slots are used first, then the bag.
+func ammo_count(id: String) -> int:
+	var c := count_item(id)
+	for k in ["ammo1", "ammo2", "ammo3"]:
+		if equip[k] != null and equip[k].id == id:
+			c += int(equip[k].n)
+	return c
+
+
+func use_ammo(id: String, n := 1) -> void:
+	for k in ["ammo1", "ammo2", "ammo3"]:
+		var st = equip[k]
+		if n > 0 and st != null and st.id == id:
+			var t := mini(n, int(st.n))
+			st.n -= t
+			n -= t
+			if st.n <= 0:
+				equip[k] = null
+	if n > 0:
+		remove_item(id, n)
+	else:
+		inventory_changed.emit()
 
 
 func can_add(id: String, n: int) -> bool:
@@ -279,14 +463,21 @@ var chest = null                  # Array storage of the open chest, or null
 var chest_cell := Vector2i(-1, -1)
 
 
+var trash = null                  # the trash slot: the last stack thrown away (replaced by the next)
+
+
 func get_slot(ref: Dictionary):
+	if ref.kind == "trash":
+		return trash
 	if ref.kind == "chest":
 		return chest[ref.key] if chest != null and ref.key < chest.size() else null
 	return inv[ref.key] if ref.kind == "inv" else equip[ref.key]
 
 
 func set_slot(ref: Dictionary, v) -> void:
-	if ref.kind == "inv":
+	if ref.kind == "trash":
+		trash = v
+	elif ref.kind == "inv":
 		inv[ref.key] = v
 	elif ref.kind == "chest":
 		if chest != null:
@@ -296,16 +487,20 @@ func set_slot(ref: Dictionary, v) -> void:
 
 
 func accepts(ref: Dictionary, stack) -> bool:
-	if stack == null or ref.kind == "inv" or ref.kind == "chest":
+	if stack == null or ref.kind in ["inv", "chest", "trash"]:
 		return true
 	var d: Dictionary = items[stack.id]
 	var key: String = ref.key
+	if key.begins_with("ammo"):
+		return d.get("is_ammo", false)
 	if key.begins_with("acc"):
 		return d.type == "accessory"
 	if key == "mount":
 		return d.type == "mount"
 	if key == "hook":
 		return d.type == "hook"
+	if key == "potion":
+		return d.type == "consumable"
 	return d.type == "armor" and d.slot == key
 
 
@@ -318,10 +513,20 @@ func move(from: Dictionary, to: Dictionary, n := -1) -> void:
 		return
 	if n < 0 or n > a.n:
 		n = a.n
-	if b == null and n < a.n and to.kind != "equip":
+	if to.kind == "trash" and from.kind != "trash":       # thrown away: replaces whatever was in the trash
+		trash = {"id": a.id, "n": n}
+		a.n -= n
+		if a.n <= 0:
+			set_slot(from, null)
+		inventory_changed.emit()
+		stats_changed.emit()
+		_apply_curse()
+		return
+	var stacks: bool = to.kind != "equip" or str(to.key) == "potion" or str(to.key).begins_with("ammo")   # these hold stacks
+	if b == null and n < a.n and stacks:
 		set_slot(to, {"id": a.id, "n": n})
 		a.n -= n
-	elif b != null and b.id == a.id and to.kind != "equip":
+	elif b != null and b.id == a.id and stacks:
 		var k := mini(int(items[a.id].stack) - b.n, n)
 		b.n += k
 		a.n -= k
@@ -374,13 +579,15 @@ func stats() -> Dictionary:
 ## Attack speed multiplier (Snacked: +10%): weapon cooldowns and tool swings are divided by it.
 ## Mining speed multiplier: 10% faster than the base for everyone, +10% while Juiced,
 ## +5% while Snacked (its "everything else").
+## Every bonus adds percentage points (no multipliers stacking on multipliers):
+## 110% base + 10 Juiced + 5 Snacked + item % (Deadman's Mining Kit +400).
 func mining_speed() -> float:
-	var k := 1.1
+	var pct := 110.0 + float(stats().mining_speed)
 	if buffs.has("juiced"):
-		k *= 1.1
+		pct += 10.0
 	if buffs.has("snacked"):
-		k *= 1.05
-	return k * (1.0 + float(stats().mining_speed) / 100.0)    # Deadman's Mining Kit: +400%
+		pct += 5.0
+	return pct / 100.0
 
 
 func attack_speed() -> float:
@@ -460,8 +667,9 @@ func clear_buff(id: String) -> void:
 		stats_changed.emit()
 
 
-## Use the selected consumable / utility item (left click). Returns true if it was used.
-func use_item(d: Dictionary) -> bool:
+## Use the selected consumable / utility item (left click), or the one in slot `from`.
+## Returns true if it was used.
+func use_item(d: Dictionary, from := {}) -> bool:
 	if d.type == "consumable":
 		if d.has("buff") and d.has("sick_time") and buffs.has("seasick"):     # juice: not while seasick
 			popup.emit(world.player.global_position + Vector2(0, -14), "Too seasick!", Color(0.6, 0.95, 0.5))
@@ -474,7 +682,47 @@ func use_item(d: Dictionary) -> bool:
 			add_buff(str(d.buff), float(d.buff_time))
 		if d.has("sick_time"):
 			add_buff("seasick", maxf(float(d.sick_time), float(buffs.get("seasick", {"t": 0.0}).t)))
-		consume_selected()
+		if from.is_empty():
+			consume_selected()
+		else:
+			var st = get_slot(from)
+			st.n -= 1
+			if st.n <= 0:
+				set_slot(from, null)
+			inventory_changed.emit()
+		return true
+	return false
+
+
+## The bag slot with the healing consumable that heals the most (-1 = none).
+func best_heal_slot() -> int:
+	var best := -1
+	var bh := 0.0
+	for i in INV_SIZE:
+		var st = inv[i]
+		if st != null and items[st.id].type == "consumable" and float(items[st.id].get("heal", 0)) > bh:
+			bh = float(items[st.id].heal)
+			best = i
+	return best
+
+
+## The slot quick-use drinks from: the Potion equipment slot, else the best healer in the bag.
+func quick_ref() -> Dictionary:
+	if equip.get("potion") != null:
+		return {"kind": "equip", "key": "potion"}
+	var i := best_heal_slot()
+	return {} if i < 0 else {"kind": "inv", "key": i}
+
+
+## Quick-use (H / the touch potion button): drink the primary potion.
+func quick_use() -> bool:
+	var ref := quick_ref()
+	if ref.is_empty() or world == null:
+		if world:
+			popup.emit(world.player.global_position + Vector2(0, -16), "No potion", Color(1, 0.6, 0.55))
+		return false
+	if use_item(items[get_slot(ref).id], ref):
+		world.player.drink()
 		return true
 	return false
 
@@ -504,8 +752,15 @@ func _is_fish(d: Dictionary) -> bool:
 	return not (str(d.get("ai", "")) in ["crawler", "drift", "urchin", "traverse"])
 
 
+## God mode (Settings): immune to all damage; the HUD star opens the item browser.
+func god() -> bool:
+	return bool(Touch.cfg.get("god_mode", false))
+
+
 ## Defense absorbs half its value from each hit (minimum 1 damage). Returns damage taken.
 func damage(amount: float) -> float:
+	if god():
+		return 0.0
 	var d := maxf(1.0, amount - stats().defense * 0.5)
 	if buffs.has("guarded"):
 		d = maxf(1.0, d * 0.5)
@@ -533,6 +788,9 @@ var _dot_t := 0.0
 
 ## Damage over time from burning / scalding / vaporising (armour doesn't help against heat).
 func _tick_dots(delta: float) -> void:
+	if god():
+		_dot_acc = 0.0
+		return
 	var dps := 0.0
 	for k in buffs:
 		dps += float(buffs[k].get("dps", BUFFS.get(k, {}).get("dps", 0.0)))
@@ -571,6 +829,9 @@ func _tick_cold(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	world_minutes = fmod(world_minutes + delta, 1440.0)
 	_tick_cold(delta)
 	var held = selected_def()
 	var lure: bool = held != null and held.get("use", "") == "lure"

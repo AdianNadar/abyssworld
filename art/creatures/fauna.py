@@ -623,9 +623,9 @@ for _c in ("red", "sand", "blue"):
 
 ROCKY = dict(biome="rocky")
 SPECIES.update({
-    "lionfish": (lionfish, SWIM, dict(ROCKY, ai="", disposition="hostile", hp=45, damage=18, speed=34, aggro_range=60,
-                 attack_range=12, attack_cooldown=1.1, contact_damage=16, swim_frames=SWIM, fps=5, body=[8, 5], tilt=0.25,
-                 desc="Lionfish: big, banded and venomous. Charges anything that comes close; its spines hit very hard.")),
+    "lionfish": (lionfish, SWIM, dict(ROCKY, ai="", disposition="hostile", hp=45, damage=24, speed=42, aggro_range=110,
+                 attack_range=14, attack_cooldown=0.8, contact_damage=22, swim_frames=SWIM, fps=5, body=[8, 5], tilt=0.25,
+                 desc="Lionfish: big, banded and venomous. Notices you from far off and charges; its spines hit very hard.")),
     "clownfish": (clownfish, 2, dict(ROCKY, ai="school", disposition="friendly", hp=4,
                   school={"count": [2, 4], "speed": 14, "jitter": 1.0, "span": [44, 26]},
                   desc="Clownfish: small orange-and-white groups circling rocks and pillar bases.")),
@@ -677,8 +677,8 @@ def build():
                 EXPORT[name] = f"game/assets/creatures/urchin_{c}_{sz}.png"
                 entries.append(dict(name=name, category="creature", file=f"assets/creatures/urchin_{c}_{sz}.png",
                     frames=1, ai="urchin", behaviour="urchin", drops=[["urchin_flesh", 1.0, 1, 1], ["urchin_spike", 1.0, 1, 1]], biome="rocky", disposition="friendly",
-                    hp=int(6 + r * 3), speed=5 if fl else 0, radius=r, spike_len=round(r * 1.3 + 6, 1),
-                    spikes=int(14 + r * 2.5), spike_col=sc, tip_col=tc, contact_damage=int(6 + r * 1.5),
+                    hp=int(6 + r * 3), speed=5 if fl else 0, radius=r, spike_len=round(r * 1.5 + 8, 1),
+                    spikes=int(14 + r * 2.5), spike_col=sc, tip_col=tc, contact_damage=int(9 + r * 2.2),
                     floating=fl, group="urchin_float" if fl else "urchin",
                     desc=(f"{'Floating' if fl else 'Seabed'} sea urchin ({c}, {sz}): long spines pulse in and out; touching "
                           "extended spines hurts. Hit it with melee while the spines are pulled in." +

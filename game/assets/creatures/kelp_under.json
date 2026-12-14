@@ -159,7 +159,14 @@
   "flip_cd": 0.5,
   "behind": 0.3,
   "turn_keep": 0.5,
-  "drops": [],
+  "drops": [
+   [
+    "algae",
+    1.0,
+    1,
+    5
+   ]
+  ],
   "desc": "Moss monster: a bass-sized fish so overgrown with moss and weed that it vanishes into the vegetation. Slow, but aggressive: when you swim by it lunges out and bites.",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"

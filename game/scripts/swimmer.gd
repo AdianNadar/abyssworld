@@ -689,16 +689,28 @@ func _draw() -> void:
 
 # ------------------------------------------------------------------ combat
 ## A weapon swing hits if it comes within reach of the body axis (a capsule nose to tail).
+## Generous: the capsule covers the whole drawn creature (fins and tail included), not just
+## its solid body.
 func hit_test(a: Vector2, b: Vector2) -> bool:
 	var ax := axis()
 	var c := centre()
-	var L := body().x * maxf(0.3, absf(face))
+	var f := _full()
+	var L := maxf(body().x, f.x * 0.9) * maxf(0.6, absf(face))
 	var pts := Geometry2D.get_closest_points_between_segments(a, b, c - ax * L, c + ax * L)
-	return pts[0].distance_to(pts[1]) < body().y + 3.0
+	return pts[0].distance_to(pts[1]) < maxf(body().y, f.y * 0.85) + 5.0
+
+
+## Half the drawn frame (one animation frame, at the sprite's scale).
+func _full() -> Vector2:
+	if sprite == null or sprite.texture == null:
+		return body()
+	var w := float(sprite.texture.get_width()) / float(maxi(1, sprite.hframes))
+	var h := float(sprite.texture.get_height()) / float(maxi(1, sprite.vframes))
+	return Vector2(w, h) * 0.5 * sprite.scale.abs()
 
 
 func hit_radius() -> float:
-	return body().y + 3.0
+	return maxf(body().y + 5.0, _full().x * 0.85)
 
 
 func hurt(amount: float, from: Vector2, knock: float) -> bool:

@@ -365,11 +365,11 @@ func _claw_hits_player() -> bool:
 ## The carapace is the target; the thin legs aren't.
 func hit_test(a: Vector2, b: Vector2) -> bool:
 	var c := global_position + Vector2(0, 2 * k + _bob)
-	return Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) < float(def.body[0]) + 2.0
+	return Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) < float(def.body[0]) + 7.0
 
 
 func hit_radius() -> float:
-	return float(def.body[0]) + 2.0
+	return float(def.body[0]) + 7.0
 
 
 func hurt(amount: float, from: Vector2, knock: float) -> bool:

@@ -175,7 +175,7 @@ SPECIES = {
     "moss_monster": (moss_monster, MOSS_SWIM + 2, dict(K, ai="ambusher", disposition="hostile", hp=90, speed=6,
                      burst=95, accel=160, turn=2.0, damage=18, sight=110, pack=[1, 3], attack_range=10, attack_cooldown=2.6,
                      swim_frames=MOSS_SWIM, dash_frame=MOSS_SWIM, bite_frame=MOSS_SWIM + 1, fps=3.0, body=[10, 5],
-                     body_off=0, mouth=14, climb=0.8, tilt=0.6, flip_cd=0.5, behind=0.3, turn_keep=0.5, drops=[],
+                     body_off=0, mouth=14, climb=0.8, tilt=0.6, flip_cd=0.5, behind=0.3, turn_keep=0.5, drops=[["algae", 1.0, 1, 5]],
                      desc="Moss monster: a bass-sized fish so overgrown with moss and weed that it vanishes into the "
                           "vegetation. Slow, but aggressive: when you swim by it lunges out and bites.")),
 }

@@ -37,6 +37,8 @@ var struggle := 0.0             # rises with each swim key tap while held
 # --- dolphin mount (R / click the whistle)
 var ride_speed := 165.0
 var _dolphin: Sprite2D
+var _boat := false                       # the mount is the Row Boat (its own rowing physics)
+var _row_t := 0.0
 var _dol_anim := 0.0
 # --- Octo's Arm hook (Q / click it): a curling tentacle fired toward the cursor
 var hook := {}                  # {} = idle; state fly / block / grab / back
@@ -57,6 +59,8 @@ func _ready() -> void:
 	_add_anim(frames, "cast", load("res://assets/characters/mer_cast.png"), 3, 1.0)
 	_add_anim(frames, "drink", load("res://assets/characters/mer_drink.png"), 4, 7.0)
 	sprite.sprite_frames = frames
+	sprite.material = Game.look_material()          # the character's chosen colours
+	Game.look_changed.connect(func(): Game.set_look(sprite.material, Game.look))
 	sprite.play("idle")
 	_make_bubbles()
 	_arm = Node2D.new()
@@ -92,7 +96,7 @@ func _tick_rope(delta: float, dir: Vector2) -> bool:
 		if not climbing:
 			return false
 	var span: Vector2i = world.rope_span_near(_rope_x, c.y)
-	if span.x > span.y or Input.is_action_just_pressed("dash") or absf(dir.x) > 0.5 or held_by != null or Game.riding:
+	if span.x > span.y or _pressed("dash") or absf(dir.x) > 0.5 or held_by != null or Game.riding:
 		climbing = false
 		return false
 	var row := clampi(c.y, span.x, span.y)
@@ -139,16 +143,27 @@ func _make_bubbles() -> void:
 	add_child(bubbles)
 
 
+## An action pressed this frame (never while the world map is open).
+func _pressed(a: String) -> bool:
+	return Input.is_action_just_pressed(a) and not Game.input_locked
+
+
 func _physics_process(delta: float) -> void:
 	var cold_k := (1.0 - Game.cold_slow()) * (0.5 if Game.buffs.has("angel_sting") else 1.0)   # sea angel sting
-	var dir := Input.get_vector("move_left", "move_right", "swim_up", "swim_down")
+	var dir := (Input.get_vector("move_left", "move_right", "swim_up", "swim_down") + Touch.move).limit_length(1.0)
+	if Game.input_locked:
+		dir = Vector2.ZERO                       # world map open: hold still
 	_dash_cd -= delta
 	_hook_cd -= delta
 	_drink_t -= delta
-	if Input.is_action_just_pressed("ride") and Game.equip.get("mount") != null:
+	if _pressed("ride") and Game.equip.get("mount") != null:
 		toggle_ride(Game.items[Game.equip.mount.id])
-	if Input.is_action_just_pressed("hook") and Game.equip.get("hook") != null:
-		fire_hook(get_global_mouse_position(), Game.items[Game.equip.hook.id])
+	if _pressed("hook") and Game.equip.get("hook") != null:
+		var hd: Dictionary = Game.items[Game.equip.hook.id]
+		var at := get_global_mouse_position()
+		if Touch.active():                       # touch: along the use stick / toward the finger
+			at = global_position + Touch.aim_dir(global_position) * float(hd.get("range", 10)) * 8.0
+		fire_hook(at, hd)
 	if _tick_hook(delta, dir):
 		move_and_slide()
 		_animate(delta)
@@ -159,9 +174,9 @@ func _physics_process(delta: float) -> void:
 			held_by = null
 		else:
 			for a in ["move_left", "move_right", "swim_up", "swim_down"]:
-				if Input.is_action_just_pressed(a):
+				if _pressed(a):
 					struggle += 0.18
-			if Input.is_action_just_pressed("dash") and _dash_cd <= 0.0:
+			if _pressed("dash") and _dash_cd <= 0.0:
 				struggle += 1.0
 				_dash_cd = dash_cooldown * 0.5
 			var pull := (hold_at - global_position) * 9.0 + dir * 22.0
@@ -175,19 +190,26 @@ func _physics_process(delta: float) -> void:
 		_animate(delta)
 		return
 
-	if Input.is_action_just_pressed("dash") and _dash_cd <= 0.0:
+	if _pressed("dash") and _dash_cd <= 0.0:
 		var d := dir if dir != Vector2.ZERO else Vector2(facing, 0)
 		velocity = d.normalized() * dash_speed * _speed_mult * cold_k
 		_dash_t = dash_time * _dash_range_k
 		_dash_cd = dash_cooldown * _dash_cd_k
 		bubbles.restart()
 
+	if Game.riding and _boat:
+		_row(delta, dir)
+		move_and_slide()
+		_animate(delta)
+		return
+
 	var top := ride_speed if Game.riding else swim_speed
-	var acc := swim_accel * (1.8 if Game.riding else 1.0) * maxf(1.0, _speed_mult)
+	var sm := 1.0 if Game.riding else _speed_mult     # mounts keep their own speed: no speed items or buffs
+	var acc := swim_accel * (1.8 if Game.riding else 1.0) * maxf(1.0, sm)
 	if _dash_t > 0.0:
 		_dash_t -= delta
 	elif dir != Vector2.ZERO:
-		velocity = velocity.move_toward(dir * top * _speed_mult * cold_k, acc * cold_k * delta)
+		velocity = velocity.move_toward(dir * top * sm * cold_k, acc * cold_k * delta)
 	else:
 		velocity = velocity.move_toward(Vector2(0, sink_speed), water_drag * delta)
 
@@ -222,11 +244,34 @@ func _animate(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	sprite.modulate.a = 0.35 if _flash > 0.0 and int(_flash * 16.0) % 2 == 0 else 1.0
 	var anim_k := 1.0 - Game.cold * float(Game.COLD.anim_slow)   # chilled: slower strokes (debuff icon in the HUD)
-	if absf(velocity.x) > 4.0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	var aiming := (Touch.using() if Touch.active() else Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and not Game.input_locked
+	if absf(velocity.x) > 4.0 and not aiming:
 		facing = signf(velocity.x)
 	sprite.flip_h = facing < 0.0
 	var target := 0.0
 	_arm.queue_redraw()
+	if Game.riding and _boat:
+		sprite.play("ride")
+		sprite.speed_scale = 0.0
+		sprite.frame = 0
+		if absf(velocity.x) > 4.0:
+			facing = signf(velocity.x)
+		sprite.flip_h = facing < 0.0
+		var stroke := sin(_row_t * TAU)                   # lean into each pull of the oars
+		var tilt := clampf(velocity.x / maxf(1.0, ride_speed), -1.0, 1.0) * 0.06
+		sprite.rotation = lerp_angle(sprite.rotation, stroke * 0.12 * facing - tilt, 1.0 - exp(-10.0 * delta))
+		sprite.position.y = -1.0 + absf(stroke)
+		_dolphin.frame = int(fposmod(_row_t, 1.0) * _dolphin.hframes) % _dolphin.hframes
+		_dolphin.flip_h = facing < 0.0
+		_dolphin.rotation = -tilt
+		_dolphin.position = Vector2(0, 7)
+		_dolphin.modulate.a = sprite.modulate.a
+		bubbles.emitting = false
+		if absf(velocity.x) > 30.0 and randf() < delta * 14.0:   # a little white wake off the stern
+			get_parent().dust.puff(global_position + Vector2(-17.0 * signf(velocity.x), 12), Vector2(-velocity.x * 0.2, -4),
+					Color(0.95, 0.98, 1.0), 1)
+		return
+	sprite.position.y = 0.0
 	if Game.riding:
 		sprite.play("ride")
 		sprite.speed_scale = clampf(0.6 + speed / ride_speed, 0.6, 1.8)
@@ -270,6 +315,23 @@ func _animate(delta: float) -> void:
 
 
 
+## Row Boat: rows sideways only. Speed builds slowly (full after 4 s) and momentum carries -
+## turning round, the boat keeps sliding the old way while you row against it. It sinks
+## slowly as you row (half a tile a second), a little faster when you stop.
+func _row(delta: float, dir: Vector2) -> void:
+	var top := ride_speed                          # the boat's own speed (speed items don't apply)
+	var acc := top / 4.0
+	if absf(dir.x) > 0.1:
+		velocity.x = move_toward(velocity.x, signf(dir.x) * top, acc * delta)
+		velocity.y = move_toward(velocity.y, 4.0, 20.0 * delta)
+		_row_t += delta * (1.6 + absf(velocity.x) / top * 1.4)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, acc * 0.5 * delta)     # glides to a stop
+		velocity.y = move_toward(velocity.y, 10.0, 20.0 * delta)
+	if is_on_wall():
+		velocity.x = 0.0
+
+
 # ------------------------------------------------------------------ drink
 func drink() -> void:
 	_drink_t = 0.6
@@ -280,6 +342,8 @@ func toggle_ride(def: Dictionary) -> void:
 	var w := get_parent()
 	if Game.riding:
 		Game.riding = false
+		_boat = false
+		sprite.position.y = 0.0
 		if _dolphin:
 			_dolphin.queue_free()
 			_dolphin = null
@@ -288,11 +352,18 @@ func toggle_ride(def: Dictionary) -> void:
 	Game.riding = true
 	ride_speed = float(def.get("speed", 165.0))
 	_dolphin = Sprite2D.new()
-	var dd: Dictionary = Game.creatures.get(str(def.get("mount", "dolphin")), {})
-	_dolphin.texture = dd.get("tex")
-	_dolphin.hframes = int(dd.get("frames", 8))
-	add_child(_dolphin)
-	move_child(_dolphin, sprite.get_index())          # under the rider
+	_boat = str(def.get("mount", "")) == "boat"
+	if _boat:                                         # the boat sits over the rider's lower half
+		_dolphin.texture = load("res://assets/items/row_boat_ride.png")
+		_dolphin.hframes = 4
+		add_child(_dolphin)
+		velocity = Vector2(velocity.x * 0.3, 0.0)
+	else:
+		var dd: Dictionary = Game.creatures.get(str(def.get("mount", "dolphin")), {})
+		_dolphin.texture = dd.get("tex")
+		_dolphin.hframes = int(dd.get("frames", 8))
+		add_child(_dolphin)
+		move_child(_dolphin, sprite.get_index())      # under the rider
 	w.dust.puff(global_position + Vector2(0, 8), Vector2(0, -8), Color(0.85, 0.95, 1.0), 14)
 	Game.popup.emit(global_position + Vector2(0, -16), "Riding", Color(0.7, 0.95, 1.0))
 
@@ -388,7 +459,7 @@ func _tick_hook(delta: float, dir: Vector2) -> bool:
 		"block":                                        # reel in, then hang there
 			hook.tip = hook.anchor
 			var to: Vector2 = hook.anchor - hand()
-			if (dir != Vector2.ZERO and hook.t > 0.25) or hook.t > hook.hold or Input.is_action_just_pressed("dash"):
+			if (dir != Vector2.ZERO and hook.t > 0.25) or hook.t > hook.hold or _pressed("dash"):
 				unhook()
 				return false
 			if to.length() > 6.0:
@@ -399,7 +470,7 @@ func _tick_hook(delta: float, dir: Vector2) -> bool:
 		"grab":
 			var c = hook.c
 			if c == null or not is_instance_valid(c) or not c.is_in_group("creatures") \
-					or hook.t > hook.hold or (dir != Vector2.ZERO and hook.t > 0.25) or Input.is_action_just_pressed("dash"):
+					or hook.t > hook.hold or (dir != Vector2.ZERO and hook.t > 0.25) or _pressed("dash"):
 				unhook()
 				return false
 			hook.tip = c.global_position + hook.off

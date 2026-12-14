@@ -36,7 +36,14 @@
   "turn_keep": 0.8,
   "alpha": 0.75,
   "only_drops": true,
-  "drops": [],
+  "drops": [
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
+   ]
+  ],
   "desc": "Ghost eel: a long, pale, see-through eel with a ribbon fin and glowing spots, winding through the buried wrecks. When it sees you it slides in to bite; the bite stings (3 damage per second for 6 s). Then it backs off and comes again.",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"
@@ -78,7 +85,14 @@
   "behind": 0.5,
   "turn_keep": 0.5,
   "group": "grouper",
-  "drops": [],
+  "drops": [
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
+   ]
+  ],
   "desc": "Grouper: a slow, heavy fish a little bigger than you, mottled brown and olive so it all but vanishes against the wreck timber. It ignores you - until you come close. Then it lumbers after you and bites with its huge mouth.",
   "rarity": "rare",
   "rarity_name": "Rare"
@@ -121,7 +135,14 @@
   "turn_keep": 0.6,
   "group": "grouper",
   "young": true,
-  "drops": [],
+  "drops": [
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
+   ]
+  ],
   "desc": "Young grouper: a small, blotchy brown grouper. Just as grumpy as the adults when you come close, just less of a bite.",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"
@@ -152,6 +173,12 @@
    [
     "isopod_husk",
     1.0,
+    1,
+    1
+   ],
+   [
+    "ghost_pearl_fragment",
+    0.05,
     1,
     1
    ]
@@ -188,6 +215,12 @@
     1.0,
     2,
     3
+   ],
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
    ]
   ],
   "desc": "Large ghost louse: a rarer isopod as big as you, walking the wreck-cave floors. Slow, but it nips hard. Drops 2-3 Isopod Husks.",
@@ -226,7 +259,14 @@
   "behind": 0.2,
   "turn_keep": 0.8,
   "only_drops": true,
-  "drops": [],
+  "drops": [
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
+   ]
+  ],
   "desc": "Bonefish: a drifting fish skeleton with ember eyes. When it sees you it shudders, then shoots at you in a straight line - it can't turn once it goes - and bursts into bones on whatever it hits, hurting everything close by.",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"

@@ -1,0 +1,20 @@
+[
+ {
+  "name": "logo",
+  "category": "ui",
+  "file": "assets/ui/logo.png",
+  "desc": "ABYSSAL wordmark for the loading and title screens: chunky bevelled letters, sunlit cyan sinking to deep blue, dark outline, an anglerfish lure glowing over the Y. Drawn 3x."
+ },
+ {
+  "name": "logo_glow",
+  "category": "ui",
+  "file": "assets/ui/logo_glow.png",
+  "desc": "Additive halo for the logo (pulses behind it; the lure bulb glows brightest)."
+ },
+ {
+  "name": "settings_icon",
+  "category": "ui",
+  "file": "assets/ui/settings_icon.png",
+  "desc": "24x24 HUD button beside the Fishapedia: a brass gear. Click it to pause and open the settings menu (Resume / Save & Leave)."
+ }
+]

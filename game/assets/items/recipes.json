@@ -887,6 +887,51 @@
   "desc": "1x Crabplate Legs <- 10 Supercrab Plate + 20 Coral (at Anvil)"
  },
  {
+  "output": "iron_vault",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_vault",
+  "category": "recipe",
+  "file": "assets/items/iron_vault.png",
+  "desc": "1x Iron Vault <- 10 Iron Bar (at Anvil)"
+ },
+ {
+  "output": "chain",
+  "count": 5,
+  "inputs": [
+   [
+    "iron_bar",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_chain",
+  "category": "recipe",
+  "file": "assets/items/chain.png",
+  "desc": "5x Chain <- 1 Iron Bar (at Coral Shelf)"
+ },
+ {
+  "output": "empty_ghost_pearl",
+  "count": 1,
+  "inputs": [
+   [
+    "ghost_pearl_fragment",
+    5
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_empty_ghost_pearl",
+  "category": "recipe",
+  "file": "assets/items/empty_ghost_pearl.png",
+  "desc": "1x Empty Ghost Pearl <- 5 Ghost Pearl Fragment (at Coral Shelf)"
+ },
+ {
   "output": "dynamite",
   "count": 1,
   "inputs": [

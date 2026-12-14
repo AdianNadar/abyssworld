@@ -286,6 +286,9 @@ def build():
         EXPORT[name] = f"game/assets/creatures/{name}.png"
         entries.append(dict(name=name, category="creature", file=f"assets/creatures/{name}.png", frames=n,
                             behaviour=extra["ai"], **extra))
+    for e in entries:                       # 1 in 20 of everything in The Wrecks drops a ghost pearl fragment
+        if e.get("category") == "creature":
+            e["drops"] = list(e.get("drops", [])) + [["ghost_pearl_fragment", 0.05, 1, 1]]
     write_manifest("assets/creatures/wrecks_under.json", tag(entries))
     lin = Canvas(4 + sum(out[k].w + 6 for k in SPECIES), max(out[k].h for k in SPECIES) + 4)
     x = 2

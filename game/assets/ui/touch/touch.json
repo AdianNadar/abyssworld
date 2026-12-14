@@ -1,0 +1,32 @@
+[
+ {
+  "name": "touch_btn",
+  "category": "ui",
+  "file": "assets/ui/touch/touch_btn.png",
+  "desc": "Mobile touch button: translucent navy disc with a cyan rim lit from above (32x32, scaled by the button-size setting)."
+ },
+ {
+  "name": "touch_btn_on",
+  "category": "ui",
+  "file": "assets/ui/touch/touch_btn_on.png",
+  "desc": "Touch button while pressed or toggled on (interact mode)."
+ },
+ {
+  "name": "touch_stick",
+  "category": "ui",
+  "file": "assets/ui/touch/touch_stick.png",
+  "desc": "Joystick base ring (80x80): the move stick (left) and the use/aim stick (right)."
+ },
+ {
+  "name": "touch_knob",
+  "category": "ui",
+  "file": "assets/ui/touch/touch_knob.png",
+  "desc": "Joystick knob (30x30)."
+ },
+ {
+  "name": "touch_glyphs",
+  "category": "ui",
+  "file": "assets/ui/touch/touch_dash.png",
+  "desc": "16x16 touch-button glyphs: dash, bag (inventory), map, hand (interact mode), zoom in / out, craft, armour, use, heal. Hook, mount and Fishapedia buttons show the equipped item / HUD icon."
+ }
+]

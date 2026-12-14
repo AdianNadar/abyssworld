@@ -4,12 +4,14 @@ config_version=5
 [application]
 
 config/name="Abyssal"
-run/main_scene="res://scenes/game.tscn"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.6")
 
 [autoload]
 
 Game="*res://scripts/game_state.gd"
+Saves="*res://scripts/saves.gd"
+Touch="*res://scripts/touch.gd"
 
 [display]
 
@@ -18,8 +20,9 @@ window/size/viewport_height=360
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="expand"
 window/stretch/scale_mode="integer"
+window/handheld/orientation=4
 
 [physics]
 
@@ -28,3 +31,7 @@ common/physics_ticks_per_second=60
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true

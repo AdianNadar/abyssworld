@@ -92,11 +92,14 @@ func _draw() -> void:
 	var f := Game.font
 	_text("Crafting Guide", Vector2(4, 10), C_HEAD)
 	_back = Rect2()
-	_hide = Rect2(size.x - 30, 1, 28, 12)
-	draw_rect(_hide, Color(0.1, 0.22, 0.36, 0.9))
-	_text("hide", _hide.position + Vector2(4, 9), C_DIM)
+	var hl := "Hide" if Touch.active() else "Hide G"
+	var hw := f.get_string_size(hl, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 8
+	_hide = Rect2(size.x - hw - 2, 1, hw, 12)
+	draw_rect(_hide, Color(0.12, 0.28, 0.46, 0.95))
+	draw_rect(_hide, Color(0.55, 0.85, 1.0, 0.8), false, 1.0)
+	_text(hl, _hide.position + Vector2(4, 9), C_TEXT)
 	if not history.is_empty():
-		_back = Rect2(size.x - 72, 1, 40, 12)
+		_back = Rect2(_hide.position.x - 42, 1, 40, 12)
 		draw_rect(_back, Color(0.1, 0.22, 0.36, 0.9))
 		_text("< back", _back.position + Vector2(4, 9), C_GOLD)
 	draw_line(Vector2(2, 14), Vector2(size.x - 2, 14), Color(0.32, 0.64, 0.86, 0.4))

@@ -95,7 +95,7 @@ func _text(s: String, p: Vector2, c := Color(0.86, 0.94, 1.0), sz := 8) -> void:
 
 func _draw() -> void:
 	_cells.clear()
-	draw_rect(Rect2(0, 0, 640, 360), Color(0, 0.01, 0.03, 0.72))
+	draw_rect(hud.screen_rect(), Color(0, 0.01, 0.03, 0.72))
 	draw_rect(PANEL, Color(0.03, 0.08, 0.16, 0.95))
 	draw_rect(PANEL, Color(0.32, 0.64, 0.86, 0.75), false, 1.0)
 	var seen_n := Game.seen.size()

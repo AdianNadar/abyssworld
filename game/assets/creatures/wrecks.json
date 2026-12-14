@@ -41,6 +41,12 @@
     0.5,
     1,
     1
+   ],
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
    ]
   ],
   "desc": "Bull shark: a thick, muscular predator more than twice your length with a broad blunt snout and a tall dorsal. The first natural hunter that truly hunts you: it picks you up from far off, pursues over long distances with powerful tail strokes, bites hard, swings round and comes back again. Uncommon, and the most dangerous thing in the Wrecks.",
@@ -83,6 +89,12 @@
   "drops": [
    [
     "fleeting_charm",
+    0.05,
+    1,
+    1
+   ],
+   [
+    "ghost_pearl_fragment",
     0.05,
     1,
     1
@@ -134,6 +146,12 @@
     0.25,
     1,
     1
+   ],
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
    ]
   ],
   "desc": "Ghostfish: pale, see-through spectral fish trailing veil fins and a faint ghost-light, spine showing, eyes glowing. They hang motionless, then burst away in jerky darts, change direction in an instant and ram you in small groups, dart back, and come again.",
@@ -177,7 +195,14 @@
    5,
    8
   ],
-  "drops": [],
+  "drops": [
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
+   ]
+  ],
   "desc": "Red snapper: rosy red schooling fish with big eyes, common around the wrecks. Harmless in tight schools - until you hit one. Then the whole school nearby turns on you and bites together, before it calms down and regroups.",
   "rarity": "common",
   "rarity_name": "Common"
@@ -225,6 +250,12 @@
     0.0,
     0,
     0
+   ],
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
    ]
   ],
   "desc": "Octopus: lurks on wreck timber and rocks, its skin shifting to match what it clings to. Eight arms move on their own, curling, reaching and gripping the surface as it crawls. Come close and it lashes out, grabbing you and holding on while it squeezes, then jets off into the wreckage in a cloud of ink.",
@@ -268,6 +299,12 @@
   "drops": [
    [
     "ghostly_curse",
+    0.05,
+    1,
+    1
+   ],
+   [
+    "ghost_pearl_fragment",
     0.05,
     1,
     1
@@ -316,6 +353,12 @@
   "drops": [
    [
     "ghostly_curse",
+    0.05,
+    1,
+    1
+   ],
+   [
+    "ghost_pearl_fragment",
     0.05,
     1,
     1

@@ -323,5 +323,31 @@
   "variants": 3,
   "edge_masks": 16,
   "has_wall": true
+ },
+ {
+  "name": "goldplate",
+  "category": "tile",
+  "desc": "Gold-plated stone: riveted gold plates over old stone; the walls and floor of the wrecks' treasure shrines.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   75,
+   77
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "bone",
+  "category": "tile",
+  "desc": "Bone: great bleached bones grown into the rock of the wrecks' bone caves; its walls are grave rock patched with bones.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   78,
+   80
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
  }
 ]

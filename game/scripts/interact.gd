@@ -23,6 +23,9 @@ var target := Vector2i(-9999, -9999)
 var has_target := false
 var mining_wall := false
 var progress := 0.0
+var group: Array = []                    # smart mining: the passage being dug (mined nearest first)
+var _group_mode := ""                    # "side" / "down" / "up" for `group`; _mode = this frame's
+var _mode := ""
 var _cool := 0.0
 var _swing_t := -1.0         # >= 0 while a tool / placing swing plays
 var _swing_hit := false
@@ -35,11 +38,57 @@ var _book_t := 0.0           # how long the Book of Souls has been held (fire ra
 var _book_cd := 0.0
 var _slash := 0.0            # 1 -> 0 while a sword slash arc shows
 var _slash_dir := Vector2.RIGHT
+var _whip := 0.0             # 1 -> 0 while a whip crack shows
+var _whip_dir := Vector2.RIGHT
+var _whip_len := 32.0
+var _ice: Node2D = null       # the Icecaster's crystal (forming / waiting above the player)
 var _rmb_was := false
 
 # autoplay hooks (the smoke test can't press real mouse buttons)
 var debug_use := false
 var debug_cell = null
+
+
+var _tap_obj := false        # touch: this finger landed on a chest / door / fuse
+
+
+## Touch aim: the finger on the world, else the use stick (its length sets how far blocks
+## are placed; tools and weapons reach their full range), else smart aim at the nearest
+## creature (weapons), else straight ahead.
+func _touch_target(def, ppos: Vector2, reach: float) -> Vector2:
+	if Touch.tap:
+		return Touch.tap_world
+	var r_px: float = reach * world.TILE
+	if def != null and def.type == "weapon":
+		r_px = maxf(float(def.get("range", 30)), 24.0)
+	elif def != null and def.type == "throwable":
+		r_px = 120.0
+	r_px *= float(Touch.cfg.aim_reach)
+	var v: Vector2 = Touch.use_vec
+	if v == Vector2.ZERO:
+		if Touch.cfg.smart_aim and def != null and def.type in ["weapon", "throwable"]:
+			var best = null
+			var bd := maxf(r_px * 1.6, 90.0)
+			for c in get_tree().get_nodes_in_group("creatures"):
+				var d: float = c.global_position.distance_to(ppos)
+				if d < bd and world.ray_first_solid(ppos, c.global_position) == null:
+					bd = d
+					best = c
+			if best != null:
+				return best.global_position
+		var dir := Vector2(player.facing, 0)
+		if Touch.move.length() > 0.3:
+			dir = Touch.move.normalized()
+		return ppos + dir * r_px
+	if def != null and def.type in ["block", "wall", "light", "furniture", "rope", "charge"]:
+		return ppos + v * r_px                 # placing: push the stick further to place further
+	return ppos + v.normalized() * r_px
+
+
+func _object_at(c: Vector2i) -> bool:
+	return world.chest_storage(c) != null or (world.objects.has(c) and (Game.items[world.objects[c].id].get("door", false) \
+			or Game.items[world.objects[c].id].has("relic"))) or world.charges.any(func(ch): return is_instance_valid(ch) \
+			and Vector2i((ch.global_position / world.TILE).floor()) == c)
 
 
 func _ready() -> void:
@@ -53,25 +102,41 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_cool -= delta
 	var def = Game.selected_def()
+	if _ice != null and is_instance_valid(_ice) and _ice.state != "fly" \
+			and (def == null or str(def.get("style", "")) != "icecaster"):
+		_ice.queue_free()                         # put the Icecaster away: its waiting crystal melts
+		_ice = null
 	var mpos := get_global_mouse_position()
 	if debug_cell != null:
 		mpos = Vector2(debug_cell) * world.TILE + Vector2(4, 4)
 	cursor = Vector2i((mpos / world.TILE).floor())
-	var lmb := debug_use or (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Game.ui_blocking)
-	var rmb := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Game.ui_blocking
-	var lmb_click := lmb and not _lmb_was
-	var rmb_click := rmb and not _rmb_was
-	_lmb_was = lmb
-	_rmb_was = rmb
+	var lmb := debug_use or (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not Game.ui_blocking and not Game.input_locked)
+	var rmb := Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Game.ui_blocking and not Game.input_locked
 	var reach := 6.0
 	if def != null and def.has("reach"):
 		reach = float(def.reach)
 	if def != null and def.type == "tool":
 		reach *= 1.0 + float(Game.stats().mining_range) / 100.0     # Deadman's Mining Kit: +50%
 	var ppos: Vector2 = player.global_position
+	var touch := Touch.active() and not debug_use and debug_cell == null
+	if touch:                                  # touch: the mouse is ignored (fingers also move it)
+		mpos = _touch_target(def, ppos, reach)
+		cursor = Vector2i((mpos / world.TILE).floor())
+		var u := Touch.using()
+		if Touch.tapped_now() and Touch.tap and _object_at(cursor):
+			_tap_obj = true                    # a tap on a chest / door / fuse opens it (right-click)
+		if not Touch.tap:
+			_tap_obj = false
+		lmb = u and not Touch.alt and not _tap_obj
+		rmb = (u and Touch.alt and not _tap_obj) or (_tap_obj and Touch.tapped_now())
+	var lmb_click := lmb and not _lmb_was
+	var rmb_click := rmb and not _rmb_was
+	_lmb_was = lmb
+	_rmb_was = rmb
 	_aim = (mpos - ppos).normalized() if mpos != ppos else Vector2(player.facing, 0)
 	cursor_ok = centre_of(cursor).distance_to(ppos) <= reach * world.TILE + 4.0
-	show_cursor = def != null and def.type in ["block", "wall", "light", "furniture", "rope", "charge"]
+	show_cursor = def != null and def.type in ["block", "wall", "light", "furniture", "rope", "charge"] \
+			and (not touch or Touch.using())
 	has_target = false
 
 	var door_click: bool = (rmb_click or (lmb_click and (def == null or def.type != "tool"))) and cursor_ok
@@ -95,6 +160,8 @@ func _process(delta: float) -> void:
 					"harpoon": _use_harpoon(def, lmb_click, mpos)
 					"book": _use_book(def, lmb, delta)
 					"launcher": _use_launcher(def, lmb, mpos)
+					"whip": _use_whip(def, lmb)
+					"icecaster": _use_icecaster(def, lmb_click)
 					_: _use_weapon(def, lmb)
 			"block":
 				if lmb and cursor_ok and _cool <= 0.0 and world.place_tile(cursor, int(def.tile)):
@@ -107,7 +174,7 @@ func _process(delta: float) -> void:
 					_cool = 0.08
 					_start_swing()
 			"rope":
-				if lmb and cursor_ok and _cool <= 0.0 and world.place_rope(cursor):
+				if lmb and cursor_ok and _cool <= 0.0 and world.place_rope(cursor, str(def.id)):
 					Game.consume_selected()
 					_cool = 0.1
 					_start_swing()
@@ -130,6 +197,10 @@ func _process(delta: float) -> void:
 				if lmb_click and _cool <= 0.0 and def.get("use", "") == "home":
 					_cool = 1.0
 					world.go_home()
+			"accessory":
+				if lmb_click and _cool <= 0.0 and def.get("clock", false):     # Pocket Watch: check the time
+					_cool = 0.6
+					Game.popup.emit(player.global_position + Vector2(0, -16), Game.clock_text(), Color(1.0, 0.88, 0.5))
 			"mount":
 				if lmb_click and _cool <= 0.0:
 					_cool = 0.3
@@ -148,6 +219,7 @@ func _process(delta: float) -> void:
 
 
 func _reset() -> void:
+	group = []
 	progress = 0.0
 	target = Vector2i(-9999, -9999)
 
@@ -184,6 +256,10 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 				_cool = 0.25
 			return
 		if cursor_ok and world.objects.has(cursor):
+			if _cool <= 0.0 and Game.items[world.objects[cursor].id].get("resonant", false) and int(def.get("tier", 0)) < 4:
+				world.resonate(cursor)                  # too soft a tool: the crystal just rings
+				_cool = 0.3
+				return
 			if _cool <= 0.0:
 				var id: String = world.remove_object(cursor)
 				if id != "":
@@ -197,7 +273,20 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 				return
 			_reset()
 			return
-		_mine(def, hit, false, delta)
+		var cells := _smart_cells(def, hit)          # smart mining: the nearest block of the passage first
+		var keep: Array = group.filter(func(c): return world.solid.has(c))
+		if _mode == _group_mode and not keep.is_empty() and keep.any(func(c): return absi(c.x - hit.x) <= 2 and absi(c.y - hit.y) <= 2):
+			cells = keep                               # finish the passage already started before moving on
+		group = cells
+		_group_mode = _mode
+		var best: Vector2i = hit
+		var bd := INF
+		for c in cells:
+			var d := ppos.distance_squared_to(centre_of(c))
+			if d < bd:
+				bd = d
+				best = c
+		_mine(def, best, false, delta)
 	else:
 		if not cursor_ok or world.solid.has(cursor) or not world.wall.has(cursor):
 			_reset()
@@ -206,12 +295,14 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 
 
 func _mine(def: Dictionary, cell: Vector2i, wall_mode: bool, delta: float) -> void:
-	var m: int = int(world.wall[cell]) if wall_mode else int(world.solid[cell])
+	var m: int = int(world.wall[cell]) % world.NAT if wall_mode else int(world.solid[cell])   # crafted walls are material + NAT
 	has_target = true
 	if world.protected.has(cell) or (not wall_mode and int(world.TIER[m]) > int(def.tier)):
 		progress = 0.0
 		target = cell
 		return          # too hard for this tool: the target box turns red
+	if wall_mode:
+		group = []
 	if cell != target or wall_mode != mining_wall:
 		target = cell
 		mining_wall = wall_mode
@@ -226,13 +317,74 @@ func _mine(def: Dictionary, cell: Vector2i, wall_mode: bool, delta: float) -> vo
 		if wall_mode:
 			var r: int = world.break_wall(cell)
 			if r >= 0:
-				world.spawn_drop(centre_of(cell), world.WALL_DROP[r], 1)
+				if r >= world.NAT and world.WALL_DROP[r - world.NAT] != "":   # natural walls drop nothing
+					world.spawn_drop(centre_of(cell), world.WALL_DROP[r - world.NAT], 1)
 		else:
 			var got: int = world.break_tile(cell)
 			if got >= 0 and world.DROP[got] != "":
 				world.spawn_drop(centre_of(cell), world.DROP[got], 1)
 				world.dust.puff(centre_of(cell), Vector2(0, -10), world.mat_color(got), 8)
 		_reset()
+
+
+## Smart mining (Controls setting, on by default): swimming toward the block you mine digs
+## a passage the diver fits through - sideways the three cells of their height in that column,
+## up / down two cells wide. Only blocks this tool can break (and not protected ones) join.
+## The blocks are mined one at a time, nearest first.
+func _smart_cells(def: Dictionary, cell: Vector2i) -> Array:
+	var out: Array = [cell]
+	_mode = ""
+	if not Touch.cfg.get("smart_mining", true):
+		return out
+	var mv: Vector2 = Input.get_vector("move_left", "move_right", "swim_up", "swim_down") + Touch.move
+	if mv.length() < 0.35:
+		return out
+	var pp: Vector2 = player.global_position
+	var T: float = world.TILE
+	var pc := Vector2i(floori(pp.x / T), floori(pp.y / T))
+	var feet := floori((pp.y + 9.0) / T)
+	var ok := func(c: Vector2i) -> bool:
+		return world.solid.has(c) and world.in_world(c) and not world.protected.has(c) \
+				and int(world.TIER[int(world.solid[c])]) <= int(def.tier)
+	if absf(mv.x) >= absf(mv.y):                  # sideways: the nearest column in front, 3 tall
+		var side := signi(cell.x - pc.x)
+		if side == 0 or side != signi(int(signf(mv.x))) or absi(cell.x - pc.x) > 2:
+			return out
+		_mode = "side%d" % side
+		var x := pc.x + side
+		while true:
+			var col: Array = []
+			for r in range(feet - 2, feet + 1):
+				if ok.call(Vector2i(x, r)):
+					col.append(Vector2i(x, r))
+			if not col.is_empty():
+				return col
+			if x == cell.x:
+				break
+			x += side
+	else:                                         # up / down: the nearest row ahead, 2 wide
+		var vs := signi(int(signf(mv.y)))
+		var bottom := floori((pp.y + 9.9) / T)        # the rows the diver's body (20 px tall) is in
+		var top := floori((pp.y - 9.9) / T)
+		var y := bottom + 1 if vs > 0 else top - 1     # the first row past the head / tail
+		if (cell.y - y) * vs < 0 or absi(cell.y - y) > 2 or absi(cell.x - pc.x) > 1:
+			return out
+		# the two columns: the one aimed at, and its neighbour on the side of the diver's centre
+		_mode = "down" if vs > 0 else "up"
+		var other := cell.x + (1 if pp.x > (cell.x + 0.5) * T else -1)
+		if cell.x == pc.x:
+			other = pc.x - 1 if fposmod(pp.x / T, 1.0) < 0.5 else pc.x + 1
+		for i in 3:
+			var row: Array = []
+			for xx in [cell.x, other]:
+				if ok.call(Vector2i(xx, y)):
+					row.append(Vector2i(xx, y))
+			if not row.is_empty():
+				return row
+			if y == cell.y:
+				break
+			y += vs
+	return out
 
 
 func _use_weapon(def: Dictionary, lmb: bool) -> void:
@@ -263,6 +415,37 @@ func _use_sword(def: Dictionary, lmb: bool) -> void:
 				float(def.damage) * Game.damage_mult(), float(def.knockback))
 
 
+## Kelp Lash: a fast whip crack toward the cursor (4 tiles), hitting everything along it.
+func _use_whip(def: Dictionary, lmb: bool) -> void:
+	_reset()
+	if lmb and _cool <= 0.0:
+		_cool = float(def.cooldown) / Game.attack_speed()
+		if absf(_aim.x) > 0.05:
+			player.facing = signf(_aim.x)
+		_whip = 1.0
+		_whip_dir = _aim
+		_whip_len = float(def.range)
+		_swing_t = 0.0
+		_swing_hit = true
+		world.attack(player.global_position, _aim, float(def.range), float(def.damage) * Game.damage_mult(), float(def.knockback))
+
+
+## Icecaster: a click forms a crystal above you; it fires itself at the closest enemy. With
+## none around, more clicks grow the waiting crystal (ice_crystal.gd).
+func _use_icecaster(def: Dictionary, click: bool) -> void:
+	_reset()
+	if not click or _cool > 0.0:
+		return
+	_cool = float(def.cooldown) / Game.attack_speed()
+	if _ice != null and is_instance_valid(_ice) and _ice.state != "fly":
+		_ice.grow()
+		return
+	_ice = Node2D.new()
+	_ice.set_script(preload("res://scripts/ice_crystal.gd"))
+	world.add_child(_ice)
+	_ice.setup(world, player, float(def.damage))
+
+
 func _use_harpoon(def: Dictionary, click: bool, mpos: Vector2) -> void:
 	_reset()
 	if click and _cool <= 0.0 and (_harpoon == null or not is_instance_valid(_harpoon)):
@@ -284,10 +467,10 @@ func _use_launcher(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
 		return
 	_cool = float(def.cooldown) / Game.attack_speed()
 	var ammo := str(def.get("ammo", "sand"))
-	if Game.count_item(ammo) <= 0:
+	if Game.ammo_count(ammo) <= 0:
 		Game.popup.emit(player.global_position + Vector2(0, -14), "No " + str(Game.items[ammo].display), Color(0.9, 0.8, 0.6))
 		return
-	Game.remove_item(ammo, 1)
+	Game.use_ammo(ammo, 1)                    # ammo slots first, then the bag
 	_thrust_len = 0.25
 	_thrust = 1.0
 	var muzzle: Vector2 = player.global_position + Vector2(0, 1) + _aim * 20.0
@@ -331,6 +514,7 @@ func _update_held(def, delta: float) -> void:
 			_swing_t = -1.0
 	_thrust = maxf(0.0, _thrust - delta / maxf(_thrust_len, 0.05))
 	_slash = maxf(0.0, _slash - delta * 5.0)
+	_whip = maxf(0.0, _whip - delta * 6.0)
 	if def == null or def.type in ["armor", "accessory", "material", "mount", "hook"] or Game.riding:
 		held.visible = false
 		return
@@ -382,6 +566,19 @@ func _update_held(def, delta: float) -> void:
 
 func _draw() -> void:
 	var def = Game.selected_def()
+	if _whip > 0.0:                                    # whip: a kelp strand lashing out and snapping back
+		var o: Vector2 = player.global_position + Vector2(0, -2)
+		var ext := sin((1.0 - _whip) * PI) * _whip_len
+		var perp := Vector2(-_whip_dir.y, _whip_dir.x)
+		var pts := PackedVector2Array()
+		for i in 9:
+			var k := i / 8.0
+			var wave := sin(k * PI * 2.0 + _whip * 9.0) * 4.0 * (1.0 - k) * _whip
+			pts.append(o + _whip_dir * ext * k + perp * wave)
+		draw_polyline(pts, Color(0.2, 0.45, 0.18), 2.0)
+		draw_polyline(pts, Color(0.45, 0.78, 0.35), 1.0)
+		if _whip < 0.6:
+			draw_rect(Rect2((pts[8] - Vector2(1, 1)).round(), Vector2(2, 2)), Color(0.9, 1.0, 0.8, _whip * 1.6))
 	if _slash > 0.0:                                   # sword slash: a pale arc in front
 		var c: Vector2 = player.global_position
 		var a0 := _slash_dir.angle()
@@ -393,6 +590,10 @@ func _draw() -> void:
 		var bad: bool = world.protected.has(target) or (not mining_wall and world.solid.has(target) \
 				and int(world.TIER[int(world.solid[target])]) > int(def.tier))
 		_box(target, Color(1, 0.3, 0.3, 0.8) if bad else Color(1, 1, 1, 0.55))
+	if has_target and group.size() > 1 and def != null and def.type == "tool":
+		for c in group:
+			if c != target:
+				_box(c, Color(1, 1, 1, 0.3))
 	if progress > 0.0:
 		var fr := clampi(int(progress * 4.0), 0, 3)
 		draw_texture_rect_region(crack_tex, Rect2(Vector2(target) * world.TILE, Vector2(8, 8)),

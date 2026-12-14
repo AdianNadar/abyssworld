@@ -442,7 +442,7 @@ func _draw() -> void:
 # ------------------------------------------------------------------ combat
 func hit_test(a: Vector2, b: Vector2) -> bool:
 	var q := Geometry2D.get_closest_point_to_segment(global_position + Vector2(0, -11).rotated(_rot), a, b)
-	return q.distance_to(global_position + Vector2(0, -11).rotated(_rot)) < 10.0
+	return q.distance_to(global_position + Vector2(0, -11).rotated(_rot)) < 16.0
 
 
 func hit_radius() -> float:
