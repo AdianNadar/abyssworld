@@ -5808,6 +5808,30 @@ func _draw_ropes() -> void:
 		_rope_layer.draw_texture_rect_region(tex, Rect2(pos + Vector2(2.0 + (a + b) * 0.5, 4), Vector2(4, 4)), Rect2(0, 4, 4, 4))
 
 
+## Chests (objects with storage) are opened and broken only within CHEST_REACH blocks of the
+## diver with nothing solid between (any of the chest's cells counts).
+const CHEST_REACH := 3.0
+
+
+func chest_in_reach(p: Vector2i, from: Vector2, blocks := CHEST_REACH) -> bool:
+	if not objects.has(p):
+		return false
+	for c in objects[p].cells:
+		var r := Rect2(Vector2(c) * TILE, Vector2(TILE, TILE))
+		var near := Vector2(clampf(from.x, r.position.x, r.end.x), clampf(from.y, r.position.y, r.end.y))
+		if from.distance_to(near) <= blocks * TILE and line_open(from, r.get_center()):
+			return true
+	return false
+
+
+## A chest breaks only when it is empty (the Iron Vault keeps its shared store, so it always can).
+func chest_empty(p: Vector2i) -> bool:
+	var o: Dictionary = objects.get(p, {})
+	if not o.has("storage") or Game.items[o.id].get("vault", false):
+		return true
+	return o.storage.all(func(st): return st == null)
+
+
 func remove_object(p: Vector2i) -> String:
 	if not objects.has(p):
 		return ""

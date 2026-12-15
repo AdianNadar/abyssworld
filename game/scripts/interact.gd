@@ -170,7 +170,9 @@ func _process(delta: float) -> void:
 		pass                           # Algae Vat: fill with kelp / check / empty
 	elif door_click and world.chest_storage(cursor) != null:
 		var hud = get_node_or_null("/root/GameRoot/HUD/Root")
-		if hud:
+		if not world.chest_in_reach(cursor, player.global_position):
+			_say("Too far away")                  # chests open within 3 blocks, nothing in between
+		elif hud:
 			var o: Dictionary = world.objects[cursor]
 			hud.open_chest(o.storage, o.origin, Game.items[o.id].display)
 	elif door_click and (world.toggle_door(cursor) or world.toggle_lamp(cursor) or world.tap_relic(cursor)):
@@ -251,6 +253,10 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _say(t: String) -> void:
+	Game.popup.emit(player.global_position + Vector2(0, -16), t, Color(1.0, 0.75, 0.55))
+
+
 func _reset() -> void:
 	group = []
 	progress = 0.0
@@ -301,6 +307,15 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 				world.resonate(cursor)                  # too soft a tool: the crystal just rings
 				_cool = 0.3
 				return
+			if _cool <= 0.0 and world.chest_storage(cursor) != null:
+				if not world.chest_in_reach(cursor, player.global_position):
+					_say("Too far away")
+					_cool = 0.6
+					return
+				if not world.chest_empty(cursor):
+					_say("Empty the chest first")      # only an empty chest breaks
+					_cool = 0.6
+					return
 			if _cool <= 0.0:
 				var id: String = world.remove_object(cursor)
 				if id != "":

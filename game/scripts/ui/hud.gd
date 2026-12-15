@@ -2024,9 +2024,9 @@ func _process(delta: float) -> void:
 	if map_open:
 		bigmap.queue_redraw()
 	if Game.chest != null and Game.world:          # swam away from the open chest
-		var cp := Vector2(Game.chest_cell) * 8.0 + Vector2(8, 0)
-		if Game.world.player.global_position.distance_to(cp) > 64.0 or not Game.world.objects.has(Game.chest_cell):
-			close_chest()
+		if not Game.world.objects.has(Game.chest_cell) \
+				or not Game.world.chest_in_reach(Game.chest_cell, Game.world.player.global_position, 4.0):
+			close_chest()                            # out of reach (a block of slack) or walled off
 	if inv_open and Engine.get_process_frames() % 20 == 0:
 		_refresh()       # station proximity / craftable state
 
