@@ -15,6 +15,8 @@ const UNDER := 200                # each biome's own rock reaches this far below
 const CAVE_TOP := 48              # generator caves stay above this depth; _underground carves below it
 const S0 := 70                    # seabed row at spawn
 const NV := 3                     # texture variants per material (atlas rows per material)
+const NIGHT_DARK := 0.9           # how far night darkens the sea (Game.night_k() = 1)
+const SUNDIAL_NEAR := 10.0        # tiles: within this of a Sundial the HUD shows the time
 const LIGHT := [1.0, 0.8, 0.62, 0.47, 0.35, 0.25, 0.17, 0.1]   # brightness by depth into solid ground
 const DIRS4: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
@@ -100,7 +102,7 @@ const BIOMES := {
 			["bull_shark", 2, "hull_open", 0.7], ["octopus", 5, "wreck_surface", 1.0],
 			["drowned_cutlass", 5, "wreck_in", 1.0], ["drowned_musket", 4, "wreck_post", 1.0]]},
 }
-const BIG_AI := ["stalker", "charger", "pod", "spider", "hunter"]   # big encounters keep their distance from each other
+const BIG_AI := ["stalker", "charger", "pod", "spider", "hunter", "frilled"]   # big encounters keep their distance from each other
 const MAX_ATTACKERS := 3          # wrecks: at most this many creatures commit to an attack at once (fairness)
 const KELP_COLOURS := ["light", "medium", "dark", "olive"]
 const MAX_LIGHTS := 60
@@ -213,6 +215,11 @@ var _start := ""                    # --start=arena: begin beside the crab statu
 var _swarm_shot := ""               # --swarm=<prefix>: summon The Dead Swarm and photograph every phase
 var _bosstest := ""                 # --bosstest[=swarm|crab] / F7 / F9: a boss test world with the boss kit
 var _furntest := false              # --furniture / F10: the furniture gallery test world
+var _propstest := false             # --props / props_test.bat: sponges, dummies, DPS Meter, cushions
+var _tank := ""                     # --tank[=<creature>] / tank_test.bat: the creature tank (_tank_start)
+var _tank_shot := ""                # --tankshot=<prefix>: photograph the tank's creature, then quit
+var _tank_list: Array = []
+var _tank_i := 0
 var _furn_rooms: Array = []         # its rooms, for --furniture=<prefix> photos
 var _frame := 0
 var _visitor := ""          # --visitor=<creature>: the smoke test spawns one beside you, then hits it
@@ -269,6 +276,16 @@ func _ready() -> void:
 				_tour = a.substr(12)                  # photograph every room (see _structure_tour)
 			biome = "reef"
 			full = false
+		elif a.begins_with("--tankshot="):
+			_tank_shot = a.substr(11)
+		elif a.begins_with("--tank"):
+			_tank = a.substr(7) if a.begins_with("--tank=") else "-"
+			biome = "reef"
+			full = false
+		elif a == "--props":
+			_propstest = true
+			biome = "reef"
+			full = false
 		elif a.begins_with("--swarm="):
 			_swarm_shot = a.substr(8)
 			biome = "wrecks"
@@ -283,10 +300,152 @@ func _ready() -> void:
 	_build_world(1337)          # fixed seed = the same world every launch (R = random)
 	if _furntest:
 		_furniture_test.call_deferred()
+	elif _propstest:
+		_props_test.call_deferred()
+	elif _tank != "":
+		_tank_start.call_deferred()
 	elif _bosstest == "crab":
 		_crab_test.call_deferred()
 	elif _bosstest != "":
 		_boss_test.call_deferred()
+
+
+## Props test (--props / props_test.bat): the Beginner Reef test world (never saved) with a flat
+## yard right of the beacon: a Training Dummy, a Large Training Dummy and three sea sponge clumps,
+## the DPS Meter worn, Kelp Cushions and Sponges in the bag. You start at the left end of the yard.
+func _props_test() -> void:
+	var x0 := W / 2 + 4
+	var x1 := x0 + 44
+	var fy := 9999
+	for x in range(x0, x1 + 1):
+		fy = mini(fy, int(surface[x]) - 1)
+	fy = maxi(fy, 24)
+	for x in range(x0 - 1, x1 + 2):                      # clear the space, fill under the floor
+		for y in range(fy - 10, fy):
+			var c := Vector2i(x, y)
+			solid.erase(c)
+			shape.erase(c)
+			_free_deco(c)
+			if rubble.has(c):
+				rubble[c].queue_free()
+				rubble.erase(c)
+			ropes.erase(c)
+		for y in range(fy, fy + 5):
+			var c := Vector2i(x, y)
+			_free_deco(c)
+			solid[c] = Mat.SAND
+			shape.erase(c)
+	for c in objects.keys():
+		if objects.has(c) and c.x >= x0 - 1 and c.x <= x1 + 1 and c.y >= fy - 10 and c.y < fy:
+			remove_object(c)
+	_paint()
+	place_object(Vector2i(x0 + 8, fy - 1), "dummy")
+	place_object(Vector2i(x0 + 15, fy - 1), "large_dummy")
+	var r := RandomNumberGenerator.new()
+	r.seed = 7
+	for dx in [26, 33, 40]:
+		_sponge_clump(Vector2i(x0 + dx, fy), r)
+	if Game.equip["acc1"] != null:
+		Game.add_item(Game.equip["acc1"].id, 1)
+	Game.equip["acc1"] = {"id": "dps_meter", "n": 1}
+	Game.remove_item("dps_meter", 1)
+	if Game.count_item("kelp_cushion") < 20:
+		Game.add_item("kelp_cushion", 20 - Game.count_item("kelp_cushion"))
+	Game.inventory_changed.emit()
+	Game.stats_changed.emit()
+	player.position = Vector2((x0 + 2) * TILE + 4, fy * TILE - 12)
+	player.velocity = Vector2.ZERO
+	Game.popup.emit(player.global_position + Vector2(0, -24), "Props test: dummies, sponges, cushions", Color(1.0, 0.9, 0.5))
+
+
+## Creature tank (--tank[=<creature>] / tank_test.bat): the Beginner Reef test world (never saved)
+## with nothing in it but what you put there - the spawn director, schools and dolphins are off -
+## and you can't be hurt. Keys: [ / ] the previous / next creature (replaces the ones out), Enter
+## another of it, Backspace clear them all, T they ignore you / hunt you, \ day / noon / night.
+## --tankshot=<prefix> also hides the HUD and saves <prefix>_0..5.png as it swims about, then quits.
+const TANK_SKIP_AI := ["boss_crab", "dead_swarm", "dead_swarm_unit", "crab_knight", "npc", "school", "swarm"]
+
+
+func _tank_start() -> void:
+	Game.tank = true
+	Game.tank_calm = false
+	Game.world_minutes = 10 * 60
+	for c in creature_root.get_children():
+		c.queue_free()
+	for sc in fish_root.get_children():
+		sc.queue_free()
+	_alive.clear()
+	_tank_list.clear()
+	for n in Game.creatures:
+		var d: Dictionary = Game.creatures[n]
+		if not str(d.get("ai", "")) in TANK_SKIP_AI and not d.get("boss", false) and not d.get("npc", false):
+			_tank_list.append(n)
+	_tank_list.sort()
+	_tank_i = maxi(0, _tank_list.find(_tank))
+	player.position = spawn_point + Vector2(0, -7 * TILE)
+	player.velocity = Vector2.ZERO
+	_tank_spawn()
+	Game.message("Creature tank: [ ] change creature, Enter add one, Backspace clear, T calm/hunt, \\ time of day", Color(0.7, 0.9, 1.0))
+
+
+func _tank_clear() -> void:
+	for c in creature_root.get_children():
+		c.queue_free()
+	_alive.clear()
+
+
+func _tank_spawn() -> void:
+	if _tank_list.is_empty():
+		return
+	var n: String = _tank_list[_tank_i]
+	var p := player.global_position + Vector2(player.facing * 64.0 + randf_range(-10, 10), randf_range(-16, 4))
+	for k in 8:                                         # open water for it
+		if box_free(p, Vector2(6, 6)):
+			break
+		p.y -= 8.0
+	spawn_creature(Game.creatures[n], p)
+	Game.message("Tank: %s (%d/%d)" % [n, _tank_i + 1, _tank_list.size()], Color(1.0, 0.9, 0.5))
+
+
+func _tank_key(k: int) -> bool:
+	match k:
+		KEY_BRACKETRIGHT, KEY_BRACKETLEFT:
+			_tank_i = posmod(_tank_i + (1 if k == KEY_BRACKETRIGHT else -1), _tank_list.size())
+			_tank_clear()
+			_tank_spawn.call_deferred()
+		KEY_ENTER, KEY_KP_ENTER:
+			_tank_spawn()
+		KEY_BACKSPACE:
+			_tank_clear()
+		KEY_T:
+			Game.tank_calm = not Game.tank_calm
+			Game.message("Tank: creatures %s" % ("ignore you" if Game.tank_calm else "notice you"), Color(0.7, 0.9, 1.0))
+		KEY_BACKSLASH:
+			var times := [10 * 60, 12 * 60 + 30, 22 * 60]
+			var i := 0
+			for j in times.size():
+				if absi(int(Game.world_minutes) % 1440 - times[j]) < 30:
+					i = (j + 1) % times.size()
+			Game.world_minutes = times[i]
+			Game.message("Tank: %s" % ["day", "noon", "night"][i], Color(0.7, 0.9, 1.0))
+		_:
+			return false
+	return true
+
+
+func _tank_photos() -> void:
+	_frame += 1
+	if _frame == 2:
+		var hud = get_node_or_null("/root/GameRoot/HUD/Root")
+		if hud:
+			hud.visible = false
+		$Interact.visible = false
+	var at := [150, 200, 250, 300, 350, 400]
+	var i := at.find(_frame)
+	if i >= 0:
+		get_tree().root.get_texture().get_image().save_png("%s_%d.png" % [_tank_shot, i])
+	if _frame > at[-1]:
+		get_tree().quit()
 
 
 ## Crab test (--bosstest=crab, or F9 in any test world): the Rocky Reef test world (never saved),
@@ -626,6 +785,7 @@ func _build_world(seed_: int) -> void:
 	_drop_buried()
 	_place_iron()
 	_shape_terrain()
+	_place_sponges()
 	var save: Dictionary = Saves.world_save if Saves.active() else {}
 	if not save.is_empty() and not save.get("fresh", true):
 		_apply_save(save)
@@ -1522,7 +1682,7 @@ func _tick_icicles(delta: float) -> void:
 		s.position.y += float(ic.v) * delta
 		var tip := s.position + Vector2(s.texture.get_width() * 0.5, s.texture.get_height())
 		if tip.distance_to(pp) < 9.0:
-			hurt_player(ICICLE_DAMAGE, tip - Vector2(0, 8))
+			hurt_player(ICICLE_DAMAGE, tip - Vector2(0, 8), null, false)
 			ic.dead = true
 		elif solid.has(Vector2i((tip / TILE).floor())) or tip.y > H * TILE:
 			ic.dead = true
@@ -2319,6 +2479,7 @@ func hit_props(a: Vector2, b: Vector2) -> bool:
 ## after dying): then he and his knights vanish and the entrance reopens.
 const BOSS_WAKE := 3.0
 const BOSS_LEASH := 80.0
+const BOSS_ESCAPE := 200.0              # tiles from the statue: a crab that got out of the arena vanishes
 const BOSS_CALM := 90.0                 # tiles round the arena where nothing else spawns
 var boss_ev := {}                       # phase "wake"/"fight", t, sealed cells, light
 
@@ -2475,6 +2636,11 @@ func _tick_boss(delta: float) -> void:
 			fl.energy = move_toward(fl.energy, 0.55, delta * 0.4)
 		if player.global_position.distance_to(boss_statue.position) > BOSS_LEASH * TILE:
 			end_boss()                                           # gone (or died and respawned): reset
+			return
+		var b = boss_ev.get("boss")                              # safeguard: he got out somehow (or vanished)
+		if not is_instance_valid(b) or b.position.distance_to(boss_statue.position) > BOSS_ESCAPE * TILE:
+			end_boss()                                           # he's gone; the arena opens so you're never trapped
+			Game.message("King Crabnaut burrows away into the rock...", Color(1.0, 0.8, 0.5))
 	elif boss_ev.phase == "won":
 		l.energy = maxf(0.0, l.energy - delta)
 		if t >= 2.0:
@@ -2488,16 +2654,23 @@ func _spawn_boss() -> void:
 		return
 	var lo := INF
 	var hi := -INF
+	var top := INF
+	var bot := -INF
 	for cc in _cells_all:
 		for c in cc.get("arena_in", []):
 			lo = minf(lo, c.x)
 			hi = maxf(hi, c.x)
+			top = minf(top, c.y)
+			bot = maxf(bot, c.y)
 	var at: Vector2 = boss_statue.position + boss_statue.texture.get_size() / 2.0
 	var b := Node2D.new()
 	b.set_script(load("res://scripts/boss_crab.gd"))
 	creature_root.add_child(b)
 	b.setup(self, d, at, rng.randi())
 	b.bounds = Rect2((lo + 6.0) * TILE, 0, maxf(8.0, (hi - lo - 12.0)) * TILE, H * TILE)
+	if bot >= top:                                               # height too: he is kept inside (boss_crab._keep_in)
+		b.bounds.position.y = top * TILE
+		b.bounds.size.y = (bot - top + 1.0) * TILE
 	boss_ev["boss"] = b
 	var fl := PointLight2D.new()                                 # the fight is lit: a dim glow fills the arena
 	fl.texture = _light_tex
@@ -2649,7 +2822,8 @@ const SPAWN_FILE := "res://data/spawns.txt"
 const UNDER_HABS := ["under", "under_open", "burrow", "coral_spot", "veg", "infest", "moss_lair", "bone_cave", "worm_nest"]
 const SPAWN_DEFAULTS := {"interval": 1.0, "per_check": 2.0, "start_fill": 12.0, "spawn_near": 24.0, "spawn_far": 50.0,
 	"despawn": 75.0, "cap_radius": 55.0, "hostile_cap": 22.0, "passive_cap": 30.0, "density_cell": 10.0,
-	"density_cap": 7.0, "separation": 1.0, "dolphin_pods": 1.0}
+	"density_cap": 7.0, "separation": 1.0, "dolphin_pods": 1.0, "night_hostile": 1.5, "night_passive": 0.3,
+	"night_wrecks_hostile": 1.25, "night_wrecks_notice": 1.2}
 const UNDER_PICK := {"drowned": ["drowned_cutlass", "drowned_cutlass", "drowned_musket"]}
 const UNDER_CRABS := ["rock_crab_orange", "rock_crab_orange", "rock_crab_orange", "rock_crab_red", "rock_crab_red",
 	"rock_crab_pebble", "rock_crab_pebble", "rock_crab_purple", "rock_crab_purple", "rock_crab_hermit", "rock_crab_large"]
@@ -2691,8 +2865,10 @@ func _load_spawns() -> void:
 		if sec == "settings" and parts.size() >= 2:
 			spawn_cfg[parts[0]] = float(parts[1])
 		elif sec != "" and parts.size() >= 6:
+			var when := parts[6].to_lower() if parts.size() >= 7 else "any"
 			spawn_lists[sec].append({"name": parts[0], "max": int(parts[1]), "hab": parts[2], "chance": float(parts[3]),
-				"pts": clampi(int(parts[4]), 0, 4), "cls": "hostile" if parts[5].to_lower() == "hostile" else "passive"})
+				"pts": clampi(int(parts[4]), 0, 4), "cls": "hostile" if parts[5].to_lower() == "hostile" else "passive",
+				"when": when if when in ["day", "night"] else "any"})
 
 
 func _cfg(k: String) -> float:
@@ -2732,6 +2908,10 @@ func _release(c: Node2D) -> void:
 
 
 func _director_tick(delta: float) -> void:
+	# the Wrecks surface by night: hostiles there notice you from further (Game.lure_k)
+	Game.zone_aggro = _cfg("night_wrecks_notice") if Game.is_night() and zone_at(player.global_position) == "wrecks" else 1.0
+	if _tank != "":
+		return                                        # the creature tank: only what you put in it
 	_separate(delta)
 	_scan_tick(delta)
 	_dir_t -= delta
@@ -2746,6 +2926,10 @@ func _director_tick(delta: float) -> void:
 		if not c.has_meta("dir"):
 			continue
 		if c.global_position.distance_to(pp) > far:
+			_release(c)
+			continue
+		var when: String = c.get_meta("when", "any")      # nightfall / daybreak: the other shift slips away unseen
+		if when != "any" and (when == "night") != Game.is_night() and not _in_view(c.global_position, 40.0):
 			_release(c)
 			continue
 		var g := _cell_of(c.global_position)
@@ -2776,6 +2960,13 @@ func _director_start() -> void:
 		_try_spawn(true)
 
 
+## True when p is on screen (plus a margin in px).
+func _in_view(p: Vector2, margin := 0.0) -> bool:
+	var half := get_viewport_rect().size * 0.5 + Vector2(margin, margin)
+	var c := cam.get_screen_center_position()
+	return absf(p.x - c.x) < half.x and absf(p.y - c.y) < half.y
+
+
 func _cap_usage(pp: Vector2) -> Dictionary:
 	var used := {"hostile": 0, "passive": 0}
 	var r := _cfg("cap_radius") * TILE
@@ -2790,7 +2981,11 @@ func _try_spawn(initial: bool) -> void:
 	if boss_calm(pp):
 		return
 	var zone := zone_at(pp)
-	var list: Array = spawn_lists.get(zone, [])
+	var night := Game.is_night()
+	var list: Array = []
+	for ln in spawn_lists.get(zone, []) + (spawn_lists.get("night", []) if not zone.ends_with(".under") else []):
+		if ln.when == "any" or (ln.when == "night") == night:
+			list.append(ln)
 	if list.is_empty():
 		return
 	var used := _cap_usage(pp)
@@ -2805,9 +3000,15 @@ func _try_spawn(initial: bool) -> void:
 		if rng.randf() > float(ln.chance):
 			continue
 		var key: String = zone + ":" + str(ln.name)
-		if int(_alive.get(key, 0)) >= int(ln.max):
+		var wild: bool = night and zone == "wrecks" and ln.cls == "hostile"   # the Wrecks by night: even more
+		var most := int(ceil(float(ln.max) * _cfg("night_wrecks_hostile"))) if wild else int(ln.max)
+		if int(_alive.get(key, 0)) >= most:
 			continue
 		var cap := _cfg("hostile_cap") if ln.cls == "hostile" else _cfg("passive_cap")
+		if night:                                           # night: +50% hostile, -70% passive
+			cap *= _cfg("night_hostile") if ln.cls == "hostile" else _cfg("night_passive")
+		if wild:
+			cap *= _cfg("night_wrecks_hostile")
 		if used[ln.cls] + int(ln.pts) > cap:
 			continue
 		if _spawn_line(ln, key, zone, initial) > 0:
@@ -2877,6 +3078,7 @@ func _dir_spawn(d: Dictionary, q: Vector2, key: String, ln: Dictionary) -> Node2
 	cr.set_meta("dir", true)
 	cr.set_meta("pts", int(ln.pts))
 	cr.set_meta("cls", str(ln.cls))
+	cr.set_meta("when", str(ln.get("when", "any")))
 	var g := _cell_of(q)
 	_grid[g] = int(_grid.get(g, 0)) + int(ln.pts)
 	return cr
@@ -3337,6 +3539,8 @@ func _cull(delta: float) -> void:
 			if ar is Rect2:                               # fish school: its wander area
 				p = (ar as Rect2).get_center()
 			var near := absf(p.x - c.x) < 520.0 and absf(p.y - c.y) < 380.0
+			if n.has_method("on_shift") and not n.on_shift() and n.modulate.a <= 0.01:
+				near = false                              # a day / night school out of its hours
 			n.process_mode = Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
 			n.visible = near
 
@@ -3474,7 +3678,7 @@ func _process(delta: float) -> void:
 		_arctic_tick(delta)
 	elif biome == "wrecks":
 		_wreck_tick(delta)
-	if biome in ["reef", "kelp"] and _cfg("dolphin_pods") > 0.0:
+	if biome in ["reef", "kelp"] and _cfg("dolphin_pods") > 0.0 and not Game.is_night() and _tank == "":
 		_pod_t -= delta
 		if _pod_t <= 0.0:
 			_pod_t = rng.randf_range(45.0, 90.0)
@@ -3525,10 +3729,14 @@ func _process(delta: float) -> void:
 		col = col.darkened(0.3 * _kelp_density(player.global_position))
 	elif biome == "wrecks":                             # inside a hull it is very dark
 		col = col.darkened(0.42 * _inside)
+	var nk := Game.night_k()                            # night: the sea goes almost pitch dark
+	col = col.darkened(NIGHT_DARK * nk)
+	col.a = 1.0
 	canvas_mod.color = col
-	ocean.modulate = Color(1, 1, 1).lerp(Color(1.3, 1.25, 1.2), up).lerp(Color(0.05, 0.07, 0.12), depth)
+	ocean.modulate = Color(1, 1, 1).lerp(Color(1.3, 1.25, 1.2), up).lerp(Color(0.05, 0.07, 0.12), depth) \
+			.lerp(Color(0.02, 0.03, 0.06), nk * 0.92)
 	var rm := rays.material as ShaderMaterial
-	rm.set_shader_parameter("fade", clampf(1.0 - depth * 1.6, 0.0, 1.0) * (1.0 + up * 0.6) * rays_k)
+	rm.set_shader_parameter("fade", clampf(1.0 - depth * 1.6, 0.0, 1.0) * (1.0 + up * 0.6) * rays_k * (1.0 - nk))
 	rm.set_shader_parameter("cam_x", cam.position.x)
 	if _plankton:
 		_plankton.position = cam.position
@@ -3544,6 +3752,7 @@ func _process(delta: float) -> void:
 		_player_light.texture_scale = 0.85
 		_player_light.energy = 0.12 + depth * 1.0
 		_player_light.color = Color(0.75, 0.95, 1.0)
+	_player_light.energy += nk * (1.0 - depth) * 0.55   # at night your own glow is all there is
 	var lb := float(Game.stats().light_bonus) / 100.0   # Deadman's Mining Kit: +100% light
 	if lb > 0.0:
 		_player_light.energy *= 1.0 + lb
@@ -3557,6 +3766,7 @@ func _process(delta: float) -> void:
 		player.sprite.self_modulate = Color.WHITE
 	_tick_ally()
 	_tick_pet()
+	_tick_sundials(delta)
 	_tick_decoy(delta)
 	if Game.life <= 0.0:
 		end_swarm()                                  # died: the swarm leaves
@@ -3573,11 +3783,16 @@ func _process(delta: float) -> void:
 		_swarm_test(delta)
 	elif _tour != "":
 		_structure_tour()
+	if _tank_shot != "":
+		_tank_photos()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Saves.active():
 		return                      # saved worlds: no test-world keys (F1-F6, F8)
+	if _tank != "" and event is InputEventKey and event.pressed and not event.echo and _tank_key(event.keycode):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("regen"):
 		_build_world(randi())
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_F6:
@@ -4746,6 +4961,19 @@ func place_object(p: Vector2i, id: String, force := false) -> bool:
 		pr.finished.connect(_crumpled.bind(o))
 	if def.get("vat", false):                        # Algae Vat: liquid, motes and lights (vat.gd)
 		farm.add_vat(o)
+	if def.has("dummy"):                             # Training Dummies: hittable, wobble (dummy.gd)
+		var dm := Node2D.new()
+		dm.set_script(load("res://scripts/dummy.gd"))
+		decor_back.add_child(dm)
+		dm.setup(self, s, int(def.dummy))
+		o.nodes.append(dm)
+	if def.get("sundial", false):                    # the Sundial: its hand and glows (sundial.gd)
+		var dial := Node2D.new()
+		dial.set_script(load("res://scripts/sundial.gd"))
+		s.add_child(dial)
+		dial.setup(self)
+		o["dial"] = dial
+		_sundials.append(o)
 	var gp := "res://assets/items/%s_glow.png" % id
 	if def.has("sprite"):
 		gp = "res://" + str(def.sprite).replace(".png", "_glow.png")
@@ -4872,6 +5100,34 @@ var _lids := {}
 ## The Crumpler: whatever is left in its one slot when its window closes is crushed into the
 ## same number of Reef Rock (2 s, crumpler.gd), which then drops out of its chute.
 var _presses: Array = []
+var _sundials: Array = []            # placed Sundials (their object dicts)
+
+
+## Everything a player attack can hit: creatures, plus props (group "props": Training Dummies,
+## floating Kelp Cushions), which have hurt() / hit_radius() (/ hit_test) like creatures do.
+func targets() -> Array:
+	return get_tree().get_nodes_in_group("creatures") + get_tree().get_nodes_in_group("props")
+
+
+var cushions: Array = []             # floating Kelp Cushions, oldest first (cushion.gd MAX at once)
+var _dial_t := 0.0
+
+
+## Within 10 tiles of a placed Sundial the HUD shows the time (Game.near_sundial).
+func _tick_sundials(delta: float) -> void:
+	_dial_t -= delta
+	if _dial_t > 0.0:
+		return
+	_dial_t = 0.25
+	var near := false
+	for o in _sundials.duplicate():
+		if not is_instance_valid(o.get("dial")) or not objects.has(o.origin):
+			_sundials.erase(o)
+			continue
+		var c := (Vector2(o.origin) + Vector2(1, -1.5)) * TILE
+		if c.distance_to(player.global_position) < SUNDIAL_NEAR * TILE:
+			near = true
+	Game.near_sundial = near
 
 
 func _tick_crumplers() -> void:
@@ -5030,7 +5286,7 @@ func _place_wreck_chests() -> void:
 
 
 ## Chest loot: every chest holds a primary item, 2 secondaries, 2 tertiaries and a bonus.
-##   primary   surface chests (all biomes but The Wrecks): one chest accessory (CHEST_ACC weights);
+##   primary   surface chests (all biomes but The Wrecks): one chest accessory (CHEST_ACC + SURFACE_ACC weights);
 ##             underground: 30% the biome's weapon (UNDER_WEAPON; Rocky's loose tunnel chests:
 ##             Burrowing Claws), else a chest accessory; The Wrecks: 30% a treasure (Harpoon 12%,
 ##             Row Boat 10%, Cutlass 8%), else 2-4 Fish Souls.
@@ -5040,6 +5296,7 @@ func _place_wreck_chests() -> void:
 ##             of Glow Juice 1-2 (40%), Dynamite 2-4 (30%), Iron Spears 5-10 (30%).
 const UNDER_WEAPON := {"reef": "fish_skinner", "kelp": "kelp_lash", "arctic": "icecaster", "rocky": "burrowing_claws"}   # (rocky: an accessory)
 const CHEST_ACC := [["swiftfin_band", 30], ["rubber_glove", 25], ["pocket_watch", 20], ["rusty_goggles", 15], ["tiny_glow", 10]]
+const SURFACE_ACC := [["dps_meter", 15]]            # surface chests only, on top of CHEST_ACC
 const WRECK_TREASURE := [["harpoon", 12], ["row_boat", 10], ["cutlass", 8]]
 const SECONDARY := [["iron_bar", 2, 6], ["fish_juice", 2, 4], ["kelp_rope", 20, 40], ["cooked_mussel", 5, 15], ["wood", 4, 10],
 	["coral", 10, 20]]
@@ -5088,7 +5345,7 @@ func fill_loot(st: Array, b: String, where := "under") -> void:
 	elif where == "under" and UNDER_WEAPON.has(b) and rng.randf() < 0.3:
 		got.append([UNDER_WEAPON[b], 1])
 	else:
-		got.append([_weighted(CHEST_ACC), 1])
+		got.append([_weighted(CHEST_ACC + SURFACE_ACC if where == "surface" else CHEST_ACC), 1])
 	var w := [2 if where == "under" else 1, 1, 1, 1, 1, 1]          # underground chests favour iron
 	got.append_array(_two_of(SECONDARY, w))
 	for e in _two_of(TERTIARY):
@@ -5106,12 +5363,36 @@ func fill_loot(st: Array, b: String, where := "under") -> void:
 		st[i] = {"id": got[i][0], "n": int(got[i][1])}
 
 
-## Surface chests: SURFACE_CHESTS per biome chunk (not The Wrecks, whose hulls hold their own),
-## sitting on flat open seabed at least 50 tiles apart and clear of the spawn.
+## Surface chests: SURFACE_KEEP (1-2) per biome chunk (not The Wrecks, whose hulls hold their own),
+## sitting on flat open seabed at least 50 tiles apart and clear of the spawn. The placement still
+## makes its SURFACE_CHESTS trials with the world rng (so the underground generated after it, and
+## every older save, comes out the same), then all but 1-2 of them, picked by their own rng, go.
 const SURFACE_CHESTS := 3
+const SURFACE_KEEP := Vector2i(1, 2)
 
 
 func _place_surface_chests() -> void:
+	_place_surface_trials()
+	var mine: Array = []
+	for c in objects:
+		var o: Dictionary = objects[c]
+		if c == o.origin and o.get("surface_loot", false):
+			mine.append(c)
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([_seed0, biome, "surface_chests"])
+	var keep := r.randi_range(SURFACE_KEEP.x, SURFACE_KEEP.y)
+	while mine.size() > keep:
+		var c: Vector2i = mine.pop_at(r.randi_range(0, mine.size() - 1))
+		var o: Dictionary = objects[c]
+		for n in o.nodes:
+			n.queue_free()
+		for q in o.cells:
+			objects.erase(q)
+	for c in mine:
+		objects[c].erase("surface_loot")
+
+
+func _place_surface_trials() -> void:
 	var placed: Array = []
 	for t in 400:
 		if placed.size() >= SURFACE_CHESTS:
@@ -5128,6 +5409,7 @@ func _place_surface_chests() -> void:
 		_clear_decor(func(q): return q.y == y and (q.x == x or q.x == x + 1))
 		if loot_chest(c, biome, false, "surface"):
 			placed.append(x)
+			objects[c]["surface_loot"] = true          # marked for _place_surface_chests
 
 
 ## A loot chest at floor cell c (bottom-left of the 2x2 chest), `force` = no floor needed
@@ -5171,7 +5453,7 @@ func chest_storage(p: Vector2i):
 func attack_arc(origin: Vector2, dir: Vector2, reach: float, half: float, dmg: float, knock: float) -> void:
 	knock *= 1.0 + float(Game.stats().knockback) / 100.0      # Rubber Glove: +25%
 	hit_props(origin, clip_to_solid(origin, origin + dir * reach))
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in targets():
 		var d: Vector2 = c.global_position - origin
 		var rr := 7.0
 		if c.has_method("hit_radius"):
@@ -5300,7 +5582,7 @@ func explode(pos: Vector2, r: float, dmg: float, smoke: bool, blocks := 0.0) -> 
 		dust.puff(pos, Vector2(0, -14), Color(1.0, 0.6, 0.25), 14)
 	else:
 		dust.puff(pos, Vector2(0, -6), Color(0.1, 0.1, 0.12), 12)
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in targets():
 		var rr := 7.0
 		if c.has_method("hit_radius"):
 			rr = c.hit_radius()
@@ -5317,7 +5599,7 @@ func explode(pos: Vector2, r: float, dmg: float, smoke: bool, blocks := 0.0) -> 
 			ch.hit()
 	if player.global_position.distance_to(pos) < r + 6.0:
 		_iframes = 0.0
-		hurt_player(dmg, pos)
+		hurt_player(dmg, pos, null, false)
 	if blocks > 0.0:
 		_blast_blocks(pos, blocks)
 
@@ -5390,6 +5672,17 @@ func hit_at(p: Vector2i) -> bool:
 
 
 func throw_item(def: Dictionary, from: Vector2, to: Vector2) -> void:
+	if str(def.get("kind", "")) == "cushion":           # Kelp Cushion: floats, bursts when hit (cushion.gd)
+		var cu := Sprite2D.new()
+		cu.set_script(preload("res://scripts/cushion.gd"))
+		decor_front.add_child(cu)
+		cu.setup(self, def, from, to)
+		cushions.append(cu)
+		while cushions.size() > cu.MAX:
+			var old = cushions.pop_front()
+			if is_instance_valid(old):
+				old.pop(false)
+		return
 	var t := Sprite2D.new()
 	t.set_script(preload("res://scripts/thrown.gd"))
 	add_child(t)
@@ -5634,6 +5927,22 @@ func ray_first_solid(a: Vector2, b: Vector2):
 	return null
 
 
+## Is the segment a -> b clear of solid ground? The first HIT_SKIP_A px from a (an attacker's mouth
+## or claw may poke into a block it is pressed against) and the last 5 px are not checked.
+const HIT_SKIP_A := 7.0
+func line_open(a: Vector2, b: Vector2) -> bool:
+	var dist := a.distance_to(b)
+	if dist <= HIT_SKIP_A + 5.0:
+		return true
+	var dir := (b - a) / dist
+	var t := HIT_SKIP_A
+	while t < dist - 5.0:
+		if point_solid(a + dir * t):
+			return false
+		t += 2.0
+	return true
+
+
 ## Where a segment stops at the first solid block.
 func clip_to_solid(a: Vector2, b: Vector2) -> Vector2:
 	var n := int(ceil(a.distance_to(b))) + 1
@@ -5644,12 +5953,17 @@ func clip_to_solid(a: Vector2, b: Vector2) -> Vector2:
 	return b
 
 
+## The Workshop does everything the Coral Shelf does (so the shelf is redundant once you have one).
+const STATION_ALSO := {"coral_shelf": ["workshop"]}
+
+
 func near_station(id: String) -> bool:
+	var ok: Array = [id] + STATION_ALSO.get(id, [])
 	var c := Vector2i((player.global_position / TILE).floor())
 	for y in range(c.y - 5, c.y + 6):
 		for x in range(c.x - 6, c.x + 7):
 			var p := Vector2i(x, y)
-			if objects.has(p) and objects[p].id == id:
+			if objects.has(p) and objects[p].id in ok:
 				return true
 	return false
 
@@ -5672,7 +5986,7 @@ func attack(origin: Vector2, dir: Vector2, reach: float, dmg: float, knock: floa
 	hit_props(a, b)
 	for i in 9:
 		break_rubble(Vector2i((a.lerp(b, i / 8.0) / TILE).floor()))
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in targets():
 		if c.has_method("brush"):
 			c.brush(a, b)                  # e.g. jellyfish tentacles swing aside (no damage)
 		if c.has_method("hit_test"):       # long bodies / weak points test the swing themselves
@@ -5712,11 +6026,16 @@ func attack(origin: Vector2, dir: Vector2, reach: float, dmg: float, knock: floa
 var _iframes := 0.0
 
 
-func hurt_player(amount: float, from: Vector2, src: Node = null) -> void:
+## Creature attacks can't reach you through solid blocks: the line from `from` (the biting mouth,
+## claw, sting...) to you must be open. `walls` false = world hazards (explosions, icicles) that
+## already decide their own reach. The Dead Swarm's ghosts pass through rock, so they are exempt.
+func hurt_player(amount: float, from: Vector2, src: Node = null, walls := true) -> void:
 	if _hit_npc(amount, from, src):
 		return                                     # the attack was aimed at the merfolk boy
 	if _iframes > 0.0 or Game.god():
 		return
+	if walls and not (src != null and src.has_method("is_swarm")) and not line_open(from, player.global_position):
+		return                                     # a wall is in the way
 	if src != null and "def" in src and "crab" in str(src.def.get("name", "")):
 		amount *= 1.0 - clampf(float(Game.stats().crab_resist) / 100.0, 0.0, 1.0)   # Crabulet: -50%
 	var d := Game.damage(amount)
@@ -5891,7 +6210,7 @@ func bone_burst(src: Node2D, pos: Vector2, r: float, dmg: float) -> void:
 			c.hurt(dmg * 0.5, pos, 90.0)
 	if player.global_position.distance_to(pos) < r + 6.0:
 		_iframes = 0.0
-		hurt_player(dmg, pos)
+		hurt_player(dmg, pos, null, false)
 	creature_killed(src)
 	src.queue_free()
 
@@ -5962,6 +6281,7 @@ func spawn_creature(d: Dictionary, p: Vector2, spawn_key := "") -> Node2D:
 	match str(d.get("ai", "")):
 		"urchin": path = "res://scripts/urchin.gd"
 		"hunter", "ambusher", "ghost", "shoal", "cruiser", "eel", "bonefish", "grouper": path = "res://scripts/predator.gd"
+		"frilled": path = "res://scripts/frilled_shark.gd"
 		"moray": path = "res://scripts/moray.gd"
 		"octopus": path = "res://scripts/octopus.gd"
 		"sailor": path = "res://scripts/sailor.gd"
@@ -6123,7 +6443,7 @@ func _load_decor() -> void:
 	var defs: Array = []
 	for path in ["res://assets/decor/decor.json", "res://assets/decor/arctic/arctic_decor.json", "res://assets/decor/wreck/wreck_decor.json",
 			"res://assets/decor/ancient/ancient_decor.json", "res://assets/decor/kelp_under/kelp_under.json",
-			"res://assets/decor/structures/structures.json"]:
+			"res://assets/decor/structures/structures.json", "res://assets/decor/sponge/sponges.json"]:
 		var f := FileAccess.open(path, FileAccess.READ)
 		if f:
 			defs += JSON.parse_string(f.get_as_text())
@@ -6334,6 +6654,8 @@ func _place(d: Dictionary, p: Vector2i, cave: bool) -> Array:
 	var nodes: Array = [s]
 	if d.kind in ["kelp", "kelp_tall", "kelp_glow"]:         # glowing kelp still breaks to plain kelp
 		s.set_meta("drop", "kelp_fiber")
+	elif d.kind in ["sponge", "sponge_small"]:
+		s.set_meta("drop", "sponge")
 	elif str(d.kind).begins_with("coral") or d.kind == "brain":
 		s.set_meta("drop", "coral")
 		s.set_meta("drop_n", 2 if d.kind in ["coral_big", "brain"] else 1)
@@ -6468,10 +6790,16 @@ func _spawn_fish() -> void:
 		var c: Vector2i = open[rng.randi() % open.size()]
 		_school(cave_fish[i % cave_fish.size()], c.x, c.y, 200 + i)
 	var species := ["fish_yellow", "fish_orange", "fish_blue", "fish_pink"]
-	for i in 11:                                      # reef schools, mostly in the upper water
+	for i in 11:                                      # reef schools, mostly in the upper water (by day)
 		var x := _ox + CW / 2 - 140 + i * 26 + rng.randi_range(-8, 8)
 		var up := rng.randf() < 0.75
 		_school(species[i % species.size()], x, surface[x] - (rng.randi_range(18, 30) if up else rng.randi_range(9, 14)), i)
+	var night_fish := ["flashlight_fish", "glassy_sweeper", "soldierfish"]
+	for i in 9:                                       # night schools: out from the reef after dark
+		if not Game.creatures.has(night_fish[i % 3]):
+			break
+		var x := _ox + CW / 2 - 130 + i * 32 + rng.randi_range(-8, 8)
+		_school(night_fish[i % 3], x, surface[x] - rng.randi_range(6, 20), 600 + i)
 
 
 func _school(species: String, x: int, top_row: int, seed_: int) -> void:
@@ -6529,7 +6857,11 @@ func dolphin_range() -> Vector2:
 		return Vector2(2 * TILE, (W - 2) * TILE)
 	var a := mini(LAYOUT.find("reef"), LAYOUT.find("kelp"))
 	var b := maxi(LAYOUT.find("reef"), LAYOUT.find("kelp"))
-	return Vector2(a * CHUNK * TILE + 2 * TILE, (b + 1) * CHUNK * TILE - 2 * TILE)
+	# kept DOLPHIN_EDGE tiles back from a neighbouring biome (the Wrecks' hulls near the seam trap them)
+	return Vector2(a * CHUNK * TILE + DOLPHIN_EDGE * TILE, (b + 1) * CHUNK * TILE - DOLPHIN_EDGE * TILE)
+
+
+const DOLPHIN_EDGE := 24
 
 
 ## A dolphin's swimming lane at column x: the open band of water (5 tiles tall) nearest to y,
@@ -7920,6 +8252,8 @@ func _index_wrecks() -> void:
 
 
 func _wreck_point(h: String) -> Vector2:
+	if h in ["open", "upper", "drift", "reef"]:          # night visitors from the shared [night] list
+		h = "open_wreck"
 	var key := h
 	if h == "wreck_post":
 		key = "deck" if rng.randf() < 0.45 else "wreck_in"
@@ -8585,6 +8919,79 @@ func _build_lair(z: Dictionary) -> void:
 	z["path"] = path
 	z["end"] = end
 	z["fy"] = fy
+
+
+## Sea sponges: rare bright yellow clumps (a 2 x 2 sponge with 2-3 little ones beside it) on any
+## open floor, surface or underground, SPONGE_CLUMPS per biome chunk at least SPONGE_GAP tiles
+## apart. Placed after generation with their own rng (the world rng and older saves are untouched);
+## broken ones drop a Sponge each and regrow like other decor.
+const SPONGE_CLUMPS := Vector2i(7, 11)
+const SPONGE_GAP := 24
+const SPONGE_SURFACE := 0.2              # share of the trials made on the seabed (the rest in caves)
+
+
+func _place_sponges() -> void:
+	var big: Array = decor_defs.get("sponge", [])
+	var small: Array = decor_defs.get("sponge_small", [])
+	if big.is_empty() or small.is_empty():
+		return
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([_seed0, "sea_sponges"])
+	var placed: Array = []
+	for i in (LAYOUT.size() if full else 1):
+		var x0 := i * CHUNK if full else 0
+		var want := r.randi_range(SPONGE_CLUMPS.x, SPONGE_CLUMPS.y)
+		var got := 0
+		for t in 900:
+			if got >= want:
+				break
+			var x := x0 + r.randi_range(4, CHUNK - 6)
+			var y: int
+			if r.randf() < SPONGE_SURFACE:
+				y = int(surface[x])
+			else:
+				y = r.randi_range(int(surface[x]) + 12, H - 6)
+				var k := 0
+				while k < 24 and not (solid.has(Vector2i(x, y)) and not solid.has(Vector2i(x, y - 1))):
+					y += 1
+					k += 1
+			var f := Vector2i(x, y)
+			if not _sponge_ok(f, true) or placed.any(func(q): return absi(q.x - x) < SPONGE_GAP and absi(q.y - y) < SPONGE_GAP):
+				continue
+			_sponge_clump(f, r)
+			placed.append(f)
+			got += 1
+
+
+## One clump: the big sponge on floor cells f and f + 1, 2-3 little ones beside it where they fit.
+func _sponge_clump(f: Vector2i, r: RandomNumberGenerator) -> void:
+	var big: Array = decor_defs.get("sponge", [])
+	var small: Array = decor_defs.get("sponge_small", [])
+	var bn := _place(big[r.randi() % big.size()], f, true)
+	bn[0].position.x += TILE / 2                       # 2 wide: over this cell and the next
+	_register(f, bn)
+	var n := r.randi_range(2, 3)
+	for dx in ([-1, 2, -2, 3] if r.randf() < 0.5 else [2, -1, 3, -2]):
+		if n <= 0:
+			break
+		var q := f + Vector2i(dx, 0)
+		if _sponge_ok(q, false):
+			_register(q, _place(small[r.randi() % small.size()], q, true))
+			n -= 1
+
+
+## Can a sponge stand on floor cell f (2 wide for the big one)? Open water above, a plain block
+## (no slope), nothing else standing there, nothing built or protected.
+func _sponge_ok(f: Vector2i, wide: bool) -> bool:
+	for dx in (2 if wide else 1):
+		var c := f + Vector2i(dx, 0)
+		if not in_world(c) or not solid.has(c) or shape.has(c) or deco.has(c) or protected.has(c) or no_build.has(c):
+			return false
+		for dy in [1, 2]:
+			var u := c - Vector2i(0, dy)
+			if solid.has(u) or objects.has(u) or ropes.has(u) or rubble.has(u) or deco.has(u):
+				return false
+	return true
 
 
 func _clear_decor(test: Callable) -> void:

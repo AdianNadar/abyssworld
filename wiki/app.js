@@ -16,7 +16,7 @@
   const pct = (v) => `${Math.round(v * 1000) / 10}%`;
   const RAR = ["common", "uncommon", "rare", "super_rare", "hidden", "unique"];
   const BIOME = Object.fromEntries(W.biomes.map((b) => [b.id, b]));
-  const biomeName = (id) => (BIOME[id] ? BIOME[id].title : id ? titleCase(id) : "Everywhere");
+  const biomeName = (id) => (BIOME[id] ? BIOME[id].title : id === "night" ? "Night (every biome)" : id ? titleCase(id) : "Everywhere");
   const items = W.items, creatures = W.creatures;
   const itemName = (id) => (items[id] ? items[id].name : titleCase(id));
   const creatureName = (c) => (c.title || titleCase(c.id));
@@ -170,6 +170,7 @@
     if (bgs.length) h += `<h2>Scenery</h2>` + bgs.map((x) => `<div class="bgstrip-wrap"><div class="bgstrip" style="background-image:url('${x.img.src}');background-size:auto 130px"></div><small>${esc(x.name)} · parallax ${num(x.parallax ?? "")}</small></div>`).join("");
     h += `<h2>Creatures</h2><div class="grid small">${b.creatures.map((cid) => { const c = creatures[cid]; return thing(`#/${c.boss ? "boss" : "creature"}/${cid}`, critter(c, 56), creatureName(c), rarity(c)); }).join("")}</div>`;
     for (const z of [id, id + ".under"]) if (zone(z)) h += `<h2>Spawns: ${z.endsWith(".under") ? "underground" : "surface"}</h2>` + spawnTable(zone(z));
+    if (zone("night")) h += `<h2>Spawns: every surface at night</h2><p>From 8 PM to 6 AM these join the surface list above (hostile cap +50%, passive cap -70%).</p>` + spawnTable(zone("night"));
     if (b.loot && b.loot.length) h += `<h2>Chest loot</h2><p>Every chest is filled the same way: <b>one main prize</b>, then <b>two different supplies</b>, then <b>two different basics</b>, then a <b>bonus</b> roll. The percentage is the chance a chest holds that item; the number is how many you get.</p>` + b.loot.map(lootDiagram).join("");
     if (b.systems_text.length) h += `<h2>About this biome</h2>` + b.systems_text.map((s) => `<div class="panel sys"><b>${esc(s.name)}</b><p>${esc(s.text)}</p></div>`).join("");
     return h;
@@ -187,12 +188,12 @@
   }
 
   function spawnTable(rows) {
-    return `<table class="data"><tr><th>Creature</th><th>Max</th><th>Where</th><th>Chance</th><th>Points</th><th>Class</th></tr>` +
+    return `<table class="data"><tr><th>Creature</th><th>Max</th><th>Where</th><th>Chance</th><th>Points</th><th>Class</th><th>When</th></tr>` +
       rows.map((r) => {
         const c = creatures[r.name];
         const members = c ? [r.name] : Object.values(creatures).filter((x) => x.group === r.name || x.id.startsWith(r.name + "_")).map((x) => x.id);
         return `<tr><td>${members.length === 1 ? creatureLink(members[0]) : `${esc(titleCase(r.name))} <small class="muted">(any of ${members.length})</small>`}</td>` +
-          `<td>${r.max}</td><td>${esc(r.habitat.replace(/_/g, " "))}</td><td>${pct(r.chance)}</td><td>${r.points}</td><td class="${r.class === "hostile" ? "bad" : "good"}">${esc(r.class)}</td></tr>`;
+          `<td>${r.max}</td><td>${esc(r.habitat.replace(/_/g, " "))}</td><td>${pct(r.chance)}</td><td>${r.points}</td><td class="${r.class === "hostile" ? "bad" : "good"}">${esc(r.class)}</td><td>${r.when === "any" ? "always" : esc(r.when)}</td></tr>`;
       }).join("") + `</table>`;
   }
 
@@ -201,10 +202,12 @@
     const L = { interval: "Seconds between spawn checks", per_check: "Most creatures (or packs) added per check", start_fill: "Checks run at the start",
       spawn_near: "Never spawns closer than (tiles)", spawn_far: "Spawns within (tiles)", despawn: "Removed when further than (tiles)",
       cap_radius: "Creatures within this many tiles count", hostile_cap: "Hostile points allowed around you", passive_cap: "Passive points allowed around you",
-      density_cell: "Crowding square size (tiles)", density_cap: "Points allowed per crowding square", separation: "Creatures push apart (1 = on)", dolphin_pods: "Dolphin pods pass by (1 = on)" };
+      density_cell: "Crowding square size (tiles)", density_cap: "Points allowed per crowding square", separation: "Creatures push apart (1 = on)", dolphin_pods: "Dolphin pods pass by (1 = on)",
+      night_hostile: "Hostile cap multiplier at night (8 PM - 6 AM)", night_passive: "Passive cap multiplier at night",
+      night_wrecks_hostile: "The Wrecks by night: extra hostile cap (and per-creature max) multiplier", night_wrecks_notice: "The Wrecks by night: how much further hostiles notice you" };
     return `${crumbs("Spawning")}<h1>Spawning</h1><p class="lead">Creatures only live around you. Every few seconds the spawn director looks at the zone you are in (a biome's surface or its underground) and adds creatures from that zone's list, out of sight, as long as the area isn't already too busy. Each creature uses up <b>points</b> (1-4) of its class's cap.</p>` +
       `<h2>Settings</h2><table class="data"><tr><th>Setting</th><th>Value</th></tr>${Object.entries(s).map(([k, v]) => `<tr><td>${esc(L[k] || k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>` +
-      Object.entries(W.spawns.zones).map(([z, rows]) => { const [bid, u] = z.split("."); return `<h2><a href="#/biome/${bid}">${esc(biomeName(bid))}</a>${u ? " underground" : ""}</h2>${spawnTable(rows)}`; }).join("");
+      Object.entries(W.spawns.zones).map(([z, rows]) => { const [bid, u] = z.split("."); return bid === "night" ? `<h2>Every surface at night</h2>${spawnTable(rows)}` : `<h2><a href="#/biome/${bid}">${esc(biomeName(bid))}</a>${u ? " underground" : ""}</h2>${spawnTable(rows)}`; }).join("");
   };
 
   P.blocks = () => {
@@ -293,8 +296,8 @@
     if (c.boss) return P.boss(id);
     const art = critter(c, 150, { fps: c.fps || 7 }) + (c.sheet_imgs || []).map((s) => sprite(s, 90)).join("");
     let body = `<p class="lead">${esc(c.desc)}</p><h2>Drops</h2>${dropsBlock(c)}`;
-    if (c.spawns) body += `<h2>Where it spawns</h2><table class="data"><tr><th>Zone</th><th>Where</th><th>Max at once</th><th>Chance</th></tr>` +
-      c.spawns.map((s) => { const [bid, u] = s.zone.split("."); return `<tr><td><a href="#/biome/${bid}">${esc(biomeName(bid))}</a>${u ? " underground" : ""}</td><td>${esc(s.habitat.replace(/_/g, " "))}</td><td>${s.max}</td><td>${pct(s.chance)}</td></tr>`; }).join("") + `</table>`;
+    if (c.spawns) body += `<h2>Where it spawns</h2><table class="data"><tr><th>Zone</th><th>Where</th><th>Max at once</th><th>Chance</th><th>When</th></tr>` +
+      c.spawns.map((s) => { const [bid, u] = s.zone.split("."); return `<tr><td>${bid === "night" ? "Every surface" : `<a href="#/biome/${bid}">${esc(biomeName(bid))}</a>`}${u ? " underground" : ""}</td><td>${esc(s.habitat.replace(/_/g, " "))}</td><td>${s.max}</td><td>${pct(s.chance)}</td><td>${s.when === "any" ? "always" : esc(s.when)}</td></tr>`; }).join("") + `</table>`;
     const kin = Object.values(creatures).filter((x) => x.id !== c.id && x.bestiary === c.bestiary);
     if (kin.length) body += `<h2>Variants</h2><div class="grid small">${kin.map((x) => thing(`#/creature/${x.id}`, critter(x, 48), creatureName(x), rarity(x))).join("")}</div>`;
     return `${crumbs('<a href="#/creatures">Creatures</a>', `<a href="#/biome/${c.biome}">${esc(biomeName(c.biome))}</a>`, esc(creatureName(c)))}<h1>${esc(creatureName(c))}</h1>` +

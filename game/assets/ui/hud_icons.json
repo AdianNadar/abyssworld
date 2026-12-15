@@ -82,5 +82,17 @@
   "category": "ui",
   "file": "assets/ui/buff_glowing.png",
   "desc": "Glowing buff (from Glow Juice, 5 min): your light shines twice as far."
+ },
+ {
+  "name": "debuff_sucked",
+  "category": "ui",
+  "file": "assets/ui/debuff_sucked.png",
+  "desc": "Sucked debuff: a cookie cutter shark is stuck to you (10 s); you deal 20% less damage."
+ },
+ {
+  "name": "buff_anti_icing",
+  "category": "ui",
+  "file": "assets/ui/buff_anti_icing.png",
+  "desc": "Anti-Icing buff (from Anti-Icing Juice, 8 min): immune to the Arctic's cold."
  }
 ]

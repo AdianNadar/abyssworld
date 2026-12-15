@@ -23,7 +23,9 @@ EXPORT = {"buff_juiced": "game/assets/ui/buff_juiced.png",
           "buff_guarded": "game/assets/ui/buff_guarded.png",
           "debuff_angel_sting": "game/assets/ui/debuff_angel_sting.png",
           "debuff_venom": "game/assets/ui/debuff_venom.png",
-          "buff_glowing": "game/assets/ui/buff_glowing.png"}
+          "buff_glowing": "game/assets/ui/buff_glowing.png",
+          "debuff_sucked": "game/assets/ui/debuff_sucked.png",
+          "buff_anti_icing": "game/assets/ui/buff_anti_icing.png"}
 REVIEW = list(EXPORT)
 W, H = 320, 180
 
@@ -346,6 +348,41 @@ def buff_glowing():
     return cv
 
 
+def debuff_sucked():
+    """Sucked: a little brown cookie cutter shark clamped onto a round bite mark."""
+    cv = _frame(False)
+    b = ramp("cutter_icon", "#8a6248", dark=2, light=2)
+    for y in range(12, 17):                                                  # the bite mark
+        for x in range(10, 16):
+            d = ((x - 12.5) ** 2 + (y - 14) ** 2) ** 0.5
+            if 1.6 < d < 2.8:
+                cv.set(x, y, (200, 60, 60) if (x + y) % 2 else (150, 40, 45))
+    for x in range(3, 13):                                                   # cigar body
+        t = (x - 3) / 9
+        hh = 1 if x < 5 else 2
+        for y in range(8 - hh, 9 + hh):
+            cv.set(x, y + int(t * 3), b[3] if y < 8 else b[1])
+    cv.set(2, 5, b[2]); cv.set(2, 9, b[2]); cv.set(3, 6, b[2]); cv.set(3, 8, b[2])   # tail
+    cv.set(7, 5, b[3]); cv.set(8, 4, b[2])                                   # dorsal
+    cv.set(11, 9, (220, 255, 210)); cv.set(12, 11, b[0]); cv.set(13, 12, b[0])        # glowing eye, jaw
+    return cv
+
+
+def buff_anti_icing():
+    """Anti-Icing: an ice-blue juice drop beside a crossed-out snowflake."""
+    cv = _frame(True)
+    j = ramp("antiice_icon", "#6fd6ff", dark=2, light=2)
+    _stamp(cv, DROP, {"#": j[0], "r": j[2], "h": j[4], "d": j[1]}, 3, 3)
+    w = (230, 245, 255)
+    for i in range(-2, 3):                                                   # snowflake
+        cv.set(14 + i, 13, w); cv.set(14, 13 + i, w)
+    for i in (-2, 2):
+        cv.set(14 + i, 13 + i, w); cv.set(14 + i, 13 - i, w)
+    for i in range(-3, 4):                                                   # red cross-out
+        cv.set(14 + i, 13 + i, (230, 70, 60))
+    return cv
+
+
 def build():
     write_manifest("assets/ui/hud_icons.json", [
         {"name": "buff_juiced", "category": "ui", "file": "assets/ui/buff_juiced.png",
@@ -375,5 +412,9 @@ def build():
         {"name": "debuff_venom", "category": "ui", "file": "assets/ui/debuff_venom.png",
          "desc": "Venom debuff: a stonefish's lunging sting; 3 damage per second for 4 s."},
         {"name": "buff_glowing", "category": "ui", "file": "assets/ui/buff_glowing.png",
-         "desc": "Glowing buff (from Glow Juice, 5 min): your light shines twice as far."}])
+         "desc": "Glowing buff (from Glow Juice, 5 min): your light shines twice as far."},
+        {"name": "debuff_sucked", "category": "ui", "file": "assets/ui/debuff_sucked.png",
+         "desc": "Sucked debuff: a cookie cutter shark is stuck to you (10 s); you deal 20% less damage."},
+        {"name": "buff_anti_icing", "category": "ui", "file": "assets/ui/buff_anti_icing.png",
+         "desc": "Anti-Icing buff (from Anti-Icing Juice, 8 min): immune to the Arctic's cold."}])
     return {k: globals()[k]() for k in EXPORT}

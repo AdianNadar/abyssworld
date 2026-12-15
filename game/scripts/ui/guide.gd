@@ -172,7 +172,7 @@ func _tree(id: String, n: int, depth: int, y: float, path: Array) -> float:
 		if _hover_id == st:
 			draw_rect(row, Color(0.16, 0.3, 0.5, 0.6))
 		_icon(st, Vector2(x0, y))
-		_text("at " + Game.items[st].display, Vector2(x0 + 15, y + 9), C_GOLD if ok else Color(0.85, 0.7, 0.45, 0.8))
+		_text("at " + Game.items[st].display + (" or Workshop" if st == "coral_shelf" else ""), Vector2(x0 + 15, y + 9), C_GOLD if ok else Color(0.85, 0.7, 0.45, 0.8))
 		_hits.append([row, st])
 		y += ROW
 	return y

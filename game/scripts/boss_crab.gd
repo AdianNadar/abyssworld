@@ -84,6 +84,8 @@ var _goal_x := 0.0                 # where he's scuttling to (he paces back and 
 var _goal_t := 0.0
 var _goal_side := 1.0
 var _surf_t := 0.0                 # time on the current surface
+var home := Vector2()              # the statue he woke from: where he is put back if he ever gets out
+var _stuck_t := 0.0                # time spent with his body inside rock (or out of the arena)
 
 var clip: Node2D
 var rig: Node2D
@@ -169,6 +171,7 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 	fx.draw.connect(_draw_fx)
 	add_child(fx)
 	# start buried in the roof above `pos`
+	home = pos
 	position = Vector2(pos.x, 0)
 	_ceil_y = _surface(pos.x, pos.y - 40.0, -1.0)
 	position.y = _ceil_y - 36.0
@@ -233,6 +236,7 @@ func _process(delta: float) -> void:
 		"tuck", "shell", "untuck": _tick_shell(delta)
 		"dying": _tick_die(delta)
 	_tick_waves(delta)
+	_keep_in(delta)
 	if state != "dying" and state != "dig" and state != "drop":
 		_contact()
 	_pose(delta)
@@ -241,6 +245,33 @@ func _process(delta: float) -> void:
 	stalks.queue_redraw()
 	over.queue_redraw()
 	fx.queue_redraw()
+
+
+## Safeguard: he can never leave the arena. Out of its box, or with his body stuck in rock for a
+## moment, he is put back on the floor by the statue (the world ends the fight if he's ever far away).
+func _keep_in(delta: float) -> void:
+	if state in ["dig", "drop", "dying"] or bounds.size.y <= 0.0:
+		_stuck_t = 0.0
+		return
+	var out := not bounds.grow(24.0).has_point(position)
+	var inside: bool = world.point_solid(position)
+	if out or inside:
+		_stuck_t += delta
+	else:
+		_stuck_t = 0.0
+	if out or _stuck_t > 1.0:
+		_stuck_t = 0.0
+		var f := _surface(home.x, home.y - 8.0, 1.0)
+		if is_nan(f):
+			return
+		world.dust.puff(position, Vector2(0, -10), Color(0.62, 0.5, 0.42), 10)
+		position = Vector2(clampf(home.x, bounds.position.x, bounds.end.x), f - R)
+		vel = Vector2.ZERO
+		gdir = 1.0
+		rot = 0.0
+		rot_to = 0.0
+		_surf_t = 0.0
+		_go("walk")
 
 
 func _go(s: String) -> void:
@@ -322,6 +353,7 @@ func _tick_air(delta: float) -> void:
 		vel.x = 0.0
 		nx = clampf(nx, bounds.position.x, bounds.end.x)
 	position.x = nx
+	var y0 := position.y                                       # where he was: a fast leap can't skip past the rock
 	position.y += vel.y * delta
 	rot = lerpf(rot_from, rot_to, clampf(air_t / maxf(air_len * 0.85, 0.01), 0.0, 1.0))
 	if air_t > air_len * 3.0 + 1.5:                            # failsafe: never left floating
@@ -332,7 +364,7 @@ func _tick_air(delta: float) -> void:
 			position.y = f - R
 			_land()
 			return
-	var s := _surface(position.x, position.y, gdir)
+	var s := _surface(position.x, y0, gdir)
 	if not is_nan(s) and (position.y - (s - gdir * R)) * gdir >= 0.0 and signf(vel.y) == gdir:
 		position.y = s - gdir * R
 		rot = rot_to
@@ -908,6 +940,7 @@ func hurt(amount: float, from: Vector2, _knock: float) -> bool:
 	hp -= amount
 	_flash = 0.07
 	Game.boss_hp(hp)
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(_rng.randf_range(-12, 12), -30), str(int(amount)), Color(1, 0.85, 0.3))
 	if hp <= 0.0:
 		hp = 0.0

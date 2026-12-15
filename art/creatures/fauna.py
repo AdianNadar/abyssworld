@@ -111,14 +111,22 @@ def dolphin(f):
     return cv
 
 
-def sunfish(f):
+def sunfish(f, true=False):
     """Ocean sunfish (mola), ~2.5x the old size. Swims by sculling its tall dorsal and anal
     fins in opposition; the scalloped clavus ripples. Grey back, pale grey/silver belly,
-    pale yellow mottling and fin rims, a big white eye with a dark pupil."""
-    back = ramp("mola", "#8e9ca8", dark=3, light=2)
-    belly = ramp("mola_belly", "#d4dade", dark=1, light=1)
-    fin = ramp("mola_fin", "#7c8a96", dark=2, light=2)
-    pale = ramp("mola_pale", "#e8e0b0", dark=1, light=1)
+    pale yellow mottling and fin rims, a big white eye with a dark pupil.
+    true=True: the true sunfish of noon (art/creatures/night.py exports it): the same fish
+    reskinned as a glowing little sun - gold and amber, white-hot belly, every pixel emissive."""
+    if true:
+        back = ramp("mola_true", "#ffae1a", dark=3, light=2, hue_shift=0.03)
+        belly = ramp("mola_true_belly", "#fff2a8", dark=1, light=1)
+        fin = ramp("mola_true_fin", "#ff8a10", dark=2, light=2, hue_shift=0.03)
+        pale = ramp("mola_true_pale", "#fffbe6", dark=1, light=1)
+    else:
+        back = ramp("mola", "#8e9ca8", dark=3, light=2)
+        belly = ramp("mola_belly", "#d4dade", dark=1, light=1)
+        fin = ramp("mola_fin", "#7c8a96", dark=2, light=2)
+        pale = ramp("mola_pale", "#e8e0b0", dark=1, light=1)
     W, H = 58, 80
     cv = Canvas(W, H)
     cx, cy = 30, 40
@@ -166,6 +174,10 @@ def sunfish(f):
     cv.set(cx + 21, cy + 3, back[0]); cv.set(cx + 21, cy + 4 + gape, back[0])
     cv.set(cx + 20, cy + 4, pale[0])
     eye(cv, cx + 14, cy - 4, big=True)
+    if true:                                       # a little sun: the whole fish glows
+        cv.emit[cv.px[:, :, 3] > 0] = 0.55
+        bright = (cv.px[:, :, 0].astype(int) + cv.px[:, :, 1] + cv.px[:, :, 2]) > 600
+        cv.emit[bright & (cv.px[:, :, 3] > 0)] = 1.0
     return cv
 
 
@@ -597,12 +609,15 @@ def urchin_body(col, r):
 
 SPECIES = {
     # name: (frame fn, frames, manifest fields)
-    "dolphin": (dolphin, DOLPHIN_FRAMES, dict(biome="reef", ai="traverse", disposition="friendly", hp=60, speed=70,
+    "dolphin": (dolphin, DOLPHIN_FRAMES, dict(biome="reef", when="day", ai="traverse", disposition="friendly", hp=60, speed=70,
                 swim_frames=DOLPHIN_FRAMES, fps=7, body=[16, 5], tilt=0.5,
                 desc="Friendly dolphins: pods of 2-3 sweep across the reef in one direction, then leave.")),
     "sunfish": (sunfish, SWIM, dict(biome="reef", ai="cruise", disposition="friendly", hp=120, speed=9, band="upper",
-                swim_frames=SWIM, fps=4, body=[18, 17],
-                desc="Ocean sunfish: rare, enormous and slow, sculling its tall fins high in the water column.")),
+                swim_frames=SWIM, fps=4, body=[18, 17], true_form="assets/creatures/sunfish_true.png",
+                true_damage=600, true_wave=150,
+                desc="Ocean sunfish: rare, enormous and slow, sculling its tall fins high in the water column. At noon "
+                     "(12-1 PM) every sunfish becomes a true sunfish: a glowing golden sun that nothing can hurt. Touch "
+                     "one and it pulses out a huge, fast wave in every direction (600 damage).")),
     "lumpsucker": (lumpsucker, 2, dict(biome="kelp", ai="nester", disposition="friendly", hp=8, speed=18,
                    desc="Lumpsucker: lumpy little fish that builds an egg nest on a kelp frond, roams, then returns to it.")),
     "wrasse": (wrasse, 2, dict(biome="kelp", ai="school", disposition="friendly", hp=5,
@@ -640,7 +655,8 @@ ROCKY = dict(biome="rocky")
 SPECIES.update({
     "lionfish": (lionfish, SWIM, dict(ROCKY, ai="", disposition="hostile", hp=45, damage=24, speed=42, aggro_range=110,
                  attack_range=14, attack_cooldown=0.8, contact_damage=22, swim_frames=SWIM, fps=5, body=[8, 5], tilt=0.25,
-                 desc="Lionfish: big, banded and venomous. Notices you from far off and charges; its spines hit very hard.")),
+                 desc="Lionfish: big, banded and venomous. Notices you from far off and charges; its spines hit very hard. "
+                      "By night the stronger black scorpionfish take their place on the Rocky Reef.")),
     "clownfish": (clownfish, 2, dict(ROCKY, ai="school", disposition="friendly", hp=4,
                   school={"count": [2, 4], "speed": 14, "jitter": 1.0, "span": [44, 26]},
                   desc="Clownfish: small orange-and-white groups circling rocks and pillar bases.")),
@@ -693,19 +709,21 @@ def build():
                     out[name] = urchin_body(c, r)
                 EXPORT[name] = f"game/assets/creatures/urchin_{c}_{sz}.png"
                 entries.append(dict(name=name, category="creature", file=f"assets/creatures/urchin_{c}_{sz}.png",
-                    frames=1, ai="urchin", behaviour="urchin", drops=[["urchin_flesh", 1.0, 1, 1], ["urchin_spike", 1.0, 1, 1]], biome="rocky", disposition="friendly",
+                    frames=1, ai="urchin", behaviour="urchin", drops=[["urchin_flesh", 1.0, 1, 1], ["urchin_spike", 1.0, 1, 1], ["spiky_mace", 0.04, 1, 1]], biome="rocky", disposition="friendly",
                     hp=int(6 + r * 3), speed=5 if fl else 0, radius=r, spike_len=round(r * 1.5 + 8, 1),
                     spikes=int(14 + r * 2.5), spike_col=sc, tip_col=tc, contact_damage=int(9 + r * 2.2),
                     floating=fl, group="urchin_float" if fl else "urchin",
                     desc=(f"{'Floating' if fl else 'Seabed'} sea urchin ({c}, {sz}): long spines pulse in and out; touching "
                           "extended spines hurts. Hit it with melee while the spines are pulled in." +
-                          (" Drifts slowly through open water, rising and sinking." if fl else ""))))
+                          (" Drifts slowly through open water, rising and sinking." if fl else "") +
+                          (" At night on the Rocky Reef surface there are far more of them, and they "
+                           + ("drift" if fl else "creep") + " slowly toward you."))))
     for c, (bc, sc, tc) in URCHIN_COLS.items():                # mini urchins: small, in clusters on the rocks
         name = f"urchin_mini_{c}"
         out[name] = urchin_body(c, MINI_URCHIN_R)
         EXPORT[name] = f"game/assets/creatures/{name}.png"
         entries.append(dict(name=name, category="creature", file=f"assets/creatures/{name}.png", frames=1, ai="urchin",
-            behaviour="urchin", drops=[["urchin_spike", 0.5, 1, 1]], biome="rocky", disposition="friendly", hp=8, speed=0,
+            behaviour="urchin", drops=[["urchin_spike", 0.5, 1, 1], ["spiky_mace", 0.04, 1, 1]], biome="rocky", disposition="friendly", hp=8, speed=0,
             radius=MINI_URCHIN_R, spike_len=5.5, spikes=14, spike_col=sc, tip_col=tc, contact_damage=12, floating=False,
             group="urchin_mini",
             desc=f"Mini sea urchin ({c}): a thumb-sized urchin that grows in clusters of 3-6 on the ledges and boulders of "

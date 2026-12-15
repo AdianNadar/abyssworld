@@ -37,7 +37,7 @@ func _physics_process(delta: float) -> void:
 	rotation += vel.x * delta * 0.05
 	var hit: bool = world.solid.has(Vector2i((nxt / 8.0).floor()))
 	if not hit:
-		for c in get_tree().get_nodes_in_group("creatures"):
+		for c in world.targets():
 			var rr := 7.0
 			if c.has_method("hit_radius"):
 				rr = c.hit_radius()
@@ -64,7 +64,7 @@ func _spear(delta: float) -> void:
 	if world.solid.has(Vector2i((nxt / 8.0).floor())):
 		_stuck = 0.0
 		return
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in world.targets():
 		var rr := 7.0
 		if c.has_method("hit_radius"):
 			rr = c.hit_radius()

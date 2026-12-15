@@ -48,6 +48,11 @@ func _physics_process(delta: float) -> void:
 			if _hostile(c) and c.global_position.distance_to(p) < bd:
 				bd = c.global_position.distance_to(p)
 				target = c
+		if target == null:                                   # nothing hostile: practise on a Training Dummy
+			for c in get_tree().get_nodes_in_group("props"):
+				if c.has_method("is_dummy") and c.global_position.distance_to(p) < bd:
+					bd = c.global_position.distance_to(p)
+					target = c
 	var goal := p + Vector2(cos(t * 1.4) * 16.0, -10.0 + sin(t * 2.1) * 6.0)
 	if target:
 		goal = target.global_position

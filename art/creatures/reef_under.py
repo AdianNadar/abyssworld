@@ -222,7 +222,8 @@ SPECIES = {
                  turn_keep=0.6, drops=[["sharkfin", 0.5, 1, 1]],
                  desc="Whitetip reef shark: a slender grey shark with bright white tips on its dorsal fin and tail, "
                       "patrolling the big reef caverns. Leaves you alone - unless you hit it, or now and then when "
-                      "you swim right up to it - then it hunts you for a while before calming down.")),
+                      "you swim right up to it - then it hunts you for a while before calming down. At night it "
+                      "comes up to cruise the Reef surface too.")),
     "tang": (tang, TANG_SWIM + 1, dict(U, ai="shoal", disposition="passive", hp=14, speed=18, burst=80, accel=170,
              turn=5.0, damage=6, attack_range=7, attack_cooldown=1.1, anger_time=10.0, alert_range=120,
              swim_frames=TANG_SWIM, bite_frame=TANG_SWIM, fps=6.0, body=[5, 4], body_off=0, mouth=8, climb=1.0,

@@ -7,6 +7,7 @@
   "behaviour": "traverse",
   "drops": [],
   "biome": "reef",
+  "when": "day",
   "ai": "traverse",
   "disposition": "friendly",
   "hp": 60,
@@ -41,7 +42,10 @@
    18,
    17
   ],
-  "desc": "Ocean sunfish: rare, enormous and slow, sculling its tall fins high in the water column.",
+  "true_form": "assets/creatures/sunfish_true.png",
+  "true_damage": 600,
+  "true_wave": 150,
+  "desc": "Ocean sunfish: rare, enormous and slow, sculling its tall fins high in the water column. At noon (12-1 PM) every sunfish becomes a true sunfish: a glowing golden sun that nothing can hurt. Touch one and it pulses out a huge, fast wave in every direction (600 damage).",
   "rarity": "rare",
   "rarity_name": "Rare"
  },
@@ -400,7 +404,7 @@
    5
   ],
   "tilt": 0.25,
-  "desc": "Lionfish: big, banded and venomous. Notices you from far off and charges; its spines hit very hard.",
+  "desc": "Lionfish: big, banded and venomous. Notices you from far off and charges; its spines hit very hard. By night the stronger black scorpionfish take their place on the Rocky Reef.",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"
  },
@@ -789,6 +793,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -803,7 +813,7 @@
   "contact_damage": 20,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -826,6 +836,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -840,7 +856,7 @@
   "contact_damage": 20,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -863,6 +879,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -877,7 +899,7 @@
   "contact_damage": 23,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -900,6 +922,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -914,7 +942,7 @@
   "contact_damage": 23,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -937,6 +965,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -951,7 +985,7 @@
   "contact_damage": 26,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -974,6 +1008,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -988,7 +1028,7 @@
   "contact_damage": 26,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1011,6 +1051,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1025,7 +1071,7 @@
   "contact_damage": 20,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1048,6 +1094,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1062,7 +1114,7 @@
   "contact_damage": 20,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1085,6 +1137,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1099,7 +1157,7 @@
   "contact_damage": 23,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1122,6 +1180,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1136,7 +1200,7 @@
   "contact_damage": 23,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1159,6 +1223,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1173,7 +1243,7 @@
   "contact_damage": 26,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1196,6 +1266,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1210,7 +1286,7 @@
   "contact_damage": 26,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1233,6 +1309,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1247,7 +1329,7 @@
   "contact_damage": 20,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1270,6 +1352,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1284,7 +1372,7 @@
   "contact_damage": 20,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1307,6 +1395,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1321,7 +1415,7 @@
   "contact_damage": 23,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1344,6 +1438,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1358,7 +1458,7 @@
   "contact_damage": 23,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1381,6 +1481,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1395,7 +1501,7 @@
   "contact_damage": 26,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1418,6 +1524,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1432,7 +1544,7 @@
   "contact_damage": 26,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1455,6 +1567,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1469,7 +1587,7 @@
   "contact_damage": 20,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1492,6 +1610,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1506,7 +1630,7 @@
   "contact_damage": 20,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1529,6 +1653,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1543,7 +1673,7 @@
   "contact_damage": 23,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1566,6 +1696,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1580,7 +1716,7 @@
   "contact_damage": 23,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1603,6 +1739,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1617,7 +1759,7 @@
   "contact_damage": 26,
   "floating": false,
   "group": "urchin",
-  "desc": "Seabed sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in.",
+  "desc": "Seabed sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1640,6 +1782,12 @@
     1.0,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1654,7 +1802,7 @@
   "contact_damage": 26,
   "floating": true,
   "group": "urchin_float",
-  "desc": "Floating sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking.",
+  "desc": "Floating sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
   "rarity_name": "Common"
  },
@@ -1669,6 +1817,12 @@
    [
     "urchin_spike",
     0.5,
+    1,
+    1
+   ],
+   [
+    "spiky_mace",
+    0.04,
     1,
     1
    ]
@@ -1702,6 +1856,12 @@
     0.5,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1733,6 +1893,12 @@
     0.5,
     1,
     1
+   ],
+   [
+    "spiky_mace",
+    0.04,
+    1,
+    1
    ]
   ],
   "biome": "rocky",
@@ -1762,6 +1928,12 @@
    [
     "urchin_spike",
     0.5,
+    1,
+    1
+   ],
+   [
+    "spiky_mace",
+    0.04,
     1,
     1
    ]

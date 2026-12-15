@@ -38,6 +38,7 @@ var struggle := 0.0             # rises with each swim key tap while held
 var ride_speed := 165.0
 var _dolphin: Sprite2D
 var _boat := false                       # the mount is the Row Boat (its own rowing physics)
+var _hover := false                      # the mount holds still in the water (Dragon Kelp's seadragon)
 var _row_t := 0.0
 var _dol_anim := 0.0
 # --- Octo's Arm hook (Q / click it): a curling tentacle fired toward the cursor
@@ -211,7 +212,8 @@ func _physics_process(delta: float) -> void:
 	elif dir != Vector2.ZERO:
 		velocity = velocity.move_toward(dir * top * sm * cold_k, acc * cold_k * delta)
 	else:
-		velocity = velocity.move_toward(Vector2(0, sink_speed), water_drag * delta)
+		var rest := Vector2.ZERO if Game.riding and _hover else Vector2(0, sink_speed)   # a seadragon doesn't sink
+		velocity = velocity.move_toward(rest, water_drag * delta)
 
 	move_and_slide()
 	_kick_sediment(delta)
@@ -343,6 +345,7 @@ func toggle_ride(def: Dictionary) -> void:
 	if Game.riding:
 		Game.riding = false
 		_boat = false
+		_hover = false
 		sprite.position.y = 0.0
 		if _dolphin:
 			_dolphin.queue_free()
@@ -351,6 +354,7 @@ func toggle_ride(def: Dictionary) -> void:
 		return
 	Game.riding = true
 	ride_speed = float(def.get("speed", 165.0))
+	_hover = bool(def.get("hover", false))
 	_dolphin = Sprite2D.new()
 	_boat = str(def.get("mount", "")) == "boat"
 	if _boat:                                         # the boat sits over the rider's lower half
@@ -362,6 +366,9 @@ func toggle_ride(def: Dictionary) -> void:
 		var dd: Dictionary = Game.creatures.get(str(def.get("mount", "dolphin")), {})
 		_dolphin.texture = dd.get("tex")
 		_dolphin.hframes = int(dd.get("frames", 8))
+		if def.has("ride_tex"):                       # a mount with its own riding sheet
+			_dolphin.texture = load("res://" + str(def.ride_tex))
+			_dolphin.hframes = int(def.get("ride_frames", 6))
 		add_child(_dolphin)
 		move_child(_dolphin, sprite.get_index())      # under the rider
 	w.dust.puff(global_position + Vector2(0, 8), Vector2(0, -8), Color(0.85, 0.95, 1.0), 14)
@@ -428,6 +435,17 @@ func _tick_hook(delta: float, dir: Vector2) -> bool:
 				_hook_cd = hook.cd
 				w.dust.puff(hook.anchor, Vector2.ZERO, Color(0.8, 0.6, 0.6), 5)
 				return false
+			for c in w.get_tree().get_nodes_in_group("props"):   # dummies / cushions: struck, the hook returns
+				var ph := false
+				if c.has_method("hit_test"):
+					ph = c.hit_test(prev, tip)
+				else:
+					ph = Geometry2D.get_closest_point_to_segment(c.global_position, prev, tip).distance_to(c.global_position) < 7.0
+				if ph:
+					c.hurt(3.0 * Game.damage_mult(), hand(), 0.0)
+					hook.state = "back"
+					_hook_cd = hook.cd
+					return false
 			for c in get_tree().get_nodes_in_group("creatures"):
 				if not c.visible or c.get("def") == null:
 					continue

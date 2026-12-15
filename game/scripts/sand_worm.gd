@@ -5,6 +5,8 @@ extends Node2D
 ## moment, then sinks back and waits. When one pops, its neighbours follow. One hit kills it;
 ## it drops nothing. If its floor block is dug away it is gone. The head is a sprite (frame 1 =
 ## mouth open); the body from the floor to the head is drawn here.
+## On a biome's surface (the Rocky Reef at night) it lives in the stone and `swims`: once out it
+## lets go of its hole and swims after you for a while (biting every bite_cd s), then goes home.
 
 var def: Dictionary
 var world: Node2D
@@ -27,6 +29,12 @@ var _col := Color()
 var _ring := Color()
 var _belly := Color()
 var _sand := Color()
+var swims := false               # surface worm: leaves its hole and swims at you
+var _head := Vector2.ZERO        # swimming: where the head is (global)
+var _hvel := Vector2.ZERO
+var _bite_t := 0.0
+var _trail: Array = []           # swimming: the body follows the head's path
+const SWIM_SPEED := 58.0
 
 
 func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
@@ -55,6 +63,7 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 	sprite.visible = false
 	add_child(sprite)
 	add_to_group("creatures")
+	swims = not str(w.zone_at(pos)).ends_with(".under")
 	_place()
 
 
@@ -68,6 +77,8 @@ func hit_radius() -> float:
 
 ## A swing from a to b hits the worm anywhere along its body (or its mound while buried).
 func hit_test(a: Vector2, b: Vector2) -> bool:
+	if state in ["swim", "home"]:
+		return Geometry2D.get_closest_point_to_segment(_head, a, b).distance_to(_head) < 7.0
 	var q := Geometry2D.get_closest_points_between_segments(a, b, den, global_position)
 	return q[0].distance_to(q[1]) < _f("body_w", 4.0) * 0.5 + 6.0
 
@@ -111,6 +122,35 @@ func _process(delta: float) -> void:
 				ext = minf(ext, _f("reach", 16.0))
 				state = "up"
 				_timer = _f("up_time", 1.1)
+				if swims:                                   # out of the stone: it swims after you
+					state = "swim"
+					_timer = _f("swim_time", 6.0)
+					_head = global_position
+					_hvel = aim * SWIM_SPEED
+					_trail = [den, _head]
+		"swim":
+			frame = 1 if fmod(_t, 0.4) < 0.2 else 0
+			var to_h := pp - _head
+			_hvel = _hvel.move_toward(to_h.normalized() * SWIM_SPEED + Vector2(-to_h.y, to_h.x).normalized() * sin(_t * 6.0) * 14.0, 180.0 * delta)
+			_swim_move(delta)
+			_bite_t -= delta
+			if _bit and _bite_t <= 0.0:                       # it can bite again every bite_cd s
+				_bit = false
+			var had := _bit
+			_bite()
+			if _bit and not had:
+				_bite_t = _f("bite_cd", 1.0)
+			if _timer <= 0.0 or to_h.length() > 160.0:
+				state = "home"
+		"home":
+			frame = 0
+			var to_d := den + Vector2(0, -2) - _head
+			_hvel = _hvel.move_toward(to_d.normalized() * SWIM_SPEED, 200.0 * delta)
+			_swim_move(delta)
+			if to_d.length() < 4.0:
+				state = "sink"
+				ext = 6.0
+				aim = Vector2.UP
 		"up":
 			var a := clampf(Vector2.UP.angle_to(to_p), -0.7, 0.7)
 			aim = Vector2.UP.rotated(lerp_angle(Vector2.UP.angle_to(aim), a + sin(_t * 5.0) * 0.25, 6.0 * delta))
@@ -124,10 +164,25 @@ func _process(delta: float) -> void:
 				ext = 0.0
 				state = "hide"
 				_cd = _f("attack_cooldown", 2.2) + _rng.randf() * 1.2
-	sprite.visible = ext > 1.0
+	sprite.visible = ext > 1.0 or state in ["swim", "home"]
 	sprite.frame = frame
 	_place()
 	queue_redraw()
+
+
+## Swimming: the head moves through open water only; the body trails along its path.
+func _swim_move(delta: float) -> void:
+	var r: Array = world.slide_move(_head, _hvel, Vector2(2, 2), delta)
+	if r[2] and _head.distance_to(den) > 6.0:
+		_hvel = -_hvel * 0.4
+	_head = r[0]
+	if _hvel.length() > 1.0:
+		aim = _hvel.normalized()
+	if _trail.is_empty() or _head.distance_to(_trail[_trail.size() - 1]) >= 2.0:
+		_trail.append(_head)
+		var keep := int(_f("reach", 16.0) / 2.0) + 2
+		while _trail.size() > keep:
+			_trail.pop_front()
 
 
 func _burst() -> void:
@@ -145,7 +200,7 @@ func _burst() -> void:
 func _bite() -> void:
 	if _bit:
 		return
-	var mouth := global_position + aim * 3.0
+	var mouth := (_head if state in ["swim", "home"] else global_position) + aim * 3.0
 	var pp: Vector2 = player.global_position
 	var q := Geometry2D.get_closest_point_to_segment(mouth, pp + Vector2(0, -9), pp + Vector2(0, 9))
 	if q.distance_to(mouth) < 7.0:
@@ -154,7 +209,7 @@ func _bite() -> void:
 
 
 func _place() -> void:
-	global_position = den + aim * ext
+	global_position = _head if state in ["swim", "home"] else den + aim * ext
 	if aim.x >= 0.0:
 		sprite.flip_h = false
 		sprite.rotation = aim.angle()
@@ -164,6 +219,14 @@ func _place() -> void:
 
 
 func _draw() -> void:
+	if state in ["swim", "home"]:                         # free-swimming: the body follows the head's path
+		var w := _f("body_w", 4.0)
+		for i in _trail.size():
+			var p: Vector2 = (_trail[i] - global_position).round()
+			draw_circle(p, w * 0.5 * (0.6 + 0.4 * float(i) / maxf(1.0, _trail.size())), _ring if i % 2 else _col)
+		var d1 := den - global_position
+		draw_rect(Rect2(d1 + Vector2(-1, -1), Vector2(2, 1)), Color(0.05, 0.04, 0.05))   # its empty hole
+		return
 	var d0 := den - global_position
 	draw_rect(Rect2(d0 + Vector2(-2, -1), Vector2(4, 1)), _sand.lightened(0.1))      # the sand mound over its hole
 	draw_rect(Rect2(d0 + Vector2(-1, -2), Vector2(2, 1)), _sand.lightened(0.25))
@@ -183,6 +246,7 @@ func _draw() -> void:
 
 func hurt(amount: float, _from: Vector2, _knock: float) -> bool:
 	hp -= amount
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -8), str(int(amount)), Color(1, 0.85, 0.3))
 	world.dust.puff(den, Vector2(0, -6), _sand, 4)
 	if hp <= 0.0:

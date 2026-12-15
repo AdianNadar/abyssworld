@@ -37,7 +37,7 @@ var use_vec := Vector2.ZERO        # use stick, length 0..1 (ZERO inside the dea
 var use_stick := false             # a thumb is on the use stick
 var tap := false                   # a finger is on the world (tap to use)
 var tap_world := Vector2.ZERO      # where, in world coordinates
-var tap_frame := -1               # process frame the world was last touched (doors / chests open on a tap)
+var tap_id := 0                    # counts world touches: a new value = a new tap (doors / chests open on it)
 var alt := false                   # interact mode: uses act as right-click (walls, chests, fuses)
 var last_aim := Vector2(1, -0.4)   # the last direction aimed (hook fires this way with no stick)
 var editing := false               # Edit Layout is open
@@ -97,11 +97,6 @@ func save() -> void:
 ## Is the player using the selected item through touch right now?
 func using() -> bool:
 	return active() and (use_stick or tap)
-
-
-## The world was touched this very frame.
-func tapped_now() -> bool:
-	return tap_frame == Engine.get_process_frames()
 
 
 ## Where to fire the hook: along the use stick, else toward the finger on the world, else the

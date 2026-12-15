@@ -85,7 +85,8 @@ def spawn_tables():
             settings[parts[0]] = parts[1]
         elif zone and len(parts) >= 6:
             zones[zone].append({"name": parts[0], "max": int(parts[1]), "habitat": parts[2], "chance": float(parts[3]),
-                                "points": int(parts[4]), "class": parts[5]})
+                                "points": int(parts[4]), "class": parts[5],
+                                "when": parts[6] if len(parts) >= 7 and parts[6] in ("day", "night") else "any"})
     return {"settings": settings, "zones": zones}
 
 
@@ -140,12 +141,14 @@ def loot_tables():
     wd = _read(os.path.join(GAME, "scripts", "world.gd"))
     weapon = _gd_list(wd, "UNDER_WEAPON")
     acc = _gd_list(wd, "CHEST_ACC")
+    surface_acc = _gd_list(wd, "SURFACE_ACC")
     treasure = _gd_list(wd, "WRECK_TREASURE")
     secondary = _gd_list(wd, "SECONDARY")
     tertiary = _gd_list(wd, "TERTIARY")
     bonus = _gd_list(wd, "BONUS")
     ground = _gd_list(wd, "GROUND")
-    per_chunk = int(re.search(r"const SURFACE_CHESTS := (\d+)", wd).group(1))
+    keep = re.search(r"const SURFACE_KEEP := Vector2i\((\d+), (\d+)\)", wd)
+    per_chunk = f"{keep.group(1)}-{keep.group(2)}" if keep else re.search(r"const SURFACE_CHESTS := (\d+)", wd).group(1)
 
     def row(i, p, lo=1, hi=1):
         return {"id": i, "pct": round(100 * p, 1), "lo": lo, "hi": hi}
@@ -157,10 +160,11 @@ def loot_tables():
             tiers.append({"name": "Main prize", "rule": "1 of these", "rows":
                           [row(i, 0.3 * w / tt) for i, w in treasure] + [row("fish_soul", 0.7, 2, 4)]})
         else:
-            at = sum(w for _, w in acc)
+            pool = acc + surface_acc if where == "surface" else acc
+            at = sum(w for _, w in pool)
             share = 0.7 if (where == "under" and b in weapon) else 1.0
             rows = [row(weapon[b], 0.3)] if share < 1 else []
-            rows += [row(i, share * w / at) for i, w in acc]
+            rows += [row(i, share * w / at) for i, w in pool]
             tiers.append({"name": "Main prize", "rule": "1 of these", "rows": rows})
         ws = [2 if where == "under" else 1] + [1] * (len(secondary) - 1)
         p2 = _pick2([(e[0], w) for e, w in zip(secondary, ws)])
@@ -184,7 +188,7 @@ def loot_tables():
                        "tiers": chest(b, "under")}]
             continue
         out[b] = [
-            {"kind": "Surface chests", "chest": box, "where": f"Up to {per_chunk} on the open seabed of the biome, at least 50 tiles apart.",
+            {"kind": "Surface chests", "chest": box, "where": f"{per_chunk} on the open seabed of the biome, at least 50 tiles apart.",
              "tiers": chest(b, "surface")},
             {"kind": "Underground chests", "chest": box, "where": "In the underground structures (treasure shrines, bone caves, clearings...)"
              + (" and loose in the tunnels" if b == "rocky" else "") + ".", "tiers": chest(b, "under")}]

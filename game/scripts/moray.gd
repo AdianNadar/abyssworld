@@ -147,6 +147,7 @@ func _draw() -> void:
 func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	hp -= amount
 	_hurt_flash = 0.12
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -8), str(int(amount)), Color(1, 0.85, 0.3))
 	world.dust.puff(global_position, Vector2(0, -6), Color(0.9, 0.95, 1.0), 4)
 	if state == "hide" and _cd > 0.5:

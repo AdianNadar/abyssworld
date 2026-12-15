@@ -426,7 +426,8 @@ SPECIES = {
                 desc="Bull shark: a thick, muscular predator more than twice your length with a broad blunt snout and a "
                      "tall dorsal. The first natural hunter that truly hunts you: it picks you up from far off, pursues "
                      "over long distances with powerful tail strokes, bites hard, swings round and comes back again. "
-                     "Uncommon, and the most dangerous thing in the Wrecks.")),
+                     "Uncommon by day, the most dangerous thing in the Wrecks; at night more of them roam the "
+                     "wrecks, and the rare hammerhead is stronger still.")),
     "barracuda": (barracuda, BARR_SWIM + 2, dict(B, ai="ambusher", disposition="hostile", hp=55, speed=14, burst=210,
                 accel=380, turn=3.0, damage=20, sight=150, attack_range=10, attack_cooldown=2.4, swim_frames=BARR_SWIM,
                 dash_frame=BARR_SWIM, bite_frame=BARR_SWIM + 1, fps=5.0, body=[18, 3], body_off=0, mouth=24, climb=0.9,

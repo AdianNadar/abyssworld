@@ -83,6 +83,11 @@ func _physics_process(delta: float) -> void:
 			if _hostile(c) and c.global_position.distance_to(p) < bd:
 				bd = c.global_position.distance_to(p)
 				target = c
+		if target == null:                                   # nothing hostile: practise on a Training Dummy
+			for c in get_tree().get_nodes_in_group("props"):
+				if c.has_method("is_dummy") and c.global_position.distance_to(p) < bd:
+					bd = c.global_position.distance_to(p)
+					target = c
 	var goal: Vector2 = target.global_position if target else p + Vector2(-world.player.facing * 20.0, 0)
 	var player_floor := _floor_below(p.x, p.y, 14)
 	if position.distance_to(p) > 300.0:                      # left far behind: back beside you

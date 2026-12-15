@@ -19,6 +19,14 @@ extends Node2D
 ##   perch        blennies: sit on rock tops, hop in short bursts, hide in crevices and peek out
 ##   drift        big sea stars: drift through open water, slowly turning, arms rippling
 ##   anchor       sea anemones: rooted to the floor, tentacles waving through the frames
+##   hide         leafy seadragon: drifts among the kelp; comes too close and it slips off to hide
+##                deeper in the kelp, dimmed like a drifting frond
+##   latch        cookie cutter: darts at you and latches on (immune while stuck) for latch_time s,
+##                giving you Sucked (-20% damage), then dies and falls off
+## cruise + anger (bat ray): cruises like a sunfish, but once hit it chases like any passive fish.
+## relentless (midnight snapper): never gives up a chase until you're far, far away.
+## true_form (sunfish): at noon (Game.is_noon) it turns into a true sunfish: the true_form sheet,
+## glowing, immune to everything; touching it sends out a fast wave (true_damage).
 ##   crawler + temper (crabs):  skittish (default)  patrol  aggressive  still  hider  hermit  territorial
 ## Anything with contact_damage hurts on touch. Fleeing picks a clear escape heading (never
 ## into the seabed); `tilt` pitches big swimmers along their velocity.
@@ -66,6 +74,15 @@ var _to_hide := false
 var _surge := 0.0
 var _spin := 0.0
 var _want_dir := 0.0   # sea star: surface normal it's stuck to
+var _latch_off := Vector2.ZERO  # cookie cutter: where it hangs on the player
+var _fade := 1.0                # cookie cutter: fading out as it falls off
+var _true := false              # sunfish: in its true (noon) form
+var _true_tex: Texture2D
+var _true_glow: Texture2D
+var _sun_light: PointLight2D
+var _wave := -1.0               # true sunfish: radius of its expanding wave (px), -1 = none
+var _wave_hit := false
+var _wave_cd := 0.0
 
 
 func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
@@ -118,6 +135,59 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 			_bury_t = _rng.randf_range(8.0, 16.0)
 		"nester":
 			_make_nest()
+	if d.has("true_form"):
+		_true_tex = Game.tex("res://" + str(d.true_form))
+		var gp := "res://" + str(d.true_form).replace(".png", "_glow.png")
+		if ResourceLoader.exists(gp):
+			_true_glow = Game.tex(gp)
+
+
+## Sunfish <-> true sunfish (noon): a full reskin at once, glowing like a little sun.
+func _set_true(on: bool) -> void:
+	_true = on
+	sprite.texture = _true_tex if on else def.tex
+	if on:
+		if _true_glow and glow == null:
+			glow = Sprite2D.new()
+			glow.texture = _true_glow
+			glow.hframes = int(def.frames)
+			var m := CanvasItemMaterial.new()
+			m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			glow.material = m
+			add_child(glow)
+		_sun_light = PointLight2D.new()
+		_sun_light.texture = world._light_tex
+		_sun_light.texture_scale = 1.4
+		_sun_light.energy = 1.2
+		_sun_light.color = Color(1.0, 0.82, 0.4)
+		add_child(_sun_light)
+		world.dust.puff(global_position, Vector2(0, -6), Color(1.0, 0.9, 0.5), 14)
+	else:
+		if glow and not def.has("glow_tex"):
+			glow.queue_free()
+			glow = null
+		if _sun_light:
+			_sun_light.queue_free()
+			_sun_light = null
+
+
+## True sunfish: touched -> a fast wave rings out in every direction; it hits you once.
+func _tick_true(delta: float, dist: float) -> void:
+	_wave_cd -= delta
+	if _wave < 0.0 and _wave_cd <= 0.0 and dist < _half().x + 6.0:
+		_wave = 0.0
+		_wave_hit = false
+		_wave_cd = 2.5
+	if _wave >= 0.0:
+		_wave += 320.0 * delta
+		if not _wave_hit and _wave >= dist:
+			_wave_hit = true
+			world.hurt_player(float(def.get("true_damage", 600)), global_position, self)
+		if _wave > float(def.get("true_wave", 150)):
+			_wave = -1.0
+	if _sun_light:
+		_sun_light.energy = 1.0 + 0.35 * sin(_t * 4.0) + (1.5 if _wave >= 0.0 else 0.0)
 
 
 func _make_nest() -> void:
@@ -164,6 +234,11 @@ func _process(delta: float) -> void:
 	if _lured():
 		aggro = maxf(aggro, 56.0)
 	aggro *= Game.lure_k() * float(world.decoy_k(self))
+	if _true_tex != null:
+		if Game.is_noon() != _true:
+			_set_true(Game.is_noon())
+		if _true or _wave >= 0.0:
+			_tick_true(delta, dist)
 	_check_stuck(delta)
 	if def.has("contact_damage") and not ai in ["crawler", "territorial", "ambush"] \
 			and dist < _half().x + 5.0 and _atk_cd <= 0.0:
@@ -187,7 +262,7 @@ func _process(delta: float) -> void:
 				_wander_to = _free_target(home, 60.0, 24.0)
 			_steer((_wander_to - position).normalized() * speed * 0.35, delta, 60.0)
 		State.CHASE:
-			if not aggressive() or dist > aggro * 2.5:
+			if not aggressive() or dist > aggro * (6.0 if def.get("relentless", false) else 2.5):
 				state = State.WANDER
 				home = position
 			elif dist < float(def.get("attack_range", 8)) + 10.0 and _atk_cd <= 0.0:
@@ -245,14 +320,20 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 				_trav_t = 0.0
 				_trav_x = position.x
 			var rng_x: Vector2 = world.dolphin_range()
-			if position.x < rng_x.x - 8.0 or position.x > rng_x.y + 8.0:
-				_leaving = true                           # out of the open waters they roam: they move on
+			if position.x < rng_x.x - 8.0 or position.x > rng_x.y + 8.0 or world.zone_at(position).begins_with("wrecks"):
+				_leaving = true                           # out of the open waters they roam (never the Wrecks): they move on
 			if _leaving:
 				sprite.modulate.a -= delta * 1.2
 				if sprite.modulate.a <= 0.05:
 					queue_free()
 			return true
+		"latch":
+			return _latch(delta, to_p, dist, speed)
+		"hide":
+			return _hide(delta, to_p, dist, speed)
 		"cruise":
+			if anger > 0.0 and def.disposition != "friendly":
+				return false                            # bat ray: hit it and it hunts you like any fish
 			if _shell_on:                               # sea turtle: shut in its shell, sinking
 				_pose = int(def.get("shell_frame", 0))
 				vel.x = move_toward(vel.x, 0.0, 30.0 * delta)
@@ -365,6 +446,92 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 			_steer((_wander_to - position).normalized() * speed * 0.2, delta, 40.0)
 			return true
 	return false
+
+
+## Cookie cutter: chase, latch on, hang there for latch_time s (Sucked), then die and drop off.
+## _mode 0 hunting, 1 latched (immune, out of the creatures group), 2 dead and falling.
+func _latch(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
+	match _mode:
+		1:
+			_timer -= delta
+			_pose = int(def.get("latch_frame", 2))
+			position = player.global_position + _latch_off
+			vel = Vector2.ZERO
+			sprite.flip_h = _latch_off.x > 0.0
+			sprite.rotation = (-_latch_off).angle() + (PI if sprite.flip_h else 0.0)
+			if not Game.buffs.has("sucked") or float(Game.buffs.sucked.t) < _timer:
+				Game.add_buff("sucked", _timer)
+			if _timer <= 0.0:
+				_mode = 2
+				_timer = 1.6
+				vel = Vector2(-signf(_latch_off.x) * 10.0, 4.0)
+				world.dust.puff(global_position, Vector2(0, 4), Color(0.6, 0.5, 0.45), 4)
+			return true
+		2:
+			_timer -= delta
+			_pose = int(def.get("latch_frame", 2))
+			vel.y = minf(vel.y + 30.0 * delta, 24.0)
+			sprite.rotation += delta * 2.0
+			_fade = clampf(_timer / 1.6, 0.0, 1.0)
+			position += vel * delta
+			if _timer <= 0.0:
+				world._release(self)
+			return true
+	_pose = -1
+	sprite.rotation = 0.0
+	var aggro := float(def.get("aggro_range", 100.0)) * Game.lure_k() * float(world.decoy_k(self))
+	if dist < aggro:
+		_steer(to_p.normalized() * speed * 1.4, delta, 220.0)
+		if dist < _half().x + 7.0:
+			_mode = 1
+			_timer = float(def.get("latch_time", 10.0))
+			_latch_off = (-to_p).limit_length(1.0) * Vector2(5.0, 8.0)
+			remove_from_group("creatures")
+			Game.add_buff("sucked", _timer)
+			Game.popup.emit(player.global_position + Vector2(0, -16), "Latched on!", Color(1.0, 0.5, 0.5))
+			world.dust.puff(global_position, Vector2(0, -4), Color(0.7, 0.3, 0.3), 5)
+	else:
+		if position.distance_to(_wander_to) < 6.0 or _rng.randf() < delta * 0.3:
+			_wander_to = _free_target(home, 70.0, 30.0)
+		_steer((_wander_to - position).normalized() * speed * 0.4, delta, 80.0)
+	return true
+
+
+## Leafy seadragon: drifts and bobs by the kelp; you come within 60 px and it slips away to the
+## kelp furthest from you nearby and hides there, dimmed like a frond.
+func _hide(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
+	_timer -= delta
+	if dist < 60.0 and _mode != 1:
+		_mode = 1
+		_timer = 4.0
+		var best := home
+		var bd := -1.0
+		for k in world.kelps:
+			if not is_instance_valid(k):
+				continue
+			var kp: Vector2 = k.global_position + Vector2(0, -_rng.randf_range(16, 60))
+			var dd: float = kp.distance_to(position)
+			if dd > 160.0 or not world.box_free(kp, _half()):
+				continue
+			var score: float = kp.distance_to(player.global_position)
+			if score > bd:
+				bd = score
+				best = kp
+		home = best
+		_wander_to = best
+	if _mode == 1:
+		_steer((_wander_to - position).limit_length(1.0) * speed * 3.0, delta, 60.0)
+		_dim = move_toward(_dim, 0.7, delta)
+		if position.distance_to(_wander_to) < 6.0 and _timer <= 0.0 and dist > 70.0:
+			_mode = 0
+	else:
+		_dim = move_toward(_dim, 1.0, delta * 0.5)
+		if position.distance_to(_wander_to) < 4.0 or _rng.randf() < delta * 0.12:
+			_wander_to = _free_target(home, 18.0, 14.0)
+		var want := (_wander_to - position).limit_length(1.0) * speed * 0.5
+		want.y += sin(_t * 1.3 + home.x) * 2.0
+		_steer(want, delta, 10.0)
+	return true
 
 
 ## Every 1.5 s: if it meant to move but barely did, it's wedged against terrain.
@@ -778,13 +945,18 @@ func _animate() -> void:
 	if glow:
 		glow.frame = fr
 		glow.flip_h = sprite.flip_h
-		glow.modulate.a = 0.7 + 0.3 * sin(_t * 3.0)
-	sprite.modulate = Color(3, 3, 3) if _hurt_flash > 0.0 else Color(_dim, _dim, _dim, float(def.get("alpha", 1.0)))
-	sprite.position.y = 2.0 if _dim < 1.0 else 0.0           # tucked down into a crevice
+		glow.rotation = sprite.rotation
+		glow.modulate.a = (0.7 + 0.3 * sin(_t * 3.0)) * _fade
+	sprite.modulate = Color(3, 3, 3) if _hurt_flash > 0.0 else Color(_dim, _dim, _dim, float(def.get("alpha", 1.0)) * _fade)
+	sprite.position.y = 2.0 if _dim < 1.0 and ai != "hide" else 0.0   # tucked down into a crevice
 	queue_redraw()
 
 
 func _draw() -> void:
+	if _wave >= 0.0:                                         # the true sunfish's wave
+		var k := _wave / float(def.get("true_wave", 150))
+		draw_arc(Vector2.ZERO, _wave, 0.0, TAU, 72, Color(1.0, 0.95, 0.6, 0.9 * (1.0 - k)), 3.0)
+		draw_arc(Vector2.ZERO, _wave * 0.85, 0.0, TAU, 64, Color(1.0, 0.7, 0.25, 0.6 * (1.0 - k)), 2.0)
 	if _hp_show > 0.0 and hp < float(def.hp):
 		var w := 12.0
 		var y := -float(sprite.texture.get_height()) * 0.5 - 4.0
@@ -794,6 +966,11 @@ func _draw() -> void:
 
 ## Called by the player's weapon. Returns true if it died.
 func hurt(amount: float, from: Vector2, knock: float) -> bool:
+	if _true:                                               # a true sunfish: nothing can hurt it
+		Game.popup.emit(global_position + Vector2(0, -12), "Immune", Color(1.0, 0.85, 0.4))
+		return false
+	if ai == "latch" and _mode >= 1:
+		return false                                        # stuck on (or dead): it can't be hit any more
 	if temper == "hermit" and _pose == int(def.get("shell_frame", 2)):
 		amount *= 0.3                                       # the shell takes most of it
 	if def.get("shell", false):                             # sea turtle: hides in its shell and sinks
@@ -806,6 +983,7 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	_hp_show = 4.0
 	if true:
 		vel += (global_position - from).normalized() * knock
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -8), str(int(amount)), Color(1, 0.85, 0.3))
 	world.dust.puff(global_position, vel * 0.2, Color(0.9, 0.95, 1.0), 4)
 	_buried = false

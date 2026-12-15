@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 	accel_k = 1.0
 	var to_p := player.global_position - global_position
 	match ai:
-		"hunter", "cruiser", "grouper": _hunter(delta, to_p)
+		"hunter", "cruiser", "grouper", "frilled": _hunter(delta, to_p)
 		"eel": _eel(delta, to_p)
 		"bonefish":
 			if _bonefish(delta, to_p):
@@ -118,8 +118,9 @@ func _bite_if_close(range_: float) -> bool:
 	if _bit:
 		return false
 	var mp := mouth()
-	if mp.distance_to(player.global_position) < range_ + 6.0 \
-			or global_position.distance_to(player.global_position) < body().y + 7.0:
+	if (mp.distance_to(player.global_position) < range_ + 6.0 \
+			or global_position.distance_to(player.global_position) < body().y + 7.0) \
+			and world.line_open(mp, player.global_position):        # no biting (or stinging) through rock
 		world.hurt_player(_f("damage", 10.0), mp)
 		_bit = true
 		return true
@@ -548,6 +549,7 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	_hp_show = 4.0
 	var mass := clampf(body().x * body().y / 30.0, 1.0, 14.0)
 	_knock += (global_position - from).normalized() * knock * 1.2 / mass
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -body().y - 4), str(int(amount)), Color(1, 0.85, 0.3))
 	world.dust.puff(global_position, Vector2(0, -6), Color(0.9, 0.95, 1.0), 4)
 	match ai:
@@ -557,7 +559,7 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 				_atk_cd = 0.0
 				_chase = 0.0
 				_bit = false
-		"hunter", "cruiser", "grouper":
+		"hunter", "cruiser", "grouper", "frilled":
 			anger = 30.0
 			_atk_cd = 0.0
 			if state == "cruise":

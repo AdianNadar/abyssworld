@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 	if world.solid.has(Vector2i((position / 8.0).floor())):
 		_burst(false)
 		return
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in world.targets():
 		var rr := 7.0
 		if c.has_method("hit_radius"):
 			rr = c.hit_radius()

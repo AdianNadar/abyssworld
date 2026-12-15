@@ -11,7 +11,7 @@ const Fishapedia = preload("res://scripts/ui/fishapedia.gd")
 const GodPanel = preload("res://scripts/ui/god_panel.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const ControlsPanel = preload("res://scripts/ui/controls_panel.gd")
-const BUFF_TEX := {"juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
+const BUFF_TEX := {"sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
 	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting",
 	"venom": "debuff_venom", "glowing": "buff_glowing"}
 const STEP := 28
@@ -52,6 +52,7 @@ var _full_prev := 10
 var view: SubViewportContainer
 var _chill_tex: Texture2D
 var scanner_ui: Control       # Fish Scanner readout (under the minimap)
+var dps_ui: Control           # DPS Meter readout (under the scanner)
 var effects: Control          # status effects (buffs, debuffs, cold) with time left under each
 var _fx_tex := {}
 var _fx_list: Array = []      # [tex, under-text, name, desc, good, fill]
@@ -130,6 +131,7 @@ func _ready() -> void:
 	move_child(vignette, 0)
 	_build_effects()
 	_build_scanner()
+	_build_dps()
 	_build_book()
 	fishapedia = Fishapedia.new(self)
 	add_child(fishapedia)
@@ -351,6 +353,20 @@ func _build_scanner() -> void:
 				Color(0.55, 1.0, 0.6)))
 	scanner_ui.add_child(c)
 	scanner_ui.set_meta("view", c)
+
+
+func _build_dps() -> void:
+	dps_ui = _panel(Rect2(494, 134, 140, 16))
+	dps_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var c := Control.new()
+	c.size = Vector2(140, 16)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		c.draw_string(Game.font, Vector2(5, 11), "DPS Meter", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.7, 0.9, 1.0))
+		c.draw_string(Game.font, Vector2(72, 11), "%d dps" % int(round(Game.dps())), HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
+				Color(1.0, 0.85, 0.3)))
+	dps_ui.add_child(c)
+	dps_ui.set_meta("view", c)
 
 
 ## Minimap: a scroll under the hearts. Click / tap the map to open the world map; click the
@@ -996,6 +1012,10 @@ func _draw_chat() -> void:
 func confirm(text: String, on_yes: Callable) -> void:
 	_confirm_label.text = text
 	_confirm_yes = on_yes
+	for b in confirm_box.get_children():            # touch: no keyboard hints on the buttons
+		if b is Button:
+			var yes_btn: bool = b.position.x < 100.0
+			b.text = ("Yes" if yes_btn else "No") if Touch.active() else ("Yes  (Y)" if yes_btn else "No  (N)")
 	confirm_box.visible = true
 
 
@@ -1106,7 +1126,7 @@ func _refresh() -> void:
 	item_name.text = "" if d == null else d.display
 	var st := Game.stats()
 	stats_label.text = "Defense   %d\nRegen     %.1f /s\nSpeed     %d%%\nWarmth    %d%%" % [st.defense, st.regen, st.speed, st.warmth]
-	station_label.text = "near Coral Shelf" if Game.has_station("coral_shelf") else "place a Coral Shelf for more"
+	station_label.text = "near a Coral Shelf / Workshop" if Game.has_station("coral_shelf") else "place a Coral Shelf for more"
 	if inv_open:
 		_layout_recipes()
 	_update_craft_info()
@@ -1237,6 +1257,8 @@ func short(id: String) -> String:
 		bits.append("+%d%% mining range" % int(d.mining_range))
 	if d.has("light_bonus"):
 		bits.append("+%d%% light" % int(d.light_bonus))
+	if d.has("dps_meter"):
+		bits.append("shows your damage per second")
 	if d.has("scanner"):
 		bits.append("shows creatures within %d tiles" % int(d.scanner))
 	if d.get("curse", false):
@@ -1268,7 +1290,7 @@ func describe(id: String) -> String:
 		"accessory": lines.append("Accessory")
 		"block": lines.append("Block - can be placed")
 		"wall": lines.append("Wall - can be placed")
-		"furniture": lines.append("Station - can be placed" if d.get("station", false) else "Furniture - can be placed")
+		"furniture": lines.append("Monument - can be placed" if d.get("monument", false) else ("Station - can be placed" if d.get("station", false) else "Furniture - can be placed"))
 		"rope": lines.append("Rope - can be placed and climbed")
 		"material": lines.append("Crafting material")
 		"consumable":
@@ -1306,7 +1328,7 @@ func _ingredients(r: Dictionary) -> String:
 		parts.append("%s %d/%d" % [Game.items[ing[0]].display, have, int(ing[1])])
 	var s := "Needs: " + ", ".join(parts)
 	if r.get("station", "") != "":
-		s += "\nAt " + Game.items[r.station].display + ("" if Game.has_station(r.station) else " (not near)")
+		s += "\nAt " + Game.items[r.station].display + (" or Workshop" if r.station == "coral_shelf" else "") + ("" if Game.has_station(r.station) else " (not near)")
 	return s
 
 
@@ -1466,11 +1488,11 @@ func craft_selected() -> void:
 	_refresh()
 
 
-## Open a chest's storage (right-click it in the world): shows it in place of crafting.
+## Open a chest's storage (click / tap it in the world): shows it in place of crafting.
 func open_chest(storage: Array, cell: Vector2i, title: String) -> void:
 	Game.chest = storage
 	Game.chest_cell = cell
-	chest_title.text = ("%s  (%d slots)" if Touch.active() else "%s  (%d slots)   shift-click moves items") % [title, storage.size()]
+	chest_title.text = ("%s  (%d slots)   tap to take, drag to store" if Touch.active() else "%s  (%d slots)   click takes, shift-click moves items") % [title, storage.size()]
 	if storage.size() == 1:                        # the Crumpler
 		chest_title.text = "%s: put anything in, close to crush it into Reef Rock" % title
 	_set_inv(true)
@@ -1495,6 +1517,36 @@ func _move_into(ref: Dictionary, kind: String, keys: Array) -> void:
 		if Game.get_slot({"kind": kind, "key": i}) == null:
 			Game.move(ref, {"kind": kind, "key": i})
 			return
+
+
+## Tap / click an item in an open chest: it tops up matching stacks you already carry (the
+## inventory, then matching ammo / potion slots), and whatever is left goes into a free slot.
+func take_from_chest(ref: Dictionary) -> void:
+	var s = Game.get_slot(ref)
+	if s == null:
+		return
+	var before: int = s.n
+	var spots: Array = []
+	for i in Game.INV_SIZE:
+		spots.append({"kind": "inv", "key": i})
+	for k in ["ammo1", "ammo2", "ammo3", "potion"]:
+		spots.append({"kind": "equip", "key": k})
+	for t in spots:                                   # merge into stacks of the same item first
+		var b = Game.get_slot(t)
+		if b != null and b.id == s.id and b.n < int(Game.items[s.id].stack):
+			Game.move(ref, t)
+			if Game.get_slot(ref) == null:
+				break
+	if Game.get_slot(ref) != null:
+		for i in Game.INV_SIZE:                       # the rest: the first empty slot
+			if Game.inv[i] == null:
+				Game.move(ref, {"kind": "inv", "key": i})
+				break
+	var after = Game.get_slot(ref)
+	if after != null and after.n == before and Game.world:
+		Game.popup.emit(Game.world.player.global_position + Vector2(0, -16), "Inventory full", Color(1.0, 0.6, 0.5))
+	unpin_tip()
+	_refresh()
 
 
 func quick_move(ref: Dictionary) -> void:
@@ -1797,7 +1849,7 @@ func _process(delta: float) -> void:
 		if god_btn.position != gp:
 			god_btn.position = gp
 			god_btn.queue_redraw()
-	clock_ui.visible = Game.has_clock() and not inv_open and not map_open and not fishapedia.visible
+	clock_ui.visible = (Game.has_clock() or Game.near_sundial) and not inv_open and not map_open and not fishapedia.visible
 	if clock_ui.visible:
 		var sr := screen_rect()                        # bottom-left corner, out of the way
 		clock_ui.position = Vector2(sr.position.x + (36.0 if _god_corner() else 6.0), sr.end.y - 22.0).round()
@@ -1807,6 +1859,10 @@ func _process(delta: float) -> void:
 		_roll = move_toward(_roll, goal, delta * 5.0)
 		_layout_minimap()
 	scanner_ui.position.y = 40.0 + roundf(MAP_H * _roll) + (6.0 if _roll < 0.05 else 10.0)
+	dps_ui.visible = float(Game.stats().get("dps_meter", 0.0)) > 0.0 and not inv_open and not map_open and not fishapedia.visible
+	if dps_ui.visible:
+		dps_ui.position.y = scanner_ui.position.y + (34.0 if scanner_ui.visible else 0.0)
+		dps_ui.get_meta("view").queue_redraw()
 	settings_btn.queue_redraw()
 	if _book_flash > 0.0:
 		_book_flash = maxf(0.0, _book_flash - delta)

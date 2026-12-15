@@ -4,11 +4,11 @@ extends Control
 ## (Game.bestiary_key). Top: % encountered. Left: the grid, grouped by biome, unseen ones as dark
 ## silhouettes. Right: the selected creature's details: biome, weight, life, damage, temper, drops.
 
-const BIOME_ORDER := ["bosses", "npcs", "reef", "kelp", "rocky", "arctic", "wrecks"]   # bosses first, in the order you meet them (`boss_n`)
+const BIOME_ORDER := ["bosses", "npcs", "reef", "kelp", "rocky", "arctic", "wrecks", "night"]   # bosses first, in the order you meet them (`boss_n`)
 const RARITY_COL := {"common": Color(0.85, 0.88, 0.9), "uncommon": Color(0.5, 0.95, 0.5), "rare": Color(0.45, 0.7, 1.0),
 	"super_rare": Color(0.8, 0.5, 1.0), "hidden": Color(0.4, 0.9, 0.85), "unique": Color(1.0, 0.8, 0.3)}
 const BIOME_NAME := {"bosses": "Bosses", "npcs": "NPCs", "reef": "Beginner Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef",
-	"arctic": "Arctic Waters", "wrecks": "The Wrecks"}
+	"arctic": "Arctic Waters", "wrecks": "The Wrecks", "night": "Night (every biome)"}
 const PANEL := Rect2(36, 22, 568, 316)
 const CELL := 30
 const COLS := 10
@@ -17,6 +17,11 @@ const DETAIL_X := 368.0
 
 var hud: Control
 var entries: Array = []        # [{key, def, biome, name}]
+var _when := {}                # creature name -> {"day": true, "night": true, "any": true} from spawns.txt / def when
+var _zones := {}               # creature name -> {"<zone>|<when>": true} from spawns.txt (the Found row)
+const ZONE_NAME := {"reef": "Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef", "arctic": "Arctic", "wrecks": "Wrecks"}
+const DAMAGE_KEYS := ["damage", "contact_damage", "lunge_damage", "grab_damage", "pincer_damage", "slam_damage",
+	"volley_damage", "blob_damage", "shark_damage", "shark_contact"]
 var sel := -1
 var _scroll := 0.0
 var _rows_h := 0.0
@@ -32,6 +37,7 @@ func _init(h: Control) -> void:
 
 
 func _ready() -> void:
+	_read_when()
 	var by_key := {}
 	for n in Game.creatures:
 		var d: Dictionary = Game.creatures[n]
@@ -53,6 +59,113 @@ func _ready() -> void:
 		if a.biome == "bosses":
 			return int(a.def.get("boss_n", 99)) < int(b.def.get("boss_n", 99))
 		return a.name < b.name)
+
+
+## When each creature turns up: the `when` column of spawns.txt (plus a def's own `when`, for schools).
+func _read_when() -> void:
+	var f := FileAccess.open("res://data/spawns.txt", FileAccess.READ)
+	if f == null:
+		return
+	var sec := ""
+	while not f.eof_reached():
+		var line := f.get_line()
+		var h := line.find("#")
+		if h >= 0:
+			line = line.substr(0, h)
+		line = line.replace("\t", " ").strip_edges()
+		if line.begins_with("["):
+			sec = line.trim_prefix("[").trim_suffix("]").strip_edges()
+			continue
+		var parts := line.split(" ", false)
+		if sec == "settings" or parts.size() < 6:
+			continue
+		var w := parts[6].to_lower() if parts.size() >= 7 else "any"
+		if sec == "night":
+			w = "night"
+		if not w in ["day", "night"]:
+			w = "any"
+		if not _when.has(parts[0]):
+			_when[parts[0]] = {}
+		_when[parts[0]][w] = true
+		if not _zones.has(parts[0]):
+			_zones[parts[0]] = {}
+		_zones[parts[0]]["%s|%s" % [sec, w]] = true
+
+
+## "Night only", "Day only", "Day & night" or "" when the spawn table doesn't say.
+func active_text(d: Dictionary) -> String:
+	var got := {}
+	if d.has("when"):
+		got[str(d.when)] = true
+	for n in [str(d.get("name", "")), Game.bestiary_key(d)]:
+		if _when.has(n):
+			got.merge(_when[n])
+	if got.is_empty():
+		return ""
+	if got.has("any") or (got.has("day") and got.has("night")):
+		return "Day & night"
+	return "Night only" if got.has("night") else "Day only"
+
+
+## Where it lives, from spawns.txt: "Reef (night), Reef caves" ... ("" when the table doesn't list it).
+func found_text(d: Dictionary) -> String:
+	var got := {}
+	for n in [str(d.get("name", "")), Game.bestiary_key(d)]:
+		if _zones.has(n):
+			got.merge(_zones[n])
+	var shifts := {}                                     # zone -> its shifts (day + night = always)
+	for z in got:
+		var bits: PackedStringArray = str(z).split("|")
+		if not shifts.has(bits[0]):
+			shifts[bits[0]] = {}
+		shifts[bits[0]][bits[1]] = true
+	var out: Array = []
+	for zone in shifts:
+		var sh: Dictionary = shifts[zone]
+		var w := "any" if sh.has("any") or (sh.has("day") and sh.has("night")) else ("night" if sh.has("night") else "day")
+		var t := "Every surface" if zone == "night" else str(ZONE_NAME.get(zone.get_slice(".", 0), zone.get_slice(".", 0).capitalize()))
+		if zone.ends_with(".under"):
+			t += " caves"
+		if w != "any":
+			t += " (%s)" % w
+		if not t in out:
+			out.append(t)
+	if out.is_empty() and str(d.get("when", "")) == "night":
+		out.append("%s (night)" % ZONE_NAME.get(str(d.get("biome", "reef")), "Reef"))
+	return ", ".join(out)
+
+
+## Its damage: every kind of hit it has ("12" or "8-40"); the true sunfish's noon wave.
+func damage_text(d: Dictionary) -> String:
+	var vals: Array = []
+	for k in DAMAGE_KEYS:
+		if d.has(k) and float(d[k]) > 0.0 and not int(d[k]) in vals:
+			vals.append(int(d[k]))
+	var t := ""
+	if not vals.is_empty():
+		vals.sort()
+		t = str(vals[0]) if vals.size() == 1 else "%d-%d" % [vals[0], vals[-1]]
+	if d.has("true_damage"):
+		t = ("%s, " % t if t != "" else "") + "%d at noon (true form)" % int(d.true_damage)
+	if t == "" and str(d.get("ai", "")) == "latch":
+		t = "latches on"
+	return t if t != "" else "-"
+
+
+## Debuffs its hits leave on you.
+func inflicts_text(d: Dictionary) -> String:
+	var out: Array = []
+	if d.has("venom"):
+		out.append("Venom (%d s)" % int(d.venom))
+	if d.has("sting"):
+		var b: Dictionary = Game.BUFFS.get(str(d.sting), {})
+		var t := "%s (%d s)" % [str(b.get("name", str(d.sting).capitalize())), int(d.get("sting_time", 1.0))]
+		if d.has("sting_chance"):
+			t += " %d%% of touches" % int(round(float(d.sting_chance) * 100.0))
+		out.append(t)
+	if str(d.get("ai", "")) == "latch":
+		out.append("Sucked (%d s): -20%% damage" % int(d.get("latch_time", 10.0)))
+	return ", ".join(out)
 
 
 static func display_name(k: String) -> String:
@@ -134,6 +247,8 @@ func _draw() -> void:
 			_sprite(e.def, r.grow(-2), Color.WHITE if known else Color(0.0, 0.02, 0.05, 0.9))
 			if not known:
 				_text("?", r.position + Vector2(11, 18), Color(0.4, 0.55, 0.7, 0.8))
+			if active_text(e.def) == "Night only":
+				_moon(r.position + Vector2(r.size.x - 5, 5))
 			_cells.append([r, i])
 		col += 1
 		if col >= COLS:
@@ -142,6 +257,12 @@ func _draw() -> void:
 	_rows_h = y + CELL + _scroll - GRID.y
 	draw_line(Vector2(DETAIL_X - 4, GRID.y - 6), Vector2(DETAIL_X - 4, PANEL.end.y - 8), Color(0.32, 0.64, 0.86, 0.4))
 	_draw_detail()
+
+
+## A tiny crescent moon: marks night-only creatures in the grid.
+func _moon(c: Vector2) -> void:
+	draw_circle(c, 3.0, Color(0.95, 0.92, 0.7))
+	draw_circle(c + Vector2(1.5, -1.0), 2.4, Color(0.03, 0.08, 0.16))
 
 
 func _draw_detail() -> void:
@@ -157,7 +278,15 @@ func _draw_detail() -> void:
 	var box := Rect2(x, y, PANEL.end.x - x - 10, 74)
 	draw_rect(box, Color(0.02, 0.06, 0.13, 0.8))
 	draw_rect(box, Color(0.28, 0.52, 0.72, 0.6), false, 1.0)
-	_sprite(d, box.grow(-6), Color.WHITE if known else Color(0.0, 0.02, 0.05, 0.9))
+	if known and d.has("true_form"):
+		var half := Rect2(box.position, Vector2(box.size.x / 2.0, box.size.y))
+		_sprite(d, half.grow(-6), Color.WHITE)
+		var tf := {"tex": Game.tex("res://" + str(d.true_form)), "frames": d.get("frames", 1)}
+		var right := Rect2(half.position + Vector2(half.size.x, 0), half.size)
+		_sprite(tf, right.grow(-6), Color.WHITE)
+		_text("at noon", right.position + Vector2(4, right.size.y - 4), Color(1.0, 0.84, 0.4))
+	else:
+		_sprite(d, box.grow(-6), Color.WHITE if known else Color(0.0, 0.02, 0.05, 0.9))
 	y += 84
 	if not known:
 		_text("???", Vector2(x, y + 10), Color(0.8, 0.9, 1.0), 16)
@@ -173,15 +302,33 @@ func _draw_detail() -> void:
 	elif e.biome == "npcs":
 		temper = "NPC - friendly"
 	var rows := [["Biome", BIOME_NAME[e.home]], ["Weight", "%s kg" % _kg(float(d.get("kg", 1.0)))],
-		["Life", str(int(d.get("hp", 1)))], ["Damage", str(int(d.damage)) if d.has("damage") else "-"],
+		["Life", str(int(d.get("hp", 1)))], ["Damage", damage_text(d)],
 		["Temper", temper], ["Rarity", str(d.get("rarity_name", "Common"))]]
+	var act := active_text(d)
+	if act != "":
+		rows.append(["Active", act])
+	var inf := inflicts_text(d)
+	if inf != "":
+		rows.append(["Inflicts", inf])
+	var found := found_text(d)
+	if found != "":
+		rows.append(["Found", found])
 	for rr in rows:
 		_text(rr[0], Vector2(x, y + 9), Color(0.55, 0.85, 1.0))
 		var col := Color(1.0, 0.6, 0.55) if rr[0] == "Temper" and hostile else Color(0.9, 0.95, 1.0)
 		if rr[0] == "Rarity":
 			col = RARITY_COL.get(str(d.get("rarity", "common")), col)
-		_text(rr[1], Vector2(x + 50, y + 9), col)
-		y += 11
+		elif rr[0] == "Active" and rr[1] == "Night only":
+			col = Color(0.75, 0.8, 1.0)
+		elif rr[0] == "Inflicts":
+			col = Color(1.0, 0.65, 0.5)
+		var vw: float = box.size.x - 50.0                      # long values (Found, Inflicts) wrap
+		var lines := maxi(1, int(ceil(Game.font.get_string_size(str(rr[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x / vw)))
+		if lines == 1:
+			_text(rr[1], Vector2(x + 50, y + 9), col)
+		else:
+			draw_multiline_string(Game.font, Vector2(x + 50, y + 9), str(rr[1]), HORIZONTAL_ALIGNMENT_LEFT, vw, 8, -1, col)
+		y += 11 + (lines - 1) * 10
 	var drops: Array = d.get("drops", []).duplicate()
 	var one: Array = d.get("drop_one", [])                  # one of these, each as likely
 	for id in one:

@@ -2,7 +2,8 @@ extends Control
 ## One item slot (inventory / hotbar / equipment) or one recipe button.
 ## Drag & drop moves stacks (Ctrl-drag takes half), Shift-click moves between hotbar and
 ## backpack, right-click equips/unequips armour, accessories, mounts and hooks. Left-click also
-## opens the item in the Crafting Guide.
+## opens the item in the Crafting Guide. Tapping / clicking an item in an open chest takes it
+## into the inventory (merging with stacks already there).
 
 const SIZE := 26
 const BG := Color(0.05, 0.11, 0.22, 0.82)
@@ -74,9 +75,20 @@ static func draw_icon(ci: CanvasItem, tex: Texture2D, box: Rect2, mod := Color.W
 	ci.draw_texture_rect(tex, Rect2(p, sz), false, mod)
 
 
+var _press_at = null    # where a plain left press landed (a chest item is taken on release, if not dragged)
+
+
 func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if _press_at != null and ref.kind == "chest" and (e.position as Vector2).distance_to(_press_at) < 8.0 \
+				and not get_viewport().gui_is_dragging():
+			hud.take_from_chest(ref)              # tap / click a chest item: into the inventory (stacks merge)
+			accept_event()
+		_press_at = null
+		return
 	if not (e is InputEventMouseButton and e.pressed):
 		return
+	_press_at = e.position if e.button_index == MOUSE_BUTTON_LEFT and not e.shift_pressed and not e.double_click else null
 	if e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		hud.pin_tip(self)                     # its tooltip stays up until you press somewhere else
 	if ref.kind == "recipe":

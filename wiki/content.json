@@ -45,7 +45,7 @@
           "h": "Characters and worlds",
           "p": [
             "From the title screen press Play. First pick or create a character: give them a name and choose their hair, skin, tail and top colours (up to 5 characters). Then pick or create a world: give it a name and, if you like, a seed (up to 3 worlds). Any character can visit any world.",
-            "A new character carries a Coral Pickaxe, a Shell Shovel and a Home Pearl. Every new world has a starting chest beside the Tide Beacon with your Mini Trident, a Pocket Watch, 5 Fish Juice, 19 Coral, 10 Kelp and 5 Glow Patches.",
+            "A new character carries a Coral Pickaxe, a Shell Shovel, a Home Pearl and a Sundial. Every new world has a starting chest beside the Tide Beacon with your Mini Trident, a Pocket Watch, 5 Fish Juice, 19 Coral, 10 Kelp and 5 Glow Patches.",
             "The gear button at the top of the screen (or Esc) pauses the game and opens Settings: Save & Leave saves your world and character and returns to the title screen. Closing the window saves too. You always rejoin at the Tide Beacon."
           ]
         },
@@ -81,6 +81,14 @@
           "h": "The Fishapedia",
           "p": [
             "Swim close to a creature (or let it come to you) to record it. Press B to open the Fishapedia: it lists every creature by biome with its stats, drops and rarity. Bosses have their own section at the top."
+          ]
+        },
+        {
+          "h": "Night",
+          "p": [
+            "Night lasts from 8 PM to 6 AM (about ten minutes). The sea fades to near pitch black from 7 PM and brightens again from 6 AM, so carry light. Night brings more and nastier hostile creatures, fewer peaceful ones, and night-only fish in every biome.",
+            "Place your Sundial (a grand 2 x 4 monument) near home: its hand points to the hour, the moon glows at night and the sun glows at noon. Within 10 tiles of it the clock shows on your HUD.",
+            "At noon (12 PM to 1 PM) sunfish turn into golden true sunfish. Don't touch one: its wave deals 600 damage."
           ]
         }
       ]
@@ -263,7 +271,8 @@
         "Underground structures",
         "Loot chests",
         "Resonant crystals",
-        "Sand worms"
+        "Sand worms",
+        "Night spawns"
       ]
     },
     "kelp": {
@@ -276,7 +285,8 @@
         "Underground structures",
         "Loot chests",
         "Resonant crystals",
-        "Sand worms"
+        "Sand worms",
+        "Night spawns"
       ]
     },
     "rocky": {
@@ -292,7 +302,8 @@
         "Underground structures",
         "Loot chests",
         "Resonant crystals",
-        "Sand worms"
+        "Sand worms",
+        "Night spawns"
       ]
     },
     "arctic": {
@@ -306,7 +317,8 @@
         "Underground structures",
         "Loot chests",
         "Resonant crystals",
-        "Sand worms"
+        "Sand worms",
+        "Night spawns"
       ]
     },
     "wrecks": {
@@ -325,7 +337,8 @@
         "Loot chests",
         "Resonant crystals",
         "Sand worms",
-        "The Dead Swarm"
+        "The Dead Swarm",
+        "Night spawns"
       ]
     }
   },
@@ -455,7 +468,8 @@
         "Bricks & sandstone",
         "Lamps & lights",
         "Fences & poles",
-        "Glass"
+        "Glass",
+        "Sea sponges"
       ]
     },
     {
@@ -474,7 +488,8 @@
         "Workshop & Kiln",
         "Crumpler",
         "Plant mush farming",
-        "Algae Vat"
+        "Algae Vat",
+        "Workshop replaces the Coral Shelf"
       ]
     },
     {
@@ -491,6 +506,16 @@
         "Rare visitors",
         "Merfolk boy (NPC)",
         "Message log"
+      ]
+    },
+    {
+      "name": "Day & night",
+      "systems": [
+        "Day & night",
+        "Night spawns",
+        "Sundial",
+        "True sunfish",
+        "Cookie cutters"
       ]
     },
     {
@@ -526,7 +551,10 @@
         "Biome weapons",
         "Row Boat",
         "Ghost Pearl fragments",
-        "Chest accessories"
+        "Chest accessories",
+        "DPS Meter",
+        "Kelp cushions (thrown)",
+        "Training dummies"
       ]
     },
     {
@@ -570,6 +598,7 @@
     "Block",
     "Wall",
     "Station",
+    "Monument",
     "Decor",
     "Mount",
     "Hook"

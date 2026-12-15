@@ -179,7 +179,7 @@ func _process(delta: float) -> void:
 			if _timer <= 0.0:
 				var reach_p: Vector2 = global_position + _strike_dir * _f("reach", 34.0)
 				var q := Geometry2D.get_closest_point_to_segment(player.global_position, global_position, reach_p)
-				if q.distance_to(player.global_position) < 9.0:
+				if q.distance_to(player.global_position) < 9.0 and world.line_open(global_position, player.global_position):
 					world.hurt_player(_f("damage", 9.0), global_position)
 					state = "grab"
 					_timer = _f("grab_time", 1.6)
@@ -454,6 +454,7 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	_hurt_flash = 0.12
 	_hp_show = 4.0
 	_camo = 0.0
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -28), str(int(amount)), Color(1, 0.85, 0.3))
 	if hp <= 0.0:
 		if player.held_by == self:

@@ -516,6 +516,7 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	_hurt_flash = 0.12
 	_hp_show = 4.0
 	vel += (global_position - from).normalized() * knock * 0.6
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -22), str(int(amount)), Color(1, 0.85, 0.3))
 	world.dust.puff(global_position, Vector2(0, -6), Color(0.55, 1.0, 0.85), 6)
 	if state in ["dormant", "patrol"]:

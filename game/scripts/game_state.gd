@@ -31,6 +31,8 @@ const BUFFS := {
 	"stung": {"name": "Stung", "good": false, "desc": "A ghost eel's sting: 3 damage per second", "dps": 3.0},
 	"venom": {"name": "Venom", "good": false, "desc": "A stonefish's sting: 3 damage per second", "dps": 3.0},
 	"glowing": {"name": "Glowing", "good": true, "desc": "Glow Juice: your light shines twice as far"},
+	"sucked": {"name": "Sucked", "good": false, "desc": "A cookie cutter shark is stuck to you: you deal 20% less damage"},
+	"anti_icing": {"name": "Anti-Icing", "good": true, "desc": "Anti-Icing Juice: immune to the Arctic's cold"},
 }
 ## Creature weights (kg), for Octo's Arm pulls and the Fishapedia. Name first, then group.
 const CREATURE_KG := {
@@ -48,12 +50,16 @@ const CREATURE_KG := {
 	"ghost_louse": 1.5, "ghost_louse_large": 6.0, "plankton": 0.001, "krill": 0.002,
 	"kelp_bass": 3.0, "greenling": 0.3, "sea_cucumber": 0.5, "moss_monster": 8.0, "wolffish": 15.0,
 	"arctic_anemone": 0.5, "blobfish": 2.0, "greenland_shark_young": 120.0, "sea_angel": 0.001,
+	"flashlight_fish": 0.05, "glassy_sweeper": 0.05, "soldierfish": 0.2, "sculpin": 1.5, "woolly_sculpin": 1.0,
+	"icefish": 1.2, "leafy_seadragon": 0.1, "lemon_shark": 160.0, "urchin_glow": 0.3, "seastar_glow": 0.4,
+	"port_jackson": 25.0, "scorpionfish": 1.8, "hammerhead": 450.0, "cookie_cutter": 0.6, "bat_ray": 90.0,
+	"midnight_snapper": 4.0, "highhat": 0.3, "frilled_shark": 60.0, "moon_jelly": 0.6,
 }
 ## Not fish (no fish guts): mammals, birds, crustaceans, echinoderms, cnidarians, ghosts.
 const NOT_FISH := ["dolphin", "penguin", "walrus", "walrus_calf", "narwhal", "lions_mane", "sea_spider",
-	"sea_spider_young", "octopus", "drowned_cutlass", "drowned_musket", "bonefish"]
+	"sea_spider_young", "octopus", "drowned_cutlass", "drowned_musket", "bonefish", "moon_jelly"]
 const BASE_STATS := {"defense": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0,
-	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "crab_resist": 0.0,
+	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "dps_meter": 0.0, "crab_resist": 0.0,
 	"knockback": 0.0, "zoom_out": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
 
 ## Cold (Arctic Waters). `cold` 0 = warm .. 1 = frozen. The world sets `cold_exposure` from
@@ -118,7 +124,7 @@ func _ready() -> void:
 			+ _json("res://assets/creatures/plankton.json") + _json("res://assets/creatures/kelp_under.json") \
 			+ _json("res://assets/creatures/arctic_under.json") + _json("res://assets/creatures/crab_boss.json") \
 			+ _json("res://assets/creatures/critters.json") + _json("res://assets/creatures/dead_swarm.json") + _json("res://assets/creatures/rare_visitors.json") \
-			+ _json("res://assets/creatures/npcs.json"):
+			+ _json("res://assets/creatures/npcs.json") + _json("res://assets/creatures/night.json"):
 		d["tex"] = tex("res://" + d.file)
 		if d.category != "creature":
 			continue
@@ -152,6 +158,7 @@ func reset_player() -> void:
 		equip[sl] = null
 	trash = null
 	clock_frozen = false
+	near_sundial = false
 	buffs.clear()
 	seen.clear()
 	selected = 0
@@ -176,7 +183,7 @@ func reset_player() -> void:
 ## A brand-new character: the starting gear only (the trident, juice and building bits wait
 ## in the starting chest beside the Tide Beacon of every new world).
 func starter_kit() -> void:
-	for pair in [["coral_pickaxe", 1], ["shell_shovel", 1], ["home_pearl", 1]]:
+	for pair in [["coral_pickaxe", 1], ["shell_shovel", 1], ["home_pearl", 1], ["sundial", 1]]:
 		add_item(pair[0], pair[1])
 
 
@@ -218,8 +225,9 @@ func tex(path: String) -> Texture2D:
 func give_test_kit() -> void:
 	for pair in [["mini_trident", 1], ["coral_pickaxe", 1], ["shell_shovel", 1], ["octo_arm", 1],
 			["fish_juice", 5], ["home_pearl", 1], ["evil_pearl", 1], ["glow_lantern", 12], ["sand", 80],
-			["coralstone", 60], ["hardsand", 40], ["sand_wall", 60], ["kelp_fiber", 6], ["dolphin_mount", 1], ["loom", 1], ["deadmans_mining_kit", 1], ["fish_scanner", 1],
-			["fish_juice", 10], ["pocket_watch", 1], ["iron_hammer", 1]]:
+			["coralstone", 60], ["hardsand", 40], ["sand_wall", 60], ["kelp_fiber", 6], ["dolphin_mount", 1], ["loom", 1], ["deadmans_mining_kit", 1], ["fish_scanner", 1], ["dps_meter", 1],
+			["fish_juice", 10], ["pocket_watch", 1], ["iron_hammer", 1], ["sundial", 1], ["spiky_mace", 1],
+			["dragon_kelp", 1], ["anti_icing_juice", 3], ["sponge", 110], ["dummy", 1], ["large_dummy", 1], ["kelp_cushion", 10]]:
 		add_item(pair[0], pair[1])
 	equip["hook"] = {"id": "octo_arm", "n": 1}       # ready on Q / R from the start
 	equip["mount"] = {"id": "dolphin_mount", "n": 1}
@@ -383,10 +391,33 @@ func clock_text() -> String:
 	return "%d:%02d %s" % [12 if h % 12 == 0 else h % 12, m % 60, "AM" if h < 12 else "PM"]
 
 
-## Night: 7 PM to 5 AM on the world clock (The Dead Swarm can only be summoned then).
+## Night: 8 PM to 6 AM on the world clock (10 real minutes): night spawns, night schools,
+## the Dead Swarm can only be summoned then.
 func is_night() -> bool:
 	var m := int(world_minutes) % 1440
-	return m >= 19 * 60 or m < 5 * 60
+	return m >= 20 * 60 or m < 6 * 60
+
+
+## How dark the sea is from the night: 0 by day, 1 from 8 PM to 6 AM; it fades in over
+## 7-8 PM and back out over 6-7 AM (one real minute each).
+func night_k() -> float:
+	var m := fmod(world_minutes, 1440.0)
+	if m >= 20 * 60 or m < 6 * 60:
+		return 1.0
+	if m >= 19 * 60:
+		return smoothstep(0.0, 1.0, (m - 19 * 60) / 60.0)
+	if m < 7 * 60:
+		return 1.0 - smoothstep(0.0, 1.0, (m - 6 * 60) / 60.0)
+	return 0.0
+
+
+## Noon: 12 PM to 1 PM (60 real seconds). The Sundial's sun pulses; sunfish turn into true sunfish.
+func is_noon() -> bool:
+	var m := int(world_minutes) % 1440
+	return m >= 12 * 60 and m < 13 * 60
+
+
+var near_sundial := false          # within 10 tiles of a placed Sundial: the HUD shows the time
 
 
 ## Carrying a clock item (Pocket Watch) anywhere in the bag or an accessory slot.
@@ -653,7 +684,7 @@ func stats() -> Dictionary:
 		var d: Dictionary = items[st.id]
 		if d.type in ["mount", "hook"]:
 			continue
-		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "crab_resist", "knockback", "zoom_out"]:
+		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out"]:
 			if d.has(stat):
 				s[stat] += float(d[stat])
 	if wearing_set("crabplate"):                       # Crabplate set: +5 defense, 5% slower
@@ -706,8 +737,11 @@ func zone(id: String, on: bool, dps := 0.0) -> void:
 
 
 ## Evil Pearl held: creatures notice from this many times as far, passive ones turn hostile.
+var zone_aggro := 1.0                 # set by world._director_tick: the Wrecks by night (night_wrecks_notice)
+
+
 func lure_k() -> float:
-	return (2.0 if buffs.has("dark_lure") else 1.0) * (0.5 if cursed() else 1.0) * (1.1 if buffs.has("finned") else 1.0) \
+	return (0.0 if tank_calm else zone_aggro) * (2.0 if buffs.has("dark_lure") else 1.0) * (0.5 if cursed() else 1.0) * (1.1 if buffs.has("finned") else 1.0) \
 		* (0.1 if not boss.is_empty() else 1.0)      # in a boss fight other creatures barely notice you
 
 
@@ -756,8 +790,32 @@ func lured() -> bool:
 
 
 ## Damage multiplier from effects (Juiced: +5%).
+## DPS Meter: every hit on a creature (yours or your allies') is logged here by its hurt().
+const DPS_WINDOW := 3.0
+var _dealt: Array = []                  # [time s, amount]
+
+
+func dealt(amount: float) -> void:
+	_dealt.append([Time.get_ticks_msec() / 1000.0, amount])
+
+
+## Damage per second: everything dealt in the last DPS_WINDOW (3) seconds, divided by the whole
+## seconds since the first of those hits (1, 2 or 3). So a single hit reads its full damage for the
+## first second, half of it the next, a third the one after, then 0; steady hitting averages out.
+func dps() -> float:
+	var now := Time.get_ticks_msec() / 1000.0
+	while not _dealt.is_empty() and now - float(_dealt[0][0]) > DPS_WINDOW:
+		_dealt.pop_front()
+	if _dealt.is_empty():
+		return 0.0
+	var s := 0.0
+	for e in _dealt:
+		s += float(e[1])
+	return s / clampf(ceilf(now - float(_dealt[0][0])), 1.0, DPS_WINDOW)
+
+
 func damage_mult() -> float:
-	return (1.05 if buffs.has("juiced") else 1.0) * (1.1 if buffs.has("snacked") else 1.0)
+	return (1.05 if buffs.has("juiced") else 1.0) * (1.1 if buffs.has("snacked") else 1.0) * (0.8 if buffs.has("sucked") else 1.0)
 
 
 func add_buff(id: String, t: float) -> void:
@@ -858,8 +916,12 @@ func _is_fish(d: Dictionary) -> bool:
 
 
 ## God mode (Settings): immune to all damage; the HUD star opens the item browser.
+var tank := false                     # world._tank_start: the creature tank (you can't be hurt; not saved)
+var tank_calm := false                # tank: T = creatures ignore you
+
+
 func god() -> bool:
-	return bool(Touch.cfg.get("god_mode", false))
+	return tank or bool(Touch.cfg.get("god_mode", false))
 
 
 ## Defense absorbs half its value from each hit (minimum 1 damage). Returns damage taken.
@@ -926,6 +988,8 @@ func warm_up(amount: float) -> void:
 
 func _tick_cold(delta: float) -> void:
 	var resist := clampf(float(stats().warmth) / 100.0, 0.0, 1.0)
+	if buffs.has("anti_icing"):                        # Anti-Icing Juice: the cold can't touch you
+		resist = 1.0
 	var target := cold_exposure * (1.0 - resist) * (1.0 - cold_warmth)
 	if cold < target:
 		cold = minf(target, cold + float(COLD.rise) * cold_exposure * (1.0 - resist) * delta)

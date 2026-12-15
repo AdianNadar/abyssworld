@@ -2469,5 +2469,54 @@
   "category": "recipe",
   "file": "assets/items/plant_mush.png",
   "desc": "1x Plant Mush <- 20 Algae (at Algae Vat)"
+ },
+ {
+  "output": "anti_icing_juice",
+  "count": 1,
+  "inputs": [
+   [
+    "antifreeze",
+    10
+   ],
+   [
+    "fish_juice",
+    1
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_anti_icing_juice",
+  "category": "recipe",
+  "file": "assets/items/anti_icing_juice.png",
+  "desc": "1x Anti-Icing Juice <- 10 Antifreeze + 1 Fish Juice (at Blender)"
+ },
+ {
+  "output": "dummy",
+  "count": 1,
+  "inputs": [
+   [
+    "sponge",
+    10
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_dummy",
+  "category": "recipe",
+  "file": "assets/items/dummy.png",
+  "desc": "1x Training Dummy <- 10 Sponge (at Coral Shelf)"
+ },
+ {
+  "output": "large_dummy",
+  "count": 1,
+  "inputs": [
+   [
+    "sponge",
+    100
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_large_dummy",
+  "category": "recipe",
+  "file": "assets/items/large_dummy.png",
+  "desc": "1x Large Training Dummy <- 100 Sponge (at Coral Shelf)"
  }
 ]

@@ -266,6 +266,7 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 		return false
 	hp -= amount
 	_flash = 0.08
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -14), str(int(amount)), Color(1, 0.85, 0.3))
 	if state == "walk":
 		vel.x += signf(global_position.x - from.x) * knock * 0.3

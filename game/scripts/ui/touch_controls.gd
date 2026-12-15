@@ -268,7 +268,7 @@ func _down(i: int, p: Vector2) -> bool:
 			fingers[i].kind = "tap"
 			Touch.tap = true
 			Touch.tap_world = hud.ui_to_world(p)
-			Touch.tap_frame = Engine.get_process_frames()
+			Touch.tap_id += 1
 		return false                                         # (let it reach the game as well)
 	var c = hud.ui_at(p)                                   # second-finger taps on the hotbar
 	if i > 0 and c != null and "ref" in c and c.ref.kind == "inv" and int(c.ref.key) < Game.HOTBAR:

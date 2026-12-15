@@ -527,7 +527,8 @@ SPECIES = {
                 tentacle_col="#ffa066", tentacle_tip="#ffe2c4", arm_col="#c8483a", arm_hi="#f08a5a",
                 desc="Lion's mane jellyfish: a glowing orange bell trailing tentacles twice your length. The bell pulses "
                      "it gently along; every tentacle sways on its own and lags behind turns. Bell and tentacles both "
-                     "sting. Only the bell can be hurt; when it dies the tentacles go limp and drift down.")),
+                     "sting. Only the bell can be hurt; when it dies the tentacles go limp and drift down. At night "
+                     "far more of them gather in the Arctic's open water.")),
     "sea_spider": (spider_body, 3, dict(A, ai="spider", disposition="hostile", hp=180, speed=16, rush=34, damage=30,
                 aggro_range=72, swipe_range=40, windup=0.7, swipe_time=0.45, attack_cooldown=1.6, chase_time=5.0,
                 leash=150, threat_frame=2, leg_span=56, leg_len=[20, 26], body=[13, 9],

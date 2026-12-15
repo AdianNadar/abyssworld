@@ -36,6 +36,12 @@ RARITY = {
     "sunfish": "rare", "dolphin": "rare", "narwhal": "rare", "sea_spider": "rare", "walrus": "rare",
     "bull_shark": "rare", "whitetip": "rare", "grouper": "rare", "ghost_louse_large": "rare",
     "greenland_shark_young": "rare", "sea_turtle": "rare", "nurse_shark": "rare",
+    # night (8 PM - 6 AM)
+    "flashlight_fish": "common", "glassy_sweeper": "common", "soldierfish": "common", "highhat": "common",
+    "moon_jelly": "common", "midnight_snapper": "uncommon", "sculpin": "uncommon", "woolly_sculpin": "uncommon",
+    "icefish": "uncommon", "scorpionfish": "uncommon", "bat_ray": "uncommon", "cookie_cutter": "uncommon",
+    "port_jackson": "uncommon", "lemon_shark": "rare", "urchin_glow": "rare", "seastar_glow": "rare",
+    "hammerhead": "rare", "frilled_shark": "super_rare", "leafy_seadragon": "super_rare",
     # super rare
     "greenland_shark": "super_rare", "blobfish": "super_rare",
     # hidden: only appear in boss fights (King Crabnaut; The Dead Swarm)

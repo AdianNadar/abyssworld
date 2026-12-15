@@ -77,6 +77,11 @@ var glow: Node2D
 var light: PointLight2D
 
 
+## Its ghosts drift through rock, so world.hurt_player lets their hits through walls.
+func is_swarm() -> bool:
+	return true
+
+
 func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 	world = w
 	player = w.player
@@ -536,6 +541,7 @@ func blob_hurt(amount: float, from: Vector2, knock: float) -> void:
 	blob.hp -= amount
 	blob.hit_t = 0.1
 	blob.vel += (blob.pos - from).normalized() * (30.0 + knock * 0.5)
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(blob.pos + Vector2(0, -_blob_r() - 4), str(int(amount)), Color(0.85, 0.85, 1.0))
 	_fling(3, (blob.pos - from).normalized())
 	if blob.hp <= 0.0:
@@ -779,6 +785,7 @@ func hurt(amount: float, from: Vector2, _knock: float) -> bool:
 		return false
 	hp -= amount
 	_flash = 0.08
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(_rng.randf_range(-8, 8), -14), str(int(amount)), Color(1, 0.85, 0.3))
 	_burst(from.lerp(global_position, 0.8), 4, Color(0.95, 0.85, 1.0))
 	if phase == "shark":

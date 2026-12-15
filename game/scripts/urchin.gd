@@ -9,6 +9,8 @@ extends Node2D
 ##     and the spines prick back if you're in reach.
 ## Seabed urchins sit on rock (spines don't point into the ground); floating ones drift
 ## slowly in random directions, rising and sinking, steering off terrain.
+## At night on the Rocky Reef surface every urchin creeps toward you (CREEP px/s): floating ones
+## drift your way, seabed ones inch along the rock. The glowing urchin (glow_tex) shines teal.
 
 const PERIOD := 2.8
 const OPEN_FROM := 0.58          # cycle fraction where the spines are fully in
@@ -34,6 +36,9 @@ var _drift_to := Vector2.ZERO
 var _hurt_flash := 0.0
 var _hp_show := 0.0
 var _prick_cd := 0.0
+var _creep_t := 0.0
+const CREEP := 4.0               # px/s toward you at night (Rocky Reef)
+const CREEP_RANGE := 220.0
 
 
 func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
@@ -68,6 +73,21 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 		_angles.append(a)
 		_lens.append(_rng.randf_range(0.85, 1.15) if i % 2 == 0 else _rng.randf_range(0.4, 0.6))
 	_drift_to = position
+	if d.has("glow_tex"):                              # the glowing urchin
+		var g := Sprite2D.new()
+		g.texture = d.glow_tex
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		g.material = m
+		add_child(g)
+		var l := PointLight2D.new()
+		l.texture = w._light_tex
+		l.texture_scale = 0.4
+		l.energy = 0.8
+		l.color = Color(str(d.get("glow_light", "#7af0e0")))
+		add_child(l)
+		_spike_col = _spike_col.lightened(0.15)
 	add_to_group("creatures")
 
 
@@ -109,20 +129,42 @@ func _process(delta: float) -> void:
 	if dist < reach() + 4.0 and _extension(_t / PERIOD) > 0.35 and _prick_cd <= 0.0:
 		world.hurt_player(float(def.contact_damage), global_position)
 		_prick_cd = 0.6
+	var creep: bool = dist < CREEP_RANGE and Game.is_night() and world.zone_at(global_position) == "rocky"
 	if floating:
-		_drift(delta)
+		_drift(delta, creep)
+	elif creep:
+		_creep(delta)
 	sprite.modulate = Color(3, 3, 3) if _hurt_flash > 0.0 else Color.WHITE
 	queue_redraw()
 
 
-func _drift(delta: float) -> void:
-	if position.distance_to(_drift_to) < 4.0 or _rng.randf() < delta * 0.15:
+## Seabed urchin at night: inch along the rock toward the player, staying on top of it (never
+## over a drop or into a wall).
+func _creep(delta: float) -> void:
+	var dx := signf(player.global_position.x - global_position.x)
+	if absf(player.global_position.x - global_position.x) < 4.0:
+		return
+	var nx := position.x + dx * CREEP * delta
+	var cx := int(floor(nx / world.TILE))
+	var cy := int(floor(position.y / world.TILE))
+	for y in range(cy - 1, cy + 3):                    # the rock top under the new spot
+		if world.solid.has(Vector2i(cx, y)) and not world.solid.has(Vector2i(cx, y - 1)):
+			var ny: float = y * world.TILE - radius + 1.0
+			if absf(ny - position.y) <= 8.0 and world.box_free(Vector2(nx, ny - 1.0), Vector2(radius - 1.0, radius - 1.0)):
+				position = Vector2(nx, ny)
+			return
+
+
+func _drift(delta: float, creep := false) -> void:
+	if creep:                                          # night: it drifts your way
+		_drift_to = player.global_position
+	elif position.distance_to(_drift_to) < 4.0 or _rng.randf() < delta * 0.15:
 		for i in 8:
 			var t := position + Vector2(_rng.randf_range(-60, 60), _rng.randf_range(-30, 30))
 			if world.box_free(t, _half() + Vector2(4, 4)):
 				_drift_to = t
 				break
-	var want := (_drift_to - position).limit_length(1.0) * float(def.speed)
+	var want := (_drift_to - position).limit_length(1.0) * (maxf(float(def.speed), CREEP) if creep else float(def.speed))
 	want.y += sin(_t * 0.5) * 2.0                       # slow rise and sink
 	vel = vel.move_toward(want, 6.0 * delta)
 	var r: Array = world.slide_move(position, vel, _half(), delta)

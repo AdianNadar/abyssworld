@@ -12,6 +12,8 @@ extends Node2D
 ## Damage: touching the bell OR any tentacle stings (each chain is collision-tested point by
 ## point). Only the bell is vulnerable: weapons that only cross tentacles just push them
 ## aside (brush). On death the bell dims and tumbles while the tentacles go limp and sink.
+## Moon jellies use the same script: a smaller bell (root_w), their own light colour (light_col),
+## and clump (pack + clump): each drifts round the first of its clump instead of roaming.
 
 const PERIOD := 3.2              # seconds per bell pulse
 const SEGS := 12                 # points per tentacle
@@ -42,6 +44,7 @@ var _c_arm_hi: Color
 var _pulse := 0.0
 var _acc := 0.0
 var tent: Node2D                 # tentacle layer: sits at the world origin so every pixel lands on the grid
+var pack: Array = []             # moon jellies: the clump it drifts with (world._make)
 const STEP := 1.0 / 60.0         # fixed physics step for the chains (stable, frame-rate independent)
 
 
@@ -79,17 +82,18 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 	light.texture = w._light_tex
 	light.texture_scale = 0.45
 	light.energy = 0.55
-	light.color = Color(1.0, 0.6, 0.35)
+	light.color = Color(str(d.get("light_col", "#ff9959")))
 	add_child(light)
 	add_to_group("creatures")
 	var n := int(d.tentacles)
 	var L := float(d.tentacle_len)
+	var rw := float(d.get("root_w", 11.0))
 	for i in n:
 		var fx := (float(i) + 0.5) / n * 2.0 - 1.0
-		_add_chain(Vector2(fx * 11.0, 4.0), L * _rng.randf_range(0.75, 1.1), SEGS, false)
+		_add_chain(Vector2(fx * rw, 4.0 * rw / 11.0), L * _rng.randf_range(0.75, 1.1), SEGS if L > 20.0 else 5, false)
 	for i in int(d.oral_arms):
 		var fx := (float(i) + 0.5) / int(d.oral_arms) * 2.0 - 1.0
-		_add_chain(Vector2(fx * 4.0, 4.0), L * _rng.randf_range(0.3, 0.42), ARM_SEGS, true)
+		_add_chain(Vector2(fx * rw * 0.36, 4.0 * rw / 11.0), L * _rng.randf_range(0.3, 0.42) * (3.0 if L < 20.0 else 1.0), ARM_SEGS, true)
 
 
 func _add_chain(root: Vector2, length: float, n: int, arm: bool) -> void:
@@ -127,10 +131,20 @@ func _process(delta: float) -> void:
 
 ## Pulse-and-glide drifting: contraction thrusts along the bell's axis, relaxing it sinks.
 func _swim(delta: float) -> void:
-	if position.distance_to(_drift_to) < 10.0 or _rng.randf() < delta * 0.05:
+	var lead: Node2D = null
+	if def.get("clump", false):
+		for m in pack:
+			if is_instance_valid(m) and m.is_in_group("creatures"):
+				lead = m
+				break
+	var box := Vector2(float(def.bell[0]) + 4.0, float(def.bell[1]) + 8.0)
+	if lead != null and lead != self:                         # clumped: keep close to the first of the clump
+		if position.distance_to(_drift_to) < 6.0 or _drift_to.distance_to(lead.position) > 30.0 or _rng.randf() < delta * 0.2:
+			_drift_to = lead.position + Vector2(_rng.randf_range(-20, 20), _rng.randf_range(-12, 12))
+	elif position.distance_to(_drift_to) < 10.0 or _rng.randf() < delta * 0.05:
 		for i in 10:
 			var t := position + Vector2(_rng.randf_range(-90, 90), _rng.randf_range(-50, 40))
-			if world.box_free(t, Vector2(16, 14)) and world.ray_first_solid(position, t) == null:
+			if world.box_free(t, box) and world.ray_first_solid(position, t) == null:
 				_drift_to = t
 				break
 	var want := (_drift_to - position).normalized()
@@ -309,6 +323,7 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	_hurt_flash = 0.12
 	_hp_show = 4.0
 	vel += (global_position - from).normalized() * knock * 0.3
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -14), str(int(amount)), Color(1, 0.85, 0.3))
 	world.dust.puff(global_position, Vector2(0, -4), _c_tip, 4)
 	if hp <= 0.0:

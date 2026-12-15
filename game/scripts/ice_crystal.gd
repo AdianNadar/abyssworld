@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 			_life += delta
 			var nxt := global_position + vel * delta
 			var stop: Vector2 = world.clip_to_solid(global_position, nxt)
-			for c in get_tree().get_nodes_in_group("creatures"):
+			for c in world.targets():
 				if not is_instance_valid(c):
 					continue
 				var rr := 7.0 + 2.0 * size

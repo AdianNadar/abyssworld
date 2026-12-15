@@ -46,7 +46,9 @@ SPECIES = {
                   desc="Sand worm: pink, ringed worms that infest the tunnel floors of every underground in "
                        "nests of several, buried with only a little mound of sand showing. Come close and they "
                        "burst up out of the floor and snap at you (a small bite), then sink back down. One hit "
-                       "kills one. They drop nothing.")),
+                       "kills one. They drop nothing. At night they also nest in the Rocky Reef seabed, and "
+                       "there they swim right out of the stone after you, biting as they chase, before "
+                       "slithering back home.")),
 }
 
 

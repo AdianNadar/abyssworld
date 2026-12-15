@@ -942,12 +942,14 @@ def items():
                 name = "Wooden Lantern"
             out.append(dict(id=pid, name=name, furniture_set=k, **d[piece]))
     out += [
-        dict(id="kelp_cushion", name="Kelp Cushion", type="material",
-             desc="A soft, leafy cushion woven from kelp rope. Two go on every sofa."),
+        dict(id="kelp_cushion", name="Kelp Cushion", type="throwable", kind="cushion",
+             desc="A soft, leafy cushion woven from kelp rope. Two go on every sofa. Throw it (left click): it drifts a "
+                  "few blocks and floats there for 20 s (5 at most at once). Hit it, swim into it or let an ally bump it "
+                  "and it bursts in a puff of kelp, dealing 7 damage to creatures close by. Just for fun."),
         dict(id="workshop", name="Workshop", type="furniture", w=4, h=3, heights=[2, 2, 2, 3], station=True,
              light_col="ffd75e", light=0.8, light_at=[23, 6],
              desc="Crafting station (4 x 2, its pipe stands 3 tall): a worktable with a saw. Stand near it to make "
-                  "furniture of rock, ice, coral, sandstone and wood."),
+                  "furniture of rock, ice, coral, sandstone and wood. It also does everything a Coral Shelf does, so the shelf is no longer needed."),
         dict(id="kiln", name="Kiln", type="furniture", w=2, h=3, station=True, light_col="ff8a30",
              desc="Crafting station: a brick kiln with a roaring mouth. Stand near it to make glass furniture."),
         dict(id="crumpler", name="Crumpler", type="furniture", w=2, h=3, station=True, chest=1, crumpler=True,

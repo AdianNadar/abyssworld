@@ -49,8 +49,9 @@ var debug_use := false
 var debug_cell = null
 
 
-var _tap_obj := false
-var _talk_hold := false      # the click that opened an NPC's dialogue is still held        # touch: this finger landed on a chest / door / fuse
+var _tap_obj := false         # touch: this finger landed on a chest / door / fuse (opens it instead of using the item)
+var _talk_hold := false      # the click that opened an NPC's dialogue is still held
+var _tap_seen := -1          # touch: the last world tap (Touch.tap_id) already handled
 
 
 ## Touch aim: the finger on the world, else the use stick (its length sets how far blocks
@@ -70,8 +71,8 @@ func _touch_target(def, ppos: Vector2, reach: float) -> Vector2:
 		if Touch.cfg.smart_aim and def != null and def.type in ["weapon", "throwable"]:
 			var best = null
 			var bd := maxf(r_px * 1.6, 90.0)
-			for c in get_tree().get_nodes_in_group("creatures"):
-				if c.is_in_group("npcs"):
+			for c in world.targets():
+				if c.is_in_group("npcs") or c.is_in_group("props") and not c.has_method("is_dummy"):
 					continue                       # smart aim never picks the merfolk boy
 				var d: float = c.global_position.distance_to(ppos)
 				if d < bd and world.ray_first_solid(ppos, c.global_position) == null:
@@ -128,12 +129,16 @@ func _process(delta: float) -> void:
 		mpos = _touch_target(def, ppos, reach)
 		cursor = Vector2i((mpos / world.TILE).floor())
 		var u := Touch.using()
-		if Touch.tapped_now() and Touch.tap and _object_at(cursor):
-			_tap_obj = true                    # a tap on a chest / door / fuse opens it (right-click)
+		var fresh: bool = Touch.tap and Touch.tap_id != _tap_seen      # a new finger on the world this frame
+		_tap_seen = Touch.tap_id
+		# a tap on a chest / door / fuse / vat opens it (right-click), unless a tool is in hand:
+		# then it breaks it like a left-click (Interact mode still opens it)
+		if fresh and _object_at(cursor) and (def == null or def.type != "tool"):
+			_tap_obj = true
 		if not Touch.tap:
 			_tap_obj = false
 		lmb = u and not Touch.alt and not _tap_obj
-		rmb = (u and Touch.alt and not _tap_obj) or (_tap_obj and Touch.tapped_now())
+		rmb = (u and Touch.alt and not _tap_obj) or (_tap_obj and fresh)
 	var lmb_click := lmb and not _lmb_was
 	var rmb_click := rmb and not _rmb_was
 	_lmb_was = lmb
@@ -157,12 +162,13 @@ func _process(delta: float) -> void:
 			and (not touch or Touch.using())
 	has_target = false
 
+	# right-click opens / lights / toggles; so does left-click unless a tool is in hand (then it breaks)
 	var door_click: bool = (rmb_click or (lmb_click and (def == null or def.type != "tool"))) and cursor_ok
-	if rmb_click and cursor_ok and world.light_at(cursor):
-		pass                           # dynamite: right-click lights the fuse
-	elif rmb_click and cursor_ok and world.farm.vat_click(cursor):
+	if door_click and world.light_at(cursor):
+		pass                           # dynamite: click lights the fuse
+	elif door_click and world.farm.vat_click(cursor):
 		pass                           # Algae Vat: fill with kelp / check / empty
-	elif rmb_click and cursor_ok and world.chest_storage(cursor) != null:
+	elif door_click and world.chest_storage(cursor) != null:
 		var hud = get_node_or_null("/root/GameRoot/HUD/Root")
 		if hud:
 			var o: Dictionary = world.objects[cursor]
@@ -401,19 +407,30 @@ func _smart_cells(def: Dictionary, cell: Vector2i) -> Array:
 		var vs := signi(int(signf(mv.y)))
 		var bottom := floori((pp.y + 9.9) / T)        # the rows the diver's body (20 px tall) is in
 		var top := floori((pp.y - 9.9) / T)
-		var y := bottom + 1 if vs > 0 else top - 1     # the first row past the head / tail
-		if (cell.y - y) * vs < 0 or absi(cell.y - y) > 2 or absi(cell.x - pc.x) > 1:
+		var end := bottom if vs > 0 else top          # the body's own last row (a slope / half block may share it)
+		var y := end + vs                              # the first row past the head / tail
+		if absi(cell.x - pc.x) > 1:
 			return out
 		# the two columns: the one aimed at, and its neighbour on the side of the diver's centre
-		_mode = "down" if vs > 0 else "up"
 		var other := cell.x + (1 if pp.x > (cell.x + 0.5) * T else -1)
 		if cell.x == pc.x:
 			other = pc.x - 1 if fposmod(pp.x / T, 1.0) < 0.5 else pc.x + 1
+		# resting on a slope or half block: its row is the body's own row, so start there (only shaped
+		# blocks count in that row; a full block beside your feet is a wall, not the floor)
+		for xx in [cell.x, other]:
+			var c := Vector2i(xx, end)
+			if world.shape.has(c) and ok.call(c):
+				y = end
+				break
+		if (cell.y - y) * vs < 0 or absi(cell.y - y) > 2:
+			return out
+		_mode = "down" if vs > 0 else "up"
 		for i in 3:
 			var row: Array = []
 			for xx in [cell.x, other]:
-				if ok.call(Vector2i(xx, y)):
-					row.append(Vector2i(xx, y))
+				var c := Vector2i(xx, y)
+				if ok.call(c) and (y != end or world.shape.has(c)):
+					row.append(c)
 			if not row.is_empty():
 				return row
 			if y == cell.y:

@@ -29,6 +29,7 @@ func setup(d: Dictionary, count: int, rect: Rect2, p: Node2D, seed_: int, w: Nod
 	_speed = float(sp.get("speed", 16.0))
 	_jitter = float(sp.get("jitter", 0.0))
 	_target = _random_point()
+	modulate.a = 1.0 if on_shift() else 0.0
 	for i in count:
 		var s := Sprite2D.new()
 		s.texture = tex
@@ -39,20 +40,53 @@ func setup(d: Dictionary, count: int, rect: Rect2, p: Node2D, seed_: int, w: Nod
 		_fish.append({"node": s, "off": off, "vel": Vector2.ZERO, "t": _rng.randf() * 2.0, "hp": float(d.hp)})
 
 
+## Day / night schools (def `when`): out of their hours they fade away (world._cull hides them).
+func on_shift() -> bool:
+	var w := str(def.get("when", "any"))
+	return w == "any" or (w == "night") == Game.is_night()
+
+
 func hit_segment(a: Vector2, b: Vector2, dmg: float) -> void:
+	if modulate.a < 0.5:
+		return                                    # faded out for the night (or the day)
 	for f in _fish.duplicate():
 		var n: Sprite2D = f.node
 		if Geometry2D.get_closest_point_to_segment(n.global_position, a, b).distance_to(n.global_position) < 6.0:
-			f.hp -= dmg
-			_panic = 3.0
-			f.vel = (n.global_position - a).normalized() * 120.0
-			Game.popup.emit(n.global_position + Vector2(0, -6), str(int(dmg)), Color(1, 0.85, 0.3))
-			if f.hp <= 0.0:
-				world.dust.puff(n.global_position, Vector2(0, -6), Color(0.95, 0.9, 1.0), 6)
-				world.roll_drops(def.get("drops", []), n.global_position)
-				world.spawn_remains(n.global_position, n, false)
-				n.queue_free()
-				_fish.erase(f)
+			_hit_fish(f, a, dmg)
+
+
+## Is any fish of the school within r px of p? (Shots that burst on contact, e.g. sand blobs.)
+func touches(p: Vector2, r: float) -> bool:
+	if modulate.a < 0.5:
+		return false
+	for f in _fish:
+		if is_instance_valid(f.node) and (f.node as Sprite2D).global_position.distance_to(p) < r + 4.0:
+			return true
+	return false
+
+
+## A round blast: every fish within r px of p is hit once.
+func hit_circle(p: Vector2, r: float, dmg: float) -> void:
+	if modulate.a < 0.5:
+		return
+	for f in _fish.duplicate():
+		if is_instance_valid(f.node) and (f.node as Sprite2D).global_position.distance_to(p) < r + 4.0:
+			_hit_fish(f, p, dmg)
+
+
+func _hit_fish(f: Dictionary, from: Vector2, dmg: float) -> void:
+	var n: Sprite2D = f.node
+	f.hp -= dmg
+	_panic = 3.0
+	f.vel = (n.global_position - from).normalized() * 120.0
+	Game.dealt(dmg)                         # DPS Meter
+	Game.popup.emit(n.global_position + Vector2(0, -6), str(int(dmg)), Color(1, 0.85, 0.3))
+	if f.hp <= 0.0:
+		world.dust.puff(n.global_position, Vector2(0, -6), Color(0.95, 0.9, 1.0), 6)
+		world.roll_drops(def.get("drops", []), n.global_position)
+		world.spawn_remains(n.global_position, n, false)
+		n.queue_free()
+		_fish.erase(f)
 
 
 ## A wander target in open water (retries a few times to avoid points inside terrain).
@@ -66,6 +100,7 @@ func _random_point() -> Vector2:
 
 
 func _process(delta: float) -> void:
+	modulate.a = move_toward(modulate.a, 1.0 if on_shift() else 0.0, delta * 0.4)
 	_panic -= delta
 	var threat := player.global_position.distance_to(_leader) < (110.0 if _panic > 0.0 else 48.0)
 	if threat:

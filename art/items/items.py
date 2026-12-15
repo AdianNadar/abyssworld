@@ -17,6 +17,8 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import furniture as _furn   # noqa: E402  (art/items/furniture.py: the furniture sets)
 import farming as _farm     # noqa: E402  (art/items/farming.py: plant mush farming, the Algae Vat)
+import night_items as _night   # noqa: E402  (art/items/night_items.py: Sundial, Dragon Kelp, Antifreeze, Spiky Mace)
+import sponge_items as _sponge   # noqa: E402  (art/items/sponge_items.py: sea sponges, training dummies)
 from pixelkit.catalog import write_manifest
 
 EXPORT = {}
@@ -904,6 +906,19 @@ abcccdccccbb
 ..aaWWaaaa..
 ....aa......
 """
+DPS_METER = """
+..aaaaaaaa..
+.abbbbbbbba.
+abccrrryyccb
+abcrr..yyccb
+abcr....gccb
+abc...n..gcb
+abc..n...gcb
+abc.nW....cb
+abcccccccccb
+.abbbbbbbba.
+..aaaaaaaa..
+"""
 MINING_KIT = """
 .....aaaaa..
 ....aW...ca.
@@ -1311,10 +1326,12 @@ def relic():
 
 def item_class(it):
     """The class shown on every item: Block, Wall, Tool, Weapon, Armour, Accessory, Mount, Hook,
-    Pet, Decor, Station, Consumable or Material."""
+    Pet, Monument, Decor, Station, Consumable or Material."""
     t = it["type"]
     if it.get("pet"):
         return "Pet"                                   # worn in the Pet equip slot
+    if it.get("monument"):
+        return "Monument"                              # grand one-of-a-kind placeables (the Sundial)
     if t == "furniture":
         return "Station" if it.get("station") else "Decor"
     return {"block": "Block", "wall": "Wall", "tool": "Tool", "utility": "Tool", "weapon": "Weapon",
@@ -1332,6 +1349,7 @@ SOURCES = {
     "crabulet": "Dropped by King Crabnaut (one of his three special drops, 1 in 3).",
     "crab_relic": "Dropped by King Crabnaut.",
     "fish_scanner": "Given at the start (testing kit).",
+    "dps_meter": "Surface loot chests (all biomes but The Wrecks).",
     "mermaid_scale": "Drops (always one) when you defeat the cursed merfolk boy who lives by the Tide Beacon.",
     "plant_mush": "Dig the green plant-mush deposits in the Kelp Forest underground.",
     "algae": "Breaking a plant mush block also drops its algae crust; an Algae Vat brews 30 kelp into 10; moss monsters drop 2-3.",
@@ -1750,6 +1768,9 @@ def build():
         "wood_tail": icon(GREAVES, {"a": woodarm[1], "b": woodarm[2], "c": woodarm[3]}),
         "fish_scanner": icon(FISH_SCANNER, {"a": ironi[0], "b": ironi[2], "c": (20, 60, 70), "d": (110, 255, 200),
                                             "W": ironi[4]}, glow={"d": 1.0}),
+        "dps_meter": icon(DPS_METER, {"a": ironi[0], "b": ironi[2], "c": (24, 30, 44), ".": (36, 46, 64),
+                                      "r": (230, 80, 70), "y": (250, 210, 80), "g": (110, 230, 120),
+                                      "n": (255, 240, 220), "W": ironi[4]}, glow={"n": 0.6}),
         "deadmans_mining_kit": icon(MINING_KIT, {"a": ironi[1], "c": ironi[2], "W": ironi[4], "h": wood[2],
                                                   "l": woodarm[0], "m": woodarm[2], "k": bone[3], "e": bone[0]}),
         "algae": icon(ALGAE, {"a": algr[1], "b": algr[2], "c": algr[3]}),
@@ -1826,9 +1847,17 @@ def build():
     for k, cv in furniture.items():
         EXPORT[k] = f"game/assets/items/{k}.png"
         out[k] = cv
-    for k, cv in list(_furn.art().items()) + list(_farm.art(icon).items()):   # furniture.py, farming.py
+    for k, cv in list(_furn.art().items()) + list(_farm.art(icon).items()) + list(_night.art(icon).items()) + list(_sponge.art(icon).items()):
         EXPORT[k.replace("/", "_")] = f"game/assets/items/{k}.png"
         out[k.replace("/", "_")] = cv
+    sponge_decor = []                                      # world sea sponges (decor kinds sponge / sponge_small)
+    for k, (cv, kind, desc) in _sponge.decor().items():
+        EXPORT[k] = f"game/assets/decor/sponge/{k}.png"
+        out[k] = cv
+        sponge_decor.append({"name": k, "category": "decor", "kind": kind, "desc": desc,
+                             "file": f"assets/decor/sponge/{k}.png", "w": int(cv.w), "h": int(cv.h),
+                             "sway": 0.0, "front": False, "glow": False})
+    write_manifest("assets/decor/sponge/sponges.json", sponge_decor)
 
     full = heart(heart_r, shine=True)
     empty = heart(heart_empty_r, shine=False)
@@ -1931,6 +1960,8 @@ def build():
         dict(id="wood_tail", name="Wood Tail Guard", type="armor", slot="legs", defense=2, desc="+2 defense."),
         dict(id="fish_scanner", name="Fish Scanner", type="accessory", slot="acc", scanner=40,
              desc="A sonar screen that counts the creatures within 40 tiles of you: hostile and passive."),
+        dict(id="dps_meter", name="DPS Meter", type="accessory", slot="acc", dps_meter=1,
+             desc="A little gauge that reads how hard you hit: shows your damage per second (allies included) on the HUD."),
         dict(id="deadmans_mining_kit", name="Deadman's Mining Kit", type="accessory", slot="acc",
              mining_speed=400, mining_range=50, light_bonus=100,
              desc="A drowned miner's satchel. +400% mining speed, +50% mining range and +100% light."),
@@ -2113,12 +2144,14 @@ def build():
              resonant=True, sprite="assets/decor/resonant_crystal.png",
              desc="A player-sized cluster of white quartz with a pink blush. It glows with a soft pulse, and when struck it "
                   "rings out an expanding wave of light (every 3s). Mined with the Crab Axe or better; place it anywhere."),
-    ] + _furn.items() + _farm.items()
+    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items()
     for it in items:
         it["icon"] = f"assets/items/{it['id']}.png"
         it["stack"] = it.get("stack") or {"block": 999, "wall": 999, "material": 999, "light": 99, "furniture": 99,
                        "consumable": 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
         it["class"] = item_class(it)
+        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES:
+            SOURCES.setdefault(it["id"], _night.SOURCES.get(it["id"]) or _sponge.SOURCES.get(it["id"]))
         if it["id"] in SOURCES:
             it["source"] = SOURCES[it["id"]]
             # raw = found in the world (the guide shows where, never a crafting tree)
@@ -2186,7 +2219,7 @@ def build():
         dict(output="chain", count=5, inputs=[["iron_bar", 1]], station=S),
         dict(output="empty_ghost_pearl", count=1, inputs=[["ghost_pearl_fragment", 5]], station=S),
         dict(output="dynamite", count=1, inputs=[["charged_crystal", 1], ["sulphur", 3], ["biog", 10], ["wood", 3]], station=S),
-    ] + _furn.recipes() + _farm.recipes()
+    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes()
     names = {it["id"]: it["name"] for it in items}
     write_manifest("assets/items/recipes.json", [
         dict(r, name=f"craft_{r['output']}", category="recipe", file=f"assets/items/{r['output']}.png",

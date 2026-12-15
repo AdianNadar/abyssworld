@@ -1,12 +1,19 @@
 extends Node2D
 ## A thrown Harpoon on its line: flies toward the cursor (up to `range` px), spears the
 ## first creature it touches, then reels back to the player. Hitting a block also turns it back.
+## The Spiky Mace (def throw_speed / out_time / reel_time) flies slower on a chain, stops at the
+## first thing it strikes (or a block, or its range) and hangs there; out_time s after the throw
+## it draws back to you, taking reel_time s.
 
 var world: Node2D
 var def: Dictionary
 var tip := Vector2.ZERO
 var vel := Vector2.ZERO
 var state := "out"
+var _age := 0.0
+var _reel_from := Vector2.ZERO
+var _reel_t := 0.0
+var mace := false
 const SPEED := 360.0
 const REEL := 430.0
 
@@ -16,27 +23,46 @@ func setup(w: Node2D, d: Dictionary, target: Vector2) -> void:
 	def = d
 	z_index = 2
 	tip = w.player.global_position
-	vel = (target - tip).normalized() * SPEED
+	mace = d.has("throw_speed")
+	var sp := float(d.get("throw_speed", SPEED))
+	vel = (target - tip).normalized() * sp
 	if vel == Vector2.ZERO:
-		vel = Vector2(w.player.facing, 0) * SPEED
+		vel = Vector2(w.player.facing, 0) * sp
 
 
 func _physics_process(delta: float) -> void:
 	var hand: Vector2 = world.player.global_position + Vector2(world.player.facing * 3.0, 0)
+	_age += delta
+	if mace and state in ["out", "hold"] and _age >= float(def.get("out_time", 2.0)):
+		state = "draw"                                  # the mace: drawn back over reel_time s
+		_reel_from = tip
+		_reel_t = 0.0
+	if state == "hold":
+		queue_redraw()
+		return
+	if state == "draw":
+		_reel_t += delta
+		var k := clampf(_reel_t / float(def.get("reel_time", 1.0)), 0.0, 1.0)
+		tip = _reel_from.lerp(hand, k * k * (3.0 - 2.0 * k))
+		if k >= 1.0:
+			queue_free()
+			return
+		queue_redraw()
+		return
 	if state == "out":
 		var nxt := tip + vel * delta
 		if world.solid.has(Vector2i((nxt / 8.0).floor())) or nxt.distance_to(hand) > float(def.range):
-			state = "back"
+			state = "hold" if mace else "back"
 		else:
 			tip = nxt
-			for c in get_tree().get_nodes_in_group("creatures"):
+			for c in world.targets():
 				var rr := 7.0
 				if c.has_method("hit_radius"):
 					rr = c.hit_radius()
 				if c.global_position.distance_to(tip) < rr + 3.0:
 					c.hurt(float(def.damage) * Game.damage_mult() * randf_range(0.9, 1.1), hand, float(def.knockback))
 					world.dust.puff(tip, Vector2.ZERO, Color(0.9, 0.3, 0.3), 4)
-					state = "back"
+					state = "hold" if mace else "back"
 					break
 			for sc in world.fish_root.get_children():
 				if sc.has_method("hit_segment"):
@@ -57,8 +83,14 @@ func _draw() -> void:
 	for i in range(1, 9):
 		var t := i / 8.0
 		var q := hand.lerp(mid, t).lerp(mid.lerp(tip, t), t)
-		draw_line(prev, q, Color(0.78, 0.68, 0.48, 0.9), 1.0)
+		if mace:                                         # an iron chain: alternating links
+			draw_line(prev, q, Color(0.42, 0.4, 0.38) if i % 2 else Color(0.62, 0.6, 0.56), 1.0)
+		else:
+			draw_line(prev, q, Color(0.78, 0.68, 0.48, 0.9), 1.0)
 		prev = q
+	if mace:                                             # the spiked ball, upright
+		draw_texture(def.world_tex, (tip - def.world_tex.get_size() / 2.0).round())
+		return
 	var ang := (tip - hand).angle()
 	draw_set_transform(tip, ang + PI / 4.0, Vector2.ONE)
 	draw_texture(def.world_tex, -def.world_tex.get_size() / 2.0 - Vector2(-3, 3))

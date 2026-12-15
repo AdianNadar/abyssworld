@@ -91,6 +91,30 @@ func hit_segment(a: Vector2, b: Vector2, dmg: float) -> void:
 		_target = _c + (_c - mid).normalized() * 50.0
 
 
+## Is any mote within r px of p? (Shots that burst on contact.)
+func touches(p: Vector2, r: float) -> bool:
+	if p.distance_to(_c) > area.size.x * 0.5 + r + 40.0:
+		return false
+	for f in _fish:
+		if is_instance_valid(f.node) and (f.node as Sprite2D).position.distance_to(p) < r + 3.0:
+			return true
+	return false
+
+
+## A round blast: motes within r px of p take dmg; the cloud scatters.
+func hit_circle(p: Vector2, r: float, dmg: float) -> void:
+	for f in _fish.duplicate():
+		var n: Sprite2D = f.node
+		if is_instance_valid(n) and n.position.distance_to(p) < r + 3.0:
+			f.hp -= dmg
+			if f.hp <= 0.0:
+				world.dust.puff(n.position, Vector2(0, -4), f.base, 3)
+				world.roll_drops(def.get("drops", []), n.position)
+				n.queue_free()
+				_fish.erase(f)
+	hit_segment(p, p, 0.0)                         # and the rest are flung away
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	_scatter = maxf(0.0, _scatter - delta)

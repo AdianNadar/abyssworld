@@ -380,6 +380,7 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	_hp_show = 4.0
 	anger = float(def.chase_time)
 	_pause = 0.0
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -22 * k - 4), str(int(amount)), Color(1, 0.85, 0.3))
 	world.dust.puff(global_position, Vector2(0, -6), Color(0.9, 0.8, 0.7), 4)
 	if state == "walk" and _atk_cd > 0.6:

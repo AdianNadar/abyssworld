@@ -177,7 +177,8 @@ SPECIES = {
                      swim_frames=MOSS_SWIM, dash_frame=MOSS_SWIM, bite_frame=MOSS_SWIM + 1, fps=3.0, body=[10, 5],
                      body_off=0, mouth=14, climb=0.8, tilt=0.6, flip_cd=0.5, behind=0.3, turn_keep=0.5, drops=[["algae", 1.0, 2, 3]],
                      desc="Moss monster: a bass-sized fish so overgrown with moss and weed that it vanishes into the "
-                          "vegetation. Slow, but aggressive: it spots you from far off, lunges out of the weed and bites, and comes again quickly.")),
+                          "vegetation. Slow, but aggressive: it spots you from far off, lunges out of the weed and bites, and comes again quickly. "
+                          "At night they leave the caves and lurk in the kelp forest above.")),
 }
 
 

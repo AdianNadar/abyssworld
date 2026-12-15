@@ -1,0 +1,62 @@
+[
+ {
+  "name": "sponge_big_0",
+  "category": "decor",
+  "kind": "sponge",
+  "desc": "A bright yellow sea sponge, 2 x 2, pitted with holes like cheese. Breaks for a Sponge; grows back.",
+  "file": "assets/decor/sponge/sponge_big_0.png",
+  "w": 16,
+  "h": 16,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "sponge_big_1",
+  "category": "decor",
+  "kind": "sponge",
+  "desc": "A bright yellow sea sponge, 2 x 2, pitted with holes like cheese. Breaks for a Sponge; grows back.",
+  "file": "assets/decor/sponge/sponge_big_1.png",
+  "w": 16,
+  "h": 16,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "sponge_small_0",
+  "category": "decor",
+  "kind": "sponge_small",
+  "desc": "A little yellow sea sponge growing beside a big one. Breaks for a Sponge; grows back.",
+  "file": "assets/decor/sponge/sponge_small_0.png",
+  "w": 8,
+  "h": 7,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "sponge_small_1",
+  "category": "decor",
+  "kind": "sponge_small",
+  "desc": "A little yellow sea sponge growing beside a big one. Breaks for a Sponge; grows back.",
+  "file": "assets/decor/sponge/sponge_small_1.png",
+  "w": 8,
+  "h": 8,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "sponge_small_2",
+  "category": "decor",
+  "kind": "sponge_small",
+  "desc": "A little yellow sea sponge growing beside a big one. Breaks for a Sponge; grows back.",
+  "file": "assets/decor/sponge/sponge_small_2.png",
+  "w": 7,
+  "h": 8,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ }
+]

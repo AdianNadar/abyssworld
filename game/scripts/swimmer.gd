@@ -719,6 +719,7 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	_hp_show = 4.0
 	var mass := clampf(body().x * body().y / 30.0, 1.0, 14.0)
 	_knock += (global_position - from).normalized() * knock * 1.2 / mass
+	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -body().y - 4), str(int(amount)), Color(1, 0.85, 0.3))
 	world.dust.puff(global_position, Vector2(0, -6), Color(0.9, 0.95, 1.0), 4)
 	_dark = 0.0
