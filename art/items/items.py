@@ -1330,6 +1330,7 @@ SOURCES = {
     "crabulet": "Dropped by King Crabnaut (one of his three special drops, 1 in 3).",
     "crab_relic": "Dropped by King Crabnaut.",
     "fish_scanner": "Given at the start (testing kit).",
+    "mermaid_scale": "Drops (always one) when you defeat the cursed merfolk boy who lives by the Tide Beacon.",
     "plant_mush": "Dig the green plant-mush deposits in the Kelp Forest underground.",
     "algae": "Breaking a plant mush block also drops its algae crust; an Algae Vat brews 30 kelp into 10; moss monsters drop 2-3.",
     "kelp_seed": "1 in 10 pieces of kelp you break (small or giant) drops a seed.",
@@ -1472,6 +1473,16 @@ CHAIN = """
 .a..a.
 .a..a.
 ..aa..
+"""
+MER_SCALE = """
+...aa...
+..abba..
+.abcWba.
+.abccba.
+abcccdba
+abccddba
+.abddba.
+..aaaa..
 """
 PEARL_FRAG = """
 ..aW....
@@ -1783,6 +1794,7 @@ def build():
                           glow={"c": 0.5, "W": 0.9}),
         "row_boat": icon(ROW_BOAT, {"a": boatr[0], "b": boatr[2], "c": boatr[3], "r": wood[2]}),
         "chain": icon(CHAIN, {"a": ironi[2], "b": ironi[3]}),
+        "mermaid_scale": icon(MER_SCALE, {"a": teal[0], "b": teal[1], "c": teal[3], "d": gpearl[2], "W": pearl[-1]}),
         "ghost_pearl_fragment": icon(PEARL_FRAG, {"a": gpearl[1], "b": gpearl[3], "W": gpearl[4]}, glow={"b": 0.5, "W": 0.9}),
         "empty_ghost_pearl": icon(EMPTY_PEARL, {"a": gpearl[0], "b": gpearl[2], "c": gpearl[3], "W": gpearl[4]},
                                   glow={"c": 0.4, "W": 0.8}),
@@ -2085,6 +2097,8 @@ def build():
                   "mount slot and press R."),
         dict(id="chain", name="Chain", type="rope", place=True,
              desc="Iron chain. Hangs and climbs like rope: place it under a block or on the end of another chain."),
+        dict(id="mermaid_scale", name="Mermaid Scale", type="material",
+             desc="Wonder where this came from?"),
         dict(id="ghost_pearl_fragment", name="Ghost Pearl Fragment", type="material", glow=True,
              desc="A glowing shard of a ghost pearl. Five make an Empty Ghost Pearl."),
         dict(id="empty_ghost_pearl", name="Empty Ghost Pearl", type="material", glow=True,

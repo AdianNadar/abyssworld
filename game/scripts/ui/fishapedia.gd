@@ -4,10 +4,10 @@ extends Control
 ## (Game.bestiary_key). Top: % encountered. Left: the grid, grouped by biome, unseen ones as dark
 ## silhouettes. Right: the selected creature's details: biome, weight, life, damage, temper, drops.
 
-const BIOME_ORDER := ["bosses", "reef", "kelp", "rocky", "arctic", "wrecks"]   # bosses first, in the order you meet them (`boss_n`)
+const BIOME_ORDER := ["bosses", "npcs", "reef", "kelp", "rocky", "arctic", "wrecks"]   # bosses first, in the order you meet them (`boss_n`)
 const RARITY_COL := {"common": Color(0.85, 0.88, 0.9), "uncommon": Color(0.5, 0.95, 0.5), "rare": Color(0.45, 0.7, 1.0),
 	"super_rare": Color(0.8, 0.5, 1.0), "hidden": Color(0.4, 0.9, 0.85), "unique": Color(1.0, 0.8, 0.3)}
-const BIOME_NAME := {"bosses": "Bosses", "reef": "Beginner Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef",
+const BIOME_NAME := {"bosses": "Bosses", "npcs": "NPCs", "reef": "Beginner Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef",
 	"arctic": "Arctic Waters", "wrecks": "The Wrecks"}
 const PANEL := Rect2(36, 22, 568, 316)
 const CELL := 30
@@ -42,8 +42,9 @@ func _ready() -> void:
 		var d: Dictionary = by_key[k]
 		var b: String = str(d.get("biome", "reef"))
 		var home: String = b if BIOME_NAME.has(b) else "reef"
-		entries.append({"key": k, "def": d, "biome": "bosses" if d.get("boss", false) else home, "home": home,
-				"name": str(d.get("title", display_name(k))) if d.get("boss", false) else display_name(k)})
+		var grp := "bosses" if d.get("boss", false) else ("npcs" if d.get("npc", false) else home)
+		entries.append({"key": k, "def": d, "biome": grp, "home": home,
+				"name": str(d.get("title", display_name(k))) if grp != home else display_name(k)})
 	entries.sort_custom(func(a, b):
 		var ia := BIOME_ORDER.find(a.biome)
 		var ib := BIOME_ORDER.find(b.biome)
@@ -169,6 +170,8 @@ func _draw_detail() -> void:
 	var temper := "Hostile" if hostile else ("Shy" if str(d.get("disposition", "")) == "friendly" else "Passive - bites back")
 	if e.biome == "bosses":
 		temper = "Boss #%d" % int(d.get("boss_n", 1))
+	elif e.biome == "npcs":
+		temper = "NPC - friendly"
 	var rows := [["Biome", BIOME_NAME[e.home]], ["Weight", "%s kg" % _kg(float(d.get("kg", 1.0)))],
 		["Life", str(int(d.get("hp", 1)))], ["Damage", str(int(d.damage)) if d.has("damage") else "-"],
 		["Temper", temper], ["Rarity", str(d.get("rarity_name", "Common"))]]

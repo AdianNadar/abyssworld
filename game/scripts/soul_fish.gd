@@ -38,6 +38,8 @@ func _closest() -> Node2D:
 	var best: Node2D = null
 	var bd := SEEK
 	for c in get_tree().get_nodes_in_group("creatures"):
+		if c.is_in_group("npcs"):
+			continue                                     # never homes in on the merfolk boy
 		var d: float = c.global_position.distance_to(global_position)
 		if d < bd:
 			bd = d

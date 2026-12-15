@@ -46,6 +46,9 @@ func _process(delta: float) -> void:
 		_burst()
 		return
 	position = np
+	if world.npc_shot(position, dmg):                  # the merfolk boy got in the way
+		_burst()
+		return
 	if position.distance_to(world.player.global_position + Vector2(0, 1)) < 8.0:
 		world.hurt_player(dmg, position - vel.normalized() * 6.0)
 		_burst()

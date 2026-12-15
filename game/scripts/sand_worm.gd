@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 			if _wake > 0.0:
 				_wake -= delta
 				woken = _wake <= 0.0
-			var near := to_p.length() < _f("trigger", 30.0) * Game.lure_k() and to_p.y < 10.0
+			var near := to_p.length() < _f("trigger", 30.0) * Game.lure_k() * float(world.decoy_k(self)) and to_p.y < 10.0
 			if _cd <= 0.0 and (near or woken):
 				_burst()
 		"rise":

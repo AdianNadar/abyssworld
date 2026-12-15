@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 			ext = move_toward(ext, 4.0 + sin(_t * 1.5) * 1.5, 20.0 * delta)
 			aim = out_dir.rotated(sin(_t * 0.7) * 0.15)
 			frame = 1 if fmod(_t, 1.7) < 0.35 else 0
-			if _cd <= 0.0 and dist < _f("trigger", 56.0) * Game.lure_k() and to_p.normalized().dot(out_dir) > 0.3 \
+			if _cd <= 0.0 and dist < _f("trigger", 56.0) * Game.lure_k() * float(world.decoy_k(self)) and to_p.normalized().dot(out_dir) > 0.3 \
 					and world.ray_first_solid(den + out_dir * 6.0, player.global_position) == null:
 				var a := clampf(out_dir.angle_to(to_p), -0.9, 0.9)          # strikes within a cone
 				aim = out_dir.rotated(a)

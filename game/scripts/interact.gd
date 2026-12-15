@@ -49,7 +49,8 @@ var debug_use := false
 var debug_cell = null
 
 
-var _tap_obj := false        # touch: this finger landed on a chest / door / fuse
+var _tap_obj := false
+var _talk_hold := false      # the click that opened an NPC's dialogue is still held        # touch: this finger landed on a chest / door / fuse
 
 
 ## Touch aim: the finger on the world, else the use stick (its length sets how far blocks
@@ -70,6 +71,8 @@ func _touch_target(def, ppos: Vector2, reach: float) -> Vector2:
 			var best = null
 			var bd := maxf(r_px * 1.6, 90.0)
 			for c in get_tree().get_nodes_in_group("creatures"):
+				if c.is_in_group("npcs"):
+					continue                       # smart aim never picks the merfolk boy
 				var d: float = c.global_position.distance_to(ppos)
 				if d < bd and world.ray_first_solid(ppos, c.global_position) == null:
 					bd = d
@@ -135,6 +138,19 @@ func _process(delta: float) -> void:
 	var rmb_click := rmb and not _rmb_was
 	_lmb_was = lmb
 	_rmb_was = rmb
+	if (lmb_click or rmb_click) and not debug_use:
+		var n: Node2D = world.npc_at(mpos)            # a click right on an NPC talks, whatever you hold
+		if n != null:
+			world.talk_npc(n)
+			_talk_hold = true
+	if _talk_hold:
+		if lmb or rmb:
+			lmb = false                               # held on from the click that opened the talk: no swing
+			rmb = false
+			lmb_click = false
+			rmb_click = false
+		else:
+			_talk_hold = false
 	_aim = (mpos - ppos).normalized() if mpos != ppos else Vector2(player.facing, 0)
 	cursor_ok = centre_of(cursor).distance_to(ppos) <= reach * world.TILE + 4.0
 	show_cursor = def != null and (def.type in ["block", "wall", "light", "furniture", "rope", "charge"] or def.has("seed")) \

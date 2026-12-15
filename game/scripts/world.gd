@@ -640,6 +640,7 @@ func _build_world(seed_: int) -> void:
 	_each_chunk(_spawn_fish)
 	_make_plankton()
 	respawn()
+	_spawn_npc(save)
 	if _start == "arena":
 		_start_at_arena()
 	elif _start != "":
@@ -867,7 +868,7 @@ func save_state() -> Dictionary:
 		if shape.has(c):
 			shapes.append_array([c.x, c.y, int(shape[c])])
 	return {"v": 1, "nat": NAT, "cells": cells, "shapes": shapes, "gone": deco_gone.keys(), "regrow": _regrow_save(), "objects": objs, "farm": farm.save(), "ropes": kelp_ropes, "chains": chains, "vault": vault_storage,
-			"statue_broken": statue_broken, "map": explore.seen.compress(FileAccess.COMPRESSION_ZSTD),
+			"statue_broken": statue_broken, "npc_name": npc.npc_name if is_instance_valid(npc) else "", "map": explore.seen.compress(FileAccess.COMPRESSION_ZSTD),
 			"map_size": explore.seen.size(), "w": W, "h": H}
 
 
@@ -3553,6 +3554,7 @@ func _process(delta: float) -> void:
 		player.sprite.self_modulate = Color.WHITE
 	_tick_ally()
 	_tick_pet()
+	_tick_decoy(delta)
 	if Game.life <= 0.0:
 		end_swarm()                                  # died: the swarm leaves
 		Game.life = Game.max_life
@@ -5707,6 +5709,8 @@ var _iframes := 0.0
 
 
 func hurt_player(amount: float, from: Vector2, src: Node = null) -> void:
+	if _hit_npc(amount, from, src):
+		return                                     # the attack was aimed at the merfolk boy
 	if _iframes > 0.0 or Game.god():
 		return
 	if src != null and "def" in src and "crab" in str(src.def.get("name", "")):
@@ -5717,6 +5721,130 @@ func hurt_player(amount: float, from: Vector2, src: Node = null) -> void:
 	var kb := 1.0 - clampf(float(Game.stats().knockback_resist) / 100.0, 0.0, 1.0)   # Iron Plate: -50%
 	player.velocity += (player.global_position - from).normalized() * 120.0 * kb
 	player.flash(0.7)
+
+
+# =================================================================== NPCs (merfolk_boy.gd)
+## The Cursed Merfolk Boy: one per world, by the Tide Beacon. His name is picked once per world
+## (from the seed, and kept in the save). Hostile creatures near him are pointed at him instead of
+## you (_tick_decoy sets their `player`), notice him from def.aggro_bonus x as far (decoy_k), and
+## their hits on him come through hurt_player -> _hit_npc.
+var npc: Node2D = null
+var _decoy_t := 0.0
+var _decoyed: Array = []                       # creatures currently after him
+const DECOY_SKIP_AI := ["octopus", "jelly", "urchin", "anchor", "traverse", "school"]
+
+
+func _spawn_npc(save: Dictionary) -> void:
+	var d: Dictionary = Game.creatures.get("merfolk_boy", {})
+	if d.is_empty():
+		return
+	var names: Array = d.get("names", ["Finn"])
+	var nm := str(save.get("npc_name", ""))
+	if not nm in names:
+		var r := RandomNumberGenerator.new()
+		r.seed = _seed0 * 7919 + 13              # the world's own pick: same seed, same boy
+		nm = str(names[r.randi() % names.size()])
+	npc = Node2D.new()
+	npc.set_script(preload("res://scripts/merfolk_boy.gd"))
+	creature_root.add_child(npc)
+	npc.setup(self, d, unstick(spawn_point + Vector2(14, -14), Vector2(5, 7)), nm)
+
+
+## The boy is alive and can be targeted.
+func npc_up() -> bool:
+	return is_instance_valid(npc) and not npc.dead and npc.is_in_group("creatures")
+
+
+## Notice-range factor for creature c: x1.5 while it's after the boy (he's an easy mark).
+func decoy_k(c: Node) -> float:
+	return float(npc.def.get("aggro_bonus", 1.5)) if is_instance_valid(npc) and c.get("player") == npc else 1.0
+
+
+func _notice_of(c: Node) -> float:
+	var d: Dictionary = c.def
+	for k in ["aggro_range", "notice", "trigger", "lunge"]:
+		if d.has(k):
+			return float(d[k])
+	return 90.0
+
+
+func _tick_decoy(delta: float) -> void:
+	_decoy_t -= delta
+	if _decoy_t > 0.0:
+		return
+	_decoy_t = 0.15
+	var up := npc_up()
+	var np: Vector2 = npc.global_position if up else Vector2.INF
+	var pp := player.global_position
+	var bonus: float = float(npc.def.get("aggro_bonus", 1.5)) if up else 1.0
+	_decoyed.clear()
+	for c in get_tree().get_nodes_in_group("creatures"):
+		if c == npc or c.is_in_group("npcs") or not "player" in c or c.get("def") == null:
+			continue
+		var on_npc: bool = c.player == npc and up
+		if not up:
+			if c.player != player:
+				c.player = player
+			continue
+		var d: Dictionary = c.def
+		if str(d.get("ai", "")) in DECOY_SKIP_AI or d.get("boss", false) or c.has_method("is_boss"):
+			continue
+		if not (str(d.get("disposition", "")) == "hostile" or c.has_meta("npc_foe")):
+			if on_npc:
+				c.player = player
+			continue
+		var r := _notice_of(c) * Game.lure_k() * bonus
+		var dn: float = c.global_position.distance_to(np)
+		var dp: float = c.global_position.distance_to(pp)
+		var want := dn < r and dn / bonus < dp
+		if on_npc:
+			want = dn < r * 1.6 and dn / bonus < dp * 1.25      # stays on him a while (no flicker)
+		c.player = npc if want else player
+		if want:
+			_decoyed.append(c)
+
+
+## A creature's attack (world.hurt_player) that was aimed at the boy lands on him instead.
+func _hit_npc(amount: float, from: Vector2, src: Node) -> bool:
+	if not npc_up():
+		return false
+	var np: Vector2 = npc.global_position
+	if src != null and is_instance_valid(src) and src.get("player") == npc:
+		npc.hurt_by(amount, from, src)
+		return true
+	if src != null or _decoyed.is_empty():
+		return false
+	if from.distance_to(np) < from.distance_to(player.global_position) and from.distance_to(np) < 40.0:
+		var best: Node = null                        # who did it: the nearest creature after him
+		var bd := INF
+		for c in _decoyed:
+			if is_instance_valid(c) and c.global_position.distance_to(from) < bd:
+				bd = c.global_position.distance_to(from)
+				best = c
+		npc.hurt_by(amount, from, best)
+		return true
+	return false
+
+
+## A creature's shot (projectile.gd) passing through the boy hits him.
+func npc_shot(pos: Vector2, dmg: float) -> bool:
+	if npc_up() and npc.covers(pos):
+		npc.hurt_by(dmg, pos, null)
+		return true
+	return false
+
+
+## The NPC under p, if you're close enough to talk (12 blocks).
+func npc_at(p: Vector2) -> Node2D:
+	if npc_up() and npc.covers(p) and npc.global_position.distance_to(player.global_position) < 12.0 * TILE:
+		return npc
+	return null
+
+
+func talk_npc(n: Node2D) -> void:
+	var hud = get_node_or_null("/root/GameRoot/HUD/Root")
+	if hud:
+		hud.open_dialogue(n)
 
 
 ## Rolls a creature's drop table: [[item, chance, min, max], ...]

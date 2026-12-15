@@ -1996,6 +1996,21 @@
   "display": "Chain"
  },
  {
+  "id": "mermaid_scale",
+  "name": "mermaid_scale",
+  "type": "material",
+  "desc": "Wonder where this came from?",
+  "icon": "assets/items/mermaid_scale.png",
+  "stack": 999,
+  "class": "Material",
+  "source": "Drops (always one) when you defeat the cursed merfolk boy who lives by the Tide Beacon.",
+  "raw": true,
+  "name_id": "mermaid_scale",
+  "category": "item",
+  "file": "assets/items/mermaid_scale.png",
+  "display": "Mermaid Scale"
+ },
+ {
   "id": "ghost_pearl_fragment",
   "name": "ghost_pearl_fragment",
   "type": "material",

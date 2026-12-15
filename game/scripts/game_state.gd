@@ -91,6 +91,7 @@ var riding := false        # on the dolphin mount
 signal buffs_changed
 signal encountered(key: String)
 signal boss_started                 # a boss fight began: the HUD shows its title + health bar
+signal chat(text: String, color: Color)   # a game message for the HUD message log (bottom left), e.g. "Finn was slain..."
 
 
 func _ready() -> void:
@@ -116,7 +117,8 @@ func _ready() -> void:
 			+ _json("res://assets/creatures/reef_under.json") + _json("res://assets/creatures/wrecks_under.json") \
 			+ _json("res://assets/creatures/plankton.json") + _json("res://assets/creatures/kelp_under.json") \
 			+ _json("res://assets/creatures/arctic_under.json") + _json("res://assets/creatures/crab_boss.json") \
-			+ _json("res://assets/creatures/critters.json") + _json("res://assets/creatures/dead_swarm.json") + _json("res://assets/creatures/rare_visitors.json"):
+			+ _json("res://assets/creatures/critters.json") + _json("res://assets/creatures/dead_swarm.json") + _json("res://assets/creatures/rare_visitors.json") \
+			+ _json("res://assets/creatures/npcs.json"):
 		d["tex"] = tex("res://" + d.file)
 		if d.category != "creature":
 			continue
@@ -696,6 +698,11 @@ func zone(id: String, on: bool, dps := 0.0) -> void:
 func lure_k() -> float:
 	return (2.0 if buffs.has("dark_lure") else 1.0) * (0.5 if cursed() else 1.0) * (1.1 if buffs.has("finned") else 1.0) \
 		* (0.1 if not boss.is_empty() else 1.0)      # in a boss fight other creatures barely notice you
+
+
+## Post a line to the HUD message log (Terraria-style chat: NPC deaths in red, etc.).
+func message(text: String, color := Color(1, 1, 1)) -> void:
+	chat.emit(text, color)
 
 
 ## The boss fight in progress: {name, hp, max} (empty when there is none).

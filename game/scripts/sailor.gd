@@ -145,7 +145,7 @@ func _process(delta: float) -> void:
 				if global_position.distance_to(_goal) < 8.0 or _timer <= 0.0:
 					state = "dormant"
 					_timer = _rng.randf_range(3.0, 7.0)
-			if (dist < (_f("notice", 120.0) * Game.lure_k()) and sees) or dist < 46.0:
+			if (dist < (_f("notice", 120.0) * Game.lure_k() * float(world.decoy_k(self))) and sees) or dist < 46.0:
 				state = "wake"
 				_timer = 0.7
 				world.dust.puff(global_position, Vector2(0, -6), Color(0.55, 1.0, 0.85), 10)
@@ -160,7 +160,7 @@ func _process(delta: float) -> void:
 			_fade = move_toward(_fade, 1.0, delta)
 			if musket:
 				want = _musket_move(to_p, dist, sees)
-				if sees and dist > float(def.get("keep", [70, 120])[0]) * 0.8 and dist < (_f("notice", 170.0) * Game.lure_k()) and _atk_cd <= 0.0 \
+				if sees and dist > float(def.get("keep", [70, 120])[0]) * 0.8 and dist < (_f("notice", 170.0) * Game.lure_k() * float(world.decoy_k(self))) and _atk_cd <= 0.0 \
 						and world.take_attack(self):
 					state = "aim"
 					_timer = _f("aim", 0.85)

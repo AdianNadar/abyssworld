@@ -154,11 +154,11 @@ func _hunter(delta: float, to_p: Vector2) -> void:
 					want_speed = cruise * 0.25
 			else:
 				_keep_alt(30.0, 26.0)
-			var spotted := dist < _f("notice", 170.0) * Game.lure_k() and sees
+			var spotted := dist < _f("notice", 170.0) * Game.lure_k() * float(world.decoy_k(self)) and sees
 			if ai == "grouper":                         # only when you come close
-				spotted = sees and dist < _f("close", 40.0) * Game.lure_k()
+				spotted = sees and dist < _f("close", 40.0) * Game.lure_k() * float(world.decoy_k(self))
 			if ai == "cruiser":                         # passive unless hit, or you crowd it
-				spotted = sees and dist < _f("close", 34.0) * Game.lure_k() \
+				spotted = sees and dist < _f("close", 34.0) * Game.lure_k() * float(world.decoy_k(self)) \
 						and _rng.randf() < delta * _f("snap_chance", 0.25) * (3.0 if Game.lured() else 1.0)
 				if spotted:
 					anger = 12.0
@@ -232,7 +232,7 @@ func _eel(delta: float, to_p: Vector2) -> void:
 					d = (home - position).normalized()
 				want_dir = d
 			want_dir = want_dir.rotated(sin(_t * 1.7) * 0.9 * delta)
-			if _atk_cd <= 0.0 and dist < _f("notice", 110.0) * Game.lure_k() and _sees_player():
+			if _atk_cd <= 0.0 and dist < _f("notice", 110.0) * Game.lure_k() * float(world.decoy_k(self)) and _sees_player():
 				state = "hunt"
 				_chase = 0.0
 				_bit = false
@@ -280,7 +280,7 @@ func _bonefish(delta: float, to_p: Vector2) -> bool:
 				if position.distance_to(home) > 80.0:
 					d = home - position
 				want_dir = d.normalized()
-			if dist < _f("notice", 130.0) * Game.lure_k() and _sees_player():
+			if dist < _f("notice", 130.0) * Game.lure_k() * float(world.decoy_k(self)) and _sees_player():
 				state = "tell"
 				_timer = _f("tell", 0.45)
 		"tell":                                         # shudders, eyes flaring
@@ -331,7 +331,7 @@ func _ambusher(delta: float, to_p: Vector2) -> void:
 			var drift := Vector2(sin(_t * 0.3) * 0.6, (_hover_y - position.y) * 0.05)
 			want_dir = drift.normalized() if drift.length() > 0.05 else Vector2(face, 0)
 			want_speed = cruise * clampf(drift.length(), 0.0, 1.0)
-			if dist < (_f("sight", 150.0) * Game.lure_k()) and dist > 28.0:
+			if dist < (_f("sight", 150.0) * Game.lure_k() * float(world.decoy_k(self))) and dist > 28.0:
 				want_dir = Vector2(to_p.x, to_p.y * 0.5).normalized()   # turns to keep you in view
 				want_speed = 3.0
 				if _atk_cd <= 0.0 and _sees_player() and _aimed(to_p) and world.take_attack(self):
@@ -408,7 +408,7 @@ func _ghost(delta: float, to_p: Vector2) -> void:
 				speed = burst * 0.7
 				want_speed = burst * 0.2
 			_keep_alt(20.0, 10.0)
-			if dist < (_f("notice", 120.0) * Game.lure_k()) and _atk_cd <= 0.0 and _sees_player() and world.take_attack(self):
+			if dist < (_f("notice", 120.0) * Game.lure_k() * float(world.decoy_k(self))) and _atk_cd <= 0.0 and _sees_player() and world.take_attack(self):
 				state = "hover"
 				_timer = _rng.randf_range(0.3, 0.7)
 		"hover":                                        # freezes, facing you: the tell
@@ -452,7 +452,7 @@ func _ghost(delta: float, to_p: Vector2) -> void:
 func _shoal(delta: float, to_p: Vector2) -> void:
 	var dist := to_p.length()
 	var cruise := _f("speed", 16.0)
-	if Game.lured() and dist < 70.0 * Game.lure_k():         # Evil Pearl: the passive turn on you
+	if Game.lured() and dist < 70.0 * Game.lure_k() * float(world.decoy_k(self)):         # Evil Pearl: the passive turn on you
 		anger = maxf(anger, 1.0)
 	if anger > 0.0:
 		match state:

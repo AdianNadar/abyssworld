@@ -53,7 +53,8 @@
           "h": "Your first dive",
           "p": [
             "You start at the Tide Beacon on the Beginner Reef, in the middle of the world. The reef is the gentlest biome: open sand, coral and only a few hostile fish.",
-            "Break coral for Coral and mine sand and rock with your excavator. Turn coral into Coral Blocks by hand, then build a Coral Shelf: it is the basic crafting place and unlocks walls, furniture and coral tools."
+            "Break coral for Coral and mine sand and rock with your excavator. Turn coral into Coral Blocks by hand, then build a Coral Shelf: it is the basic crafting place and unlocks walls, furniture and coral tools.",
+            "You won't be alone at the beacon: a cursed merfolk boy lives there. He comes over when you're near, follows you a little and pokes at anything dangerous with his tiny trident. Right-click him to talk; he has tips and odd thoughts. If he dies he pulls himself back together at the beacon a few seconds later."
           ]
         },
         {
@@ -102,6 +103,10 @@
         [
           "Right mouse",
           "Dig walls, open/close doors, open chests, light dynamite"
+        ],
+        [
+          "Right-click (or click) on an NPC",
+          "Talk. A click right on him always talks, even with a weapon in hand; attacks aimed past him can still hit him. Chat = another line, Close / Esc / swimming away ends it"
         ],
         [
           "Right-click / double-click / E over a slot",
@@ -483,7 +488,9 @@
         "Fish schools",
         "Plankton & krill swarms",
         "Plankton",
-        "Rare visitors"
+        "Rare visitors",
+        "Merfolk boy (NPC)",
+        "Message log"
       ]
     },
     {

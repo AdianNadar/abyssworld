@@ -77,6 +77,12 @@ var clock_ui: Panel            # Pocket Watch readout under the minimap
 var touch_ui: Control          # on-screen touch controls (ui/touch_controls.gd), when Touch.active()
 var touch_bar: Array = []      # touch-only top-bar buttons (inventory, armour, map, zoom)
 var map_view: Control
+var dialogue: Panel           # NPC talk box (open_dialogue), bottom centre
+var _dlg_name: Label
+var _dlg_text: Label
+var _dlg_npc: Node2D = null
+var chat_log: Control         # game messages (Game.message), bottom left, fading
+var _chat: Array = []         # [text, colour, age]
 var _map_k := 1.0
 var _map_c := Vector2.ZERO    # map centre, in tiles
 
@@ -132,6 +138,8 @@ func _ready() -> void:
 	_build_settings()
 	_build_clock()
 	_build_confirm()
+	_build_dialogue()
+	_build_chat()
 	Game.encountered.connect(_on_encounter)
 	Game.biome_loaded.connect(_show_biome)
 	Game.biome_entered.connect(func(t: String): _show_biome(t, false))
@@ -829,6 +837,79 @@ func _build_confirm() -> void:
 		confirm_box.add_child(btn)
 
 
+# ------------------------------------------------------------------ NPC dialogue + message log
+func _build_dialogue() -> void:
+	dialogue = _panel(Rect2(170, 262, 300, 66))
+	dialogue.z_index = 14
+	dialogue.mouse_filter = Control.MOUSE_FILTER_STOP
+	dialogue.visible = false
+	_dlg_name = _label("", Vector2(8, 4), 8, dialogue)
+	_dlg_name.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+	_dlg_text = _label("", Vector2(8, 16), 8, dialogue)
+	_dlg_text.size = Vector2(284, 28)
+	_dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for b in [["Chat", 176.0, true], ["Close", 236.0, false]]:
+		var btn := Button.new()
+		btn.text = b[0]
+		btn.add_theme_font_size_override("font_size", 8)
+		btn.add_theme_font_override("font", Game.font)
+		btn.position = Vector2(b[1], 44)
+		btn.size = Vector2(54, 16)
+		var more: bool = b[2]
+		btn.pressed.connect(func(): _talk() if more else close_dialogue())
+		dialogue.add_child(btn)
+
+
+## Talk to an NPC (merfolk_boy.gd): his name and a random line; Chat = another line.
+func open_dialogue(n: Node2D) -> void:
+	_dlg_npc = n
+	n.talking = true
+	_dlg_name.text = "%s  (%s)" % [n.npc_name, str(n.def.get("title", "NPC"))]
+	_talk()
+	dialogue.visible = true
+
+
+func _talk() -> void:
+	if _dlg_npc and is_instance_valid(_dlg_npc):
+		_dlg_text.text = _dlg_npc.next_line()
+
+
+func close_dialogue() -> void:
+	dialogue.visible = false
+	if _dlg_npc and is_instance_valid(_dlg_npc):
+		_dlg_npc.talking = false
+	_dlg_npc = null
+
+
+func _build_chat() -> void:
+	chat_log = Control.new()
+	chat_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chat_log.set_anchors_preset(Control.PRESET_FULL_RECT)
+	chat_log.draw.connect(_draw_chat)
+	add_child(chat_log)
+	Game.chat.connect(func(t: String, c: Color):
+		_chat.append([t, c, 0.0])
+		if _chat.size() > 6:
+			_chat.pop_front())
+
+
+const CHAT_LIFE := 10.0
+
+
+func _draw_chat() -> void:
+	var sr := screen_rect()
+	var y := sr.end.y - (34.0 if clock_ui.visible or god_btn.visible else 12.0)
+	var f := Game.font
+	for i in range(_chat.size() - 1, -1, -1):          # newest at the bottom
+		var m: Array = _chat[i]
+		var c: Color = m[1]
+		c.a = clampf((CHAT_LIFE - float(m[2])) / 1.5, 0.0, 1.0)
+		var p := Vector2(sr.position.x + 6.0, y).round()
+		chat_log.draw_string(f, p + Vector2(1, 1), m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, c.a * 0.8))
+		chat_log.draw_string(f, p, m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, c)
+		y -= 11.0
+
+
 ## Ask a yes / no question; on_yes runs if the answer is yes (button, Y or Enter; N or Esc = no).
 func confirm(text: String, on_yes: Callable) -> void:
 	_confirm_label.text = text
@@ -1289,6 +1370,10 @@ func _input(e: InputEvent) -> void:
 			_answer(false)
 			get_viewport().set_input_as_handled()
 			return
+	if dialogue.visible and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
+		close_dialogue()                             # Esc closes the NPC talk box first
+		get_viewport().set_input_as_handled()
+		return
 	if god_panel and e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
 		toggle_god(false)                            # Esc closes the god mode item browser
 		get_viewport().set_input_as_handled()
@@ -1477,6 +1562,13 @@ func _process(delta: float) -> void:
 		p[3] += delta
 	_popups = _popups.filter(func(p): return p[3] < 1.4)
 	fx.queue_redraw()
+	for m in _chat:
+		m[2] += delta
+	_chat = _chat.filter(func(m): return m[2] < CHAT_LIFE)
+	chat_log.queue_redraw()
+	if dialogue.visible and (_dlg_npc == null or not is_instance_valid(_dlg_npc) or _dlg_npc.dead or Game.world == null \
+			or _dlg_npc.global_position.distance_to(Game.world.player.global_position) > 14.0 * 8.0):
+		close_dialogue()                             # swam off, or he died
 	_boss_t += delta
 	boss_ui.queue_redraw()
 	minimap.queue_redraw()
@@ -1602,6 +1694,12 @@ func _draw_popups() -> void:
 		c.a = clampf(1.6 - t * 1.4, 0.0, 1.0)
 		var w := f.get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		fx.draw_string(f, (pos - Vector2(w / 2, 0)).round(), p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, c)
+	var n = Game.world.get("npc")
+	if n != null and is_instance_valid(n) and not Touch.active() and n.hovered():   # hover: his name and life
+		var t := "%s  %d/%d" % [n.npc_name, int(ceil(n.hp)), int(n.def.hp)]
+		var mp := get_global_mouse_position() + Vector2(10, -4)
+		fx.draw_string(f, mp + Vector2(1, 1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, 0.8))
+		fx.draw_string(f, mp, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.9, 0.6))
 
 
 func _draw_markers(ci: CanvasItem, origin: Vector2, k: float, blink: bool) -> void:

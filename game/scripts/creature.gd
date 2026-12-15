@@ -163,7 +163,7 @@ func _process(delta: float) -> void:
 	var aggro: float = float(def.get("aggro_range", 0.0))
 	if _lured():
 		aggro = maxf(aggro, 56.0)
-	aggro *= Game.lure_k()
+	aggro *= Game.lure_k() * float(world.decoy_k(self))
 	_check_stuck(delta)
 	if def.has("contact_damage") and not ai in ["crawler", "territorial", "ambush"] \
 			and dist < _half().x + 5.0 and _atk_cd <= 0.0:
@@ -289,7 +289,7 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 				if def.has("venom"):
 					Game.add_buff("venom", float(def.venom))
 				_atk_cd = 1.0
-			elif def.has("lunge") and _atk_cd <= 0.0 and dist < float(def.lunge) * Game.lure_k() and to_p.y < 12.0:
+			elif def.has("lunge") and _atk_cd <= 0.0 and dist < float(def.lunge) * Game.lure_k() * float(world.decoy_k(self)) and to_p.y < 12.0:
 				vel = to_p.normalized() * float(def.get("lunge_speed", 150.0))   # bursts off the bottom at you
 				_atk_cd = float(def.get("lunge_cd", 2.4))
 				_lunge_t = 0.35

@@ -42,6 +42,8 @@ RARITY = {
     "crab_knight": "hidden", "damned_fish": "hidden", "wrecked_mini": "hidden", "vengeful_snapper": "hidden",
     # unique: bosses
     "king_crabnaut": "unique", "dead_swarm": "unique",
+    # unique: NPCs (one of each per world)
+    "merfolk_boy": "unique",
 }
 
 
