@@ -169,3 +169,53 @@ def clean_orphans(cv):
                 cv.set(x, y, nb[0], float(src.emit[y, x]))
                 n += 1
     return n
+
+
+# ------------------------------------------------------------------ HD (canvas.K > 1)
+# Every pass above runs on the physical pixels of an HD canvas: outlines one physical pixel
+# thin, light bands half as wide. Logical rect arguments (dither) are scaled up.
+def _hd(fn, pad_first=False, rect_args=False):
+    def run(cv, *a, **kw):
+        if getattr(cv, "k", 1) == 1:
+            return fn(cv, *a, **kw)
+        k = cv.k
+        if pad_first:                       # outline may need room: grow one logical pixel
+            o = cv.opaque
+            if o[0].any() or o[-1].any() or o[:, 0].any() or o[:, -1].any():
+                cv = cv.pad(1)
+        if rect_args and len(a) > 2:             # positional x0, y0, x1, y1
+            a = list(a)
+            for i in range(2, min(6, len(a))):
+                if a[i] is not None:
+                    a[i] = a[i] * k + (k - 1 if i >= 4 else 0)
+        if rect_args:
+            for key in ("x0", "y0"):
+                if key in kw and kw[key] is not None:
+                    kw[key] = kw[key] * k
+            for key in ("x1", "y1"):
+                if key in kw and kw[key] is not None:
+                    kw[key] = kw[key] * k + k - 1
+        if "mask" in kw and kw["mask"] is not None:
+            kw["mask"] = np.kron(kw["mask"], np.ones((k, k), bool)).astype(bool)
+        p = cv.phys()
+        r = fn(p, *a, **kw)
+        if isinstance(r, type(p)) and r is not p:
+            p = r
+        cv.adopt(p)
+        return cv if not isinstance(r, int) or isinstance(r, bool) else r
+    run.__doc__ = fn.__doc__
+    return run
+
+
+outline = _hd(outline, pad_first=True)
+light = _hd(light)
+inner_outline = _hd(inner_outline)
+rim = _hd(rim)
+dither = _hd(dither, rect_args=True)
+_clean = clean_orphans
+
+
+def clean_orphans(cv):
+    if getattr(cv, "k", 1) == 1:
+        return _clean(cv)
+    return _clean(cv.phys())

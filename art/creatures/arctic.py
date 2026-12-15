@@ -40,15 +40,17 @@ SWIM = 8
 def body_fill(cv, x0, x1, cy, radius, top, side, belly, hump=0.0):
     """Fill a spindle body column by column: radius(t) gives the half-height at t (0 tail,
     1 nose). Dark back, mid flank, pale belly."""
-    for x in range(x0, x1 + 1):
-        t = (x - x0) / max(1, x1 - x0)
+    kk = getattr(cv, "k", 1)                       # HD: filled per physical pixel
+    for X in range(x0 * kk, (x1 + 1) * kk):
+        x = (X + 0.5) / kk - 0.5
+        t = min(1.0, max(0.0, (x - x0) / max(1, x1 - x0)))
         r = radius(t)
         if r <= 0.2:
             continue
         up = r * (1 + hump * math.sin(t * math.pi))
-        for y in range(int(round(cy - up)), int(round(cy + r)) + 1):
-            k = (y - (cy - up)) / max(1.0, up + r)
-            cv.set(x, y, top if k < 0.3 else (side if k < 0.68 else belly))
+        for Y in range(int(round((cy - up) * kk)), int(round((cy + r) * kk)) + kk):
+            k = (Y / kk - (cy - up)) / max(1.0, up + r)
+            cv.pset(X, Y, top if k < 0.3 else (side if k < 0.68 else belly))
 
 
 class Scaled:

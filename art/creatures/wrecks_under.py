@@ -231,16 +231,16 @@ def ghost_louse(f, k=1.0):
 
 
 SPECIES = {
-    "ghost_eel": (ghost_eel, EEL_SWIM + 1, dict(B, ai="eel", disposition="hostile", hp=40, speed=22, burst=70,
-                  accel=110, turn=3.2, attack_turn=4.0, damage=8, sting="stung", sting_time=6.0, notice=110,
+    "ghost_eel": (ghost_eel, EEL_SWIM + 1, dict(B, ai="eel", disposition="hostile", hp=60, speed=22, burst=70,
+                  accel=110, turn=3.2, attack_turn=4.0, damage=16, sting="stung", sting_time=6.0, notice=110,
                   attack_range=8, attack_cooldown=1.6, swim_frames=EEL_SWIM, bite_frame=EEL_SWIM, fps=5.0,
                   body=[14, 2], body_off=4, mouth=22, climb=1.4, tilt=1.4, flip_cd=0.3, behind=0.2, turn_keep=0.8,
                   alpha=0.75, only_drops=True, drops=[],
                   desc="Ghost eel: a long, pale, see-through eel with a ribbon fin and glowing spots, winding "
                        "through the buried wrecks. When it sees you it slides in to bite; the bite stings "
                        "(3 damage per second for 6 s). Then it backs off and comes again.")),
-    "grouper": ((lambda f: grouper(f, 1.0)), GROUP_SWIM + 2, dict(B, ai="grouper", disposition="passive", hp=150,
-                speed=9, burst=44, accel=40, turn=1.6, attack_turn=2.0, damage=18, close=40, attack_range=12,
+    "grouper": ((lambda f: grouper(f, 1.0)), GROUP_SWIM + 2, dict(B, ai="grouper", disposition="passive", hp=220,
+                speed=9, burst=44, accel=40, turn=1.6, attack_turn=2.0, damage=30, close=40, attack_range=12,
                 attack_cooldown=1.6, give_up=200, chase_time=7.0, rest=5.0, swim_frames=GROUP_SWIM,
                 bite_frame=GROUP_SWIM, fps=3.0, body=[17, 8], body_off=0, mouth=22, climb=0.5, tilt=0.5,
                 flip_cd=1.0, behind=0.5, turn_keep=0.5, group="grouper", drops=[],
@@ -248,27 +248,27 @@ SPECIES = {
                      "vanishes against the wreck timber. It ignores you - until you come close. Then it lumbers "
                      "after you and bites with its huge mouth.")),
     "grouper_young": ((lambda f: grouper(f, 0.5)), GROUP_SWIM + 2, dict(B, ai="grouper", disposition="passive", hp=40,
-                      speed=11, burst=52, accel=60, turn=2.4, attack_turn=3.0, damage=7, close=30, attack_range=7,
+                      speed=11, burst=52, accel=60, turn=2.4, attack_turn=3.0, damage=12, close=30, attack_range=7,
                       attack_cooldown=1.3, give_up=160, chase_time=6.0, rest=5.0, swim_frames=GROUP_SWIM,
                       bite_frame=GROUP_SWIM, fps=4.0, body=[9, 4], body_off=0, mouth=11, climb=0.6, tilt=0.6,
                       flip_cd=0.5, behind=0.3, turn_keep=0.6, group="grouper", young=True, drops=[],
                       desc="Young grouper: a small, blotchy brown grouper. Just as grumpy as the adults when you "
                            "come close, just less of a bite.")),
     "ghost_louse": ((lambda f: ghost_louse(f, 0.55)), LOUSE_FRAMES, dict(B, ai="crawler", temper="louse",
-                    disposition="hostile", hp=22, speed=9, contact_damage=7, ground=True, side_view=True,
+                    disposition="hostile", hp=30, speed=9, contact_damage=12, ground=True, side_view=True,
                     float_frame=2, float_chance=0.05, swim_frames=2, fps=4.0, alpha=0.9, group="ghost_louse",
                     only_drops=True, drops=[["isopod_husk", 1.0, 1, 1]],
                     desc="Ghost louse: a big pale isopod, about half your size, walking the floors of the buried "
                          "wrecks where they infest; now and then one kicks off and floats a little way. Come close "
                          "and it scuttles at you and nips. Drops an Isopod Husk.")),
     "ghost_louse_large": ((lambda f: ghost_louse(f, 1.0)), LOUSE_FRAMES, dict(B, ai="crawler", temper="louse",
-                          disposition="hostile", hp=60, speed=6, contact_damage=13, ground=True, side_view=True,
+                          disposition="hostile", hp=90, speed=6, contact_damage=22, ground=True, side_view=True,
                           float_frame=2, float_chance=0.03, swim_frames=2, fps=3.0, alpha=0.9, group="ghost_louse",
                           only_drops=True, drops=[["isopod_husk", 1.0, 2, 3]],
                           desc="Large ghost louse: a rarer isopod as big as you, walking the wreck-cave floors. Slow, "
                                "but it nips hard. Drops 2-3 Isopod Husks.")),
-    "bonefish": (bonefish, BONE_DRIFT + 2, dict(B, ai="bonefish", disposition="hostile", hp=12, speed=6, zoom=230,
-                 notice=130, tell=0.45, damage=22, blast=26, swim_frames=BONE_DRIFT, tell_frame=BONE_TELL,
+    "bonefish": (bonefish, BONE_DRIFT + 2, dict(B, ai="bonefish", disposition="hostile", hp=16, speed=6, zoom=230,
+                 notice=130, tell=0.45, damage=30, blast=26, swim_frames=BONE_DRIFT, tell_frame=BONE_TELL,
                  zoom_frame=BONE_ZOOM, fps=3.0, body=[7, 3], body_off=2, mouth=10, climb=1.5, tilt=1.5, flip_cd=0.2,
                  behind=0.2, turn_keep=0.8, only_drops=True, drops=[],
                  desc="Bonefish: a drifting fish skeleton with ember eyes. When it sees you it shudders, then "

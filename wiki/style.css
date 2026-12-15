@@ -178,3 +178,17 @@ details.sys summary { cursor: pointer; font-weight: 700; color: var(--accent2); 
   #page { padding: 16px; }
   .logo-text i { display: none; }
 }
+
+/* chest loot diagram (biome pages) */
+.loot-title { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.loot-title h3 { margin: 0; }
+.loot-flow { display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap; }
+.loot-tier { flex: 1 1 200px; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; background: rgba(126, 200, 255, 0.04); }
+.loot-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); margin-bottom: 6px; padding-bottom: 4px; }
+.loot-head small { color: var(--accent); }
+.loot-arrow { align-self: center; font-size: 1.6rem; font-weight: 700; color: var(--accent); padding: 0 2px; }
+.loot-row { display: grid; grid-template-columns: 26px 1fr 60px 44px; gap: 6px; align-items: center; color: inherit; text-decoration: none; padding: 2px 0; font-size: 0.85rem; }
+.loot-row:hover { background: rgba(126, 200, 255, 0.07); }
+.loot-row .bar { height: 7px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden; }
+.loot-row .bar i { display: block; height: 100%; background: var(--accent); }
+.loot-row .pc { text-align: right; font-variant-numeric: tabular-nums; }

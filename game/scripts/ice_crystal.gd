@@ -1,6 +1,6 @@
 extends Node2D
 ## Icecaster crystal. Forms above the player over 0.5 s, then shoots point-first at the
-## closest enemy on screen (within 20 tiles): fast, straight, 10 damage. With no enemy around
+## closest enemy on screen (within 20 tiles): fast, straight, its base damage. With no enemy around
 ## it waits above the player; every further use grows it (up to 3x size: 8 / 16 / 24 damage)
 ## until something comes close. Shatters on blocks.
 
@@ -40,7 +40,7 @@ func grow() -> bool:
 
 
 func damage() -> float:
-	return base_dmg if size == 1 else 8.0 * size
+	return base_dmg if size == 1 else base_dmg * 0.8 * size
 
 
 func _target() -> Node2D:

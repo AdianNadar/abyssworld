@@ -24,7 +24,7 @@ RARITY = {
     "red_snapper": "common", "tang": "common", "reef_snail": "common", "cardinalfish": "common", "chromis": "common",
     "fairy_basslet": "common", "ghost_louse": "common", "greenling": "common", "sea_cucumber": "common",
     "plankton": "common", "krill": "common", "sea_angel": "common", "lumpsucker": "common",
-    "arctic_anemone": "common", "kelp_bass": "common",
+    "arctic_anemone": "common", "kelp_bass": "common", "sand_worm": "common", "urchin_mini": "common",
     # uncommon
     "spikefin": "uncommon", "lanternjaw": "uncommon", "dogfish": "uncommon", "rockfish": "uncommon",
     "seabass": "uncommon", "lionfish": "uncommon", "stonefish": "uncommon", "rock_crab_large": "uncommon",
@@ -35,13 +35,13 @@ RARITY = {
     # rare
     "sunfish": "rare", "dolphin": "rare", "narwhal": "rare", "sea_spider": "rare", "walrus": "rare",
     "bull_shark": "rare", "whitetip": "rare", "grouper": "rare", "ghost_louse_large": "rare",
-    "greenland_shark_young": "rare",
+    "greenland_shark_young": "rare", "sea_turtle": "rare", "nurse_shark": "rare",
     # super rare
     "greenland_shark": "super_rare", "blobfish": "super_rare",
-    # hidden: only appear in the King Crabnaut fight
-    "crab_knight": "hidden",
+    # hidden: only appear in boss fights (King Crabnaut; The Dead Swarm)
+    "crab_knight": "hidden", "damned_fish": "hidden", "wrecked_mini": "hidden", "vengeful_snapper": "hidden",
     # unique: bosses
-    "king_crabnaut": "unique",
+    "king_crabnaut": "unique", "dead_swarm": "unique",
 }
 
 

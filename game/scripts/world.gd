@@ -19,20 +19,24 @@ const LIGHT := [1.0, 0.8, 0.62, 0.47, 0.35, 0.25, 0.17, 0.1]   # brightness by d
 const DIRS4: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
 enum Mat { SAND, CORAL, REEF, CAVE, HARDSAND, GOLDSAND, MOSSROCK, SEDIMENT, PEBBLES, ICE, BLUEICE, SILT, FROSTROCK,
-	WRECKSAND, GRAVEROCK, HULL, DECK, BEAM, SULPHUR, MAGMA, GLASS, IRON, MARBLE, PLANTMUSH, DEEPFROST, GOLDPLATE, BONE }   # == atlas row groups (art/tiles/sunken_terrain.py)
+	WRECKSAND, GRAVEROCK, HULL, DECK, BEAM, SULPHUR, MAGMA, GLASS, IRON, MARBLE, PLANTMUSH, DEEPFROST, GOLDPLATE, BONE,
+	FROSTBRICK, MOSSBRICK, CORALBRICK, GRAVEBRICK, SANDSTONE }   # == atlas row groups (art/tiles/sunken_terrain.py)
 const MAT_DUST := [Color8(214, 200, 160), Color8(128, 108, 160), Color8(66, 92, 120), Color8(44, 52, 80),
 	Color8(160, 120, 76), Color8(226, 170, 70), Color8(70, 92, 66), Color8(170, 96, 56), Color8(176, 132, 96),
 	Color8(214, 234, 248), Color8(120, 162, 214), Color8(160, 176, 192), Color8(96, 110, 128),
 	Color8(168, 158, 136), Color8(84, 88, 96), Color8(86, 70, 58), Color8(118, 104, 88), Color8(66, 56, 50),
 	Color8(200, 180, 70), Color8(255, 120, 40), Color8(190, 230, 245), Color8(208, 144, 92), Color8(222, 218, 208),
-	Color8(110, 170, 70), Color8(60, 72, 92), Color8(232, 184, 70), Color8(206, 196, 168)]
+	Color8(110, 170, 70), Color8(60, 72, 92), Color8(232, 184, 70), Color8(206, 196, 168),
+	Color8(120, 140, 168), Color8(74, 96, 70), Color8(150, 104, 184), Color8(88, 92, 102), Color8(208, 168, 116)]
 # mining: seconds with a power-1 tool, tool tier needed, item dropped
-const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6]
-const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1]   # 9: no tool can mine it yet
+const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6, 2.2, 2.0, 1.5, 2.2, 1.6]
+const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1, 1, 1, 1, 1, 1]   # 9: no tool can mine it yet
 const DROP := ["sand", "coralstone", "reefrock", "caverock", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
-	"ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", "wood", "wood", "wood", "", "", "glass_block", "iron_ore", "", "plant_mush", "frost_rock", "", ""]
+	"ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", "wood", "wood", "wood", "", "", "glass_block", "iron_ore", "", "plant_mush", "frost_rock", "", "",
+	"frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone"]
 const WALL_DROP := ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", "hardsand_wall", "reef_wall", "reef_wall", "hardsand_wall",
-	"ice_wall", "ice_wall", "sand_wall", "reef_wall", "sand_wall", "reef_wall", "hull_wall", "hull_wall", "hull_wall", "reef_wall", "reef_wall", "glass_wall", "reef_wall", "", "reef_wall", "reef_wall", "", ""]
+	"ice_wall", "ice_wall", "sand_wall", "reef_wall", "sand_wall", "reef_wall", "hull_wall", "hull_wall", "hull_wall", "reef_wall", "reef_wall", "glass_wall", "reef_wall", "", "reef_wall", "reef_wall", "", "",
+	"frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", ""]
 ## Walls: values below NAT are natural (generated) walls - their own rough look, nothing drops
 ## when broken; walls the player places are stored as material + NAT (crafted look, they drop).
 const NAT := 40                  # == NAT_ROWS in art/tiles/sunken_terrain.py (spare rows for new materials)
@@ -122,6 +126,7 @@ const ABYSS := Color(0.03, 0.045, 0.09)
 @onready var dust: Node2D = $Dust
 
 var solid := {}                   # Vector2i -> Mat
+var shape := {}                   # Vector2i -> SHAPE_* (hammered half blocks / slopes; absent = full block)
 var wall := {}                    # Vector2i -> wall row (== Mat)
 var deco := {}                    # floor cell -> Array[Node] standing on it (removed when dug)
 var rubble := {}                  # cell the rubble occupies -> Sprite2D
@@ -169,6 +174,7 @@ var vault_storage: Array = []      # Iron Vaults: one shared 30-stack store per 
 var _rope_t := 0.0
 var spawn_point := Vector2.ZERO
 var cam: Camera2D
+var hdk := 1.0                     # camera zoom at 100% (2 with HD art: world viewport at 2x pixels)
 var _n_cluster: FastNoiseLite     # coral clumps
 var _n_kelp: FastNoiseLite        # kelp forests (sand only)
 var surface := PackedInt32Array()
@@ -200,11 +206,19 @@ var _inside := 0.0                # wrecks: 0..1 how enclosed by a hull the play
 var _tokens := {}                 # wrecks: creature -> seconds left holding an attack slot
 var _shot := ""
 var _tour := ""                     # --structs=<prefix>: photograph one of every underground structure
+var _survey := ""                   # --survey=<prefix>: photograph the surface at 6 points across the world
 var structures: Array = []          # every structure built: {"kind", "biome", "c"} (world cells)
 var _pillars := 0                   # arena back pillars placed (test check)
 var _start := ""                    # --start=arena: begin beside the crab statue (boss testing)
+var _swarm_shot := ""               # --swarm=<prefix>: summon The Dead Swarm and photograph every phase
+var _bosstest := ""                 # --bosstest[=swarm|crab] / F7 / F9: a boss test world with the boss kit
+var _furntest := false              # --furniture / F10: the furniture gallery test world
+var _furn_rooms: Array = []         # its rooms, for --furniture=<prefix> photos
 var _frame := 0
+var _visitor := ""          # --visitor=<creature>: the smoke test spawns one beside you, then hits it
+var _visitor_node: Node2D
 var edited := {}                    # cells changed since the world was built (saved; see save_state)
+var farm: Node2D                    # farm.gd: algae crust, kelp seed plots, bare mush, Algae Vats
 var deco_gone := {}                 # floor cells whose plants / coral / rubble were broken (saved)
 var _built := false                 # false while generating (and applying a save)
 
@@ -212,8 +226,13 @@ var _built := false                 # false while generating (and applying a sav
 func _ready() -> void:
 	Game.world = self
 	cam = player.get_node("Camera2D")
+	hdk = 2.0 if Game.hd() else 1.0
+	cam.zoom = Vector2(hdk, hdk)                  # HD art: the viewport has 2x the pixels
+	_tk = 2 if Game.hd() and ResourceLoader.exists("res://assets_hd/tiles/terrain_atlas.png") else 1
 	tiles.tile_set = _terrain_tileset()
 	walls.tile_set = _walls_tileset()
+	tiles.scale = Vector2.ONE / _tk                 # HD tiles: 16 px art in 8 px cells
+	walls.scale = Vector2.ONE / _tk
 	_light_tex = _make_light_tex()
 	_load_decor()
 	_load_rubble()
@@ -228,25 +247,269 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="):
 			_shot = a.substr(7)
+		elif a.begins_with("--visitor="):
+			_visitor = a.substr(10)
 		elif a.begins_with("--structs="):
 			_tour = a.substr(10)
+		elif a.begins_with("--survey="):
+			_survey = a.substr(9)
+			_tour = "survey"
 		elif a.begins_with("--biome="):
 			biome = a.substr(8)
 			full = false
 		elif a.begins_with("--start="):
 			_start = a.substr(8)
+		elif a.begins_with("--bosstest"):
+			_bosstest = "crab" if a == "--bosstest=crab" else "swarm"
+			biome = "rocky" if _bosstest == "crab" else "wrecks"
+			full = false
+		elif a.begins_with("--furniture"):
+			_furntest = true
+			if a.begins_with("--furniture="):
+				_tour = a.substr(12)                  # photograph every room (see _structure_tour)
+			biome = "reef"
+			full = false
+		elif a.begins_with("--swarm="):
+			_swarm_shot = a.substr(8)
+			biome = "wrecks"
+			full = false
 	if Saves.active():          # a saved world: the full world from its seed, then its changes
 		full = true
 		biome = "reef"
 		_build_world(int(Saves.world_save.get("seed", 1337)))
 		return
-	if Game.count_item("reef_excavator") == 0 and Game.equip["hook"] == null:
+	if Game.count_item("coral_pickaxe") == 0 and Game.equip["hook"] == null:
 		Game.give_test_kit()    # game.tscn run directly: the dev kit
 	_build_world(1337)          # fixed seed = the same world every launch (R = random)
+	if _furntest:
+		_furniture_test.call_deferred()
+	elif _bosstest == "crab":
+		_crab_test.call_deferred()
+	elif _bosstest != "":
+		_boss_test.call_deferred()
+
+
+## Crab test (--bosstest=crab, or F9 in any test world): the Rocky Reef test world (never saved),
+## the player beside the crab statue in full iron (the intended tier; Crabplate is in the bag)
+## with the boss kit and 999 Fish Guts to rebuild the statue and fight him again.
+func _crab_test() -> void:
+	Game.give_boss_kit()
+	for sl in ["head", "body", "legs"]:
+		var st = Game.equip[sl]
+		Game.add_item(st.id, 1)
+	Game.equip["head"] = {"id": "iron_helmet", "n": 1}
+	Game.equip["body"] = {"id": "iron_chestplate", "n": 1}
+	Game.equip["legs"] = {"id": "iron_tail", "n": 1}
+	Game.remove_item("iron_helmet", 1)
+	Game.remove_item("iron_chestplate", 1)
+	Game.remove_item("iron_tail", 1)
+	Game.add_item("fish_guts", 999)
+	Game.inventory_changed.emit()
+	Game.stats_changed.emit()
+	_start_at_arena()
+	Game.popup.emit(player.global_position + Vector2(0, -24), "Crab test: hit the statue. 999 Fish Guts to rebuild it",
+			Color(1.0, 0.85, 0.6))
+
+
+## Boss test (--bosstest, or F7 in any test world): The Wrecks test world (320 tiles, never
+## saved), the clock frozen at 10 PM, the player in open water with Game.give_boss_kit.
+func _boss_test() -> void:
+	Game.give_boss_kit()
+	Game.world_minutes = 22.0 * 60.0
+	Game.clock_frozen = true
+	player.position.y -= 10.0 * TILE
+	player.velocity = Vector2.ZERO
+	_follow_camera()
+	Game.popup.emit(player.global_position + Vector2(0, -24), "Boss test: night, time frozen. Hold the pearl (slot 8) for 5 s",
+			Color(0.8, 0.72, 1.0))
+
+
+## Furniture test (--furniture / furniture_test.bat / F10): the Beginner Reef test world (never
+## saved) with a gallery built on the seabed: one labelled room per furniture set (its bricks or
+## block for floor, ceiling and dividers, its wall behind) holding every piece - door, chair,
+## table, a floor lantern, sofa, lamps on and off, a filled chest and an open one, a chandelier,
+## lanterns on the ceiling, a chain and a rope - then a yard with every crafting station, fences,
+## short fences, pole stacks and a chest of materials.
+const FURN_SETS := [
+	["frost", "Frost Rock", Mat.FROSTBRICK, Mat.FROSTROCK, "frost_rock", "frost_brick"],
+	["glacial", "Glacial Ice", Mat.BLUEICE, Mat.BLUEICE, "blue_ice", ""],
+	["mossy", "Mossy Rock", Mat.MOSSBRICK, Mat.MOSSROCK, "mossy_rock", "mossy_brick"],
+	["coral", "Coral", Mat.CORALBRICK, Mat.CORAL, "coralstone", "coral_brick"],
+	["grave", "Grave Rock", Mat.GRAVEBRICK, Mat.GRAVEROCK, "grave_rock", "grave_brick"],
+	["sandstone", "Sandstone", Mat.SANDSTONE, Mat.SANDSTONE, "sandstone", ""],
+	["wood", "Wooden", Mat.DECK, Mat.HULL, "wood", ""],
+	["glass", "Glass", Mat.GLASS, Mat.GLASS, "glass_block", ""],
+]
+const ROOM := 19                    # divider column + 18 inside
+
+
+func _furniture_test() -> void:
+	var yard := 56 + 34                                      # stations + fences, then the farm showcase
+	var x0 := W / 2 - (FURN_SETS.size() * ROOM + 1 + yard) / 2
+	var x1 := x0 + FURN_SETS.size() * ROOM + yard
+	var fy := 9999
+	for x in range(x0, x1 + 1):
+		fy = mini(fy, int(surface[x]) - 1)
+	fy = maxi(fy, 24)
+	for x in range(x0 - 1, x1 + 2):                      # clear the space, fill under the floor
+		for y in range(fy - 12, fy + 1):
+			var c := Vector2i(x, y)
+			solid.erase(c)
+			wall.erase(c)
+			shape.erase(c)
+			_free_deco(c)
+			if rubble.has(c):
+				rubble[c].queue_free()
+				rubble.erase(c)
+			ropes.erase(c)
+		for y in range(fy + 1, fy + 5):                   # a few rows of ground under the floor
+			var c := Vector2i(x, y)
+			_free_deco(c)
+			solid[c] = Mat.SAND
+			shape.erase(c)
+		solid[Vector2i(x, fy)] = Mat.SAND
+		shape.erase(Vector2i(x, fy))
+	for c in objects.keys():
+		if c.x >= x0 - 1 and c.x <= x1 + 1 and c.y >= fy - 12 and c.y <= fy:
+			remove_object(c)
+	var label := func(text: String, at: Vector2):
+		var l := Label.new()
+		l.text = text
+		l.add_theme_font_override("font", Game.font)
+		l.add_theme_font_size_override("font_size", 8)
+		l.position = at
+		l.z_index = 20
+		decor_back.add_child(l)
+	for i in FURN_SETS.size():
+		var fs: Array = FURN_SETS[i]
+		var k: String = fs[0]
+		var bx := x0 + i * ROOM
+		var blk: int = fs[2]
+		for y in range(fy - 9, fy + 1):                   # shell: floor, ceiling, dividers
+			for x in range(bx, bx + ROOM + 1):
+				var c := Vector2i(x, y)
+				var edge := y == fy or y == fy - 9 or x == bx or x == bx + ROOM
+				if edge:
+					solid[c] = blk
+				else:
+					wall[c] = int(fs[3 if k in ["wood"] else 2]) + NAT
+		for y in range(fy - 3, fy):                       # doorways in the dividers
+			solid.erase(Vector2i(bx, y))
+			solid.erase(Vector2i(bx + ROOM, y))
+			wall[Vector2i(bx, y)] = blk + NAT
+		var ix := bx + 1
+		for y in [fy - 1, fy - 2]:                         # natural block and brick on show
+			solid[Vector2i(ix + 16, y)] = int(fs[3])
+			solid[Vector2i(ix + 17, y)] = blk
+		label.call(str(fs[1]), Vector2((bx + 2) * TILE, (fy - 11) * TILE))
+		_furn_rooms.append({"kind": k, "c": Vector2i(bx + 10, fy - 5)})
+		ropes[Vector2i(ix + 11, fy - 8)] = "chain"
+		ropes[Vector2i(ix + 11, fy - 7)] = "chain"
+		ropes[Vector2i(ix + 11, fy - 6)] = "chain"
+		ropes[Vector2i(ix + 13, fy - 8)] = "kelp_rope"
+		ropes[Vector2i(ix + 13, fy - 7)] = "kelp_rope"
+		var lantern := "glow_lantern" if k == "wood" else k + "_lantern"
+		var put := [[k + "_door", Vector2i(bx, fy - 1)], [k + "_chair", Vector2i(ix + 1, fy - 1)],
+				[k + "_table", Vector2i(ix + 2, fy - 1)], [lantern, Vector2i(ix + 5, fy - 1)],
+				[k + "_sofa", Vector2i(ix + 6, fy - 1)], [k + "_lamp", Vector2i(ix + 9, fy - 1)],
+				[k + "_chest", Vector2i(ix + 10, fy - 1)], [k + "_chest", Vector2i(ix + 12, fy - 1)],
+				[k + "_lamp", Vector2i(ix + 14, fy - 1)], [k + "_chandelier", Vector2i(ix + 2, fy - 8)],
+				[lantern, Vector2i(ix + 7, fy - 8)], [lantern, Vector2i(ix + 11, fy - 5)],
+				[lantern, Vector2i(ix + 13, fy - 6)]]
+		for pr in put:
+			place_object(pr[1], pr[0], true)
+		var full_chest: Dictionary = objects[Vector2i(ix + 10, fy - 1)]
+		var stock := []
+		for piece in ["chair", "table", "door", "chest", "sofa", "lamp", "chandelier"]:
+			stock.append([k + "_" + piece, 5])
+		stock.append([lantern, 10])
+		stock.append([str(fs[4]), 99])
+		if str(fs[5]) != "":
+			stock.append([str(fs[5]), 99])
+			stock.append([str(fs[5]) + "_wall", 99])
+		stock.append(["kelp_cushion", 10])
+		if k == "wood":
+			stock += [["wood_fence", 30], ["short_fence", 30], ["wood_pole", 30], ["workshop", 1], ["kiln", 1]]
+		for j in stock.size():
+			full_chest.storage[j] = {"id": stock[j][0], "n": int(stock[j][1])}
+		var open_chest: Dictionary = objects[Vector2i(ix + 12, fy - 1)]
+		open_chest.sprite.texture = load("res://" + str(Game.items[open_chest.id].lid_frames[1]))
+		open_chest["lid_f"] = 2
+		_set_lamp(objects[Vector2i(ix + 14, fy - 1)], false)
+	var yx := x0 + FURN_SETS.size() * ROOM + 2                 # the yard
+	label.call("Stations, fences & poles", Vector2(yx * TILE, (fy - 11) * TILE))
+	_furn_rooms.append({"kind": "yard", "c": Vector2i(yx + 14, fy - 5)})
+	var cx := yx
+	for st in ["coral_shelf", "loom", "anvil", "furnace", "workshop", "kiln", "crumpler", "algae_vat"]:
+		place_object(Vector2i(cx, fy - 1), st, true)
+		cx += int(Game.items[st].w) + 1
+	place_object(Vector2i(cx, fy - 1), "wood_chest", true)
+	var mats: Dictionary = objects[Vector2i(cx, fy - 1)]
+	var stuff := [["frost_rock", 99], ["blue_ice", 99], ["mossy_rock", 99], ["coralstone", 99], ["grave_rock", 99],
+			["sandstone", 99], ["wood", 99], ["glass_block", 99], ["pebbles", 50], ["iron_bar", 99], ["biog", 99],
+			["chain", 99], ["kelp_rope", 99], ["reefrock", 50], ["sand", 50], ["golden_sand", 50], ["hardsand", 50],
+			["wreck_sand", 50], ["charged_crystal", 20], ["supercrab_plate", 20], ["kelp_fiber", 99], ["algae", 99], ["kelp_seed", 20],
+			["plant_mush", 50], ["green_cracker", 5]]
+	for j in stuff.size():
+		mats.storage[j] = {"id": stuff[j][0], "n": int(stuff[j][1])}
+	var fx := cx + 3                                         # fences between pole stacks
+	for y in [fy - 1, fy - 2, fy - 3]:
+		place_object(Vector2i(fx, y), "wood_pole", true)
+	for x in range(fx + 1, fx + 5):
+		place_object(Vector2i(x, fy - 1), "wood_fence", true)
+	for y in [fy - 1, fy - 2, fy - 3]:
+		place_object(Vector2i(fx + 5, y), "wood_pole", true)
+	for x in range(fx + 6, fx + 9):
+		place_object(Vector2i(x, fy - 1), "short_fence", true)
+	place_object(Vector2i(fx + 9, fy - 1), "wood_pole", true)
+	for x in range(fx + 11, fx + 14):
+		place_object(Vector2i(x, fy - 1), "wood_fence", true)
+	for y in [fy - 1, fy - 2, fy - 3, fy - 4, fy - 5]:
+		place_object(Vector2i(fx + 15, y), "wood_pole", true)
+	_farm_showcase(fx + 19, fy, label)
+	_paint()
+	Game.add_item("iron_hammer", 1)
+	Game.inventory_changed.emit()
+	player.position = Vector2((x0 + 4) * TILE + 4, (fy - 1) * TILE)
+	player.velocity = Vector2.ZERO
+	_follow_camera()
+	Game.popup.emit(player.global_position + Vector2(0, -24), "Furniture test: one room per set, stations in the yard",
+			Color(1.0, 0.9, 0.6))
+
+
+## Farming showcase (furniture test world): a plant mush bed with its algae crust - seedlings
+## about to grow, planted kelp, bare mush about to sprout - seeds on sand beside it, then four
+## Algae Vats: empty, part-filled, brewing (2 lights) and done (pulsing).
+func _farm_showcase(fa: int, fy: int, label: Callable) -> void:
+	label.call("Farming: plant mush, seeds, algae vats", Vector2(fa * TILE, (fy - 11) * TILE))
+	_furn_rooms.append({"kind": "farm", "c": Vector2i(fa + 15, fy - 5)})
+	for x in range(fa, fa + 14):                         # the mush bed (2 deep), crusted
+		for y in [fy, fy + 1]:
+			solid[Vector2i(x, y)] = Mat.PLANTMUSH
+		farm.crust[Vector2i(x, fy)] = true
+		farm.wait.erase(Vector2i(x, fy))
+	farm.queue_redraw()
+	var times := {0: 12.0, 2: 25.0, 4: 0.5, 6: 0.5, 8: 1.5}      # seedlings, and kelp grown in a second
+	for dx in times:
+		var f := Vector2i(fa + 1 + dx, fy)
+		if farm.plant(f + Vector2i.UP):
+			farm.plots[f].t = float(times[dx])
+	for x in range(fa + 11, fa + 14):                    # bare mush: sprouts in 10-30 s
+		farm.bare[Vector2i(x, fy)] = rng.randf_range(10.0, 30.0)
+	for x in [fa + 15, fa + 17]:                         # seeds on plain sand (4x slower)
+		farm.plant(Vector2i(x, fy - 1))
+	var vx := fa + 19
+	for st in [[0, 0.0], [12, 0.0], [30, 250.0], [30, 360.0]]:
+		if place_object(Vector2i(vx, fy - 1), "algae_vat", true):
+			var o: Dictionary = objects[Vector2i(vx, fy - 1)]
+			o.vat_k = int(st[0])
+			o.vat_t = float(st[1])
+		vx += 3
 
 
 ## Switch to another biome's test world (F1 reef, F2 kelp, or the start menu).
 func load_biome(b: String, seed_ := 1337) -> void:
+	Game.clock_frozen = false
 	biome = b
 	full = false
 	_build_world(seed_)
@@ -254,6 +517,7 @@ func load_biome(b: String, seed_ := 1337) -> void:
 
 ## The full world: Arctic | Rocky | Reef (centre, spawn) | Kelp | Wrecks.
 func load_full(seed_ := 1337) -> void:
+	Game.clock_frozen = false
 	full = true
 	_build_world(seed_)
 
@@ -273,6 +537,7 @@ func _build_world(seed_: int) -> void:
 		g.set_color(i, B.ocean[i])
 	(rays.material as ShaderMaterial).set_shader_parameter("tint", Vector3(B.rays.r, B.rays.g, B.rays.b))
 	kelps.clear()
+	_regrow_reset()
 	ceil_y.resize(0)
 	_ice_walls.clear()
 	_beams.clear()
@@ -298,12 +563,18 @@ func _build_world(seed_: int) -> void:
 	for n in [decor_back, decor_front, glow_layer, fish_root]:
 		for c in n.get_children():
 			c.queue_free()
+	farm = preload("res://scripts/farm.gd").new()
+	farm.world = self
+	farm.mush = Mat.PLANTMUSH
+	farm.soils = [Mat.SAND, Mat.GOLDSAND, Mat.HARDSAND, Mat.WRECKSAND, Mat.PLANTMUSH]
+	decor_back.add_child(farm)
 	for n in creature_root.get_children():
 		n.queue_free()
 	for n in get_children():
 		if n is StaticBody2D or n.get_script() == preload("res://scripts/pickup.gd"):
 			n.queue_free()
 	deco.clear()
+	shape.clear()
 	rubble.clear()
 	objects.clear()
 	protected.clear()
@@ -318,6 +589,9 @@ func _build_world(seed_: int) -> void:
 	statue_broken = false
 	_statue_cracks.clear()
 	boss_ev = {}
+	if is_instance_valid(swarm):
+		swarm.queue_free()
+	swarm = null
 	_shake = 0.0
 	Game.end_boss()
 	ropes.clear()
@@ -351,9 +625,11 @@ func _build_world(seed_: int) -> void:
 		_chunk = 0
 	_drop_buried()
 	_place_iron()
+	_shape_terrain()
 	var save: Dictionary = Saves.world_save if Saves.active() else {}
 	if not save.is_empty() and not save.get("fresh", true):
 		_apply_save(save)
+	farm.setup(save)
 	_paint()
 	respawn()
 	_ctx_end()
@@ -395,6 +671,7 @@ func _gen_biome(seed_: int) -> void:
 	if biome == "kelp":
 		_decorate_kelp()
 		_place_kelp_forest()
+		_dress_pockets()
 	elif biome == "rocky":
 		_index_rocky()
 		_decorate_rocky()
@@ -409,6 +686,8 @@ func _gen_biome(seed_: int) -> void:
 		_place_giant_kelp()
 		_make_hot_vent()
 		_place_vents()
+	if biome != "wrecks":
+		_place_surface_chests()
 	_underground(seed_)
 
 
@@ -573,13 +852,21 @@ func save_state() -> Dictionary:
 			continue
 		done[o.origin] = true
 		var vault: bool = Game.items[o.id].get("vault", false)
+		var store = o.get("storage", null)
+		if int(o.get("crush_n", 0)) > 0 and store != null and store[0] == null:
+			store = [{"id": "reefrock", "n": int(o.crush_n)}]   # mid-crush: saved as its reef rock
 		objs.append({"id": o.id, "at": o.origin, "open": bool(o.get("open", false)), "held": bool(o.get("held", false)),
-				"storage": null if vault else o.get("storage", null)})
+				"off": not bool(o.get("on", true)),
+				"storage": null if vault else store, "vat": [int(o.get("vat_k", 0)), float(o.get("vat_t", 0.0))]})
 	var kelp_ropes: Array = []
 	var chains: Array = []
 	for c in ropes:
 		(chains if str(ropes[c]) == "chain" else kelp_ropes).append(c)
-	return {"v": 1, "nat": NAT, "cells": cells, "gone": deco_gone.keys(), "objects": objs, "ropes": kelp_ropes, "chains": chains, "vault": vault_storage,
+	var shapes := PackedInt32Array()
+	for c in edited:
+		if shape.has(c):
+			shapes.append_array([c.x, c.y, int(shape[c])])
+	return {"v": 1, "nat": NAT, "cells": cells, "shapes": shapes, "gone": deco_gone.keys(), "regrow": _regrow_save(), "objects": objs, "farm": farm.save(), "ropes": kelp_ropes, "chains": chains, "vault": vault_storage,
 			"statue_broken": statue_broken, "map": explore.seen.compress(FileAccess.COMPRESSION_ZSTD),
 			"map_size": explore.seen.size(), "w": W, "h": H}
 
@@ -607,8 +894,20 @@ func _apply_save(d: Dictionary) -> void:
 				wl += NAT - old_nat                  # crafted walls saved with an older NAT
 			wall[c] = wl
 		edited[c] = true
+		shape.erase(c)                               # the save holds the shape of every edited cell
+	var sh: PackedInt32Array = d.get("shapes", PackedInt32Array())
+	for i in range(0, sh.size() - 2, 3):
+		var c := Vector2i(sh[i], sh[i + 1])
+		if solid.has(c):
+			shape[c] = sh[i + 2]
+	var timers := {}
+	var rt: Array = d.get("regrow", [])
+	for i in range(0, rt.size() - 2, 3):
+		timers[Vector2i(int(rt[i]), int(rt[i + 1]))] = float(rt[i + 2])
 	for c in d.get("gone", []):
-		_free_deco(c)
+		if deco.has(c):
+			_dormant(c, deco[c], timers.get(c, -1.0))   # broken decor waits to regrow
+		_free_deco(c)                                # anything that can't regrow
 		deco_gone[c] = true
 	for c in objects.keys():                         # generated objects (wreck chests) are in the save
 		var o: Dictionary = objects[c]
@@ -627,6 +926,11 @@ func _apply_save(d: Dictionary) -> void:
 			for i in mini(st.size(), o.storage.size()):
 				var s_ = st[i]
 				o.storage[i] = {"id": str(s_.id), "n": int(s_.n)} if s_ is Dictionary and Game.items.has(str(s_.get("id", ""))) else null
+		if od.get("off", false) and o.has("on"):
+			_set_lamp(o, false)
+		if o.has("vat_k") and od.get("vat") is Array and od.vat.size() == 2:
+			o.vat_k = int(od.vat[0])
+			o.vat_t = float(od.vat[1])
 		if od.get("open", false) and o.has("body"):
 			_set_door(o, true)
 			o["held"] = bool(od.get("held", false))
@@ -659,7 +963,179 @@ func _free_deco(c: Vector2i) -> void:
 	deco.erase(c)
 
 
-const START_CHEST := [["mini_trident", 1], ["book_of_souls", 1], ["pocket_watch", 1], ["fish_juice", 5], ["coral", 19], ["kelp_fiber", 10],
+# =================================================================== regrowth
+## Broken decor (plants, coral, rubble, mussel heaps, structure decor) and giant kelp grow
+## back. A broken piece's nodes are taken out of the world and kept (`_regrow`, keyed by the
+## cell it was registered on); once its timer runs out and the spot is out of sight, with its
+## floor still there and its space clear, it is put back as it was generated. Kelp is quick
+## (REGROW_KELP), everything else slow (REGROW_SLOW), in seconds of play. Timers are saved
+## (`regrow`); a regrown piece is no longer in `deco_gone`.
+const REGROW_KELP := [120.0, 300.0]
+const REGROW_SLOW := [600.0, 1200.0]
+const REGROW_FAR := Vector2(46, 28)       # tiles from the player: further than any zoomed-out view
+var _regrow := {}                         # cell -> {t, nodes: [[node, parent]], cells, giant?}
+var _regrow_t := 0.0
+
+
+func _regrow_time(kelp: bool) -> float:
+	var r: Array = REGROW_KELP if kelp else REGROW_SLOW
+	return randf_range(r[0], r[1])
+
+
+func _is_kelp(n: Node) -> bool:
+	var k := str(n.get_meta("dkind", ""))
+	return k.contains("kelp") or k == "algae_clump"
+
+
+## Take broken decor nodes out of the world until they regrow. `t` < 0 = a fresh timer.
+func _dormant(p: Vector2i, nodes: Array, t := -1.0) -> void:
+	var live: Array = nodes.filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion() \
+			and n.is_inside_tree() and not n.has_method("shatter"))
+	if live.is_empty():
+		return
+	var cells: Array = []
+	for dy in range(-1, 2):                          # every cell the piece was registered on
+		for dx in range(-4, 5):
+			var q := p + Vector2i(dx, dy)
+			if not deco.has(q):
+				continue
+			var rest: Array = deco[q].filter(func(n): return not n in live)
+			if rest.size() < deco[q].size():
+				cells.append(q)
+				if rest.is_empty():
+					deco.erase(q)
+				else:
+					deco[q] = rest
+	if cells.is_empty():
+		cells.append(p)
+	for st in mussels.duplicate():
+		if st.any(func(n): return n in live):
+			mussels.erase(st)
+	var e: Dictionary = _regrow.get(p, {"t": 0.0, "nodes": [], "cells": []})
+	var kelp := false
+	for n in live:
+		kelp = kelp or _is_kelp(n)
+		for rc in n.get_meta("rubble_cells", []):
+			rubble.erase(rc)
+		e.nodes.append([n, n.get_parent()])
+		n.get_parent().remove_child(n)
+	for q in cells:
+		if not q in e.cells:
+			e.cells.append(q)
+	e.t = t if t >= 0.0 else maxf(float(e.t), _regrow_time(kelp))
+	_regrow[p] = e
+	deco_gone[p] = true
+
+
+func _exit_tree() -> void:
+	_regrow_reset()                                  # dormant decor is out of the tree: free it
+
+
+func _regrow_reset() -> void:
+	for p in _regrow:
+		for pair in _regrow[p].nodes:
+			if is_instance_valid(pair[0]):
+				pair[0].free()
+	_regrow.clear()
+
+
+func _regrow_save() -> Array:
+	var out: Array = []
+	for p in _regrow:
+		if not _regrow[p].nodes.is_empty():
+			out.append_array([p.x, p.y, snappedf(float(_regrow[p].t), 1.0)])
+	return out
+
+
+func _tick_regrow(delta: float) -> void:
+	_regrow_t -= delta
+	if _regrow_t > 0.0:
+		return
+	var step := 1.0 - _regrow_t
+	_regrow_t = 1.0
+	var pc := Vector2i((player.global_position / TILE).floor())
+	for p in _regrow.keys():
+		var e: Dictionary = _regrow[p]
+		e.t = float(e.t) - step * (farm.MUSH_K if solid.get(p, -1) == Mat.PLANTMUSH else 1.0)   # 4x on plant mush
+		if e.t > 0.0:
+			continue
+		if absi(p.x - pc.x) < REGROW_FAR.x and absi(p.y - pc.y) < REGROW_FAR.y:
+			continue                                     # never in view: waits till you're away
+		if not solid.has(p):                             # its ground is gone: it never comes back
+			_regrow.erase(p)
+			for pair in e.nodes:
+				if is_instance_valid(pair[0]):
+					pair[0].free()
+			continue
+		if e.has("giant"):
+			if not _regrow_clear_kelp(p):
+				e.t = 60.0
+				continue
+			var g: Dictionary = e.giant
+			var hs: Array = []
+			for h in g.heights:
+				hs.append(maxi(8, int(h) + rng.randi_range(-6, 6)))
+			_add_kelp(p, str(g.colour), hs, bool(g.front))
+			kelps[-1].modulate = g.modulate
+			_regrow.erase(p)
+			continue
+		if not _regrow_fits(e):
+			e.t = 60.0                                   # something is in the way: try again later
+			continue
+		var nodes: Array = []
+		var heap := false
+		for pair in e.nodes:
+			var n = pair[0]
+			if not is_instance_valid(n) or not is_instance_valid(pair[1]):
+				continue
+			pair[1].add_child(n)
+			nodes.append(n)
+			for rc in n.get_meta("rubble_cells", []):
+				rubble[rc] = n
+			heap = heap or n.has_meta("home")
+		for q in e.cells:
+			_register(q, nodes)
+			deco_gone.erase(q)
+		deco_gone.erase(p)
+		if heap:
+			mussels.append(nodes)
+		_regrow.erase(p)
+
+
+## Nothing was built where the piece stood: no placed block or object in the space its
+## sprites cover (generated decor may overlap the rock it was made against), and rubble
+## only comes back to free rubble cells.
+func _regrow_fits(e: Dictionary) -> bool:
+	for pair in e.nodes:
+		var n = pair[0]
+		if is_instance_valid(n):
+			for rc in n.get_meta("rubble_cells", []):
+				if rubble.has(rc) or solid.has(rc):
+					return false
+		if not is_instance_valid(n) or not n is Sprite2D or n.texture == null:
+			continue
+		var r := Rect2(n.position, n.texture.get_size()).grow(-2.0)
+		var a := Vector2i((r.position / TILE).floor())
+		var b := Vector2i((r.end / TILE).floor())
+		for y in range(a.y, b.y + 1):
+			for x in range(a.x, b.x + 1):
+				var q := Vector2i(x, y)
+				if e.cells.has(q):
+					continue
+				if (solid.has(q) and edited.has(q)) or objects.has(q):
+					return false                         # something was built there since
+	return true
+
+
+func _regrow_clear_kelp(p: Vector2i) -> bool:
+	for dy in range(1, 6):
+		var q := p + Vector2i(0, -dy)
+		if solid.has(q) or objects.has(q):
+			return false
+	return true
+
+
+const START_CHEST := [["mini_trident", 1], ["pocket_watch", 1], ["fish_juice", 5], ["coral", 19], ["kelp_fiber", 10],
 	["glow_patch", 5]]
 
 
@@ -1773,6 +2249,7 @@ func _mussel_stack(c: Vector2i, anemones := false) -> void:
 		s.flip_h = rng.randf() < 0.5
 		s.position = (base + Vector2(rng.randf_range(-7.0, 7.0) * (1.0 - lvl * 0.22) - int(d.w) / 2, -lvl * 4 - int(d.h))).round()
 		s.set_meta("drop", "mussel")
+		s.set_meta("home", f)
 		decor_back.add_child(s)
 		nodes.append(s)
 	var an: Array = decor_defs.get("wreck_anemone", [])
@@ -1819,9 +2296,9 @@ func hit_props(a: Vector2, b: Vector2) -> bool:
 					spawn_drop(pos, "mussel", 1)
 				if n.get_parent() != glow_layer:
 					shatter_sprite(n, 4)
-				n.queue_free()
 			dust.puff(ctr, Vector2(0, -8), Color(0.3, 0.36, 0.55), 8)
 			mussels.erase(st)
+			_dormant(alive[0].get_meta("home"), alive)               # the heap grows back later
 			hit = true
 	if is_instance_valid(boss_statue):
 		var r := Rect2(boss_statue.position, boss_statue.texture.get_size()).grow(2.0)
@@ -2087,7 +2564,74 @@ func _break_statue() -> void:
 
 ## True near the arena while the boss event runs: the spawn director stays out of it.
 func boss_calm(p: Vector2) -> bool:
+	if is_instance_valid(swarm) and p.distance_to(swarm.global_position) < BOSS_CALM * TILE:
+		return true
 	return not boss_ev.is_empty() and is_instance_valid(boss_statue) and p.distance_to(boss_statue.position) < BOSS_CALM * TILE
+
+
+# =================================================================== summoned bosses
+## Items with `summon` (the Empty Ghost Pearl) are held up with the use button for
+## `summon_time` s (interact.gd `_use_summon`): summon_check says why not (shown as a popup),
+## summon_charge draws the gathering souls, summon_boss starts the fight.
+## The Dead Swarm (dead_swarm.gd) needs night (Game.is_night) above The Wrecks (zone "wrecks",
+## not its underground). It leaves if you die or go SWARM_LEASH tiles away.
+const SWARM_LEASH := 110.0
+var swarm: Node2D = null
+
+
+func summon_check(id: String) -> String:
+	if not Game.boss.is_empty() or is_instance_valid(swarm):
+		return "Something already stirs..."
+	if id == "dead_swarm":
+		if zone_at(player.global_position) != "wrecks":
+			return "Only above The Wrecks"
+		if not Game.is_night():
+			return "The pearl stays dark. Come back at night"
+	return ""
+
+
+func summon_charge(at: Vector2, k: float) -> void:
+	if rng.randf() < 0.35 + 0.6 * k:                             # drowned souls drawn into the pearl
+		var from := at + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(20, 50 - 20 * k)
+		dust.puff(from, (at - from) * 1.6, Color(0.75, 0.95, 0.9) if rng.randf() < 0.6 else Color(0.8, 0.7, 1.0), 1)
+	if k > 0.6:
+		_shake = maxf(_shake, (k - 0.6) * 0.3)
+
+
+func summon_boss(id: String, at: Vector2) -> void:
+	if id != "dead_swarm":
+		return
+	var d: Dictionary = Game.creatures.get("dead_swarm", {})
+	if d.is_empty():
+		return
+	swarm = Node2D.new()
+	swarm.set_script(load("res://scripts/dead_swarm.gd"))
+	fish_root.add_child(swarm)
+	swarm.setup(self, d, at, rng.randi())
+	_shake = 0.8
+	dust.puff(at, Vector2(0, -10), Color(0.8, 0.7, 1.0), 20)
+	Game.start_boss(str(d.get("title", "The Dead Swarm")), int(d.hp))
+
+
+## The swarm burst (the drop is already out): the bar goes.
+func swarm_defeated() -> void:
+	swarm = null
+	Game.end_boss()
+
+
+## Fight abandoned (you died or swam off): the swarm melts away.
+func end_swarm() -> void:
+	if not is_instance_valid(swarm):
+		return
+	dust.puff(swarm.global_position, Vector2(0, -8), Color(0.8, 0.85, 1.0), 16)
+	swarm.queue_free()
+	swarm = null
+	Game.end_boss()
+
+
+func _tick_swarm() -> void:
+	if is_instance_valid(swarm) and player.global_position.distance_to(swarm.global_position) > SWARM_LEASH * TILE:
+		end_swarm()
 
 
 # =================================================================== spawn director
@@ -2101,7 +2645,7 @@ func boss_calm(p: Vector2) -> bool:
 ##      and the density square they'd land in stays under `density_cap`.
 ## Creatures also push apart (_separate) so they never sit inside each other.
 const SPAWN_FILE := "res://data/spawns.txt"
-const UNDER_HABS := ["under", "under_open", "burrow", "coral_spot", "veg", "infest", "moss_lair", "bone_cave"]
+const UNDER_HABS := ["under", "under_open", "burrow", "coral_spot", "veg", "infest", "moss_lair", "bone_cave", "worm_nest"]
 const SPAWN_DEFAULTS := {"interval": 1.0, "per_check": 2.0, "start_fill": 12.0, "spawn_near": 24.0, "spawn_far": 50.0,
 	"despawn": 75.0, "cap_radius": 55.0, "hostile_cap": 22.0, "passive_cap": 30.0, "density_cell": 10.0,
 	"density_cap": 7.0, "separation": 1.0, "dolphin_pods": 1.0}
@@ -2111,7 +2655,7 @@ const UNDER_CRABS := ["rock_crab_orange", "rock_crab_orange", "rock_crab_orange"
 const UNDER_BOX := {"greenland_shark": Vector2(66, 14), "greenland_shark_young": Vector2(30, 7), "wolffish": Vector2(18, 6),
 	"moss_monster": Vector2(12, 6), "kelp_bass": Vector2(10, 5), "grouper": Vector2(20, 10)}   # room needed to spawn
 const FLOOR_WALKERS := ["crab", "urchin", "reef_snail", "sea_cucumber", "arctic_anemone", "ghost_louse"]
-const NO_PUSH_AI := ["anchor", "moray", "swarm", "school", "traverse", "urchin"]   # rooted / fixed / not crowding
+const NO_PUSH_AI := ["anchor", "moray", "sand_worm", "swarm", "school", "traverse", "urchin"]   # rooted / fixed / not crowding
 var spawn_cfg := {}
 var spawn_lists := {}             # zone -> [{name, max, hab, chance, pts, cls}]
 var _dir_t := 0.0
@@ -2147,7 +2691,7 @@ func _load_spawns() -> void:
 			spawn_cfg[parts[0]] = float(parts[1])
 		elif sec != "" and parts.size() >= 6:
 			spawn_lists[sec].append({"name": parts[0], "max": int(parts[1]), "hab": parts[2], "chance": float(parts[3]),
-				"pts": clampi(int(parts[4]), 1, 4), "cls": "hostile" if parts[5].to_lower() == "hostile" else "passive"})
+				"pts": clampi(int(parts[4]), 0, 4), "cls": "hostile" if parts[5].to_lower() == "hostile" else "passive"})
 
 
 func _cfg(k: String) -> float:
@@ -2386,11 +2930,30 @@ func _make(ln: Dictionary, key: String, p: Vector2, c: Vector2i) -> int:
 				calf.mother = cr
 				cr.calves.append(calf)
 				made += 1
+	if what == "sand_worm" and cell_ok:                     # a nest: the rest of the worms spread over the patch
+		var spots := worm_spots(c)
+		spots.shuffle()
+		var taken: Array = [c.x]
+		var want := mini(rng.randi_range(4, 8), left)
+		for q in spots:
+			if made >= want:
+				break
+			if taken.any(func(x): return absi(x - q.x) < 2):
+				continue
+			taken.append(q.x)
+			_dir_spawn(d, Vector2(q) * TILE + Vector2(4, 5), key, ln)
+			made += 1
 	if what == "ghost_louse":                               # an infestation: more crawl about the spot
 		for j in rng.randi_range(2, 4):
 			var q := p + Vector2(rng.randf_range(-40, 40), rng.randf_range(-16, 8))
 			if box_free(q, Vector2(8, 5)):
 				_dir_spawn(Game.creatures["ghost_louse_large" if rng.randf() < 0.15 else "ghost_louse"], q, key, ln)
+				made += 1
+	if what == "urchin_mini":                               # mini urchins grow in clusters of 3-6 on the rocks
+		for j in mini(rng.randi_range(2, 5), left - made):
+			var q := p + Vector2(rng.randf_range(-20, 20), rng.randf_range(-6, 2))
+			if box_free(q, Vector2(3, 3)):
+				_dir_spawn(_pick_species("urchin_mini"), q, key, ln)
 				made += 1
 	if what == "arctic_anemone" and cell_ok:                # anemones grow in clusters along the floor
 		for j in rng.randi_range(2, 5):
@@ -2766,7 +3329,7 @@ func _cull(delta: float) -> void:
 				continue
 			if n.get("travel_dir") != null and float(n.get("travel_dir")) != 0.0:
 				continue
-			if n.get("knights") != null or n.get("colour") != null:   # the boss fight: always active
+			if n.get("knights") != null or n.get("colour") != null or n.get("units") != null:   # boss fights: always active
 				continue
 			var p: Vector2 = n.global_position
 			var ar = n.get("area")
@@ -2881,7 +3444,7 @@ func step_zoom(dir: int) -> void:
 
 func _follow_camera() -> void:
 	var c := player.position.round() + Vector2(0, -4)
-	if cam.zoom.x >= 0.5:                                        # keep the view inside the world
+	if cam.zoom.x >= 0.5 * hdk:                                  # keep the view inside the world
 		var half := get_viewport_rect().size * 0.5 / cam.zoom
 		c.x = clampf(c.x, half.x, maxf(half.x, W * TILE - half.x))
 		c.y = clampf(c.y, half.y, maxf(half.y, H * TILE - half.y))
@@ -2915,7 +3478,9 @@ func _process(delta: float) -> void:
 	_cull(delta)
 	_director_tick(delta)
 	_tick_icicles(delta)
+	_tick_regrow(delta)
 	_tick_boss(delta)
+	_tick_swarm()
 	_encounters(delta)
 	_tick_patches(delta)
 	_weights = biome_weights(cam.get_screen_center_position().x if full else 0.0)
@@ -2987,14 +3552,20 @@ func _process(delta: float) -> void:
 	else:
 		player.sprite.self_modulate = Color.WHITE
 	_tick_ally()
+	_tick_pet()
 	if Game.life <= 0.0:
+		end_swarm()                                  # died: the swarm leaves
 		Game.life = Game.max_life
 		Game.life_changed.emit()
 		respawn()
 	_update_doors()
+	_tick_lids(delta)
+	_tick_crumplers()
 	_update_parallax()
 	if _shot != "":
 		_autoplay()
+	elif _swarm_shot != "":
+		_swarm_test(delta)
 	elif _tour != "":
 		_structure_tour()
 
@@ -3016,21 +3587,43 @@ func _unhandled_input(event: InputEvent) -> void:
 		load_biome("arctic")
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_F5:
 		load_biome("wrecks")
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_F7:
+		end_swarm()
+		load_biome("wrecks")
+		_boss_test()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_F9:
+		end_swarm()
+		end_boss()
+		load_biome("rocky")
+		_crab_test()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_F10:
+		end_swarm()
+		end_boss()
+		load_biome("reef")
+		_furniture_test()
 
 
 # =================================================================== tilesets
+var _tk := 1                       # tile art pixels per world pixel (2: HD tile atlases)
+
+
+func _tile_tex(path: String) -> Texture2D:
+	return load(path.replace("res://assets/", "res://assets_hd/") if _tk == 2 else path)
+
+
 func _terrain_tileset() -> TileSet:
 	var ts := TileSet.new()
-	ts.tile_size = Vector2i(TILE, TILE)
+	var T := TILE * _tk
+	ts.tile_size = Vector2i(T, T)
 	ts.add_physics_layer()
 	var src := TileSetAtlasSource.new()
-	src.texture = load("res://assets/tiles/terrain_atlas.png")
-	src.texture_region_size = Vector2i(TILE, TILE)
+	src.texture = _tile_tex("res://assets/tiles/terrain_atlas.png")
+	src.texture_region_size = Vector2i(T, T)
 	ts.add_source(src, 0)
-	var h := TILE / 2.0
+	var h := T / 2.0
 	var sq := PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)])
-	for y in src.texture.get_height() / TILE:
-		for x in src.texture.get_width() / TILE:
+	for y in src.texture.get_height() / T:
+		for x in src.texture.get_width() / T:
 			var c := Vector2i(x, y)
 			src.create_tile(c)
 			# alternative id == light level (0 = fully lit)
@@ -3041,18 +3634,40 @@ func _terrain_tileset() -> TileSet:
 				td.modulate = Color(l, l * 1.02, minf(1.0, l * 1.15))
 				td.add_collision_polygon(0)
 				td.set_collision_polygon_points(0, 0, sq)
+	var sh := TileSetAtlasSource.new()               # hammered shapes: column = SHAPE - 1
+	sh.texture = _tile_tex("res://assets/tiles/terrain_shapes.png")
+	sh.texture_region_size = Vector2i(T, T)
+	ts.add_source(sh, 1)
+	var polys := [
+		[Vector2(-h, 0), Vector2(h, 0), Vector2(h, h), Vector2(-h, h)],   # half
+		[Vector2(h, -h), Vector2(h, h), Vector2(-h, h)],                    # slope, solid bottom-right
+		[Vector2(-h, -h), Vector2(h, h), Vector2(-h, h)],                   # bottom-left
+		[Vector2(-h, -h), Vector2(h, -h), Vector2(h, h)],                   # top-right
+		[Vector2(-h, -h), Vector2(h, -h), Vector2(-h, h)]]                  # top-left
+	for y in sh.texture.get_height() / T:
+		for x in 5:
+			var c := Vector2i(x, y)
+			sh.create_tile(c)
+			for lvl in LIGHT.size():
+				var alt := 0 if lvl == 0 else sh.create_alternative_tile(c)
+				var td := sh.get_tile_data(c, alt)
+				var l: float = LIGHT[lvl]
+				td.modulate = Color(l, l * 1.02, minf(1.0, l * 1.15))
+				td.add_collision_polygon(0)
+				td.set_collision_polygon_points(0, 0, PackedVector2Array(polys[x]))
 	return ts
 
 
 func _walls_tileset() -> TileSet:
 	var ts := TileSet.new()
-	ts.tile_size = Vector2i(TILE, TILE)
+	var T := TILE * _tk
+	ts.tile_size = Vector2i(T, T)
 	var src := TileSetAtlasSource.new()
-	src.texture = load("res://assets/tiles/walls_atlas.png")
-	src.texture_region_size = Vector2i(TILE, TILE)
+	src.texture = _tile_tex("res://assets/tiles/walls_atlas.png")
+	src.texture_region_size = Vector2i(T, T)
 	ts.add_source(src, 0)
-	for y in src.texture.get_height() / TILE:
-		for x in src.texture.get_width() / TILE:
+	for y in src.texture.get_height() / T:
+		for x in src.texture.get_width() / T:
 			src.create_tile(Vector2i(x, y))
 	return ts
 
@@ -3229,6 +3844,7 @@ func _generate_kelp(seed_: int) -> void:
 			var sx := bx + (rng.randi_range(4, 7) * (1 if rng.randf() < 0.5 else -1))
 			if sx > 1 and sx < W - 2:
 				solid[Vector2i(sx, surface[sx] - 1)] = Mat.MOSSROCK
+	_kelp_pockets(cx)
 	for x in W:                                     # surface = topmost block per column
 		for y in range(0, H):
 			if solid.has(Vector2i(x, y)):
@@ -3249,6 +3865,89 @@ func _generate_kelp(seed_: int) -> void:
 	for x in range(-1, W + 1):
 		solid[Vector2i(x, H)] = Mat.CAVE
 		solid[Vector2i(x, -1)] = Mat.CAVE
+
+
+## Kelp Forest pocket mounds: 2-3 low mossy domes on the seabed, hollow inside, open at both
+## ends at floor level so you can swim straight through. _dress_pockets fills them with
+## vegetation once the forest is planted.
+var _pockets: Array = []          # {x0, x1, top} of each hollow (local columns, roof row)
+
+
+func _kelp_pockets(cx: int) -> void:
+	_pockets.clear()
+	var tries := 0
+	var want := rng.randi_range(2, 3)
+	while _pockets.size() < want and tries < 60:
+		tries += 1
+		var mx := rng.randi_range(24, W - 25)
+		if absi(mx - cx) < 26 or _pockets.any(func(q): return absi((q.x0 + q.x1) / 2 - mx) < 50):
+			continue
+		var rx := rng.randf_range(12.0, 16.0)
+		var ry := rng.randf_range(8.0, 10.0)
+		var base := int(surface[mx])
+		var irx := rx - 3.0
+		var iry := ry - 3.0
+		var roof := {}
+		for xx in range(int(mx - rx), int(mx + rx) + 1):
+			var dx := (xx - mx) / rx
+			if absf(dx) > 1.0:
+				continue
+			var h := ry * sqrt(1.0 - dx * dx) * rng.randf_range(0.94, 1.06)
+			roof[xx] = int(base - h)
+			for yy in range(int(base - h), surface[xx] + 1):   # the dome, mossy rock over sand
+				solid[Vector2i(xx, yy)] = Mat.MOSSROCK if yy < base - 2 else Mat.GOLDSAND
+		var top := base
+		for xx in range(int(mx - rx), int(mx + rx) + 1):
+			var floor_y: int = surface[xx]
+			var idx := (xx - mx) / irx
+			var ih := iry * sqrt(maxf(0.0, 1.0 - idx * idx)) if absf(idx) <= 1.0 else 0.0
+			ih = maxf(ih, 4.0)                                   # the doorways: always room to swim
+			if absf(idx) > 1.0 and absf(xx - mx) > rx - 1.0:
+				ih = 4.0
+			if roof.has(xx) and absf(idx) <= 1.0:
+				ih = minf(ih, float(floor_y - int(roof[xx]) - 2))   # at least 2 blocks of roof
+				if ih < 4.0:                                    # low near the rim: build the roof up instead
+					ih = 4.0
+					for yy in range(floor_y - 6, floor_y - 4):
+						solid[Vector2i(xx, yy)] = Mat.MOSSROCK
+			for yy in range(int(floor_y - ih), floor_y):
+				solid.erase(Vector2i(xx, yy))
+			top = mini(top, int(floor_y - ih))
+		_pockets.append({"x0": int(mx - rx), "x1": int(mx + rx), "top": top, "floor": base})
+
+
+func _dress_pockets() -> void:
+	for pk in _pockets:
+		var x0: int = pk.x0
+		var x1: int = pk.x1
+		var y0: int = pk.top - 1
+		var y1: int = pk.floor + 1
+		for x in range(x0 + 1, x1):
+			var f := Vector2i(x, y1)
+			while f.y > y0 and not (solid.has(f) and not solid.has(f + Vector2i.UP)):
+				f.y -= 1
+			if not solid.has(f) or solid.has(f + Vector2i.UP):
+				continue
+			var room := 0
+			while room < 12 and not solid.has(f + Vector2i(0, -1 - room)):
+				room += 1
+			if room < 3 or room >= 12:
+				continue                                         # outside: the dome's top
+			for nd in deco.get(f, []):                           # whatever the forest put in here
+				if is_instance_valid(nd):
+					nd.queue_free()
+			deco.erase(f)
+			if rng.randf() < 0.2:
+				continue
+			var r := rng.randf()
+			var kind := "leafy" if r < 0.35 else ("leafy_glow" if r < 0.55 else ("kelp_glow" if r < 0.7 else ("algae_clump" if r < 0.88 else "kelp")))
+			var fits: Array = decor_defs.get(kind, []).filter(func(d): return float(d.h) <= room * TILE - 3)
+			if fits.is_empty():
+				fits = decor_defs.get("algae_clump", [])
+			if fits.is_empty():
+				continue
+			_register(f, _place(fits[rng.randi() % fits.size()], f, true))
+	kelps = kelps.filter(func(k): return is_instance_valid(k) and not k.is_queued_for_deletion())
 
 
 ## Rocky Reef: rugged pebble / sand seabed with boulders (some buried), angular outcrops,
@@ -3286,25 +3985,51 @@ func _generate_rocky(seed_: int) -> void:
 				mat = Mat.SEDIMENT if depth < 44 else Mat.CAVE
 			solid[Vector2i(x, y)] = mat
 	var keep_clear := func(x: int) -> bool: return absf(x - cx) < 13
-	# --- pillar groups: the signature feature
+	var bg_wall := {}                                # background rock (walls only), laid after wall.clear()
+	# --- broad low mounds the seabed rolls over
+	for i in 7:
+		var mx := rng.randi_range(10, W - 11)
+		if keep_clear.call(mx):
+			continue
+		var rx := rng.randf_range(7.0, 15.0)
+		_blob(mx, surface[mx] + 1.0, rx, rng.randf_range(3.0, 5.5))
+	# --- pillar groups (fewer and shorter than before); about half stand only as background
+	#     towers: their rock is a wall you swim in front of
 	var gx := 14
 	while gx < W - 14:
-		gx += rng.randi_range(10, 24)
+		gx += rng.randi_range(22, 40)
 		if keep_clear.call(gx) or keep_clear.call(gx + 10):
 			continue
-		var n := rng.randi_range(1, 4)
+		var back := rng.randf() < 0.5
+		var n := 1 if back else rng.randi_range(1, 3)
+		var before := {}
+		if back:
+			before = solid.duplicate()
 		var px := gx
 		for i in n:
 			if px >= W - 6:
 				break
-			_pillar(px, rng.randi_range(3, 8), rng.randi_range(20, 58), rng.randf() < 0.5, rng.randf() < 0.45)
+			var tall := rng.randi_range(14, 26) if back else rng.randi_range(12, 32)
+			_pillar(px, rng.randi_range(3, 5) if back else rng.randi_range(3, 7), tall, rng.randf() < 0.5, rng.randf() < 0.45)
 			px += rng.randi_range(7, 14)
-		if n >= 2 and rng.randf() < 0.4:             # a fallen slab bridging two pillars
-			var by := surface[gx] - rng.randi_range(8, 14)
+		if not back and n >= 2 and rng.randf() < 0.4:    # a fallen slab bridging two pillars
+			var by := surface[gx] - rng.randi_range(7, 11)
 			for xx in range(gx, mini(px - 6, W - 2) + 1):
 				for yy in range(by, by + 2):
 					solid[Vector2i(xx, yy)] = Mat.SEDIMENT
+		if back:
+			for q in solid.keys():
+				if not before.has(q):
+					solid.erase(q)
+					bg_wall[q] = true
 		gx = px
+	# --- rock terraces: a flat-topped cliff with shelves stepping down one side and dark
+	#     rock wall behind the hollows under them
+	for i in 5:
+		var tx := rng.randi_range(14, W - 26)
+		if keep_clear.call(tx) or keep_clear.call(tx + 12):
+			continue
+		_terrace(tx, 1 if rng.randf() < 0.5 else -1, bg_wall)
 	# --- boulders, partly buried, sometimes stacked
 	for i in 34:
 		var bx := rng.randi_range(4, W - 5)
@@ -3383,6 +4108,9 @@ func _generate_rocky(seed_: int) -> void:
 		for y in range(maxi(g, surface[x]) + 3, H):
 			var depth := y - g
 			wall[Vector2i(x, y)] = Mat.PEBBLES if depth < 6 else (Mat.SEDIMENT if depth < 44 else Mat.CAVE)
+	for q in bg_wall:
+		if not solid.has(q):
+			wall[q] = Mat.SEDIMENT
 	for y in range(-1, H + 1):
 		solid[Vector2i(-1, y)] = Mat.CAVE
 		solid[Vector2i(W, y)] = Mat.CAVE
@@ -3403,6 +4131,34 @@ func _blob(cx: float, cy: float, rx: float, ry: float, mat: int = Mat.SEDIMENT) 
 
 ## Tall stone pillar from the seabed: tapering, rough or smooth sides, eroded / broken top,
 ## sometimes a wider capstone.
+## Rocky terrace at column x: a flat-topped cliff 7-11 tall, then 2-3 shelves (2 thick)
+## jutting out toward `dir`, each lower than the last, with rock wall filling the space behind
+## and under them (bg).
+func _terrace(x: int, dir: int, bg: Dictionary) -> void:
+	var base := surface[x]
+	var cw := rng.randi_range(4, 7)
+	var top := base - rng.randi_range(7, 11)
+	var x0 := x if dir > 0 else x + 12
+	for xx in range(x0 - cw / 2, x0 + cw / 2 + 1):        # the cliff
+		for yy in range(top + (1 if rng.randf() < 0.25 else 0), surface[clampi(xx, 0, W - 1)] + 1):
+			if xx > 0 and xx < W - 1:
+				solid[Vector2i(xx, yy)] = Mat.SEDIMENT
+	var sy := top + rng.randi_range(1, 2)
+	var sx := x0 + dir * (cw / 2 + 1)
+	for k in rng.randi_range(2, 3):                       # shelves off the cliff face, longer lower down
+		var ln := rng.randi_range(3, 5) + k * rng.randi_range(2, 3)
+		for j in range(0, ln + 1):
+			var xx := sx + dir * j
+			if xx < 2 or xx > W - 3 or sy >= surface[xx] - 2:
+				break
+			var thick := 2 if j < ln - 1 else 1                 # the lip thins at the tip
+			for yy in range(sy, sy + thick):
+				solid[Vector2i(xx, yy)] = Mat.SEDIMENT
+			for yy in range(sy + thick, surface[xx] + 1):      # dark rock behind the hollow
+				bg[Vector2i(xx, yy)] = true
+		sy += rng.randi_range(3, 4)
+
+
 func _pillar(x: int, w: int, h: int, rough: bool, broken: bool) -> void:
 	var base := surface[clampi(x, 0, W - 1)] + 1
 	var lean := rng.randf_range(-0.08, 0.08)
@@ -3541,11 +4297,128 @@ func _hash(p: Vector2i) -> int:
 
 func _mask(p: Vector2i) -> int:
 	var m := 0
-	if solid.has(p + Vector2i.UP): m |= 1
-	if solid.has(p + Vector2i.RIGHT): m |= 2
-	if solid.has(p + Vector2i.DOWN): m |= 4
-	if solid.has(p + Vector2i.LEFT): m |= 8
+	if _covers(p + Vector2i.UP, 4): m |= 1
+	if _covers(p + Vector2i.RIGHT, 8): m |= 2
+	if _covers(p + Vector2i.DOWN, 1): m |= 4
+	if _covers(p + Vector2i.LEFT, 2): m |= 8
 	return m
+
+
+# =================================================================== half blocks & slopes
+## Hammered shapes (Coral / Wooden / Iron Hammer; some generated by _shape_terrain).
+## A hammer cycles full -> half -> the four slopes -> full.
+const SHAPE_HALF := 1
+const SHAPE_BR := 2           # slope: solid bottom-right triangle (rises to the right)
+const SHAPE_BL := 3           # solid bottom-left (rises to the left)
+const SHAPE_TR := 4           # solid top-right (ceiling)
+const SHAPE_TL := 5           # solid top-left (ceiling)
+## Which whole sides each shape fills (1 up, 2 right, 4 down, 8 left): a neighbour only hides
+## its edge against a full side.
+const SHAPE_SIDES := [15, 4, 6, 12, 3, 9]
+const SHAPE_SOLIDS := [Mat.SAND, Mat.CORAL, Mat.REEF, Mat.CAVE, Mat.HARDSAND, Mat.GOLDSAND, Mat.MOSSROCK, Mat.SEDIMENT,
+	Mat.PEBBLES, Mat.ICE, Mat.BLUEICE, Mat.SILT, Mat.FROSTROCK, Mat.WRECKSAND, Mat.GRAVEROCK, Mat.PLANTMUSH, Mat.DEEPFROST]
+
+
+## Does solid cell q fill its side `side` (bit as in SHAPE_SIDES)?
+func _covers(q: Vector2i, side: int) -> bool:
+	if not solid.has(q):
+		return false
+	return SHAPE_SIDES[int(shape.get(q, 0))] & side != 0
+
+
+## Is the point (world px) inside solid ground, shapes included?
+func point_solid(pt: Vector2) -> bool:
+	var c := Vector2i((pt / TILE).floor())
+	if not solid.has(c):
+		return false
+	var k := int(shape.get(c, 0))
+	if k == 0:
+		return true
+	var lx := pt.x / TILE - c.x
+	var ly := pt.y / TILE - c.y
+	match k:
+		SHAPE_HALF: return ly >= 0.5
+		SHAPE_BR: return ly >= 1.0 - lx
+		SHAPE_BL: return ly >= lx
+		SHAPE_TR: return ly <= lx
+		SHAPE_TL: return ly <= 1.0 - lx
+	return true
+
+
+## World-gen smoothing: one-block steps in floors and ceilings become slopes and lone bumps
+## become half blocks - only in patches (SHAPE_PATCH of the area, by noise) and not every
+## step inside them, so the terrain keeps its blocky feel. Never under decor, rubble,
+## objects or ropes, in protected / no-build cells or by the spawn.
+const SHAPE_PATCH := 0.0       # noise threshold (-1..1): 0 = about half the world
+const SHAPE_CHANCE := 0.8      # chance a qualifying step inside a patch is shaped
+
+
+func _shape_terrain() -> void:
+	var n := _noise(_seed0 + 77, 0.045)
+	var r := RandomNumberGenerator.new()
+	r.seed = _seed0 + 78
+	var S := func(q: Vector2i) -> bool: return solid.has(q)
+	var moved := {}
+	for c in solid.keys():
+		var up := solid.has(c + Vector2i.UP)
+		var dn := solid.has(c + Vector2i.DOWN)
+		if up == dn:
+			continue                                           # only floors and ceilings
+		if not int(solid[c]) in SHAPE_SOLIDS or protected.has(c) or no_build.has(c):
+			continue
+		if absi(c.x - W / 2) < 12 or n.get_noise_2d(c.x, c.y) < SHAPE_PATCH:
+			continue
+		var lf: bool = S.call(c + Vector2i.LEFT)
+		var rt: bool = S.call(c + Vector2i.RIGHT)
+		var k := 0
+		if not up and dn:                                      # a floor
+			if objects.has(c + Vector2i.UP) or ropes.has(c + Vector2i.UP):
+				continue
+			var dl: bool = S.call(c + Vector2i(-1, 1))
+			var dr: bool = S.call(c + Vector2i(1, 1))
+			if not lf and rt and dl:
+				k = SHAPE_BR
+			elif lf and not rt and dr:
+				k = SHAPE_BL
+			elif not lf and not rt and dl and dr:
+				k = SHAPE_HALF
+		elif up and not dn:                                    # a ceiling
+			if objects.has(c + Vector2i.DOWN) or ropes.has(c + Vector2i.DOWN):
+				continue
+			if not lf and rt and S.call(c + Vector2i(-1, -1)):
+				k = SHAPE_TR
+			elif lf and not rt and S.call(c + Vector2i(1, -1)):
+				k = SHAPE_TL
+		if k != 0 and r.randf() < SHAPE_CHANCE:
+			shape[c] = k
+			var dy := 4.0 if k == SHAPE_HALF else (3.0 if k <= SHAPE_BL else -3.0)
+			for nd in deco.get(c, []):                     # decor settles onto the lower surface
+				if is_instance_valid(nd) and not moved.has(nd):
+					moved[nd] = true
+					nd.position.y += dy
+			var rb = rubble.get(c + Vector2i.UP)
+			if k <= SHAPE_BL and rb != null and is_instance_valid(rb) and not moved.has(rb):
+				moved[rb] = true
+				rb.position.y += dy
+
+
+## Hammer hit: the next shape in the cycle. Returns false when the block can't be shaped.
+func hammer(p: Vector2i) -> bool:
+	if not solid.has(p) or protected.has(p) or no_build.has(p):
+		return false
+	if not int(solid[p]) in SHAPE_SOLIDS and not int(solid[p]) in [Mat.HULL, Mat.DECK, Mat.BEAM, Mat.GLASS, Mat.IRON, Mat.MARBLE,
+			Mat.FROSTBRICK, Mat.MOSSBRICK, Mat.CORALBRICK, Mat.GRAVEBRICK, Mat.SANDSTONE]:
+		return false
+	if objects.has(p + Vector2i.UP) or deco.has(p):
+		return false                                   # something stands on it
+	var k := (int(shape.get(p, 0)) + 1) % 6
+	if k == 0:
+		shape.erase(p)
+	else:
+		shape[p] = k
+	_refresh(p)
+	explore.cell_changed(p)
+	return true
 
 
 ## Tiles are painted lazily in REG x REG regions as the camera comes near them (the world is
@@ -3627,14 +4500,18 @@ func _light_box(x0: int, y0: int, x1: int, y1: int, m: int) -> Dictionary:
 func _paint_tile(p: Vector2i, d: int) -> void:
 	if not solid.has(p):
 		tiles.erase_cell(p)
+		shape.erase(p)
 		return
 	var lvl := mini(d - 1, LIGHT.size() - 1)
 	if solid[p] == Mat.MAGMA:
 		lvl = 0                         # magma glows
 	elif solid[p] == Mat.GLASS:
-		lvl = mini(lvl, 2)
+		lvl = 0                         # clear glass: lit like open water, the wall behind shows through
 	if solid[p] in ICY:
 		lvl = mini(lvl, 3)              # ice is translucent: even deep inside a berg it keeps a cold glow
+	if shape.has(p):
+		tiles.set_cell(p, 1, Vector2i(int(shape[p]) - 1, int(solid[p]) * NV + _hash(p) % NV), lvl)
+		return
 	tiles.set_cell(p, 0, Vector2i(_mask(p), int(solid[p]) * NV + _hash(p) % NV), lvl)
 
 
@@ -3649,6 +4526,8 @@ func _paint_wall(p: Vector2i) -> void:
 ## LIGHT.size(), so a box of radius R+cap is enough to get every cell within R right.
 func _refresh(c: Vector2i) -> void:
 	const R := 9
+	if farm:
+		farm.touch(c)
 	var dist := _light_box(c.x - R, c.y - R, c.x + R, c.y + R, LIGHT.size() + 1)
 	for y in range(c.y - R, c.y + R + 1):
 		for x in range(c.x - R, c.x + R + 1):
@@ -3671,11 +4550,15 @@ func _support(p: Vector2i) -> bool:
 
 
 func _clear_deco(p: Vector2i) -> void:
+	if farm and farm.owns(p):
+		farm.cut(p)                                  # a planted / sprouted plot (farm.gd)
+		return
 	if deco.has(p) and _built:
 		deco_gone[p] = true
 	if deco.has(p):
+		var keep: Array = []
 		for n in deco[p]:
-			if is_instance_valid(n) and not n.is_queued_for_deletion():
+			if is_instance_valid(n) and not n.is_queued_for_deletion() and n.is_inside_tree():
 				if n.has_method("shatter"):
 					n.shatter()           # giant kelp breaks apart and rains kelp
 					continue
@@ -3686,9 +4569,16 @@ func _clear_deco(p: Vector2i) -> void:
 						rubble.erase(c)
 				if n.has_meta("drop"):
 					spawn_drop(Vector2(p) * TILE + Vector2(4, -4), n.get_meta("drop"), int(n.get_meta("drop_n", 1)))
+					if _built and str(n.get_meta("drop")) == "kelp_fiber" and randf() < farm.SEED_CHANCE:
+						spawn_drop(Vector2(p) * TILE + Vector2(4, -6), "kelp_seed", 1)   # 1 in 10 kelp: a seed
 				if n.has_meta("drop2"):
 					spawn_drop(Vector2(p) * TILE + Vector2(4, -6), n.get_meta("drop2"), 1)
-				n.queue_free()
+				if _built:
+					keep.append(n)        # kept out of the world until it regrows
+				else:
+					n.queue_free()
+		if not keep.is_empty():
+			_dormant(p, keep)
 		deco.erase(p)
 
 
@@ -3706,7 +4596,10 @@ func break_tile(p: Vector2i) -> int:
 	if not solid.has(p) or not in_world(p):
 		return -1
 	var m: int = solid[p]
+	if farm.take_crust(p):                           # plant mush: its algae crust drops too
+		spawn_drop(Vector2(p) * TILE + Vector2(4, 2), "algae", 1)
 	solid.erase(p)
+	shape.erase(p)
 	_clear_deco(p)
 	_refresh(p)
 	explore.cell_changed(p)
@@ -3724,6 +4617,7 @@ func place_tile(p: Vector2i, m: int) -> bool:
 	if not can_place(p):
 		return false
 	solid[p] = m
+	shape.erase(p)
 	_clear_deco(p + Vector2i.DOWN)      # decor standing on the block below is crushed
 	break_rubble(p)
 	_refresh(p)
@@ -3759,11 +4653,16 @@ func place_wall(p: Vector2i, row: int) -> bool:
 ## Placeable objects. Lights (glow lanterns) take one cell on any surface or wall.
 ## Furniture (def.w x def.h cells, anchored bottom-left at the cursor) needs floor under
 ## every column; doors are 1x3 and block the way while closed.
+## Hanging furniture (chandeliers, def.hang) is anchored top-left and hangs down; def.heights
+## gives a per-column height (the Workshop: 4 wide, 2 tall, its pipe column 3).
 func _object_cells(p: Vector2i, def: Dictionary) -> Array:
 	var cells := []
-	for dy in int(def.get("h", 1)):
-		for dx in int(def.get("w", 1)):
-			cells.append(p + Vector2i(dx, -dy))
+	var hs: Array = def.get("heights", [])
+	var down: bool = def.get("hang", false)
+	for dx in int(def.get("w", 1)):
+		var h: int = int(hs[dx]) if dx < hs.size() else int(def.get("h", 1))
+		for dy in h:
+			cells.append(p + Vector2i(dx, dy if down else -dy))
 	return cells
 
 
@@ -3779,16 +4678,27 @@ func place_object(p: Vector2i, id: String, force := false) -> bool:
 			continue
 		if solid.has(c) or (no_build.has(c) and def.get("door", false)):
 			return false                    # the arena allows furniture and lights, but no doors
-		if def.type == "furniture" and Rect2(Vector2(c) * TILE, Vector2(TILE, TILE)).intersects(prect):
+		if def.type == "furniture" and not def.has("fence") and Rect2(Vector2(c) * TILE, Vector2(TILE, TILE)).intersects(prect):
 			return false
 	if force:
 		pass
+	elif def.has("fence"):                           # fences and poles: decor, like a background wall
+		if not _fence_support(p):
+			return false
+	elif def.get("hang", false):                     # chandeliers: under a ceiling, a chain or a rope
+		var hung := false
+		for dx in int(def.w):
+			var q := p + Vector2i(dx, -1)
+			if solid.has(q) or ropes.has(q):
+				hung = true
+		if not hung:
+			return false
 	elif def.type == "furniture":
 		for dx in int(def.w):
 			if not solid.has(p + Vector2i(dx, 1)):
 				return false
-	elif not _support(p):
-		return false
+	elif not _support(p) and not ropes.has(p + Vector2i.UP):
+		return false                                 # lanterns also hang from the end of a chain or rope
 	var o := {"id": id, "nodes": [], "cells": cells, "origin": p, "open": false}
 	if def.get("vault", false):
 		o["storage"] = vault_storage                # every vault shares the world's one store
@@ -3797,8 +4707,14 @@ func place_object(p: Vector2i, id: String, force := false) -> bool:
 		st.resize(int(def.chest))
 		o["storage"] = st
 	var s := Sprite2D.new()
-	s.texture = def.tex if not def.has("sprite") else load("res://" + def.sprite)
-	if def.type == "furniture":
+	s.texture = def.world_tex if not def.has("sprite") else load("res://" + def.sprite)
+	if def.has("fence"):
+		s.centered = false                     # 8 px cell + 1 px each side to join onto a pole
+		s.position = Vector2(p.x * TILE - 1, (p.y + 1) * TILE - s.texture.get_height())
+	elif def.get("hang", false):
+		s.centered = false
+		s.position = Vector2(p.x * TILE - 1, p.y * TILE - 1)
+	elif def.type == "furniture":
 		s.centered = false
 		# sink the 1px outline into the floor so legs touch the ground
 		s.position = Vector2(p.x * TILE - 1, (p.y + 1) * TILE - s.texture.get_height() + 2)
@@ -3807,11 +4723,24 @@ func place_object(p: Vector2i, id: String, force := false) -> bool:
 		s.position = Vector2(p) * TILE + Vector2(TILE / 2, TILE / 2)
 		if solid.has(p + Vector2i.DOWN):
 			s.position.y = (p.y + 1) * TILE - th / 2.0 + 1.0       # stands on the floor
-		elif solid.has(p + Vector2i.UP):
-			s.position.y = p.y * TILE + th / 2.0 - 1.0             # hangs from the ceiling
+		elif solid.has(p + Vector2i.UP) or ropes.has(p + Vector2i.UP):
+			s.position.y = p.y * TILE + th / 2.0 - 1.0             # hangs from the ceiling / chain / rope
 	decor_back.add_child(s)
 	o.nodes.append(s)
 	o["sprite"] = s
+	if def.get("crumpler", false):                  # the press's pumping rams (crumpler.gd)
+		var pr := Node2D.new()
+		pr.set_script(load("res://scripts/crumpler.gd"))
+		pr.world = self
+		pr.ram = load("res://" + str(def.ram))
+		pr.rock = Game.items["reefrock"].world_tex
+		pr.rock_col = mat_color(Mat.REEF)
+		s.add_child(pr)
+		o["press"] = pr
+		_presses.append(o)
+		pr.finished.connect(_crumpled.bind(o))
+	if def.get("vat", false):                        # Algae Vat: liquid, motes and lights (vat.gd)
+		farm.add_vat(o)
 	var gp := "res://assets/items/%s_glow.png" % id
 	if def.has("sprite"):
 		gp = "res://" + str(def.sprite).replace(".png", "_glow.png")
@@ -3825,13 +4754,19 @@ func place_object(p: Vector2i, id: String, force := false) -> bool:
 			g.material = _sway_mat(0.0, true)
 			glow_layer.add_child(g)
 			o.nodes.append(g)
+			o["glow"] = g
 		var l := PointLight2D.new()
 		l.texture = _light_tex
 		l.texture_scale = 0.5 * float(def.get("light", 1.0))
 		l.energy = 1.1
 		l.color = Color(0.65, 1.0, 0.9) if not def.has("light_col") else Color(str(def.light_col))
 		l.position = s.position + (s.texture.get_size() / 2.0 if furn else Vector2.ZERO)
-		if furn:                                       # furnace: glows like a fire
+		if def.has("light_at"):                        # lamps, chandeliers, the workshop lamp
+			l.position = s.position + Vector2(1, 1) + Vector2(def.light_at[0], def.light_at[1])
+		o["light"] = l
+		if furn and def.has("light") and not def.get("resonant", false):
+			l.texture_scale = 0.5 * float(def.light)    # a steady glow in the set's colour
+		elif furn:                                     # furnace: glows like a fire
 			l.texture_scale = 0.9
 			if def.get("resonant", false):             # resonant crystal: only a small pulsing glow
 				l.texture_scale = 0.22
@@ -3857,7 +4792,130 @@ func place_object(p: Vector2i, id: String, force := false) -> bool:
 	for c in cells:
 		objects[c] = o
 		explore.cell_changed(c)
+	if def.get("lamp", false):
+		o["on"] = true
+	if def.has("fence"):
+		_fence_refresh(p)
 	return true
+
+
+# ------------------------------------------------------------------ fences, lamps, chest lids
+## Fences (tall / short) and wood poles: decor you swim through. A fence joins whatever fence or
+## pole stands beside it (rails run to that edge, one pixel further onto a pole); a pole stack
+## shows its pointed top only on the highest piece.
+func _fence_kind(c: Vector2i) -> String:
+	return str(Game.items[objects[c].id].get("fence", "")) if objects.has(c) else ""
+
+
+func _fence_support(p: Vector2i) -> bool:
+	if solid.has(p + Vector2i.DOWN) or wall.has(p):
+		return true
+	for d in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		if _fence_kind(p + d) != "":
+			return true
+	return false
+
+
+func _fence_join(c: Vector2i) -> int:
+	var k := _fence_kind(c)
+	return 0 if k == "" else (2 if k == "pole" else 1)
+
+
+func _fence_look(o: Dictionary) -> void:
+	var p: Vector2i = o.origin
+	var path: String
+	if str(Game.items[o.id].fence) == "pole":
+		path = "res://assets/items/fence/wood_pole_%s.png" % ("mid" if _fence_kind(p + Vector2i.UP) == "pole" else "top")
+	else:
+		path = "res://assets/items/fence/%s_%d%d.png" % [o.id, _fence_join(p + Vector2i.LEFT), _fence_join(p + Vector2i.RIGHT)]
+	o.sprite.texture = load(path)
+
+
+func _fence_refresh(p: Vector2i) -> void:
+	var done := {}
+	for d in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.UP]:
+		var c: Vector2i = p + d
+		if _fence_kind(c) != "" and not done.has(objects[c].origin):
+			done[objects[c].origin] = true
+			_fence_look(objects[c])
+
+
+## Lamps: right-click switches them; off = no light, no glow, the unlit sprite.
+func toggle_lamp(p: Vector2i) -> bool:
+	if not objects.has(p) or not Game.items[objects[p].id].get("lamp", false):
+		return false
+	_set_lamp(objects[p], not objects[p].get("on", true))
+	return true
+
+
+func _set_lamp(o: Dictionary, on: bool) -> void:
+	var def: Dictionary = Game.items[o.id]
+	o["on"] = on
+	o.sprite.texture = def.world_tex if on else load("res://" + str(def.sprite_off))
+	for k in ["glow", "light"]:
+		if o.has(k) and is_instance_valid(o[k]):
+			o[k].visible = on
+	dust.puff(o.sprite.position + Vector2(5, 6), Vector2(0, -3), Color(def.light_col) if on else Color(0.5, 0.5, 0.6), 2)
+
+
+## Chest lids: the chest being looked into opens over 0.2 s (closed -> half -> open) and closes
+## again the same way when its window shuts.
+const LID_TIME := 0.2
+var _lids := {}
+
+
+## The Crumpler: whatever is left in its one slot when its window closes is crushed into the
+## same number of Reef Rock (2 s, crumpler.gd), which then drops out of its chute.
+var _presses: Array = []
+
+
+func _tick_crumplers() -> void:
+	for i in range(_presses.size() - 1, -1, -1):
+		var o: Dictionary = _presses[i]
+		if not objects.has(o.origin) or objects[o.origin] != o or not is_instance_valid(o.press):
+			_presses.remove_at(i)
+			continue
+		if o.press.crushing() or o.storage[0] == null or (Game.chest != null and Game.chest == o.storage):
+			continue
+		o["crush_n"] = int(o.storage[0].n)
+		o.storage[0] = null
+		o.press.crush()
+
+
+func _crumpled(o: Dictionary) -> void:
+	var n: int = int(o.get("crush_n", 0))
+	o["crush_n"] = 0
+	if n <= 0 or not objects.has(o.origin) or objects[o.origin] != o:
+		return
+	var at := Vector2(o.origin) * TILE + Vector2(17, -4)
+	var stack: int = int(Game.items["reefrock"].get("stack", 999))
+	while n > 0:
+		var k := mini(n, stack)
+		spawn_drop(at, "reefrock", k)
+		n -= k
+
+
+func _tick_lids(delta: float) -> void:
+	var cc: Vector2i = Game.chest_cell
+	var open_at = null
+	if Game.chest != null and objects.has(cc) and Game.items[objects[cc].id].has("lid_frames"):
+		open_at = objects[cc].origin
+		_lids[open_at] = objects[cc]
+	for at in _lids.keys():
+		var o: Dictionary = _lids[at]
+		if not objects.has(at) or objects[at] != o:
+			_lids.erase(at)
+			continue
+		var target := 1.0 if open_at == at else 0.0
+		var t := move_toward(float(o.get("lid", 0.0)), target, delta / LID_TIME)
+		o["lid"] = t
+		var f := 0 if t < 0.25 else (1 if t < 0.75 else 2)
+		if int(o.get("lid_f", 0)) != f:
+			o["lid_f"] = f
+			var def: Dictionary = Game.items[o.id]
+			o.sprite.texture = def.world_tex if f == 0 else load("res://" + str(def.lid_frames[f - 1]))
+		if t == 0.0 and target == 0.0:
+			_lids.erase(at)
 
 
 var _allies := {}                    # ally kind -> Sprite2D: one of each summon type at once
@@ -3865,6 +4923,30 @@ var _allies := {}                    # ally kind -> Sprite2D: one of each summon
 
 ## Summon accessories (Ghost Charmer, Crabulet...): every different ally type equipped keeps
 ## its own companion around the player; two of the same type still give only one.
+## Pets (accessories with `pet`, e.g. Tiny Glow -> tiny_glow.gd): one each while worn.
+var _pets := {}
+
+
+func _tick_pet() -> void:
+	var want := {}
+	for k in Game.EQUIP_SLOTS:
+		var st = Game.equip[k]
+		if st != null and Game.items[st.id].has("pet"):
+			want[str(Game.items[st.id].pet)] = true
+	for kind in _pets.keys():
+		if not want.has(kind) or not is_instance_valid(_pets[kind]):
+			if is_instance_valid(_pets[kind]):
+				_pets[kind].queue_free()
+			_pets.erase(kind)
+	for kind in want:
+		if not _pets.has(kind):
+			var n := Node2D.new()
+			n.set_script(load("res://scripts/%s.gd" % kind))
+			add_child(n)
+			n.setup(self)
+			_pets[kind] = n
+
+
 func _tick_ally() -> void:
 	var want := {}
 	for k in Game.EQUIP_SLOTS:
@@ -3941,35 +5023,110 @@ func _place_wreck_chests() -> void:
 		fill_loot(objects[placed[i]].storage, "wrecks")
 
 
-## Chest loot. Underground chests (reef, kelp, arctic, rocky): 1-4 Fish Juice, 2-5 Iron Bars,
-## 5-15 Wood, 5-15 Coral and a 20% chance of the biome's weapon (Rocky: Burrowing Claws). Wreck chests: 2-3 Fish Juice,
-## 50% a Fin Potion, 1-3 Fish Souls and 50% one of Harpoon / Cutlass / Row Boat (1/3 each).
-## Every wreck chest also holds a Ghost Pearl Fragment.
+## Chest loot: every chest holds a primary item, 2 secondaries, 2 tertiaries and a bonus.
+##   primary   surface chests (all biomes but The Wrecks): one chest accessory (CHEST_ACC weights);
+##             underground: 30% the biome's weapon (UNDER_WEAPON; Rocky's loose tunnel chests:
+##             Burrowing Claws), else a chest accessory; The Wrecks: 30% a treasure (Harpoon 12%,
+##             Row Boat 10%, Cutlass 8%), else 2-4 Fish Souls.
+##   secondary 2 different picks from SECONDARY (underground chests pick iron twice as often)
+##   tertiary  2 different picks from TERTIARY ("ground" = the biome's ground block, GROUND)
+##   bonus     The Wrecks: a Ghost Pearl Fragment (always) and 25% a Fin Potion; elsewhere 50% one
+##             of Glow Juice 1-2 (40%), Dynamite 2-4 (30%), Iron Spears 5-10 (30%).
 const UNDER_WEAPON := {"reef": "fish_skinner", "kelp": "kelp_lash", "arctic": "icecaster", "rocky": "burrowing_claws"}   # (rocky: an accessory)
+const CHEST_ACC := [["swiftfin_band", 30], ["rubber_glove", 25], ["pocket_watch", 20], ["rusty_goggles", 15], ["tiny_glow", 10]]
+const WRECK_TREASURE := [["harpoon", 12], ["row_boat", 10], ["cutlass", 8]]
+const SECONDARY := [["iron_bar", 2, 6], ["fish_juice", 2, 4], ["kelp_rope", 20, 40], ["cooked_mussel", 5, 15], ["wood", 4, 10],
+	["coral", 10, 20]]
+const TERTIARY := [["biog", 10, 30], ["fish_guts", 15, 30], ["ground", 30, 50]]
+const BONUS := [["glow_juice", 1, 2, 40], ["dynamite", 2, 4, 30], ["iron_spear", 5, 10, 30]]
+const GROUND := {"reef": "sand", "kelp": "golden_sand", "rocky": "sediment_rock", "arctic": "silt", "wrecks": "wreck_sand"}
 
 
-func fill_loot(st: Array, b: String) -> void:
+func _weighted(list: Array) -> String:
+	var tot := 0
+	for e in list:
+		tot += int(e[e.size() - 1])
+	var r := rng.randi() % tot
+	for e in list:
+		r -= int(e[e.size() - 1])
+		if r < 0:
+			return str(e[0])
+	return str(list[0][0])
+
+
+## Two different entries of `table` ([id, lo, hi]); `weights` (same length) or even odds.
+func _two_of(table: Array, weights: Array = []) -> Array:
+	var pool := []
+	for i in table.size():
+		pool.append(table[i] + [int(weights[i]) if not weights.is_empty() else 1])
+	var out := []
+	for k in 2:
+		var id := _weighted(pool)
+		for e in pool:
+			if e[0] == id:
+				out.append([id, rng.randi_range(int(e[1]), int(e[2]))])
+				pool.erase(e)
+				break
+	return out
+
+
+## where: "surface", "under" (structure chests, Rocky's loose tunnel chests) - b "wrecks" is
+## always the wreck table.
+func fill_loot(st: Array, b: String, where := "under") -> void:
 	var got: Array = []
 	if b == "wrecks":
-		got.append(["fish_juice", rng.randi_range(2, 3)])
-		if rng.randf() < 0.5:
-			got.append(["fin_potion", 1])
-		got.append(["fish_soul", rng.randi_range(1, 3)])
-		if rng.randf() < 0.5:
-			got.push_front([["harpoon", "cutlass", "row_boat"][rng.randi() % 3], 1])
-		got.append(["ghost_pearl_fragment", 1])          # fragments only in wreck chests
+		if rng.randf() < 0.3:
+			got.append([_weighted(WRECK_TREASURE), 1])
+		else:
+			got.append(["fish_soul", rng.randi_range(2, 4)])
+	elif where == "under" and UNDER_WEAPON.has(b) and rng.randf() < 0.3:
+		got.append([UNDER_WEAPON[b], 1])
 	else:
-		got = [["fish_juice", rng.randi_range(1, 4)], ["iron_bar", rng.randi_range(2, 5)],
-				["wood", rng.randi_range(5, 15)], ["coral", rng.randi_range(5, 15)]]
-		if UNDER_WEAPON.has(b) and rng.randf() < 0.2:
-			got.push_front([UNDER_WEAPON[b], 1])
+		got.append([_weighted(CHEST_ACC), 1])
+	var w := [2 if where == "under" else 1, 1, 1, 1, 1, 1]          # underground chests favour iron
+	got.append_array(_two_of(SECONDARY, w))
+	for e in _two_of(TERTIARY):
+		got.append([GROUND.get(b, "sand") if e[0] == "ground" else e[0], e[1]])
+	if b == "wrecks":
+		got.append(["ghost_pearl_fragment", 1])          # fragments only in wreck chests
+		if rng.randf() < 0.25:
+			got.append(["fin_potion", 1])
+	elif rng.randf() < 0.5:
+		var id := _weighted(BONUS.map(func(e): return [e[0], e[3]]))
+		for e in BONUS:
+			if e[0] == id:
+				got.append([id, rng.randi_range(int(e[1]), int(e[2]))])
 	for i in mini(got.size(), st.size()):
 		st[i] = {"id": got[i][0], "n": int(got[i][1])}
 
 
+## Surface chests: SURFACE_CHESTS per biome chunk (not The Wrecks, whose hulls hold their own),
+## sitting on flat open seabed at least 50 tiles apart and clear of the spawn.
+const SURFACE_CHESTS := 3
+
+
+func _place_surface_chests() -> void:
+	var placed: Array = []
+	for t in 400:
+		if placed.size() >= SURFACE_CHESTS:
+			break
+		var x := rng.randi_range(12, W - 14)
+		if absi(x - W / 2) < 24 or placed.any(func(q): return absi(q - x) < 50):
+			continue
+		var y := int(surface[x])
+		if int(surface[x + 1]) != y:
+			continue
+		var c := Vector2i(x, y - 1)
+		if not _chest_fits(c):
+			continue
+		_clear_decor(func(q): return q.y == y and (q.x == x or q.x == x + 1))
+		if loot_chest(c, biome, false, "surface"):
+			placed.append(x)
+
+
 ## A loot chest at floor cell c (bottom-left of the 2x2 chest), `force` = no floor needed
 ## (a chest hung on chains). Returns true if placed.
-func loot_chest(c: Vector2i, b: String, force := false) -> bool:
+func loot_chest(c: Vector2i, b: String, force := false, where := "under") -> bool:
 	var id := "coral_chest" if b == "reef" else "wood_chest"
 	for dy in 2:
 		for dx in 2:
@@ -3978,7 +5135,7 @@ func loot_chest(c: Vector2i, b: String, force := false) -> bool:
 			deco.erase(q)
 	if not place_object(c, id, force):
 		return false
-	fill_loot(objects[c].storage, b)
+	fill_loot(objects[c].storage, b, where)
 	return true
 
 
@@ -4006,6 +5163,7 @@ func chest_storage(p: Vector2i):
 ## A sword slash: hits every creature in front of `origin` within `reach` px and `half`
 ## radians of `dir`, once each.
 func attack_arc(origin: Vector2, dir: Vector2, reach: float, half: float, dmg: float, knock: float) -> void:
+	knock *= 1.0 + float(Game.stats().knockback) / 100.0      # Rubber Glove: +25%
 	hit_props(origin, clip_to_solid(origin, origin + dir * reach))
 	for c in get_tree().get_nodes_in_group("creatures"):
 		var d: Vector2 = c.global_position - origin
@@ -4172,6 +5330,8 @@ func _blast_blocks(pos: Vector2, rad: float) -> void:
 			if not solid.has(p) or not in_world(p) or protected.has(p) or int(TIER[solid[p]]) >= 9:
 				continue
 			var m: int = solid[p]
+			if farm.take_crust(p):
+				got["algae"] = int(got.get("algae", 0)) + 1
 			solid.erase(p)
 			_clear_deco(p)
 			explore.cell_changed(p)
@@ -4333,6 +5493,11 @@ func remove_object(p: Vector2i) -> String:
 			if st != null:
 				spawn_drop(at + Vector2(rng.randf_range(-6, 6), rng.randf_range(-6, 2)), str(st.id), int(st.n))
 				o.storage[i] = null
+	if o.has("vat_k") and farm.vat_done(o):          # a finished brew still comes out (brewing: lost)
+		spawn_drop(Vector2(o.origin) * TILE + Vector2(8, -8), "algae", farm.YIELD)
+	if int(o.get("crush_n", 0)) > 0:                 # mined mid-crush: the rock still comes out
+		spawn_drop(Vector2(o.origin) * TILE + Vector2(8, 0), "reefrock", int(o.crush_n))
+		o["crush_n"] = 0
 	if Game.chest != null and o.get("storage") == Game.chest:
 		var hud = get_node_or_null("/root/GameRoot/HUD/Root")
 		if hud:
@@ -4342,6 +5507,8 @@ func remove_object(p: Vector2i) -> String:
 	for c in o.cells:
 		objects.erase(c)
 		explore.cell_changed(c)
+	if Game.items[o.id].has("fence"):
+		_fence_refresh(o.origin)
 	return o.id
 
 
@@ -4408,7 +5575,7 @@ func _update_doors() -> void:
 func box_free(c: Vector2, half: Vector2) -> bool:
 	for sx in [-1.0, 0.0, 1.0]:
 		for sy in [-1.0, 0.0, 1.0]:
-			if solid.has(Vector2i(((c + Vector2(sx * half.x, sy * half.y)) / TILE).floor())):
+			if point_solid(c + Vector2(sx * half.x, sy * half.y)):
 				return false
 	return true
 
@@ -4493,6 +5660,7 @@ func spawn_drop(pos: Vector2, id: String, n: int) -> void:
 ## A weapon swing: hits every creature (and school fish) in a capsule from `origin`
 ## along `dir` out to `reach` px.
 func attack(origin: Vector2, dir: Vector2, reach: float, dmg: float, knock: float) -> void:
+	knock *= 1.0 + float(Game.stats().knockback) / 100.0      # Rubber Glove: +25%
 	var a := origin
 	var b := clip_to_solid(origin, origin + dir * reach)      # no hitting through blocks
 	hit_props(a, b)
@@ -4541,10 +5709,10 @@ var _iframes := 0.0
 func hurt_player(amount: float, from: Vector2, src: Node = null) -> void:
 	if _iframes > 0.0 or Game.god():
 		return
-	_iframes = 0.7
 	if src != null and "def" in src and "crab" in str(src.def.get("name", "")):
 		amount *= 1.0 - clampf(float(Game.stats().crab_resist) / 100.0, 0.0, 1.0)   # Crabulet: -50%
 	var d := Game.damage(amount)
+	_iframes = 0.7 if d >= 5.0 else 0.25           # chip hits (swarms of small things) can't shield you from big ones
 	Game.popup.emit(player.global_position + Vector2(0, -12), str(int(d)), Color(1, 0.35, 0.35))
 	var kb := 1.0 - clampf(float(Game.stats().knockback_resist) / 100.0, 0.0, 1.0)   # Iron Plate: -50%
 	player.velocity += (player.global_position - from).normalized() * 120.0 * kb
@@ -4668,6 +5836,7 @@ func spawn_creature(d: Dictionary, p: Vector2, spawn_key := "") -> Node2D:
 		"flock", "stalker", "charger", "pod": path = "res://scripts/swimmer.gd"
 		"jelly": path = "res://scripts/jellyfish.gd"
 		"spider": path = "res://scripts/sea_spider.gd"
+		"sand_worm": path = "res://scripts/sand_worm.gd"
 	c.set_script(load(path))
 	creature_root.add_child(c)
 	c.setup(self, d, p, rng.randi())
@@ -4764,7 +5933,7 @@ func _habitat_point(h: String) -> Vector2:
 func _load_rubble() -> void:
 	var f := FileAccess.open("res://assets/decor/rubble/rubble.json", FileAccess.READ)
 	for d in JSON.parse_string(f.get_as_text()):
-		d["tex"] = load("res://" + d.file)
+		d["tex"] = Game.tex("res://" + d.file)
 		if not rubble_defs.has(d.mat):
 			rubble_defs[d.mat] = []
 		rubble_defs[d.mat].append(d)
@@ -4806,9 +5975,13 @@ func break_rubble(cell: Vector2i) -> bool:
 	if is_instance_valid(s):
 		dust.puff(s.position + s.texture.get_size() / 2.0, Vector2(0, -8), mat_color(int(s.get_meta("rubble_mat"))), 6)
 		shatter_sprite(s)
-		for c in s.get_meta("rubble_cells"):
+		var cells: Array = s.get_meta("rubble_cells")
+		for c in cells:
 			rubble.erase(c)
-		s.queue_free()
+		if _built:
+			_dormant(cells[0] + Vector2i.DOWN, [s])  # regrows later
+		else:
+			s.queue_free()
 	else:
 		rubble.erase(cell)
 	return true
@@ -4823,9 +5996,9 @@ func _load_decor() -> void:
 		if f:
 			defs += JSON.parse_string(f.get_as_text())
 	for d in defs:
-		d["tex"] = load("res://" + d.file)
+		d["tex"] = Game.tex("res://" + d.file)
 		if d.glow:
-			d["glow_tex"] = load("res://" + str(d.file).replace(".png", "_glow.png"))
+			d["glow_tex"] = Game.tex("res://" + str(d.file).replace(".png", "_glow.png"))
 		if not decor_defs.has(d.kind):
 			decor_defs[d.kind] = []
 		decor_defs[d.kind].append(d)
@@ -5025,11 +6198,10 @@ func _place(d: Dictionary, p: Vector2i, cave: bool) -> Array:
 		s.material = _sway_mat(d.sway, false)
 	var front: bool = d.front and rng.randf() < 0.5
 	(decor_front if front else decor_back).add_child(s)
+	s.set_meta("dkind", str(d.kind))
 	var nodes: Array = [s]
 	if d.kind in ["kelp", "kelp_tall", "kelp_glow"]:         # glowing kelp still breaks to plain kelp
 		s.set_meta("drop", "kelp_fiber")
-	elif d.kind == "algae_clump":
-		s.set_meta("drop", "algae")
 	elif str(d.kind).begins_with("coral") or d.kind == "brain":
 		s.set_meta("drop", "coral")
 		s.set_meta("drop_n", 2 if d.kind in ["coral_big", "brain"] else 1)
@@ -5279,6 +6451,13 @@ func _kelp_density(p: Vector2) -> float:
 
 func kelp_broken(k: Node2D) -> void:
 	kelps.erase(k)
+	if not _built or k.is_queued_for_deletion():
+		return
+	var p := Vector2i(floori(k.position.x / TILE), floori((k.position.y - 1.0) / TILE))
+	if _regrow.has(p):
+		return
+	_regrow[p] = {"t": _regrow_time(true), "nodes": [], "cells": [], "giant": {"colour": k.colour,
+		"heights": k.heights.duplicate(), "front": k.get_parent() == decor_front, "modulate": k.modulate}}
 
 
 ## Kelp Forest floor life: small kelp and seagrass on the sand, rubble on rocks and sand.
@@ -5404,7 +6583,7 @@ func shatter_sprite(s: Sprite2D, max_pieces := 14) -> void:
 		rects = _chunk_cache[tex]
 	else:
 		rects = []
-		var img := tex.get_image()
+		var img := (tex as HDTexture).image_1x() if tex is HDTexture else tex.get_image()
 		if img == null:
 			return
 		if img.is_compressed():
@@ -5546,6 +6725,22 @@ func _update_parallax() -> void:
 func _autoplay() -> void:
 	_frame += 1
 	var hud = get_node_or_null("/root/GameRoot/HUD/Root")
+	if _visitor != "" and Game.creatures.has(_visitor):
+		if _frame == 20:
+			_visitor_node = spawn_creature(Game.creatures[_visitor], player.global_position + Vector2(40, -6))
+		elif _frame == 200 and is_instance_valid(_visitor_node):
+			_visitor_node.hurt(10.0, player.global_position, 10.0)
+		elif _frame == 196 and is_instance_valid(_visitor_node):
+			player.global_position = _visitor_node.global_position + Vector2(-30, -10)
+	if _frame == 25:                       # hammer check: cycle the floor block under the player
+		var hc := Vector2i((player.global_position / TILE).floor())
+		while not solid.has(hc) and hc.y < H:
+			hc.y += 1
+		var seq := []
+		for i in 6:
+			hammer(hc)
+			seq.append(int(shape.get(hc, 0)))
+		print("hammer cycle ", hc, " ", seq, " shaped cells ", shape.size())
 	match _frame:
 		40: _snap(0)
 		41:                       # dig down with the excavator
@@ -5567,7 +6762,7 @@ func _autoplay() -> void:
 			interact.debug_use = false
 			interact.debug_cell = null
 			for c in get_tree().get_nodes_in_group("creatures"):
-				if c.global_position.distance_to(player.global_position) < 80.0:
+				if c.global_position.distance_to(player.global_position) < 80.0 and c != _visitor_node:
 					c.hurt(999.0, player.global_position, 10.0)
 		236:
 			_snap(1)
@@ -5588,7 +6783,7 @@ func _autoplay() -> void:
 		320:
 			Input.action_release("move_left")
 			Input.action_release("swim_up")
-			cam.zoom = Vector2(0.25, 0.25)
+			cam.zoom = Vector2(0.25, 0.25) * hdk
 			player.position = Vector2(W / 2 * TILE, (S0 + 10) * TILE)
 		335: _snap(4)
 		336: get_tree().quit()
@@ -5635,20 +6830,32 @@ func _structure_tour() -> void:
 				_tour_list.append(z)
 		Touch.cfg["god_mode"] = true                  # (not saved) nothing interrupts the tour
 		Game.input_locked = true
-		for n in 4:
+		for n in (1 if not _furn_rooms.is_empty() else 4):
 			step_zoom(-1)                             # zoomed out
 		var hud = get_node_or_null("/root/GameRoot/HUD/Root")
 		if hud:
 			hud.visible = false
+		$Interact.visible = false
 		var l := PointLight2D.new()                   # a photographer's lamp
 		l.texture = _light_tex
 		l.texture_scale = 9.0
 		l.energy = 1.1
 		l.color = Color(0.9, 0.95, 1.0)
 		l.name = "TourLight"
-		player.add_child(l)
+		if _furn_rooms.is_empty():                    # (furniture photos: only the sets' own lights)
+			player.add_child(l)
 		player.visible = false
+		if not _furn_rooms.is_empty():
+			_tour_list = _furn_rooms.duplicate()
 		print("tour: ", _tour_list.map(func(z): return "%s@%s" % [z.kind, z.c]))
+		if _survey != "":
+			_tour_list.clear()
+			for j in 6:
+				var x := int(W * (j + 0.5) / 6.0)
+				_tour_list.append({"kind": str(j), "c": Vector2i(x, surface[x] - 8)})
+			for j in _pockets.size():
+				var pk: Dictionary = _pockets[j]
+				_tour_list.append({"kind": "pocket%d" % j, "c": Vector2i((pk.x0 + pk.x1) / 2, pk.floor - 4)})
 	var i := (_frame - 10) / 40
 	var k := (_frame - 10) % 40
 	if _frame < 10:
@@ -5667,8 +6874,75 @@ func _structure_tour() -> void:
 		player.position = Vector2(z.c) * TILE + Vector2(4, 4)
 		player.velocity = Vector2.ZERO
 	elif k == 38:
-		get_tree().root.get_texture().get_image().save_png("%s_%s.png" % [_tour, z.kind])
+		get_tree().root.get_texture().get_image().save_png("%s_%s.png" % [_survey if _survey != "" else _tour, z.kind])
 		print("tour shot ", z.kind, " at ", z.c)
+
+
+## --swarm=<prefix>: night above The Wrecks, hold the Empty Ghost Pearl up, then step through
+## the fight (life kept full) and photograph it as <prefix>_<second>.png: the summoning, schooling
+## + strikes, attack 1 (volley), attack 2 (blob), the shark before and after a hit, the bare core,
+## the pearl reforming, the drop.
+var _sw_t := 0.0
+var _sw_i := 0
+
+
+func _swarm_test(delta: float) -> void:
+	_sw_t += delta
+	Game.life = Game.max_life
+	var steps := [[0.5, "start"], [3.0, "snap"], [6.0, "release"], [10.0, "snap"], [10.5, "volley"], [12.8, "snap"],
+			[19.0, "blob"], [21.5, "snap"], [22.0, "break"], [23.0, "half"], [27.0, "snap"], [28.0, "hit_shark"],
+			[29.0, "snap"], [29.5, "bare"], [31.0, "snap"], [31.5, "hit"], [33.2, "snap"], [35.5, "snap"], [36.0, "quit"]]
+	if _sw_i >= steps.size() or _sw_t < float(steps[_sw_i][0]):
+		return
+	var what: String = steps[_sw_i][1]
+	_sw_i += 1
+	var sw = swarm
+	match what:
+		"start":
+			Game.world_minutes = 22.0 * 60.0
+			player.position.y -= 10.0 * TILE
+			Game.inv[0] = {"id": "empty_ghost_pearl", "n": 1}
+			Game.select(0)
+			Game.inventory_changed.emit()
+			interact.debug_use = true
+		"release":
+			interact.debug_use = false
+			print("swarm summoned: ", is_instance_valid(swarm), " boss=", Game.boss)
+		"snap":
+			_shot = _swarm_shot
+			_snap(_sw_t as int)
+			_shot = ""
+			if is_instance_valid(sw):
+				print("  phase=", sw.phase, " hp=", sw.hp, " units alive=", sw.units.filter(func(u): return not u.dead).size(), " shots=", sw.shots.size())
+		"volley":
+			if is_instance_valid(sw): sw._start_volley()
+		"blob":
+			if is_instance_valid(sw): sw._start_blob()
+		"break":
+			if is_instance_valid(sw) and not sw.blob.is_empty():
+				sw._pt = 5.0
+				sw.blob_hurt(9999.0, player.global_position, 0.0)
+		"half":
+			if is_instance_valid(sw):
+				sw.hurt(sw.hp - sw.max_hp * 0.5 + 1.0, player.global_position, 0.0)
+		"hit_shark":
+			if is_instance_valid(sw):
+				sw.shark.alpha = 1.0
+				sw.shark.state = "charge"
+				sw.hurt(900.0, player.global_position, 0.0)
+				print("  shark hit: state=", sw.shark.state, " hp=", sw.hp, " scale=", sw._shark_s())
+		"bare":
+			if is_instance_valid(sw):
+				sw.shark.state = "tell"
+				sw.shark.alpha = 1.0
+				sw.hurt(sw.hp, player.global_position, 0.0)
+		"hit":
+			if is_instance_valid(sw):
+				sw._pt = 1.0
+				sw.hurt(10.0, player.global_position, 0.0)
+		"quit":
+			print("swarm test done: boss=", Game.boss, " swarm=", is_instance_valid(swarm))
+			get_tree().quit()
 
 
 func _snap(i: int) -> void:
@@ -7323,11 +8597,12 @@ func _structures_post() -> void:
 		_rocky_extras()
 	_stalactites()
 	_resonant_crystals()
+	_worm_nests()
 	var seen := {}
 	for q in objects:
 		if objects[q].id in ["coral_chest", "wood_chest", "resonant_crystal"]:
 			seen[objects[q].origin] = objects[q].id
-	print("structures %s (%d trials, dropped %s): %s, %s" % [biome, _struct_trials, _why, _zones.map(func(z): return z.kind), seen.values()])
+	print("structures %s (%d trials, dropped %s): %s, %s, %d worm nests" % [biome, _struct_trials, _why, _zones.map(func(z): return z.kind), seen.values(), _cells.get("worm_nest", []).size()])
 	icicles = icicles.filter(func(ic): return ic.nodes.all(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion()))
 	for k in ["under", "under_open", "burrow", "coral_spot", "veg", "infest", "ceil"]:
 		if _cells.has(k):
@@ -7381,6 +8656,54 @@ func _stalactites() -> void:
 				continue
 			if rng.randf() < k:
 				_hang(kind, c)
+
+
+## Sand worm nests: patches of tunnel floor that sand worms infest (habitat `worm_nest`).
+## Nest centres sit at least WORM_NEST_GAP tiles apart; each centre keeps the floor cells
+## around it so a spawn can spread its worms over the patch. Uses its own rng so the rest
+## of generation (and saved worlds) is unchanged.
+const WORM_NEST_GAP := 18
+const WORM_NEST_MAX := 60
+
+
+func _worm_nests() -> void:
+	var under: Array = _cells.get("under", [])
+	var nests: Array = []
+	if under.is_empty():
+		_cells["worm_nest"] = nests
+		return
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([_seed0, biome, "worms"])
+	for t in 600:
+		if nests.size() >= WORM_NEST_MAX:
+			break
+		var c: Vector2i = under[r.randi() % under.size()]
+		if not solid.has(c + Vector2i.DOWN) or solid.has(c) or protected.has(c + Vector2i.DOWN) or no_build.has(c):
+			continue
+		if nests.any(func(q): return absi(q.x - c.x) < WORM_NEST_GAP and absi(q.y - c.y) < WORM_NEST_GAP):
+			continue
+		var floor_n := 0                                          # needs a real stretch of floor
+		for dx in range(-4, 5):
+			for dy in range(-2, 3):
+				var q := c + Vector2i(dx, dy)
+				if not solid.has(q) and solid.has(q + Vector2i.DOWN):
+					floor_n += 1
+					break
+		if floor_n >= 6:
+			nests.append(c)
+	_cells["worm_nest"] = nests
+
+
+## Floor cells (open, solid below) around a nest centre for its worms.
+func worm_spots(c: Vector2i) -> Array:
+	var out: Array = []
+	for dx in range(-7, 8):
+		for dy in range(-3, 4):
+			var q := c + Vector2i(dx, dy)
+			if not solid.has(q) and solid.has(q + Vector2i.DOWN) and not protected.has(q + Vector2i.DOWN):
+				out.append(q)
+				break
+	return out
 
 
 ## Resonant crystals: rare, one or two in each underground.

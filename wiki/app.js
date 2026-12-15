@@ -170,9 +170,21 @@
     if (bgs.length) h += `<h2>Scenery</h2>` + bgs.map((x) => `<div class="bgstrip-wrap"><div class="bgstrip" style="background-image:url('${x.img.src}');background-size:auto 130px"></div><small>${esc(x.name)} · parallax ${num(x.parallax ?? "")}</small></div>`).join("");
     h += `<h2>Creatures</h2><div class="grid small">${b.creatures.map((cid) => { const c = creatures[cid]; return thing(`#/${c.boss ? "boss" : "creature"}/${cid}`, critter(c, 56), creatureName(c), rarity(c)); }).join("")}</div>`;
     for (const z of [id, id + ".under"]) if (zone(z)) h += `<h2>Spawns: ${z.endsWith(".under") ? "underground" : "surface"}</h2>` + spawnTable(zone(z));
+    if (b.loot && b.loot.length) h += `<h2>Chest loot</h2><p>Every chest is filled the same way: <b>one main prize</b>, then <b>two different supplies</b>, then <b>two different basics</b>, then a <b>bonus</b> roll. The percentage is the chance a chest holds that item; the number is how many you get.</p>` + b.loot.map(lootDiagram).join("");
     if (b.systems_text.length) h += `<h2>About this biome</h2>` + b.systems_text.map((s) => `<div class="panel sys"><b>${esc(s.name)}</b><p>${esc(s.text)}</p></div>`).join("");
     return h;
   };
+
+  // one chest kind as a flow diagram: chest -> main prize -> + supplies -> + basics -> + bonus
+  function lootDiagram(c) {
+    const amt = (r) => (r.lo === r.hi ? (r.lo > 1 ? `x${r.lo}` : "") : `x${r.lo}-${r.hi}`);
+    const tier = (t) => `<div class="loot-tier"><div class="loot-head"><b>${esc(t.name)}</b><small>${esc(t.rule)}</small></div>` +
+      t.rows.slice().sort((a, b) => b.pct - a.pct).map((r) =>
+        `<a class="loot-row" href="#/item/${esc(r.id)}"><span class="ic">${itemIcon(r.id, 22)}</span><span class="nm">${esc(itemName(r.id))} <small>${amt(r)}</small></span>` +
+        `<span class="bar"><i style="width:${Math.min(100, r.pct)}%"></i></span><span class="pc">${r.pct}%</span></a>`).join("") + `</div>`;
+    return `<div class="panel loot"><div class="loot-title"><span class="ic">${itemIcon(c.chest, 40)}</span><div><h3>${esc(c.kind)}</h3><small>${esc(c.where)} (${esc(itemName(c.chest))})</small></div></div>` +
+      `<div class="loot-flow">${c.tiers.map(tier).join('<div class="loot-arrow">+</div>')}</div></div>`;
+  }
 
   function spawnTable(rows) {
     return `<table class="data"><tr><th>Creature</th><th>Max</th><th>Where</th><th>Chance</th><th>Points</th><th>Class</th></tr>` +

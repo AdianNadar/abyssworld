@@ -61,7 +61,7 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 2)
 	grid.add_theme_constant_override("v_separation", 2)
 	scroll.add_child(grid)
-	_ids = Game.items.keys().filter(func(id): return Game.items[id].get("tex") != null)
+	_ids = Game.items.keys().filter(func(id): return Game.items[id].get("tex") != null and Game.items[id].type != "group")
 	_ids.sort_custom(func(a, b): return str(Game.items[a].name) < str(Game.items[b].name))
 	_fill("")
 

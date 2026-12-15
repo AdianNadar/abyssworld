@@ -61,5 +61,5 @@ func _draw() -> void:
 		prev = q
 	var ang := (tip - hand).angle()
 	draw_set_transform(tip, ang + PI / 4.0, Vector2.ONE)
-	draw_texture(def.tex, -def.tex.get_size() / 2.0 - Vector2(-3, 3))
+	draw_texture(def.world_tex, -def.world_tex.get_size() / 2.0 - Vector2(-3, 3))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

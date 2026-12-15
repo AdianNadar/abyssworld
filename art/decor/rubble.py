@@ -14,6 +14,7 @@ import random
 from pixelkit import Canvas, R, ramp, shade
 from pixelkit.catalog import write_manifest
 
+HD_GRAIN = 0.035          # py draw.py --hd: material grain
 EXPORT = {}
 REVIEW = ["rubble_lineup"]
 

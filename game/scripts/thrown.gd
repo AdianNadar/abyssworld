@@ -13,7 +13,7 @@ const RADIUS := 28.0
 
 func setup(w: Node2D, def: Dictionary, from: Vector2, to: Vector2) -> void:
 	world = w
-	texture = def.tex
+	texture = def.world_tex
 	position = from
 	fuse = float(def.get("fuse", 1.0))
 	dmg = float(def.get("damage", 20))

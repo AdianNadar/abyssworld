@@ -53,11 +53,11 @@ const HOOK_SUCK := Color("#f0c0aa")
 
 func _ready() -> void:
 	var frames := SpriteFrames.new()
-	_add_anim(frames, "idle", load("res://assets/characters/mer_idle.png"), 8, 7.0)
-	_add_anim(frames, "swim", load("res://assets/characters/mer_swim.png"), 8, 12.0)
-	_add_anim(frames, "ride", load("res://assets/characters/mer_ride.png"), 6, 7.0)
-	_add_anim(frames, "cast", load("res://assets/characters/mer_cast.png"), 3, 1.0)
-	_add_anim(frames, "drink", load("res://assets/characters/mer_drink.png"), 4, 7.0)
+	_add_anim(frames, "idle", Game.tex("res://assets/characters/mer_idle.png"), 8, 7.0)
+	_add_anim(frames, "swim", Game.tex("res://assets/characters/mer_swim.png"), 8, 12.0)
+	_add_anim(frames, "ride", Game.tex("res://assets/characters/mer_ride.png"), 6, 7.0)
+	_add_anim(frames, "cast", Game.tex("res://assets/characters/mer_cast.png"), 3, 1.0)
+	_add_anim(frames, "drink", Game.tex("res://assets/characters/mer_drink.png"), 4, 7.0)
 	sprite.sprite_frames = frames
 	sprite.material = Game.look_material()          # the character's chosen colours
 	Game.look_changed.connect(func(): Game.set_look(sprite.material, Game.look))

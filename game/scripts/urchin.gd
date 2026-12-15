@@ -60,13 +60,13 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 			if world.solid.has(Vector2i(cx, y)):
 				position.y = y * world.TILE - radius + 1.0
 				break
-	var n := int(d.spikes)
+	var n := int(d.spikes) * 2                         # long primary spines between short secondaries
 	for i in n:
-		var a := TAU * i / n + _rng.randf_range(-0.12, 0.12)
-		if not floating and sin(a) > 0.55:             # no spines into the rock underneath
+		var a := TAU * i / n + _rng.randf_range(-0.08, 0.08)
+		if not floating and sin(a) > 0.35:             # no spines into the rock underneath
 			continue
 		_angles.append(a)
-		_lens.append(_rng.randf_range(0.8, 1.15))
+		_lens.append(_rng.randf_range(0.85, 1.15) if i % 2 == 0 else _rng.randf_range(0.4, 0.6))
 	_drift_to = position
 	add_to_group("creatures")
 
@@ -136,24 +136,23 @@ func _draw() -> void:
 	var cyc := _t / PERIOD
 	var trem := fposmod(cyc, 1.0) > OPEN_TO - 0.06 and fposmod(cyc, 1.0) < OPEN_TO
 	for i in _angles.size():
-		var a: float = _angles[i] + sin(_t * 1.7 + i) * 0.05
+		var a: float = _angles[i] + sin(_t * 1.7 + i) * 0.06
 		var lag := 0.04 * sin(a * 2.0)                   # ripple around the body
 		var e := _extension(cyc + lag)
-		var L: float = spike_len * _lens[i] * (0.25 + 0.75 * e)
+		var L: float = spike_len * _lens[i] * (0.2 + 0.8 * e)
 		if trem:
 			a += _rng.randf_range(-0.08, 0.08)          # warning tremble before they shoot out
-		var dir := Vector2(cos(a), sin(a))
+		var dir := Vector2(cos(a), sin(a) * 0.95)
 		var side := Vector2(-dir.y, dir.x)
-		var p0 := dir * (radius - 1.0)
-		var p1 := (dir * (radius + L)).round()
-		var mid := p0.lerp(p1, 0.45)
-		# sharp tapering spine: dark edge, 2px-wide base, 1px shaft, bright needle tip
-		draw_colored_polygon(PackedVector2Array([p0 + side * 1.6, p1 + dir, p0 - side * 1.6]), _dark_col)
-		draw_colored_polygon(PackedVector2Array([p0 + side * 1.0, p1, p0 - side * 1.0]), _spike_col)
-		draw_line(mid.round(), p1, _spike_col.lightened(0.2), 1.0)
+		var bend := side * sin(_t * 2.1 + i * 0.7) * 0.6 * e   # long spines flex a little at the tip
+		var p0 := dir * (radius - 0.5)
+		var p1 := (dir * (radius + L) + bend).round()
+		var pm := (p0.lerp(p1, 0.5) + bend * 0.4).round()
+		# a thin needle: dark at the base, the spine colour along it, a bright point
+		draw_line(p0.round(), pm, _dark_col, 1.0)
+		draw_line(pm, p1, _spike_col, 1.0)
 		if e > 0.5:
-			draw_rect(Rect2(p1 - dir.round() * 0.0, Vector2.ONE), _tip_col)
-			draw_rect(Rect2((p1 - dir * 1.5).round(), Vector2.ONE), _tip_col.darkened(0.15))
+			draw_rect(Rect2(p1, Vector2.ONE), _tip_col)
 	if _hp_show > 0.0 and hp < float(def.hp):
 		var w := 12.0
 		var y := -radius - spike_len - 4.0

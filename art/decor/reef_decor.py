@@ -15,6 +15,7 @@ from pixelkit import Canvas, R, ramp
 from pixelkit import decor as D
 from pixelkit.catalog import write_manifest
 
+HD_GRAIN = 0.035          # py draw.py --hd: material grain
 EXPORT = {}
 REVIEW = ["decor_lineup", "kelp_colours"]
 

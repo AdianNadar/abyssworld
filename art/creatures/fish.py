@@ -3,7 +3,7 @@
 disposition: friendly (never attacks, flees when hit) | passive (turns aggressive when
 attacked) | hostile (attacks inside aggro_range). drops: [item, chance, min, max].
 """
-from pixelkit import Canvas, ramp, shade
+from pixelkit import Canvas, ramp, shade, hd
 from pixelkit.catalog import write_manifest
 from art.creatures.rarity import tag
 
@@ -16,6 +16,7 @@ SPECIES = {
 }
 ENEMIES = ["spikefin", "puffer", "lanternjaw"]
 REMAINS = ["fishbone", "fishbone_big", "bone_bit", "gore_bit"]
+HD_GRAIN = 0.035          # py draw.py --hd: material grain
 EXPORT = {k: f"game/assets/creatures/{k}.png" for k in list(SPECIES) + ENEMIES} | {
     k: f"game/assets/fx/{k}.png" for k in REMAINS}
 
@@ -59,8 +60,11 @@ def spikefin(frame):
     for i, x in enumerate((7, 9, 11, 13)):                                       # dorsal spines
         cv.line(x, cy - 3, x - 1, cy - 5 - (i % 2), spine[2])
     cv.line(9, cy + 3, 8, cy + 4, fin[2])
-    shade.light(cv, (-1, -1), hi=1, lo=1)
+    hd.soft_light(cv)
+    hd.scales(cv, body)
+    hd.rays(cv, fin)
     cv.set(14, cy - 1, (255, 235, 120))                                          # mean yellow eye
+    hd.glint(cv, 14, cy - 1, (40, 20, 10))
     cv.set(15, cy - 2, body[0])                                                  # brow
     cv.set(16, cy + 1, spine[3])                                                 # teeth
     return shade.outline(cv, darken=3)
@@ -79,8 +83,10 @@ def puffer(frame):
             cv.set(round(c + dx * 7.6), round(c + dy * 7.6), sp[1])
         for x, y in ((c - 2, c + 1), (c + 2, c + 3), (c - 1, c - 3), (c + 3, c - 1)):
             cv.set(x, y, sp[1])
-        shade.light(cv, (-1, -1), hi=1, lo=1)
+        hd.soft_light(cv)
+        hd.speckle(cv, body, 40, seed=3)
         cv.set(c + 3, c - 2, (20, 20, 30))
+        hd.glint(cv, c + 3, c - 2)
         cv.set(c + 6, c, body[0])
     else:
         t = 1 if frame else -1
@@ -90,8 +96,10 @@ def puffer(frame):
         cv.set(c, c - 4, body[1])
         for x, y in ((c - 2, c - 1), (c + 1, c - 2)):
             cv.set(x, y, sp[1])
-        shade.light(cv, (-1, -1), hi=1, lo=1)
+        hd.soft_light(cv)
+        hd.speckle(cv, body, 16, seed=frame)
         cv.set(c + 2, c - 1, (20, 20, 30))
+        hd.glint(cv, c + 2, c - 1)
     return shade.outline(cv, darken=3)
 
 
@@ -109,7 +117,8 @@ def lanternjaw(frame):
     cv.poly([(3.5, cy), (0.3, cy - 3 + t), (0.3, cy + 3 + t)], body[1])
     cv.line(13, cy - 4, 15, cy - 7, body[1])                                     # lure stalk
     cv.line(15, cy - 7, 18, cy - 7 + (1 if frame else 0), body[1])
-    shade.light(cv, (-1, -1), hi=1, lo=1)
+    hd.soft_light(cv)
+    hd.scales(cv, body)
     ly = cy - 7 + (1 if frame else 0)
     cv.rect(18, ly - 1, 19, ly, lure[3], emit=1.0)                               # glowing bulb
     cv.set(19, ly - 1, lure[-1], 1.0)
@@ -134,8 +143,11 @@ def fish(body, fin, stripe, L, H, frame):
     cv.poly([(3.2, cy), (0.2, cy - 2 + t * 0.5), (0.2, cy + 2 + t * 0.5)], fin[2])
     cv.set(round(cx), 0, fin[2])                # dorsal
     cv.set(round(cx) + 1, 0, fin[2])
-    shade.light(cv, (-1, -1), hi=1, lo=1)
+    hd.soft_light(cv)
+    hd.scales(cv, body)
+    hd.rays(cv, fin)
     cv.set(round(cx + L / 2 - 1.5), round(cy - 0.5), (20, 20, 30))   # eye
+    hd.glint(cv, round(cx + L / 2 - 1.5), round(cy - 0.5))
     return shade.outline(cv, darken=3)
 
 

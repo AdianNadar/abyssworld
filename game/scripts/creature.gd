@@ -37,6 +37,7 @@ var _wander_to := Vector2.ZERO
 var _t := 0.0
 var _atk_cd := 0.0
 var _lunge_t := 0.0
+var _shell_on := false              # sea turtle: hiding in its shell
 var _hurt_flash := 0.0
 var _hp_show := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -252,6 +253,17 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 					queue_free()
 			return true
 		"cruise":
+			if _shell_on:                               # sea turtle: shut in its shell, sinking
+				_pose = int(def.get("shell_frame", 0))
+				vel.x = move_toward(vel.x, 0.0, 30.0 * delta)
+				vel.y = minf(vel.y + 60.0 * delta, 40.0)
+				if dist > float(def.get("shell_until", 80.0)):
+					_shell_on = false                   # you've gone: out it comes
+					_pose = -1
+					state = State.WANDER
+					home.y = position.y - 24.0
+					vel = Vector2((1.0 if to_p.x < 0.0 else -1.0) * speed, -6.0)
+				return true
 			if state == State.FLEE:
 				var bolt := float(def.get("flee", 2.5))
 				_steer(_flee_dir(-to_p) * speed * bolt, delta, speed * bolt * 2.0)
@@ -274,7 +286,22 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 			vel.y = minf(vel.y + 120.0 * delta, 80.0)          # rests on the bottom like a rock
 			if dist < _half().x + 6.0 and _atk_cd <= 0.0:
 				world.hurt_player(float(def.contact_damage), global_position, self)
+				if def.has("venom"):
+					Game.add_buff("venom", float(def.venom))
 				_atk_cd = 1.0
+			elif def.has("lunge") and _atk_cd <= 0.0 and dist < float(def.lunge) * Game.lure_k() and to_p.y < 12.0:
+				vel = to_p.normalized() * float(def.get("lunge_speed", 150.0))   # bursts off the bottom at you
+				_atk_cd = float(def.get("lunge_cd", 2.4))
+				_lunge_t = 0.35
+				world.dust.puff(global_position + Vector2(0, 3), Vector2(0, -6), Color(0.75, 0.7, 0.6), 4)
+			if _lunge_t > 0.0:
+				_lunge_t -= delta
+				vel.y -= 120.0 * delta                           # carried off the bottom while it lunges
+				if dist < _half().x + 8.0:
+					world.hurt_player(float(def.get("lunge_damage", def.contact_damage)), global_position, self)
+					if def.has("venom"):
+						Game.add_buff("venom", float(def.venom))
+					_lunge_t = 0.0
 			if state == State.CHASE:                            # hit: one quick dart, then settle again
 				state = State.WANDER
 				anger = 0.0
@@ -695,7 +722,7 @@ func _move(delta: float) -> void:
 				position = up                          # climb a one-block step
 			else:
 				_wander_to.x = position.x - dir * 40.0  # too tall: turn back
-	elif r[2] and ai == "cruise":
+	elif r[2] and ai == "cruise" and not _shell_on:
 		var dir := signf(vel.x) if vel.x != 0.0 else (-1.0 if sprite.flip_h else 1.0)
 		if not world.box_free(position + Vector2(dir * 2.0, 0), half):
 			vel.x = -dir * float(def.speed)          # nose against a wall: turn around
@@ -769,6 +796,11 @@ func _draw() -> void:
 func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	if temper == "hermit" and _pose == int(def.get("shell_frame", 2)):
 		amount *= 0.3                                       # the shell takes most of it
+	if def.get("shell", false):                             # sea turtle: hides in its shell and sinks
+		if _shell_on:
+			amount *= 0.3
+		_shell_on = true
+		knock *= 0.3
 	hp -= amount
 	_hurt_flash = 0.12
 	_hp_show = 4.0

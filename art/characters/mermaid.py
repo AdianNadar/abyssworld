@@ -2,7 +2,7 @@
 import json
 import os
 
-from pixelkit import ramp, R
+from pixelkit import ramp, R, hd
 from pixelkit.catalog import write_manifest, GAME
 from pixelkit.merfolk import Mermaid, MerLook, idle_cycle, swim_cycle, ride_cycle, cast_cycle, drink_cycle
 
@@ -96,9 +96,20 @@ def build():
          "desc": "Player merfolk throwing Octo's Arm: wind-up, throw, hold (arm out, braced). The tentacle is drawn in game from the front hand."},
         {"name": "mer_drink", "category": "character", "file": "assets/characters/mer_drink.png", "frames": 4, "frame_size": [32, 32],
          "desc": "Player merfolk drinking fish juice: lifts the bottle, tips it, lowers it."}])
-    m = Mermaid(look(), HEAD)
-    return {"mer_idle": [m.frame(p) for p in idle_cycle(8)],
-            "mer_swim": [m.frame(p) for p in swim_cycle(8)],
-            "mer_ride": [m.frame(p) for p in ride_cycle(6)],
-            "mer_cast": [m.frame(p) for p in cast_cycle()],
-            "mer_drink": [m.frame(p) for p in drink_cycle(4)]}
+    lk = look()
+    m = Mermaid(lk, HEAD)
+
+    def detail(cv):
+        """HD only (no-op at 1x): tail scales, fin rays, hair strands - colours stay on each
+        slot's ramp so the palette swap still recolours everything."""
+        hd.ramp_shift(cv, lk.tail, lambda X, Y: Y % 2 == 0 and (X + Y // 2 % 2 * 2) % 4 == 0, -1)
+        hd.ramp_shift(cv, lk.tail, lambda X, Y: Y % 2 == 1 and (X + Y // 2 % 2 * 2) % 4 == 1, 1)
+        hd.ramp_shift(cv, lk.fin, lambda X, Y: (X + Y) % 3 == 0, -1, interior=False)
+        hd.ramp_shift(cv, lk.hair, lambda X, Y: (X - Y) % 4 == 0, -1)
+        hd.ramp_shift(cv, lk.hair, lambda X, Y: (X - Y) % 4 == 2, 1)
+        return cv
+    return {"mer_idle": [detail(m.frame(p)) for p in idle_cycle(8)],
+            "mer_swim": [detail(m.frame(p)) for p in swim_cycle(8)],
+            "mer_ride": [detail(m.frame(p)) for p in ride_cycle(6)],
+            "mer_cast": [detail(m.frame(p)) for p in cast_cycle()],
+            "mer_drink": [detail(m.frame(p)) for p in drink_cycle(4)]}

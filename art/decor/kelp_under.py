@@ -5,7 +5,7 @@ kind (where world.gd places it):
   kelp_glow   kelp with glowing bulbs along the stalk (still breaks to plain kelp fiber)
   leafy       broad leafy plants: sea lettuce, frilly fronds, ribbon weed (Kelp caves + the reef)
   leafy_glow  leafy plants with glowing veins (Kelp caves)
-  algae_clump clumps of algae; harvested for algae (Kelp caves + the reef)
+  algae_clump clumps of algae (Kelp caves + the reef); decor only - algae comes from plant mush crust
 """
 import math
 import random
@@ -142,7 +142,7 @@ def build():
            ramp("algae_c3", "#2e7a4a", dark=2, light=2)]
     for i, w in enumerate((8, 12, 6, 10)):
         add(f"algae_clump_{i}", algae_clump(alg[i % 3], 500 + i, w), "algae_clump",
-            "Algae clump: a soft green mound of algae. Harvest it for algae.", 0.6)
+            "Algae clump: a soft green mound of algae (decor; algae itself comes from the crust on plant mush).", 0.6)
 
     manifest = []
     out = {}

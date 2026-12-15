@@ -24,6 +24,10 @@
         "href": "#/boss/king_crabnaut"
       },
       {
+        "label": "The Dead Swarm",
+        "href": "#/boss/dead_swarm"
+      },
+      {
         "label": "Crafting",
         "href": "#/crafting"
       },
@@ -41,7 +45,7 @@
           "h": "Characters and worlds",
           "p": [
             "From the title screen press Play. First pick or create a character: give them a name and choose their hair, skin, tail and top colours (up to 5 characters). Then pick or create a world: give it a name and, if you like, a seed (up to 3 worlds). Any character can visit any world.",
-            "A new character carries a Reef Excavator, a Shell Shovel and a Home Pearl. Every new world has a starting chest beside the Tide Beacon with your Mini Trident, a Pocket Watch, 5 Fish Juice, 19 Coral, 10 Kelp and 5 Glow Patches.",
+            "A new character carries a Coral Pickaxe, a Shell Shovel and a Home Pearl. Every new world has a starting chest beside the Tide Beacon with your Mini Trident, a Pocket Watch, 5 Fish Juice, 19 Coral, 10 Kelp and 5 Glow Patches.",
             "The gear button at the top of the screen (or Esc) pauses the game and opens Settings: Save & Leave saves your world and character and returns to the title screen. Closing the window saves too. You always rejoin at the Tide Beacon."
           ]
         },
@@ -253,7 +257,8 @@
         "Seahorses",
         "Underground structures",
         "Loot chests",
-        "Resonant crystals"
+        "Resonant crystals",
+        "Sand worms"
       ]
     },
     "kelp": {
@@ -265,7 +270,8 @@
         "Kelp underground",
         "Underground structures",
         "Loot chests",
-        "Resonant crystals"
+        "Resonant crystals",
+        "Sand worms"
       ]
     },
     "rocky": {
@@ -280,7 +286,8 @@
         "Crab arena",
         "Underground structures",
         "Loot chests",
-        "Resonant crystals"
+        "Resonant crystals",
+        "Sand worms"
       ]
     },
     "arctic": {
@@ -293,11 +300,12 @@
         "Arctic underground",
         "Underground structures",
         "Loot chests",
-        "Resonant crystals"
+        "Resonant crystals",
+        "Sand worms"
       ]
     },
     "wrecks": {
-      "summary": "A graveyard of sunken ships on grey sand, haunted by predators, ghosts and drowned sailors. Wreck holds hide loot chests; underground, whole ships lie buried in cavern halls. Deeper still are bone caves full of giant bones (and bonefish) and small treasure shrines: wooden cages on gold-topped platforms.",
+      "summary": "A graveyard of sunken ships on grey sand, haunted by predators, ghosts and drowned sailors. Wreck holds hide loot chests; underground, whole ships lie buried in cavern halls. Deeper still are bone caves full of giant bones (and bonefish) and small treasure shrines: wooden cages on gold-topped platforms. At night, an Empty Ghost Pearl held up above the wrecks summons The Dead Swarm.",
       "bg_prefix": "wreck_bg",
       "systems": [
         "The Wrecks",
@@ -310,7 +318,9 @@
         "Ghost eel & Stung",
         "Underground structures",
         "Loot chests",
-        "Resonant crystals"
+        "Resonant crystals",
+        "Sand worms",
+        "The Dead Swarm"
       ]
     }
   },
@@ -344,6 +354,37 @@
         "Long reach helps: spears and the harpoon let you hit him while staying out of his claws.",
         "Leaving the arena (going 80 tiles away, or dying) ends the fight and resets it."
       ]
+    },
+    "dead_swarm": {
+      "where": "The Wrecks, in open water above the seabed (not underground), at night.",
+      "summon": [
+        "Craft an Empty Ghost Pearl from 5 Ghost Pearl Fragments at the Coral Shelf. Fragments come from wreck chests and from Wrecks creatures (1 in 20).",
+        "Go to The Wrecks at night (7 PM to 5 AM; a Pocket Watch tells the time). Select the pearl and hold the use button for 5 seconds. The pearl rises over your head and souls stream into it.",
+        "The pearl is used up and The Dead Swarm pours out of it."
+      ],
+      "phases": [
+        {
+          "h": "The swarm",
+          "p": "A pulsing ghost-pearl core with 44 ghosts circling it: damned fish (spiked, red eyes), wrecked minis (tiny, sting on touch) and vengeful snappers (big fanged bites). Every ghost dies in one hit, but the core keeps sending out more. Only the core can be hurt, and it can be hit at any time. Packs of ghosts strike together from different sides every few seconds."
+        },
+        {
+          "h": "Attack 1: the volley",
+          "p": "Most of the swarm fades into the core and it stops still. Three times, one edge of the screen fills with ghost-light and a wave of fused ghost masses flies across at you. Watch the edge, then dodge, or hit the core while it's open."
+        },
+        {
+          "h": "Attack 2: the blob",
+          "p": "Every ghost melts into one living blob that follows you. It has its own health: hit it to knock fish loose until it breaks apart. The core sits still the whole time, so hit it too."
+        },
+        {
+          "h": "Half health: the shark",
+          "p": "The swarm fuses round the core into a ghost shark twice the size of a bull shark. It flares its eyes, charges and bites. After every hit, yours or its, it vanishes and reappears 7 blocks from you on another side. It shrinks as it weakens until only the core is left: hit it once more to shatter it."
+        }
+      ],
+      "tips": [
+        "The attacks alternate, with 8 seconds of swarming between them.",
+        "Wide swings clear ghosts around the core as you hit it.",
+        "Dying or going 110 tiles away ends the fight. The pearl is gone, so you need a new one."
+      ]
     }
   },
   "system_groups": [
@@ -364,7 +405,9 @@
         "Explore map",
         "Underground structures",
         "Natural walls",
-        "Resonant crystals"
+        "Resonant crystals",
+        "Sand worms",
+        "Kelp pockets"
       ]
     },
     {
@@ -381,7 +424,8 @@
         "Mount combat",
         "Death remains",
         "Summons",
-        "Speed bonuses"
+        "Speed bonuses",
+        "Damage & defense"
       ]
     },
     {
@@ -398,7 +442,15 @@
         "Iron Vault",
         "Chains",
         "Loot chests",
-        "Trash & ammo slots"
+        "Trash & ammo slots",
+        "Surface chests",
+        "Half blocks & slopes",
+        "Hammers",
+        "Furniture sets",
+        "Bricks & sandstone",
+        "Lamps & lights",
+        "Fences & poles",
+        "Glass"
       ]
     },
     {
@@ -412,7 +464,12 @@
         "Iron",
         "Inventory",
         "Drops & pickups",
-        "Fish drops & juice"
+        "Fish drops & juice",
+        "Glow Juice",
+        "Workshop & Kiln",
+        "Crumpler",
+        "Plant mush farming",
+        "Algae Vat"
       ]
     },
     {
@@ -425,7 +482,8 @@
         "Underground life",
         "Fish schools",
         "Plankton & krill swarms",
-        "Plankton"
+        "Plankton",
+        "Rare visitors"
       ]
     },
     {
@@ -433,7 +491,9 @@
       "systems": [
         "Crab arena",
         "Boss event",
-        "King Crabnaut"
+        "King Crabnaut",
+        "The Dead Swarm",
+        "Boss test worlds"
       ]
     },
     {
@@ -458,7 +518,8 @@
         "Wreck underground chests",
         "Biome weapons",
         "Row Boat",
-        "Ghost Pearl fragments"
+        "Ghost Pearl fragments",
+        "Chest accessories"
       ]
     },
     {
@@ -669,6 +730,14 @@
     ],
     "relic": [
       "Message",
+      ""
+    ],
+    "zoom_out": [
+      "Zoom out",
+      "%"
+    ],
+    "pet": [
+      "Pet",
       ""
     ]
   }

@@ -145,7 +145,15 @@ func _hunter(delta: float, to_p: Vector2) -> void:
 				if _rng.randf() < 0.3 or absf(position.x - home.x) > 400.0:
 					d = Vector2(signf(home.x - position.x), 0)
 				want_dir = Vector2(d.x, d.y * 0.4).normalized()
-			_keep_alt(30.0, 26.0)
+				if _f("bottom", 0.0) > 0.0 and _rng.randf() < 0.35:
+					_timer = _rng.randf_range(3.0, 6.0)  # nurse shark: rests on the seabed a while
+					want_dir = Vector2(signf(want_dir.x) * 0.2, 1.0).normalized()
+			if _f("bottom", 0.0) > 0.0:                 # hugs the seabed
+				_keep_alt(_floor_y(position.x) - 34.0, 8.0)
+				if want_dir.y > 0.9:
+					want_speed = cruise * 0.25
+			else:
+				_keep_alt(30.0, 26.0)
 			var spotted := dist < _f("notice", 170.0) * Game.lure_k() and sees
 			if ai == "grouper":                         # only when you come close
 				spotted = sees and dist < _f("close", 40.0) * Game.lure_k()

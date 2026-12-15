@@ -98,12 +98,13 @@ def autotiles(base, rmp, lip=None, seed=0):
         if n:
             lr = lip or rmp
             lb = len(lr) // 2
+            sc = max(1, S // 8)                # native HD tiles (S = 16): the lip keeps its depth
             for x in range(S):
                 t.set(x, 1, lr[min(len(lr) - 1, lb + 2)] if rnd.random() < 0.75 else lr[lb + 1])
                 if lip:
-                    d = rnd.choice([0, 1, 1, 2])
+                    d = rnd.choice([0, 1, 1, 2]) * sc + (rnd.randint(0, sc - 1) if sc > 1 else 0)
                     for y in range(2, 2 + d):
-                        t.set(x, y, lr[lb + 1] if y == 2 else lr[lb])
+                        t.set(x, y, lr[lb + 1] if y < 2 + sc else lr[lb])
                     t.set(x, 2 + d, lr[lb - 1])
                 else:
                     t.set(x, 2, step(t.get(x, 2), 1))

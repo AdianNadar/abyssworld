@@ -17,7 +17,7 @@ func setup(w: Node2D, item_id: String, count: int, v: Vector2) -> void:
 	id = item_id
 	n = count
 	vel = v
-	texture = Game.items[id].tex
+	texture = Game.items[id].world_tex
 	var big: bool = maxi(texture.get_width(), texture.get_height()) > 14
 	scale = Vector2.ONE * (0.5 if big else 0.75)
 	z_index = 4

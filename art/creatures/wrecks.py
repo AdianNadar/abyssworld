@@ -419,7 +419,7 @@ B = dict(biome="wrecks")
 SAIL_FRAMES = SAIL_SWIM + SAIL_IDLE + 3
 SPECIES = {
     "bull_shark": (bull_shark, SHARK_SWIM + SHARK_BITE, dict(B, ai="hunter", disposition="hostile", hp=260, speed=26,
-                burst=96, accel=70, turn=2.2, attack_turn=2.8, damage=30, notice=170, attack_range=12, attack_cooldown=0.9,
+                burst=96, accel=70, turn=2.2, attack_turn=2.8, damage=36, notice=170, attack_range=12, attack_cooldown=0.9,
                 give_up=420, chase_time=22.0, rest=5.0, swim_frames=SHARK_SWIM, bite_frame=SHARK_SWIM, fps=5.0,
                 body=[34, 8], body_off=-2, mouth=40, climb=0.6, tilt=0.6, flip_cd=0.9, behind=0.3, turn_keep=0.62,
                 drops=[["sharkfin", 0.5, 1, 1]],
@@ -428,7 +428,7 @@ SPECIES = {
                      "over long distances with powerful tail strokes, bites hard, swings round and comes back again. "
                      "Uncommon, and the most dangerous thing in the Wrecks.")),
     "barracuda": (barracuda, BARR_SWIM + 2, dict(B, ai="ambusher", disposition="hostile", hp=55, speed=14, burst=210,
-                accel=380, turn=3.0, damage=17, sight=150, attack_range=10, attack_cooldown=2.4, swim_frames=BARR_SWIM,
+                accel=380, turn=3.0, damage=20, sight=150, attack_range=10, attack_cooldown=2.4, swim_frames=BARR_SWIM,
                 dash_frame=BARR_SWIM, bite_frame=BARR_SWIM + 1, fps=5.0, body=[18, 3], body_off=0, mouth=24, climb=0.9,
                 tilt=0.9, flip_cd=0.3, behind=0.25, turn_keep=0.5, drops=[["fleeting_charm", 0.05, 1, 1]],
                 desc="Barracuda: long, narrow and silver with a jutting jaw of fangs. Hangs almost still near the wrecks, "
@@ -456,7 +456,7 @@ SPECIES = {
                      "lashes out, grabbing you and holding on while it squeezes, then jets off into the wreckage in a "
                      "cloud of ink.")),
     "drowned_cutlass": (lambda f: drowned(f, "cutlass"), SAIL_FRAMES, dict(B, ai="sailor", disposition="hostile",
-                weapon="cutlass", hp=90, speed=30, chase=46, damage=20, notice=120, reach=24, windup=0.5, swing=0.16,
+                weapon="cutlass", hp=120, speed=30, chase=46, damage=24, notice=120, reach=24, windup=0.5, swing=0.16,
                 recover=0.55, attack_cooldown=1.0, swim_frames=SAIL_SWIM, idle_frames=SAIL_IDLE, lunge_frame=F_LUNGE,
                 brace_frame=F_BRACE, recoil_frame=F_RECOIL, shoulder=list(SHOULDER), arm="assets/creatures/drowned_cutlass_arm.png",
                 body=[5, 12], drops=[["ghostly_curse", 0.05, 1, 1]],
@@ -465,7 +465,7 @@ SPECIES = {
                      "flutter, finds its way to you around the timbers, then raises its cutlass, holds it back and slashes "
                      "in a wide arc.")),
     "drowned_musket": (lambda f: drowned(f, "musket"), SAIL_FRAMES, dict(B, ai="sailor", disposition="hostile",
-                weapon="musket", hp=70, speed=26, chase=34, damage=16, notice=170, keep=[70, 120], aim=0.85, reload=1.8,
+                weapon="musket", hp=90, speed=26, chase=34, damage=16, notice=170, keep=[70, 120], aim=0.85, reload=1.8,
                 shot_speed=125, swim_frames=SAIL_SWIM, idle_frames=SAIL_IDLE, lunge_frame=F_LUNGE, brace_frame=F_BRACE,
                 recoil_frame=F_RECOIL, shoulder=list(SHOULDER), arm="assets/creatures/drowned_musket_arm.png", body=[5, 12],
                 drops=[["ghostly_curse", 0.05, 1, 1]],

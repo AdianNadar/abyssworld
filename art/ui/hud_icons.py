@@ -21,7 +21,9 @@ EXPORT = {"buff_juiced": "game/assets/ui/buff_juiced.png",
           "buff_finned": "game/assets/ui/buff_finned.png",
           "debuff_stung": "game/assets/ui/debuff_stung.png",
           "buff_guarded": "game/assets/ui/buff_guarded.png",
-          "debuff_angel_sting": "game/assets/ui/debuff_angel_sting.png"}
+          "debuff_angel_sting": "game/assets/ui/debuff_angel_sting.png",
+          "debuff_venom": "game/assets/ui/debuff_venom.png",
+          "buff_glowing": "game/assets/ui/buff_glowing.png"}
 REVIEW = list(EXPORT)
 W, H = 320, 180
 
@@ -315,6 +317,35 @@ def buff_guarded():
     return cv
 
 
+def debuff_venom():
+    """Venom: a stonefish's dorsal spine dripping sickly green venom."""
+    cv = _frame(False)
+    sp = ramp("venom_spine", "#9a8c74", dark=2, light=2)
+    vg = ramp("venom_drop", "#8ee05a", dark=2, light=2)
+    for i, (x, y) in enumerate([(4, 15), (5, 14), (6, 12), (7, 11), (8, 9), (9, 8), (10, 6), (11, 5), (12, 3)]):
+        cv.set(x, y, sp[3] if i % 2 else sp[2])
+        cv.set(x + 1, y + 1, sp[1])
+    cv.set(12, 2, (250, 245, 230))
+    for (x, y, k) in [(13, 6, 3), (13, 7, 2), (14, 9, 3), (14, 10, 2), (14, 11, 1), (12, 13, 3), (12, 14, 2)]:
+        cv.set(x, y, vg[k])
+    return cv
+
+
+def buff_glowing():
+    """Glowing: a bright bulb of biog light with rays."""
+    cv = _frame(True)
+    g = ramp("glow_icon", "#9ef0ff", dark=2, light=2)
+    for y in range(6, 14):
+        for x in range(6, 14):
+            d = ((x - 9.5) ** 2 + (y - 9.5) ** 2) ** 0.5
+            if d < 3.9:
+                cv.set(x, y, g[4] if d < 1.6 else (g[3] if d < 2.8 else g[2]))
+    for (x0, y0, x1, y1) in [(9, 2, 9, 4), (10, 2, 10, 4), (9, 15, 9, 17), (10, 15, 10, 17), (2, 9, 4, 9), (2, 10, 4, 10),
+                             (15, 9, 17, 9), (15, 10, 17, 10), (4, 4, 5, 5), (15, 4, 14, 5), (4, 15, 5, 14), (15, 15, 14, 14)]:
+        cv.line(x0, y0, x1, y1, g[3])
+    return cv
+
+
 def build():
     write_manifest("assets/ui/hud_icons.json", [
         {"name": "buff_juiced", "category": "ui", "file": "assets/ui/buff_juiced.png",
@@ -340,5 +371,9 @@ def build():
         {"name": "buff_guarded", "category": "ui", "file": "assets/ui/buff_guarded.png",
          "desc": "Guarded buff (full isopod armour set): for 2 s after you are hit you take 50% less damage."},
         {"name": "debuff_angel_sting", "category": "ui", "file": "assets/ui/debuff_angel_sting.png",
-         "desc": "Stung Cold debuff: a sea angel's sting (10% chance per touch); 50% slower for 1 s."}])
+         "desc": "Stung Cold debuff: a sea angel's sting (10% chance per touch); 50% slower for 1 s."},
+        {"name": "debuff_venom", "category": "ui", "file": "assets/ui/debuff_venom.png",
+         "desc": "Venom debuff: a stonefish's lunging sting; 3 damage per second for 4 s."},
+        {"name": "buff_glowing", "category": "ui", "file": "assets/ui/buff_glowing.png",
+         "desc": "Glowing buff (from Glow Juice, 5 min): your light shines twice as far."}])
     return {k: globals()[k]() for k in EXPORT}

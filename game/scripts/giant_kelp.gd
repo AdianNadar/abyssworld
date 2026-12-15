@@ -18,12 +18,14 @@ var fronds: Array = []   # {segs: Array[Sprite2D], ang: PackedFloat32Array, vel:
 var hp := 4.0
 var max_hp := 4.0
 var colour := "medium"
+var heights: Array = []   # frond lengths it was set up with (world regrowth reuses them)
 var _t := 0.0
 var _broken := false
 
 
-func setup(w: Node2D, tex: Dictionary, heights: Array, rng: RandomNumberGenerator) -> void:
+func setup(w: Node2D, tex: Dictionary, heights_: Array, rng: RandomNumberGenerator) -> void:
 	world = w
+	heights = heights_.duplicate()
 	var base := Sprite2D.new()
 	base.texture = tex.base
 	base.centered = false
@@ -200,6 +202,8 @@ func shatter() -> void:
 	for i in drops:
 		var p: Vector2 = tops[randi() % tops.size()] if not tops.is_empty() else global_position
 		world.spawn_drop(p, "kelp_fiber", 1)
+	if randf() < world.farm.SEED_CHANCE and not tops.is_empty():
+		world.spawn_drop(tops[randi() % tops.size()], "kelp_seed", 1)   # 1 in 10 kelp: a seed
 	world.dust.puff(global_position + Vector2(0, -4), Vector2(0, -10), Color(0.5, 0.8, 0.35), 10)
 	world.kelp_broken(self)
 	queue_free()

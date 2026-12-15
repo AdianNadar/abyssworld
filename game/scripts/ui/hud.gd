@@ -12,7 +12,8 @@ const GodPanel = preload("res://scripts/ui/god_panel.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const ControlsPanel = preload("res://scripts/ui/controls_panel.gd")
 const BUFF_TEX := {"juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
-	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting"}
+	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting",
+	"venom": "debuff_venom", "glowing": "buff_glowing"}
 const STEP := 28
 const PANEL_BG := Color(0.03, 0.08, 0.16, 0.86)
 const PANEL_BORDER := Color(0.32, 0.64, 0.86, 0.75)
@@ -137,6 +138,7 @@ func _ready() -> void:
 	Game.inventory_changed.connect(_refresh)
 	Game.selected_changed.connect(_refresh)
 	Game.stats_changed.connect(_refresh)
+	Game.stats_changed.connect(_apply_zoom)          # Rusty Goggles on/off: re-clamp the zoom
 	Game.life_changed.connect(func(): hearts.queue_redraw(); _update_life())
 	Game.popup.connect(func(p, t, c): _popups.append([p, t, c, 0.0]))
 	Game.hurt.connect(func(): vignette.color.a = 0.28)
@@ -433,7 +435,7 @@ func _draw_rods() -> void:
 func _build_equipment() -> void:
 	equip_panel = _panel(Rect2(460, 36, 174, 262))
 	_label("Equipment", Vector2(6, 2), 8, equip_panel)
-	var ghosts := {"head": "shell_helm", "body": "scale_mail", "legs": "fin_greaves",
+	var ghosts := {"head": "coral_helmet", "body": "coral_chestplate", "legs": "coral_tail",
 			"mount": "dolphin_mount", "hook": "octo_arm", "potion": "fish_juice"}
 	var pos := {"head": Vector2(6, 18), "body": Vector2(6, 50), "legs": Vector2(6, 82),
 			"mount": Vector2(142, 18), "hook": Vector2(142, 66), "potion": Vector2(142, 210)}
@@ -554,7 +556,7 @@ func _build_settings() -> void:
 	settings_btn.mouse_exited.connect(func(): tip_text(""))
 	add_child(settings_btn)
 	_build_god_btn()
-	settings = _panel(Rect2(220, 68, 200, 224))
+	settings = _panel(Rect2(220, 54, 200, 252))
 	settings.visible = false
 	settings.z_index = 25
 	settings.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -574,15 +576,39 @@ func _build_settings() -> void:
 	else:
 		rows.append(["Main Menu", _to_menu])
 	rows.append(["God Mode", _toggle_god_mode])
+	rows.append(["HD Art", _toggle_hd])
 	rows.append(["Save & Quit" if Saves.active() else "Quit Game", Saves.quit_game])
 	for r in rows:
 		var b := _menu_button(str(r[0]), Rect2(30, y, 140, 22), settings)
 		b.pressed.connect(r[1])
 		if r[0] == "God Mode":
 			_god_row = b
+		if r[0] == "HD Art":
+			_hd_row = b
 		y += 28.0
 	_sync_god()
+	_sync_hd()
 	pause_overlay.move_to_front()
+
+
+## HD art (test): Settings > HD Art switches between the 2x art (res://assets_hd) and the
+## classic art. Takes effect the next time the game starts.
+var _hd_row: Button
+
+
+func _hd_wanted() -> bool:
+	return bool(Touch.cfg.get("hd_art", true))
+
+
+func _toggle_hd() -> void:
+	Touch.set_cfg("hd_art", not _hd_wanted())
+	_sync_hd()
+
+
+func _sync_hd() -> void:
+	if _hd_row:
+		var pending := _hd_wanted() != Game.hd()
+		_hd_row.text = "HD Art: " + ("On" if _hd_wanted() else "Off") + (" (restart)" if pending else "")
 
 
 ## God mode (testing): no damage, and a star button beside the Fishapedia opens a searchable
@@ -1129,6 +1155,8 @@ func open_chest(storage: Array, cell: Vector2i, title: String) -> void:
 	Game.chest = storage
 	Game.chest_cell = cell
 	chest_title.text = ("%s  (%d slots)" if Touch.active() else "%s  (%d slots)   shift-click moves items") % [title, storage.size()]
+	if storage.size() == 1:                        # the Crumpler
+		chest_title.text = "%s: put anything in, close to crush it into Reef Rock" % title
 	_set_inv(true)
 
 
@@ -1478,12 +1506,21 @@ func _screen_scale() -> int:
 
 func step_zoom(dir: int) -> void:
 	var sc := _screen_scale()
-	var ppx := clampi(int(round(_zoom * 2 * sc)) + dir, sc, 4 * sc)
+	var ppx := clampi(int(round(_zoom * 2 * sc)) + dir * (2 if Game.hd() and sc == 1 else 1), _min_ppx(sc), 4 * sc)
 	_zoom = ppx / (2.0 * sc)
 	_apply_zoom()
 	var w = Game.world
 	if w:
 		Game.popup.emit(w.player.global_position + Vector2(0, -18), "Zoom %d%%" % int(round(_zoom * 100)), Color(0.8, 0.95, 1.0))
+
+
+## Fewest screen pixels per world pixel (the furthest zoom-out): one HUD pixel per world pixel
+## (50%), or with Rusty Goggles (stat zoom_out) half that, down to one screen pixel. Always whole
+## screen pixels, so the view stays pixel-perfect.
+func _min_ppx(sc: int) -> int:
+	if float(Game.stats().zoom_out) > 0.0:
+		return maxi(1, int(ceil(sc * 0.5)))
+	return sc
 
 
 ## The whole screen in HUD-local coordinates (wider / taller than 640x360 on some screens).
@@ -1499,17 +1536,19 @@ func _apply_zoom() -> void:
 	if touch_ui:
 		touch_ui.relayout()
 	var sc := _screen_scale()
-	var ppx := clampi(int(round(_zoom * 2 * sc)), sc, 4 * sc)
+	var ppx := clampi(int(round(_zoom * 2 * sc)), _min_ppx(sc), 4 * sc)
+	_zoom = ppx / (2.0 * sc)
 	var k := float(ppx) / sc                                  # HUD pixels per world pixel
+	var hk := 2.0 if Game.hd() else 1.0                       # HD art: 2 viewport pixels per world pixel
 	var vp: SubViewport = view.get_child(0)
 	view.stretch = false
 	view.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	vp.size = Vector2i(ceili(vs.x / k), ceili(vs.y / k))
+	vp.size = Vector2i(ceili(vs.x / k * hk), ceili(vs.y / k * hk))
 	view.size = Vector2(vp.size)
-	view.scale = Vector2(k, k)
-	view.position = (((vs - Vector2(vp.size) * k) / 2.0) * sc).floor() / sc
+	view.scale = Vector2(k / hk, k / hk)
+	view.position = (((vs - Vector2(vp.size) * k / hk) / 2.0) * sc).floor() / sc
 	if Game.world:
-		Game.world.view_k = k
+		Game.world.view_k = k / hk                            # x cam.zoom (= hk) = HUD px per world px
 		Game.world._paint_near()
 
 

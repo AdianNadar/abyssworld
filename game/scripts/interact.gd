@@ -87,7 +87,9 @@ func _touch_target(def, ppos: Vector2, reach: float) -> Vector2:
 
 func _object_at(c: Vector2i) -> bool:
 	return world.chest_storage(c) != null or (world.objects.has(c) and (Game.items[world.objects[c].id].get("door", false) \
-			or Game.items[world.objects[c].id].has("relic"))) or world.charges.any(func(ch): return is_instance_valid(ch) \
+			or Game.items[world.objects[c].id].has("relic") \
+			or Game.items[world.objects[c].id].get("lamp", false) \
+			or Game.items[world.objects[c].id].get("vat", false))) or world.charges.any(func(ch): return is_instance_valid(ch) \
 			and Vector2i((ch.global_position / world.TILE).floor()) == c)
 
 
@@ -135,22 +137,31 @@ func _process(delta: float) -> void:
 	_rmb_was = rmb
 	_aim = (mpos - ppos).normalized() if mpos != ppos else Vector2(player.facing, 0)
 	cursor_ok = centre_of(cursor).distance_to(ppos) <= reach * world.TILE + 4.0
-	show_cursor = def != null and def.type in ["block", "wall", "light", "furniture", "rope", "charge"] \
+	show_cursor = def != null and (def.type in ["block", "wall", "light", "furniture", "rope", "charge"] or def.has("seed")) \
 			and (not touch or Touch.using())
 	has_target = false
 
 	var door_click: bool = (rmb_click or (lmb_click and (def == null or def.type != "tool"))) and cursor_ok
 	if rmb_click and cursor_ok and world.light_at(cursor):
 		pass                           # dynamite: right-click lights the fuse
+	elif rmb_click and cursor_ok and world.farm.vat_click(cursor):
+		pass                           # Algae Vat: fill with kelp / check / empty
 	elif rmb_click and cursor_ok and world.chest_storage(cursor) != null:
 		var hud = get_node_or_null("/root/GameRoot/HUD/Root")
 		if hud:
 			var o: Dictionary = world.objects[cursor]
 			hud.open_chest(o.storage, o.origin, Game.items[o.id].display)
-	elif door_click and (world.toggle_door(cursor) or world.tap_relic(cursor)):
+	elif door_click and (world.toggle_door(cursor) or world.toggle_lamp(cursor) or world.tap_relic(cursor)):
 		pass
 	elif def == null or (Game.riding and def.type in ["tool", "weapon", "throwable", "charge"]):
 		_reset()                       # no attacking (or mining) while riding a mount
+	elif def.has("summon"):
+		_use_summon(def, lmb, delta)
+	elif def.has("seed"):                              # kelp seed: plant on sand or plant mush
+		if lmb and cursor_ok and _cool <= 0.0 and world.farm.plant(cursor):
+			Game.consume_selected()
+			_cool = 0.2
+			_start_swing()
 	else:
 		match def.type:
 			"tool": _use_tool(def, lmb, rmb, delta, mpos, reach)
@@ -240,6 +251,14 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 	if _swing_t > SWING_TIME * 0.45 and not _swing_hit:
 		_swing_hit = true
 		world.attack(ppos, _aim, 16.0, float(def.get("damage", 3)), 60.0)
+	if lmb and def.get("hammer", false):              # hammer: reshape the block under the cursor
+		has_target = cursor_ok and world.solid.has(cursor)
+		target = cursor
+		if has_target and _cool <= 0.0:
+			if world.hammer(cursor):
+				world.dust.puff(centre_of(cursor), Vector2(0, -6), world.mat_color(int(world.solid[cursor])), 4)
+			_cool = float(def.get("cooldown", 0.35))
+		return
 	if lmb:
 		# rubble, placed objects and plants are handled right under the cursor
 		if cursor_ok and world.rubble.has(cursor):
@@ -501,6 +520,42 @@ func _use_book(def: Dictionary, lmb: bool, delta: float) -> void:
 				float(def.damage))
 
 
+## A summoning item (Empty Ghost Pearl): hold the use button and the pearl is raised; after
+## `summon_time` s the item is used up and world.summon_boss starts the fight. world.summon_check
+## refuses (popup) at the wrong time or place, also mid-hold if that changes.
+var _summon_t := 0.0
+var _summon_block := false
+
+
+func _summon_at() -> Vector2:
+	return player.global_position + Vector2(player.facing * 2.0, -15.0)
+
+
+func _use_summon(def: Dictionary, lmb: bool, delta: float) -> void:
+	_reset()
+	if not lmb:
+		_summon_t = 0.0
+		_summon_block = false
+		return
+	if _summon_block:
+		return
+	var why: String = world.summon_check(str(def.summon))
+	if why != "":
+		_summon_block = true
+		_summon_t = 0.0
+		Game.popup.emit(player.global_position + Vector2(0, -18), why, Color(0.78, 0.72, 1.0))
+		return
+	_summon_t += delta
+	var need := float(def.get("summon_time", 5.0))
+	world.summon_charge(_summon_at(), _summon_t / need)
+	if _summon_t >= need:
+		_summon_block = true
+		_summon_t = 0.0
+		var at := _summon_at()
+		Game.consume_selected()
+		world.summon_boss(str(def.summon), at)
+
+
 func centre_of(p: Vector2i) -> Vector2:
 	return Vector2(p) * world.TILE + Vector2(4, 4)
 
@@ -515,11 +570,25 @@ func _update_held(def, delta: float) -> void:
 	_thrust = maxf(0.0, _thrust - delta / maxf(_thrust_len, 0.05))
 	_slash = maxf(0.0, _slash - delta * 5.0)
 	_whip = maxf(0.0, _whip - delta * 6.0)
+	held.modulate = Color.WHITE
+	if def != null and def.has("summon") and _summon_t > 0.0 and not Game.riding:
+		var k := clampf(_summon_t / float(def.get("summon_time", 5.0)), 0.0, 1.0)   # raised overhead, glowing
+		held.visible = true
+		held.texture = def.world_tex
+		held.scale = Vector2.ONE
+		held.offset = Vector2.ZERO
+		held.flip_h = false
+		held.flip_v = false
+		held.rotation = 0.0
+		held.position = (_summon_at() + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * k * k).round()
+		var b := 1.0 + k * (0.8 + 0.6 * sin(_summon_t * TAU * (1.0 + 3.0 * k)))
+		held.modulate = Color(b, b, b * 1.1)
+		return
 	if def == null or def.type in ["armor", "accessory", "material", "mount", "hook"] or Game.riding:
 		held.visible = false
 		return
 	held.visible = true
-	held.texture = def.get("held_tex", def.tex)
+	held.texture = def.get("held_tex", def.world_tex)
 	held.scale = Vector2.ONE
 	var f: float = player.facing
 	var ppos: Vector2 = player.global_position
@@ -584,8 +653,16 @@ func _draw() -> void:
 		var a0 := _slash_dir.angle()
 		for i in 3:
 			draw_arc(c, 14.0 + i * 3.0, a0 - 0.9, a0 + 0.9, 12, Color(1, 1, 1, _slash * (0.55 - i * 0.15)), 1.0)
+	var sdef = Game.selected_def()
+	if sdef != null and sdef.has("summon") and _summon_t > 0.0:   # the summoning ring fills
+		var k := clampf(_summon_t / float(sdef.get("summon_time", 5.0)), 0.0, 1.0)
+		var c := _summon_at()
+		draw_arc(c, 11.0, -PI / 2.0, -PI / 2.0 + TAU * k, 32, Color(0.75, 0.68, 1.0, 0.85), 1.0)
+		draw_arc(c, 13.0, 0.0, TAU, 32, Color(0.6, 1.0, 0.9, 0.15 + 0.2 * k), 1.0)
 	if show_cursor:
 		_box(cursor, Color(1, 1, 1, 0.75) if cursor_ok else Color(1, 0.3, 0.3, 0.5))
+	elif has_target and def != null and def.get("hammer", false):
+		_box(target, Color(1, 0.85, 0.4, 0.8))
 	elif has_target and def != null and def.type == "tool":
 		var bad: bool = world.protected.has(target) or (not mining_wall and world.solid.has(target) \
 				and int(world.TIER[int(world.solid[target])]) > int(def.tier))

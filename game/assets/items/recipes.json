@@ -15,74 +15,6 @@
   "desc": "1x Coral Block <- 1 Coral (by hand)"
  },
  {
-  "output": "coral_table",
-  "count": 1,
-  "inputs": [
-   [
-    "coralstone",
-    8
-   ]
-  ],
-  "station": "coral_shelf",
-  "name": "craft_coral_table",
-  "category": "recipe",
-  "file": "assets/items/coral_table.png",
-  "desc": "1x Coral Table <- 8 Coral Block (at Coral Shelf)"
- },
- {
-  "output": "coral_chair",
-  "count": 1,
-  "inputs": [
-   [
-    "coralstone",
-    4
-   ]
-  ],
-  "station": "coral_shelf",
-  "name": "craft_coral_chair",
-  "category": "recipe",
-  "file": "assets/items/coral_chair.png",
-  "desc": "1x Coral Chair <- 4 Coral Block (at Coral Shelf)"
- },
- {
-  "output": "coral_door",
-  "count": 1,
-  "inputs": [
-   [
-    "coralstone",
-    6
-   ],
-   [
-    "kelp_fiber",
-    2
-   ]
-  ],
-  "station": "coral_shelf",
-  "name": "craft_coral_door",
-  "category": "recipe",
-  "file": "assets/items/coral_door.png",
-  "desc": "1x Coral Door <- 6 Coral Block + 2 Kelp (at Coral Shelf)"
- },
- {
-  "output": "glow_lantern",
-  "count": 1,
-  "inputs": [
-   [
-    "biog",
-    3
-   ],
-   [
-    "wood",
-    3
-   ]
-  ],
-  "station": "coral_shelf",
-  "name": "craft_glow_lantern",
-  "category": "recipe",
-  "file": "assets/items/glow_lantern.png",
-  "desc": "1x Glow Lantern <- 3 Biog + 3 Wood (at Coral Shelf)"
- },
- {
   "output": "sand_wall",
   "count": 4,
   "inputs": [
@@ -188,6 +120,51 @@
   "desc": "1x Coral Pickaxe <- 8 Coral (at Coral Shelf)"
  },
  {
+  "output": "coral_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "coral",
+    10
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_helmet",
+  "category": "recipe",
+  "file": "assets/items/coral_helmet.png",
+  "desc": "1x Coral Helmet <- 10 Coral (at Coral Shelf)"
+ },
+ {
+  "output": "coral_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "coral",
+    15
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_tail",
+  "category": "recipe",
+  "file": "assets/items/coral_tail.png",
+  "desc": "1x Coral Tail Guard <- 15 Coral (at Coral Shelf)"
+ },
+ {
+  "output": "coral_chestplate",
+  "count": 1,
+  "inputs": [
+   [
+    "coral",
+    20
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_chestplate",
+  "category": "recipe",
+  "file": "assets/items/coral_chestplate.png",
+  "desc": "1x Coral Chestplate <- 20 Coral (at Coral Shelf)"
+ },
+ {
   "output": "coral_shovel",
   "count": 1,
   "inputs": [
@@ -201,6 +178,51 @@
   "category": "recipe",
   "file": "assets/items/coral_shovel.png",
   "desc": "1x Coral Shovel <- 6 Coral (at Coral Shelf)"
+ },
+ {
+  "output": "coral_hammer",
+  "count": 1,
+  "inputs": [
+   [
+    "coral",
+    12
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_hammer",
+  "category": "recipe",
+  "file": "assets/items/coral_hammer.png",
+  "desc": "1x Coral Hammer <- 12 Coral (at Coral Shelf)"
+ },
+ {
+  "output": "wooden_hammer",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    10
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_wooden_hammer",
+  "category": "recipe",
+  "file": "assets/items/wooden_hammer.png",
+  "desc": "1x Wooden Hammer <- 10 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "iron_hammer",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    6
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_iron_hammer",
+  "category": "recipe",
+  "file": "assets/items/iron_hammer.png",
+  "desc": "1x Iron Hammer <- 6 Iron Bar (at Anvil)"
  },
  {
   "output": "coral_spear",
@@ -584,44 +606,6 @@
   "desc": "1x Iron Plate <- 20 Iron Bar (at Anvil)"
  },
  {
-  "output": "coral_chest",
-  "count": 1,
-  "inputs": [
-   [
-    "iron_bar",
-    2
-   ],
-   [
-    "coral",
-    5
-   ]
-  ],
-  "station": "coral_shelf",
-  "name": "craft_coral_chest",
-  "category": "recipe",
-  "file": "assets/items/coral_chest.png",
-  "desc": "1x Coral Chest <- 2 Iron Bar + 5 Coral (at Coral Shelf)"
- },
- {
-  "output": "wood_chest",
-  "count": 1,
-  "inputs": [
-   [
-    "iron_bar",
-    2
-   ],
-   [
-    "wood",
-    5
-   ]
-  ],
-  "station": "coral_shelf",
-  "name": "craft_wood_chest",
-  "category": "recipe",
-  "file": "assets/items/wood_chest.png",
-  "desc": "1x Wood Chest <- 2 Iron Bar + 5 Wood (at Coral Shelf)"
- },
- {
   "output": "wood_helmet",
   "count": 1,
   "inputs": [
@@ -760,6 +744,25 @@
   "category": "recipe",
   "file": "assets/items/isopod_tail.png",
   "desc": "1x Isopod Tail Guard <- 10 Isopod Husk + 1 Iron Tail Guard (at Anvil)"
+ },
+ {
+  "output": "glow_juice",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    20
+   ],
+   [
+    "fish_juice",
+    1
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_glow_juice",
+  "category": "recipe",
+  "file": "assets/items/glow_juice.png",
+  "desc": "1x Glow Juice <- 20 Biog + 1 Fish Juice (at Blender)"
  },
  {
   "output": "fin_potion",
@@ -957,5 +960,1514 @@
   "category": "recipe",
   "file": "assets/items/dynamite.png",
   "desc": "1x Dynamite <- 1 Charged Crystal + 3 Sulphur + 10 Biog + 3 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "frost_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "frost_rock",
+    4
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_frost_chair",
+  "category": "recipe",
+  "file": "assets/items/frost_chair.png",
+  "desc": "1x Frost Rock Chair <- 4 Frost Rock (at Workshop)"
+ },
+ {
+  "output": "frost_table",
+  "count": 1,
+  "inputs": [
+   [
+    "frost_rock",
+    8
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_frost_table",
+  "category": "recipe",
+  "file": "assets/items/frost_table.png",
+  "desc": "1x Frost Rock Table <- 8 Frost Rock (at Workshop)"
+ },
+ {
+  "output": "frost_door",
+  "count": 1,
+  "inputs": [
+   [
+    "frost_rock",
+    6
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_frost_door",
+  "category": "recipe",
+  "file": "assets/items/frost_door.png",
+  "desc": "1x Frost Rock Door <- 6 Frost Rock (at Workshop)"
+ },
+ {
+  "output": "frost_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "frost_rock",
+    8
+   ],
+   [
+    "iron_bar",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_frost_chest",
+  "category": "recipe",
+  "file": "assets/items/frost_chest.png",
+  "desc": "1x Frost Rock Chest <- 8 Frost Rock + 2 Iron Bar (at Workshop)"
+ },
+ {
+  "output": "frost_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "frost_rock",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_frost_sofa",
+  "category": "recipe",
+  "file": "assets/items/frost_sofa.png",
+  "desc": "1x Frost Rock Sofa <- 8 Frost Rock + 2 Kelp Cushion (at Workshop)"
+ },
+ {
+  "output": "frost_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "frost_rock",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_frost_lamp",
+  "category": "recipe",
+  "file": "assets/items/frost_lamp.png",
+  "desc": "1x Frost Rock Lamp <- 4 Frost Rock + 1 Biog (at Workshop)"
+ },
+ {
+  "output": "frost_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "frost_rock",
+    1
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "glass_block",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_frost_chandelier",
+  "category": "recipe",
+  "file": "assets/items/frost_chandelier.png",
+  "desc": "1x Frost Rock Chandelier <- 1 Frost Rock + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+ },
+ {
+  "output": "frost_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "frost_rock",
+    3
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_frost_lantern",
+  "category": "recipe",
+  "file": "assets/items/frost_lantern.png",
+  "desc": "1x Frost Rock Lantern <- 3 Biog + 3 Frost Rock (at Workshop)"
+ },
+ {
+  "output": "glacial_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "blue_ice",
+    4
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_glacial_chair",
+  "category": "recipe",
+  "file": "assets/items/glacial_chair.png",
+  "desc": "1x Glacial Ice Chair <- 4 Glacial Ice (at Workshop)"
+ },
+ {
+  "output": "glacial_table",
+  "count": 1,
+  "inputs": [
+   [
+    "blue_ice",
+    8
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_glacial_table",
+  "category": "recipe",
+  "file": "assets/items/glacial_table.png",
+  "desc": "1x Glacial Ice Table <- 8 Glacial Ice (at Workshop)"
+ },
+ {
+  "output": "glacial_door",
+  "count": 1,
+  "inputs": [
+   [
+    "blue_ice",
+    6
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_glacial_door",
+  "category": "recipe",
+  "file": "assets/items/glacial_door.png",
+  "desc": "1x Glacial Ice Door <- 6 Glacial Ice (at Workshop)"
+ },
+ {
+  "output": "glacial_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "blue_ice",
+    8
+   ],
+   [
+    "iron_bar",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_glacial_chest",
+  "category": "recipe",
+  "file": "assets/items/glacial_chest.png",
+  "desc": "1x Glacial Ice Chest <- 8 Glacial Ice + 2 Iron Bar (at Workshop)"
+ },
+ {
+  "output": "glacial_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "blue_ice",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_glacial_sofa",
+  "category": "recipe",
+  "file": "assets/items/glacial_sofa.png",
+  "desc": "1x Glacial Ice Sofa <- 8 Glacial Ice + 2 Kelp Cushion (at Workshop)"
+ },
+ {
+  "output": "glacial_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "blue_ice",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_glacial_lamp",
+  "category": "recipe",
+  "file": "assets/items/glacial_lamp.png",
+  "desc": "1x Glacial Ice Lamp <- 4 Glacial Ice + 1 Biog (at Workshop)"
+ },
+ {
+  "output": "glacial_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "blue_ice",
+    1
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "glass_block",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_glacial_chandelier",
+  "category": "recipe",
+  "file": "assets/items/glacial_chandelier.png",
+  "desc": "1x Glacial Ice Chandelier <- 1 Glacial Ice + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+ },
+ {
+  "output": "glacial_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "blue_ice",
+    3
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_glacial_lantern",
+  "category": "recipe",
+  "file": "assets/items/glacial_lantern.png",
+  "desc": "1x Glacial Ice Lantern <- 3 Biog + 3 Glacial Ice (at Workshop)"
+ },
+ {
+  "output": "mossy_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "mossy_rock",
+    4
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_mossy_chair",
+  "category": "recipe",
+  "file": "assets/items/mossy_chair.png",
+  "desc": "1x Mossy Rock Chair <- 4 Mossy Rock (at Workshop)"
+ },
+ {
+  "output": "mossy_table",
+  "count": 1,
+  "inputs": [
+   [
+    "mossy_rock",
+    8
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_mossy_table",
+  "category": "recipe",
+  "file": "assets/items/mossy_table.png",
+  "desc": "1x Mossy Rock Table <- 8 Mossy Rock (at Workshop)"
+ },
+ {
+  "output": "mossy_door",
+  "count": 1,
+  "inputs": [
+   [
+    "mossy_rock",
+    6
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_mossy_door",
+  "category": "recipe",
+  "file": "assets/items/mossy_door.png",
+  "desc": "1x Mossy Rock Door <- 6 Mossy Rock (at Workshop)"
+ },
+ {
+  "output": "mossy_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "mossy_rock",
+    8
+   ],
+   [
+    "iron_bar",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_mossy_chest",
+  "category": "recipe",
+  "file": "assets/items/mossy_chest.png",
+  "desc": "1x Mossy Rock Chest <- 8 Mossy Rock + 2 Iron Bar (at Workshop)"
+ },
+ {
+  "output": "mossy_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "mossy_rock",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_mossy_sofa",
+  "category": "recipe",
+  "file": "assets/items/mossy_sofa.png",
+  "desc": "1x Mossy Rock Sofa <- 8 Mossy Rock + 2 Kelp Cushion (at Workshop)"
+ },
+ {
+  "output": "mossy_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "mossy_rock",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_mossy_lamp",
+  "category": "recipe",
+  "file": "assets/items/mossy_lamp.png",
+  "desc": "1x Mossy Rock Lamp <- 4 Mossy Rock + 1 Biog (at Workshop)"
+ },
+ {
+  "output": "mossy_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "mossy_rock",
+    1
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "glass_block",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_mossy_chandelier",
+  "category": "recipe",
+  "file": "assets/items/mossy_chandelier.png",
+  "desc": "1x Mossy Rock Chandelier <- 1 Mossy Rock + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+ },
+ {
+  "output": "mossy_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "mossy_rock",
+    3
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_mossy_lantern",
+  "category": "recipe",
+  "file": "assets/items/mossy_lantern.png",
+  "desc": "1x Mossy Rock Lantern <- 3 Biog + 3 Mossy Rock (at Workshop)"
+ },
+ {
+  "output": "coral_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    4
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_coral_chair",
+  "category": "recipe",
+  "file": "assets/items/coral_chair.png",
+  "desc": "1x Coral Chair <- 4 Coral Block (at Workshop)"
+ },
+ {
+  "output": "coral_table",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    8
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_coral_table",
+  "category": "recipe",
+  "file": "assets/items/coral_table.png",
+  "desc": "1x Coral Table <- 8 Coral Block (at Workshop)"
+ },
+ {
+  "output": "coral_door",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    6
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_coral_door",
+  "category": "recipe",
+  "file": "assets/items/coral_door.png",
+  "desc": "1x Coral Door <- 6 Coral Block (at Workshop)"
+ },
+ {
+  "output": "coral_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    8
+   ],
+   [
+    "iron_bar",
+    2
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_chest",
+  "category": "recipe",
+  "file": "assets/items/coral_chest.png",
+  "desc": "1x Coral Chest <- 8 Coral Block + 2 Iron Bar (at Coral Shelf)"
+ },
+ {
+  "output": "coral_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_coral_sofa",
+  "category": "recipe",
+  "file": "assets/items/coral_sofa.png",
+  "desc": "1x Coral Sofa <- 8 Coral Block + 2 Kelp Cushion (at Workshop)"
+ },
+ {
+  "output": "coral_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_coral_lamp",
+  "category": "recipe",
+  "file": "assets/items/coral_lamp.png",
+  "desc": "1x Coral Lamp <- 4 Coral Block + 1 Biog (at Workshop)"
+ },
+ {
+  "output": "coral_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "coralstone",
+    1
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "glass_block",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_coral_chandelier",
+  "category": "recipe",
+  "file": "assets/items/coral_chandelier.png",
+  "desc": "1x Coral Chandelier <- 1 Coral Block + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+ },
+ {
+  "output": "coral_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "coralstone",
+    3
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_lantern",
+  "category": "recipe",
+  "file": "assets/items/coral_lantern.png",
+  "desc": "1x Coral Lantern <- 3 Biog + 3 Coral Block (at Coral Shelf)"
+ },
+ {
+  "output": "grave_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "grave_rock",
+    4
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_grave_chair",
+  "category": "recipe",
+  "file": "assets/items/grave_chair.png",
+  "desc": "1x Grave Rock Chair <- 4 Grave Rock (at Workshop)"
+ },
+ {
+  "output": "grave_table",
+  "count": 1,
+  "inputs": [
+   [
+    "grave_rock",
+    8
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_grave_table",
+  "category": "recipe",
+  "file": "assets/items/grave_table.png",
+  "desc": "1x Grave Rock Table <- 8 Grave Rock (at Workshop)"
+ },
+ {
+  "output": "grave_door",
+  "count": 1,
+  "inputs": [
+   [
+    "grave_rock",
+    6
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_grave_door",
+  "category": "recipe",
+  "file": "assets/items/grave_door.png",
+  "desc": "1x Grave Rock Door <- 6 Grave Rock (at Workshop)"
+ },
+ {
+  "output": "grave_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "grave_rock",
+    8
+   ],
+   [
+    "iron_bar",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_grave_chest",
+  "category": "recipe",
+  "file": "assets/items/grave_chest.png",
+  "desc": "1x Grave Rock Chest <- 8 Grave Rock + 2 Iron Bar (at Workshop)"
+ },
+ {
+  "output": "grave_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "grave_rock",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_grave_sofa",
+  "category": "recipe",
+  "file": "assets/items/grave_sofa.png",
+  "desc": "1x Grave Rock Sofa <- 8 Grave Rock + 2 Kelp Cushion (at Workshop)"
+ },
+ {
+  "output": "grave_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "grave_rock",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_grave_lamp",
+  "category": "recipe",
+  "file": "assets/items/grave_lamp.png",
+  "desc": "1x Grave Rock Lamp <- 4 Grave Rock + 1 Biog (at Workshop)"
+ },
+ {
+  "output": "grave_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "grave_rock",
+    1
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "glass_block",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_grave_chandelier",
+  "category": "recipe",
+  "file": "assets/items/grave_chandelier.png",
+  "desc": "1x Grave Rock Chandelier <- 1 Grave Rock + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+ },
+ {
+  "output": "grave_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "grave_rock",
+    3
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_grave_lantern",
+  "category": "recipe",
+  "file": "assets/items/grave_lantern.png",
+  "desc": "1x Grave Rock Lantern <- 3 Biog + 3 Grave Rock (at Workshop)"
+ },
+ {
+  "output": "sandstone_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "sandstone",
+    4
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_sandstone_chair",
+  "category": "recipe",
+  "file": "assets/items/sandstone_chair.png",
+  "desc": "1x Sandstone Chair <- 4 Sandstone (at Workshop)"
+ },
+ {
+  "output": "sandstone_table",
+  "count": 1,
+  "inputs": [
+   [
+    "sandstone",
+    8
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_sandstone_table",
+  "category": "recipe",
+  "file": "assets/items/sandstone_table.png",
+  "desc": "1x Sandstone Table <- 8 Sandstone (at Workshop)"
+ },
+ {
+  "output": "sandstone_door",
+  "count": 1,
+  "inputs": [
+   [
+    "sandstone",
+    6
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_sandstone_door",
+  "category": "recipe",
+  "file": "assets/items/sandstone_door.png",
+  "desc": "1x Sandstone Door <- 6 Sandstone (at Workshop)"
+ },
+ {
+  "output": "sandstone_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "sandstone",
+    8
+   ],
+   [
+    "iron_bar",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_sandstone_chest",
+  "category": "recipe",
+  "file": "assets/items/sandstone_chest.png",
+  "desc": "1x Sandstone Chest <- 8 Sandstone + 2 Iron Bar (at Workshop)"
+ },
+ {
+  "output": "sandstone_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "sandstone",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_sandstone_sofa",
+  "category": "recipe",
+  "file": "assets/items/sandstone_sofa.png",
+  "desc": "1x Sandstone Sofa <- 8 Sandstone + 2 Kelp Cushion (at Workshop)"
+ },
+ {
+  "output": "sandstone_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "sandstone",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_sandstone_lamp",
+  "category": "recipe",
+  "file": "assets/items/sandstone_lamp.png",
+  "desc": "1x Sandstone Lamp <- 4 Sandstone + 1 Biog (at Workshop)"
+ },
+ {
+  "output": "sandstone_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "sandstone",
+    1
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "glass_block",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_sandstone_chandelier",
+  "category": "recipe",
+  "file": "assets/items/sandstone_chandelier.png",
+  "desc": "1x Sandstone Chandelier <- 1 Sandstone + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+ },
+ {
+  "output": "sandstone_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "sandstone",
+    3
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_sandstone_lantern",
+  "category": "recipe",
+  "file": "assets/items/sandstone_lantern.png",
+  "desc": "1x Sandstone Lantern <- 3 Biog + 3 Sandstone (at Workshop)"
+ },
+ {
+  "output": "wood_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    4
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_wood_chair",
+  "category": "recipe",
+  "file": "assets/items/wood_chair.png",
+  "desc": "1x Wooden Chair <- 4 Wood (at Workshop)"
+ },
+ {
+  "output": "wood_table",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    8
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_wood_table",
+  "category": "recipe",
+  "file": "assets/items/wood_table.png",
+  "desc": "1x Wooden Table <- 8 Wood (at Workshop)"
+ },
+ {
+  "output": "wood_door",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    6
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_wood_door",
+  "category": "recipe",
+  "file": "assets/items/wood_door.png",
+  "desc": "1x Wooden Door <- 6 Wood (at Workshop)"
+ },
+ {
+  "output": "wood_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    8
+   ],
+   [
+    "iron_bar",
+    2
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_wood_chest",
+  "category": "recipe",
+  "file": "assets/items/wood_chest.png",
+  "desc": "1x Wooden Chest <- 8 Wood + 2 Iron Bar (at Coral Shelf)"
+ },
+ {
+  "output": "wood_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_wood_sofa",
+  "category": "recipe",
+  "file": "assets/items/wood_sofa.png",
+  "desc": "1x Wooden Sofa <- 8 Wood + 2 Kelp Cushion (at Workshop)"
+ },
+ {
+  "output": "wood_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_wood_lamp",
+  "category": "recipe",
+  "file": "assets/items/wood_lamp.png",
+  "desc": "1x Wooden Lamp <- 4 Wood + 1 Biog (at Workshop)"
+ },
+ {
+  "output": "wood_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    1
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "glass_block",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_wood_chandelier",
+  "category": "recipe",
+  "file": "assets/items/wood_chandelier.png",
+  "desc": "1x Wooden Chandelier <- 1 Wood + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+ },
+ {
+  "output": "glow_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "wood",
+    3
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_glow_lantern",
+  "category": "recipe",
+  "file": "assets/items/glow_lantern.png",
+  "desc": "1x Wooden Lantern <- 3 Biog + 3 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "glass_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    4
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_glass_chair",
+  "category": "recipe",
+  "file": "assets/items/glass_chair.png",
+  "desc": "1x Glass Chair <- 4 Glass (at Kiln)"
+ },
+ {
+  "output": "glass_table",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    8
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_glass_table",
+  "category": "recipe",
+  "file": "assets/items/glass_table.png",
+  "desc": "1x Glass Table <- 8 Glass (at Kiln)"
+ },
+ {
+  "output": "glass_door",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    6
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_glass_door",
+  "category": "recipe",
+  "file": "assets/items/glass_door.png",
+  "desc": "1x Glass Door <- 6 Glass (at Kiln)"
+ },
+ {
+  "output": "glass_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    8
+   ],
+   [
+    "iron_bar",
+    2
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_glass_chest",
+  "category": "recipe",
+  "file": "assets/items/glass_chest.png",
+  "desc": "1x Glass Chest <- 8 Glass + 2 Iron Bar (at Kiln)"
+ },
+ {
+  "output": "glass_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_glass_sofa",
+  "category": "recipe",
+  "file": "assets/items/glass_sofa.png",
+  "desc": "1x Glass Sofa <- 8 Glass + 2 Kelp Cushion (at Kiln)"
+ },
+ {
+  "output": "glass_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_glass_lamp",
+  "category": "recipe",
+  "file": "assets/items/glass_lamp.png",
+  "desc": "1x Glass Lamp <- 4 Glass + 1 Biog (at Kiln)"
+ },
+ {
+  "output": "glass_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    6
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_glass_chandelier",
+  "category": "recipe",
+  "file": "assets/items/glass_chandelier.png",
+  "desc": "1x Glass Chandelier <- 6 Glass + 5 Biog + 1 Chain (at Kiln)"
+ },
+ {
+  "output": "glass_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "glass_block",
+    3
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_glass_lantern",
+  "category": "recipe",
+  "file": "assets/items/glass_lantern.png",
+  "desc": "1x Glass Lantern <- 3 Biog + 3 Glass (at Kiln)"
+ },
+ {
+  "output": "frost_brick",
+  "count": 5,
+  "inputs": [
+   [
+    "frost_rock",
+    4
+   ],
+   [
+    "pebbles",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_frost_brick",
+  "category": "recipe",
+  "file": "assets/items/frost_brick.png",
+  "desc": "5x Frost Rock Bricks <- 4 Frost Rock + 1 Pebbles (at Coral Shelf)"
+ },
+ {
+  "output": "frost_brick_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "frost_brick",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_frost_brick_wall",
+  "category": "recipe",
+  "file": "assets/items/frost_brick_wall.png",
+  "desc": "4x Frost Rock Brick Wall <- 1 Frost Rock Bricks (at Coral Shelf)"
+ },
+ {
+  "output": "mossy_brick",
+  "count": 5,
+  "inputs": [
+   [
+    "mossy_rock",
+    4
+   ],
+   [
+    "pebbles",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_mossy_brick",
+  "category": "recipe",
+  "file": "assets/items/mossy_brick.png",
+  "desc": "5x Mossy Rock Bricks <- 4 Mossy Rock + 1 Pebbles (at Coral Shelf)"
+ },
+ {
+  "output": "mossy_brick_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "mossy_brick",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_mossy_brick_wall",
+  "category": "recipe",
+  "file": "assets/items/mossy_brick_wall.png",
+  "desc": "4x Mossy Rock Brick Wall <- 1 Mossy Rock Bricks (at Coral Shelf)"
+ },
+ {
+  "output": "coral_brick",
+  "count": 5,
+  "inputs": [
+   [
+    "coralstone",
+    4
+   ],
+   [
+    "pebbles",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_brick",
+  "category": "recipe",
+  "file": "assets/items/coral_brick.png",
+  "desc": "5x Coral Bricks <- 4 Coral Block + 1 Pebbles (at Coral Shelf)"
+ },
+ {
+  "output": "coral_brick_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "coral_brick",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_coral_brick_wall",
+  "category": "recipe",
+  "file": "assets/items/coral_brick_wall.png",
+  "desc": "4x Coral Brick Wall <- 1 Coral Bricks (at Coral Shelf)"
+ },
+ {
+  "output": "grave_brick",
+  "count": 5,
+  "inputs": [
+   [
+    "grave_rock",
+    4
+   ],
+   [
+    "pebbles",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_grave_brick",
+  "category": "recipe",
+  "file": "assets/items/grave_brick.png",
+  "desc": "5x Grave Rock Bricks <- 4 Grave Rock + 1 Pebbles (at Coral Shelf)"
+ },
+ {
+  "output": "grave_brick_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "grave_brick",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_grave_brick_wall",
+  "category": "recipe",
+  "file": "assets/items/grave_brick_wall.png",
+  "desc": "4x Grave Rock Brick Wall <- 1 Grave Rock Bricks (at Coral Shelf)"
+ },
+ {
+  "output": "sandstone",
+  "count": 1,
+  "inputs": [
+   [
+    "any_sand",
+    1
+   ],
+   [
+    "reefrock",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_sandstone",
+  "category": "recipe",
+  "file": "assets/items/sandstone.png",
+  "desc": "1x Sandstone <- 1 Any Sand + 1 Reef Rock (at Coral Shelf)"
+ },
+ {
+  "output": "kelp_cushion",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    10
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_kelp_cushion",
+  "category": "recipe",
+  "file": "assets/items/kelp_cushion.png",
+  "desc": "1x Kelp Cushion <- 10 Kelp Rope (at Loom)"
+ },
+ {
+  "output": "workshop",
+  "count": 1,
+  "inputs": [
+   [
+    "chain",
+    20
+   ],
+   [
+    "wood",
+    30
+   ],
+   [
+    "iron_bar",
+    3
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_workshop",
+  "category": "recipe",
+  "file": "assets/items/workshop.png",
+  "desc": "1x Workshop <- 20 Chain + 30 Wood + 3 Iron Bar (at Coral Shelf)"
+ },
+ {
+  "output": "kiln",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    10
+   ],
+   [
+    "iron_bar",
+    4
+   ],
+   [
+    "charged_crystal",
+    5
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_kiln",
+  "category": "recipe",
+  "file": "assets/items/kiln.png",
+  "desc": "1x Kiln <- 10 Glass + 4 Iron Bar + 5 Charged Crystal (at Coral Shelf)"
+ },
+ {
+  "output": "crumpler",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_bar",
+    10
+   ],
+   [
+    "supercrab_plate",
+    5
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_crumpler",
+  "category": "recipe",
+  "file": "assets/items/crumpler.png",
+  "desc": "1x Crumpler <- 10 Iron Bar + 5 Supercrab Plate (at Workshop)"
+ },
+ {
+  "output": "wood_fence",
+  "count": 2,
+  "inputs": [
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_wood_fence",
+  "category": "recipe",
+  "file": "assets/items/wood_fence.png",
+  "desc": "2x Wooden Fence <- 1 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "short_fence",
+  "count": 4,
+  "inputs": [
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_short_fence",
+  "category": "recipe",
+  "file": "assets/items/short_fence.png",
+  "desc": "4x Short Wooden Fence <- 1 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "wood_pole",
+  "count": 4,
+  "inputs": [
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_wood_pole",
+  "category": "recipe",
+  "file": "assets/items/wood_pole.png",
+  "desc": "4x Wood Pole <- 1 Wood (at Coral Shelf)"
+ },
+ {
+  "output": "green_cracker",
+  "count": 1,
+  "inputs": [
+   [
+    "algae",
+    20
+   ]
+  ],
+  "station": "",
+  "name": "craft_green_cracker",
+  "category": "recipe",
+  "file": "assets/items/green_cracker.png",
+  "desc": "1x Green Cracker <- 20 Algae (by hand)"
+ },
+ {
+  "output": "algae_vat",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    30
+   ],
+   [
+    "wood",
+    5
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_algae_vat",
+  "category": "recipe",
+  "file": "assets/items/algae_vat.png",
+  "desc": "1x Algae Vat <- 30 Glass + 5 Wood (at Kiln)"
+ },
+ {
+  "output": "plant_mush",
+  "count": 1,
+  "inputs": [
+   [
+    "algae",
+    20
+   ]
+  ],
+  "station": "algae_vat",
+  "name": "craft_plant_mush",
+  "category": "recipe",
+  "file": "assets/items/plant_mush.png",
+  "desc": "1x Plant Mush <- 20 Algae (at Algae Vat)"
  }
 ]

@@ -70,5 +70,17 @@
   "category": "ui",
   "file": "assets/ui/debuff_angel_sting.png",
   "desc": "Stung Cold debuff: a sea angel's sting (10% chance per touch); 50% slower for 1 s."
+ },
+ {
+  "name": "debuff_venom",
+  "category": "ui",
+  "file": "assets/ui/debuff_venom.png",
+  "desc": "Venom debuff: a stonefish's lunging sting; 3 damage per second for 4 s."
+ },
+ {
+  "name": "buff_glowing",
+  "category": "ui",
+  "file": "assets/ui/buff_glowing.png",
+  "desc": "Glowing buff (from Glow Juice, 5 min): your light shines twice as far."
  }
 ]

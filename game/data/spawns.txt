@@ -11,7 +11,7 @@
 #    zone's list.
 #  * They appear between `spawn_near` and `spawn_far` tiles from you (out of
 #    sight), and are removed again once they are more than `despawn` tiles away.
-#  * Every creature has POINTS (1-4: small and harmless = 1, giant or deadly = 4)
+#  * Every creature has POINTS (0-4, 0 = a critter that never counts: small and harmless = 1, giant or deadly = 4)
 #    and a CLASS (hostile or passive). All creatures within `cap_radius` tiles add
 #    their points to their class. A creature only spawns if its points still fit
 #    under that class's cap (hostile_cap / passive_cap).
@@ -47,7 +47,7 @@ dolphin_pods  1       # 1 = dolphin pods swim through the Reef and Kelp Forest n
 #  max      most of it alive at once (packs count each member)
 #  habitat  where it can appear (habitats are listed at the bottom)
 #  chance   0-1: chance each check that this line is tried at all (rarity)
-#  points   1-4: how much of its class cap it uses
+#  points   0-4: how much of its class cap it uses (0 = a critter: never counts against the caps)
 #  class    hostile | passive
 # ---------------------------------------------------------------------------
 # name                 max  habitat        chance  points  class
@@ -55,6 +55,7 @@ dolphin_pods  1       # 1 = dolphin pods swim through the Reef and Kelp Forest n
 puffer                 4    reef           1.0     1       passive
 spikefin               2    open           1.0     2       hostile
 sunfish                1    upper          0.25    4       passive
+sea_turtle             1    open           0.08    3       passive   # rare: hides in its shell when hit
 lanternjaw             3    cave           1.0     2       hostile
 
 [reef.under]
@@ -64,6 +65,7 @@ moray                  4    burrow         1.0     2       hostile
 lanternjaw             3    under_open     1.0     2       hostile
 seahorse               4    coral_spot     1.0     1       passive
 reef_snail             6    under          1.0     1       passive
+sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [rocky]
 rock_crab              9    rock           1.0     1       passive
@@ -77,26 +79,31 @@ blenny                 9    rocktop        1.0     1       passive
 seastar                10   drift          1.0     1       passive
 urchin                 12   boulder        1.0     1       passive
 urchin_float           8    drift          1.0     1       passive
+urchin_mini            18   rock           1.0     1       passive   # clusters of 3-6 on ledges and boulders
 lionfish               3    open           1.0     2       hostile
+nurse_shark            1    floor          0.1     3       passive   # rare: lazes on the seabed, bites only if hit
 lanternjaw             2    cave           1.0     2       hostile
 
 [rocky.under]
 crab                   32   under          1.0     1       passive
 urchin                 6    under          1.0     1       passive
+sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [kelp]
 lumpsucker             6    kelp           1.0     1       passive
 dogfish                4    seabed         1.0     2       passive
 rockfish               5    rock           1.0     2       hostile
 seabass                5    open           1.0     2       passive
+sea_turtle             1    open           0.08    3       passive
 crab                   8    seabed         1.0     1       passive
 lanternjaw             2    cave           1.0     2       hostile
 
 [kelp.under]
 kelp_bass              9    under_open     1.0     2       passive
-moss_monster           3    veg            1.0     3       hostile
+moss_monster           5    veg            1.0     3       hostile   # more of them: the kelp caves should feel watched
 moss_monster           7    moss_lair      1.0     3       hostile   # the moss monster lair: many more
 sea_cucumber           8    under          1.0     1       passive
+sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [arctic]
 penguin                8    under_ice      0.8     1       passive
@@ -106,6 +113,7 @@ sea_spider_young       5    floor          1.0     2       hostile
 narwhal                3    open_mid       0.45    4       passive
 greenland_shark        1    deep_open      0.15    4       hostile
 walrus                 1    mid            0.5     4       hostile
+wolffish               2    floor          0.5     3       hostile   # a few stray up from the caves (never more than 2)
 
 [arctic.under]
 wolffish               3    under_open     1.0     3       hostile
@@ -113,6 +121,7 @@ greenland_shark        1    under_open     0.2     4       hostile
 greenland_shark_young  3    under_open     0.4     3       hostile
 blobfish               1    under_open     0.03    1       passive
 arctic_anemone         14   under          1.0     1       passive
+sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [wrecks]
 red_snapper            16   wreck_near     1.0     1       passive
@@ -131,6 +140,7 @@ bonefish               9    bone_cave      1.0     2       hostile   # the bone 
 ghostfish              4    under_open     1.0     2       hostile
 grouper                5    under_open     1.0     3       hostile
 ghost_louse            14   infest         1.0     1       hostile
+sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 # ---------------------------------------------------------------------------
 # HABITATS
@@ -142,7 +152,8 @@ ghost_louse            14   infest         1.0     1       hostile
 #  Wrecks:      wreck_near, open_wreck, hull_open, wreck_surface, wreck_in, wreck_post
 #  underground: under (on a cave floor), under_open (open cave water), burrow (a
 #      hole in a cave wall), coral_spot (next to cave coral), veg (among the kelp-
-#      cave plants), infest (a ghost-lice infestation spot in the wreck caves)
+#      cave plants), infest (a ghost-lice infestation spot in the wreck caves),
+#      worm_nest (a sand worm nest on a tunnel floor, every underground)
 #
 # SPECIAL NAMES (they do a bit more when they spawn)
 #  crab (rocky.under)  a random rock crab    urchin  a random urchin
@@ -150,5 +161,6 @@ ghost_louse            14   infest         1.0     1       hostile
 #  grouper             an adult, often with 0-2 young
 #  ghost_louse         an infestation: 3-5 lice, now and then a large one
 #  arctic_anemone      a cluster of 3-6 anemones along the floor
+#  sand_worm           a nest: 4-8 worms buried along the floor around the spot
 #  packs (tangs, kelp bass, moss monsters, penguins, narwhals...) spawn as a group
 # ============================================================================

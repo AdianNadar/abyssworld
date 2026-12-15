@@ -349,5 +349,70 @@
   "variants": 3,
   "edge_masks": 16,
   "has_wall": true
+ },
+ {
+  "name": "frostbrick",
+  "category": "tile",
+  "desc": "Frost Rock Bricks: crafted blue-grey bricks in 4-high courses with frosted top edges and pale frost mortar.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   81,
+   83
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "mossbrick",
+  "category": "tile",
+  "desc": "Mossy Rock Bricks: uneven courses of dark green-grey brick with moss growing in the joints and over the faces.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   84,
+   86
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "coralbrick",
+  "category": "tile",
+  "desc": "Coral Bricks: small rounded violet coral bricks, one pore in each, in deep purple mortar.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   87,
+   89
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "gravebrick",
+  "category": "tile",
+  "desc": "Grave Rock Bricks: big dark slabs, cracked, with chipped corners - old graveyard masonry.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   90,
+   92
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
+ },
+ {
+  "name": "sandstone",
+  "category": "tile",
+  "desc": "Sandstone: smooth warm sandstone in carved bands, made from any sand and reef rock.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   93,
+   95
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
  }
 ]

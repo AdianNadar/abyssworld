@@ -6,12 +6,14 @@ Material order MUST match `enum Mat` in game/scripts/world.gd.
 """
 import random
 
-from pixelkit import ramp, R
+from pixelkit import ramp, R, Canvas
+from pixelkit.tiles import S
 from pixelkit.catalog import write_manifest
 from pixelkit.tiles import block, autotiles, wall, atlas_grid, preview_map, pebbles
 
 VARIANTS = 3
 EXPORT = {"terrain_atlas": "game/assets/tiles/terrain_atlas.png",
+          "terrain_shapes": "game/assets/tiles/terrain_shapes.png",
           "walls_atlas": "game/assets/tiles/walls_atlas.png"}
 REVIEW = ["terrain_preview"]
 
@@ -63,8 +65,20 @@ deepfrost = ramp("deepfrost", "#2c3546", dark=3, light=2, hue_shift=0.015)  # ar
 marblevein = ramp("marblevein", "#8e909c", dark=1, light=1)
 boneblk = ramp("boneblock", "#cfc4a6", dark=3, light=1, hue_shift=0.01)       # wreck bone cave: bone blocks
 goldplate = ramp("goldplate", "#d8a838", dark=3, light=2, hue_shift=0.03)    # wreck treasure shrine: gold-plated stone
+# crafted building blocks (art/items/furniture.py sets): bricks keep their rock's colour, look built
+frostbrick = ramp("frostbrick", "#6c84a0", dark=3, light=2, hue_shift=0.015)
+mossbrick = ramp("mossbrick", "#465446", dark=3, light=2, hue_shift=0.01)
+coralbrick = ramp("coralbrick", "#9a68b8", dark=3, light=2, hue_shift=0.015)
+gravebrick = ramp("gravebrick", "#585c66", dark=3, light=2, hue_shift=0.01)
+sandstone = ramp("sandstone", "#c89e6c", dark=3, light=2, hue_shift=0.02)
+sandstonelip = ramp("sandstonelip", "#e8cc98", dark=2, light=2)
 
 DESCS = {
+    "frostbrick": "Frost Rock Bricks: crafted blue-grey bricks in 4-high courses with frosted top edges and pale frost mortar.",
+    "mossbrick": "Mossy Rock Bricks: uneven courses of dark green-grey brick with moss growing in the joints and over the faces.",
+    "coralbrick": "Coral Bricks: small rounded violet coral bricks, one pore in each, in deep purple mortar.",
+    "gravebrick": "Grave Rock Bricks: big dark slabs, cracked, with chipped corners - old graveyard masonry.",
+    "sandstone": "Sandstone: smooth warm sandstone in carved bands, made from any sand and reef rock.",
     "bone": "Bone: great bleached bones grown into the rock of the wrecks' bone caves; its walls are grave rock patched with bones.",
     "goldplate": "Gold-plated stone: riveted gold plates over old stone; the walls and floor of the wrecks' treasure shrines.",
     "sand": "Seabed sand: pale blue-grey silt with ripples. Light lip on exposed tops. Most common surface.",
@@ -123,6 +137,11 @@ MATERIALS = [
     ("deepfrost", deepfrost, "pebble", 2, frostlip),
     ("goldplate", goldplate, "ripple", 0, None),
     ("bone", boneblk, "porous", 1, None),
+    ("frostbrick", frostbrick, "brick", 0, frostlip),
+    ("mossbrick", mossbrick, "brick", 0, moss),
+    ("coralbrick", coralbrick, "brick", 0, None),
+    ("gravebrick", gravebrick, "brick", 0, None),
+    ("sandstone", sandstone, "brick", 0, sandstonelip),
 ]
 NAT_ROWS = 40    # the walls atlas: natural rows 0..NAT_ROWS-1 (spare rows padded), crafted rows from NAT_ROWS (== world.NAT)
 WOOD = ("planks", "boards", "beam")
@@ -301,17 +320,102 @@ def natural_wall(t, seed):
     so it never looks like a crafted wall. Natural walls drop nothing when broken."""
     w = wall(t, tint=(4, 8, 20), k=0.26)
     rr = random.Random(seed)
+    n = t.w                                            # 8, or 16 for native HD tiles
     dark = tuple(int(c * 0.55) for c in w.get(0, 0)[:3])
-    for _ in range(2):                                 # deep jagged cracks
-        x, y = rr.randrange(8), 0
-        while y < 8:
+    for _ in range(2 if n == 8 else 3):                # deep jagged cracks
+        x, y = rr.randrange(n), 0
+        while y < n:
             w.set(x, y, dark)
-            x = max(0, min(7, x + rr.choice((-1, 0, 1))))
+            x = max(0, min(n - 1, x + rr.choice((-1, 0, 1))))
             y += 1
-    for _ in range(3):                                 # pitted spots
-        x, y = rr.randrange(8), rr.randrange(8)
+    for _ in range(3 if n == 8 else 10):               # pitted spots
+        x, y = rr.randrange(n), rr.randrange(n)
         w.set(x, y, tuple(int(c * 0.7) for c in w.get(x, y)[:3]))
     return w
+
+
+def brick(name, rmp, v):
+    """Crafted bricks, each its own bond: frost = 4-high courses with frosted top edges, mossy =
+    uneven 3-high courses with moss in the joints, coral = small rounded bricks with a pore,
+    grave = big cracked slabs with chipped corners, sandstone = smooth carved bands."""
+    rr = random.Random(700 + 13 * v + len(name))
+    t = Canvas(S, S)
+    n = S // 8
+    D, B, L = rmp[1], rmp[3], rmp[4]
+    for y in range(S):
+        for x in range(S):
+            t.set(x, y, B if rr.random() > 0.12 else rmp[2])
+    if name == "sandstone":
+        for y in range(S):
+            band = (y // (2 * n)) % 2
+            for x in range(S):
+                c = rmp[3] if band else rmp[4]
+                if rr.random() < 0.08:
+                    c = rmp[2] if band else rmp[3]
+                t.set(x, y, c)
+        for x in range(S):                               # carved grooves
+            t.set(x, 3 * n, rmp[1])
+            t.set(x, 7 * n, rmp[2])
+            if (x + v) % 6 == 0:
+                t.set(x, 5 * n, rmp[5])
+        return t
+    courses = {"frostbrick": [(0, 4), (4, 4)], "mossbrick": [(0, 3), (3, 3), (6, 2)],
+               "coralbrick": [(0, 4), (4, 4)], "gravebrick": [(0, 4), (4, 4)]}[name]
+    blen = {"frostbrick": 4, "mossbrick": 5, "coralbrick": 8, "gravebrick": 8}[name]
+    mortar = {"frostbrick": rmp[1], "mossbrick": moss[0], "coralbrick": rmp[0], "gravebrick": rmp[0]}[name]
+    for ci, (y0, h) in enumerate(courses):
+        off = (ci * blen // 2 + (v % 2) * (blen // 4 if name == "mossbrick" else 0)) % blen
+        for y in range(y0 * n, (y0 + h) * n):
+            for x in range(S):
+                lx = (x // n - off) % blen
+                ly = y // n - y0
+                if ly == h - 1 or lx == blen - 1:            # joints
+                    c = mortar
+                    if name == "mossbrick" and rr.random() < 0.2:
+                        c = moss[2] if rr.random() < 0.6 else moss[3]
+                elif name == "frostbrick" and ly == 0:
+                    c = frostlip[1] if lx % 3 == 0 else L      # frost on some top edges
+                elif ly == h - 2 or (lx == blen - 2 and name != "coralbrick"):
+                    c = D if name != "coralbrick" else rmp[2]
+                elif ly == 0 or lx == 0:
+                    c = L
+                else:
+                    continue
+                if name == "coralbrick" and ly in (0, h - 2) and lx in (0, blen - 2):
+                    c = mortar                                # rounded corners
+                if name == "gravebrick" and ly in (0, h - 2) and lx in (0, blen - 2) and rr.random() < 0.5:
+                    c = mortar                                # chipped corners
+                t.set(x, y, c)
+        if name == "coralbrick":                             # a pore in each brick
+            for bx in range(-1, S // n // blen + 1):
+                px = ((bx * blen + off + 1 + rr.randrange(2)) % (S // n)) * n
+                t.set(px, (y0 + 1 + rr.randrange(2)) * n, rmp[1])
+    if name == "gravebrick":                                 # cracks
+        for _ in range(2):
+            x, y = rr.randrange(1, 7), rr.randrange(1, 3) + 4 * rr.randrange(2)
+            for k in range(rr.randint(2, 3)):
+                t.set(x * n, y * n, rmp[0])
+                x = max(0, min(6, x + rr.choice((-1, 1))))
+                y = min(7, y + rr.choice((0, 1)))
+    if name == "mossbrick":                                  # moss creeping over the faces
+        for _ in range(2):
+            x, y = rr.randrange(8), rr.choice([c[0] for c in courses])
+            t.set(x * n, y * n, moss[3])
+            t.set(((x + 1) % 8) * n, y * n, moss[2])
+    return t
+
+
+def _see_through(t, body, edge):
+    """Glass: the flat body turns faint (alpha `body`); the frame, sheen and outline stay readable
+    (alpha `edge`, the brightest sheen a little more), so it reads as glass on light or dark."""
+    import numpy as np
+    px = t.px
+    a = px[:, :, 3] > 0
+    lum = px[:, :, :3].astype(np.int32).sum(-1)
+    flat = int(np.median(lum[a])) if a.any() else 0
+    out = np.where(np.abs(lum - flat) <= 30, body, edge)
+    out = np.where(lum > flat + 90, min(255, edge + 40), out)
+    px[:, :, 3] = np.where(a, out, 0).astype(np.uint8)
 
 
 def textures(i, name, rmp, style, n):
@@ -319,6 +423,9 @@ def textures(i, name, rmp, style, n):
     for v in range(VARIANTS):
         if style in WOOD:
             out.append(wood(rmp, v, style))
+            continue
+        if style == "brick":
+            out.append(brick(name, rmp, v))
             continue
         t = block(rmp, 10 * i + v, style, n + v)
         if name == "pebbles":
@@ -371,20 +478,89 @@ def textures(i, name, rmp, style, n):
     return out
 
 
+def shapes(tiles):
+    """Hammered shapes of one material variant (world.gd SHAPE_*): 1 half block (bottom half),
+    2 slope solid bottom-right, 3 bottom-left, 4 top-right, 5 top-left. Columns of the
+    top-exposed (or bottom-exposed) edge tile are slid along the cut so the rim follows it."""
+    top, bot = tiles[14].phys(), tiles[11].phys()       # per physical pixel (HD: 16 x 16)
+    P = top.w
+    out = []
+    for k in range(1, 6):
+        t = Canvas(S, S)
+        p = t.phys()
+        for x in range(P):
+            for y in range(P):
+                if k == 1 and y >= P // 2:
+                    p.set(x, y, top.get(x, y - P // 2))
+                elif k == 2 and y >= P - 1 - x:
+                    p.set(x, y, top.get(x, y - (P - 1 - x)))
+                elif k == 3 and y >= x:
+                    p.set(x, y, top.get(x, y - x))
+                elif k == 4 and y <= x:
+                    p.set(x, y, bot.get(x, y + (P - 1 - x)))
+                elif k == 5 and y <= P - 1 - x:
+                    p.set(x, y, bot.get(x, y + x))
+        out.append(t)
+    return out
+
+
+# ------------------------------------------------------------------ HD (py draw.py --hd)
+HD_NATIVE = {"sand", "coral", "reef", "cave"}      # drawn natively at 16 px; the rest are 2x copies
+
+
+def _native(fn):
+    """Run fn on classic 1x canvases with 16 px tiles (pixelkit.tiles.S), then wrap the results
+    as HD canvases (logical 8 x 8, physical 16 x 16)."""
+    import pixelkit.canvas as pc
+    import pixelkit.tiles as pt
+    k = pc.K
+    pc.set_k(1)
+    pt.S = 8 * k
+    try:
+        res = fn()
+    finally:
+        pt.S = 8
+        pc.set_k(k)
+
+    def wrap(c):
+        h = Canvas(c.w // k, c.h // k)
+        h.px, h.emit = c.px, c.emit
+        return h
+    return [wrap(c) for c in res]
+
+
 def build():
     rows, walls, nat, mats = [], [], [], {}
     for i, (name, rmp, style, n, lip) in enumerate(MATERIALS):
         si = i + (1 if i >= 4 else 0)        # seeds as before copper (slot 4) was removed: looks unchanged
+        import pixelkit.canvas as pc
+        if pc.K > 1 and name in HD_NATIVE:          # native 16 px texture, bevels and lips
+            nat16 = _native(lambda: textures(si, name, rmp, style, n * 5))
+            texs = nat16
+            sets = [_native(lambda t=t, v=v: autotiles(t.phys(), rmp, lip, seed=si * 10 + v))
+                    for v, t in enumerate(nat16)]
+            rows += sets
+            walls.append([wall(t, tint=(6, 12, 30), k=0.36) for t in texs])
+            nat.append(_native(lambda: [natural_wall(t.phys(), si * 31 + v) for v, t in enumerate(nat16)]))
+            mats["SCRAHGMXPIBLFWKUDYZQVNEJTO123456"[i]] = sets
+            continue
         texs = textures(si, name, rmp, style, n)
         sets = [autotiles(t, rmp, lip, seed=si * 10 + v) for v, t in enumerate(texs)]
+        if name == "glass":                   # clear glass: what is behind it shows through
+            for row in sets:
+                for t in row:
+                    _see_through(t, 40, 140)
         rows += sets
         walls.append([wall(t, tint=(6, 12, 30), k=0.36) for t in texs])
+        if name == "glass":
+            for t in walls[-1]:
+                _see_through(t, 40, 110)
         if name == "bone":                    # bone walls: the wrecks' grave-rock wall patched with bones
             grave = textures(14 + 1, "graverock", graverock, "pebble", 2)
             nat.append([bone_patches(natural_wall(t, 14 * 31 + v), 900 + v) for v, t in enumerate(grave)])
         else:
             nat.append([natural_wall(t, si * 31 + v) for v, t in enumerate(texs)])
-        mats["SCRAHGMXPIBLFWKUDYZQVNEJTO1"[i]] = sets
+        mats["SCRAHGMXPIBLFWKUDYZQVNEJTO123456"[i]] = sets
     while len(nat) < NAT_ROWS:                # spare natural rows: new materials never shift crafted walls
         nat.append(nat[3])
     write_manifest("assets/tiles/tiles.json", [
@@ -395,9 +571,10 @@ def build():
     # item icons (8x8; the UI draws them 2x): isolated block + framed wall swatch
     item_ids = ["sand", "coralstone", "reefrock", "caverock", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
                 "ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", None, None, None, None, None, "glass_block", "iron_ore", None,
-                "plant_mush", None, None, None]
+                "plant_mush", None, None, None, "frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone"]
     wall_ids = ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", None, None, None, None,
-                "ice_wall", None, None, None, None, None, "hull_wall", None, None, None, None, "glass_wall", None, None, None, None, None, None]
+                "ice_wall", None, None, None, None, None, "hull_wall", None, None, None, None, "glass_wall", None, None, None, None, None, None,
+                "frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", None]
     out_icons = {}
     for i, (name, rmp, *_ ) in enumerate(MATERIALS):
         if item_ids[i]:
@@ -443,7 +620,7 @@ def build():
         "WWWWWWKKWWWWWWWWWWWKKKKKWW",
         "KKKKKKKKKKKKKKKKKKKKKKKKKK",
     ]
-    out = {"terrain_atlas": atlas_grid(rows), "walls_atlas": atlas_grid(nat + walls),   # rows 0..NAT_ROWS-1 natural, then crafted
+    out = {"terrain_atlas": atlas_grid(rows), "terrain_shapes": atlas_grid([shapes(r) for r in rows]), "walls_atlas": atlas_grid(nat + walls),   # rows 0..NAT_ROWS-1 natural, then crafted
            "terrain_preview": preview_map(test, mats)}
     out.update({"icon_" + k: v for k, v in out_icons.items()})
     return out

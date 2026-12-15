@@ -16,10 +16,11 @@ import random
 
 import numpy as np
 
-from pixelkit import Canvas, ramp, shade
+from pixelkit import Canvas, ramp, shade, hd
 from pixelkit.catalog import write_manifest
 from art.creatures.rarity import tag
 
+HD_GRAIN = 0.035          # py draw.py --hd: material grain
 EXPORT = {}
 REVIEW = ["bigfish_frames", "fauna_lineup"]
 EYE = (16, 16, 26)
@@ -41,10 +42,13 @@ def bend(cv, ph, amp, pivot, k=0.22, power=1.5):
     """Swim wave: columns behind `pivot` (fish faces right) shift vertically on a
     travelling sine whose amplitude grows toward the tail, so the head stays steady."""
     out = np.zeros_like(cv.px)
-    h = cv.h
-    for x in range(cv.w):
+    kk = getattr(cv, "k", 1)                       # HD: per physical column, finer wave
+    h = cv.px.shape[0]
+    for X in range(cv.px.shape[1]):
+        x = (X + 0.5) / kk - 0.5
         t = min(1.0, max(0.0, (pivot - x) / pivot))
-        dy = int(round(amp * t ** power * math.sin(ph - (pivot - x) * k)))
+        dy = int(round(amp * kk * t ** power * math.sin(ph - (pivot - x) * k)))
+        x = X
         if dy > 0:
             out[dy:, x] = cv.px[:h - dy, x]
         elif dy < 0:
@@ -71,7 +75,7 @@ def eye(cv, x, y, big=False):
 
 def finish(cv, light=True):
     if light:
-        shade.light(cv, (-1, -1), hi=1, lo=1)
+        hd.soft_light(cv)
     return shade.outline(cv, darken=3)
 
 
@@ -564,19 +568,30 @@ URCHIN_COLS = {   # body, spike, tip
     "brown": ("#46301e", "#664630", "#c8a070"),
 }
 URCHIN_SIZES = {"s": 5.0, "m": 6.5, "l": 8.0}       # large = half the player's height
+MINI_URCHIN_R = 3.0                                 # mini urchins: Rocky Reef surface clusters
 
 
 def urchin_body(col, r):
-    """Urchin test (shell). Spines are drawn and animated in game (scripts/urchin.gd)."""
+    """Urchin test (shell), drawn as a dome seen from the side: five pale ambulacral bands with
+    rows of tube-foot pores curving over it, a darker underside, a rim of spine bosses. The
+    spines themselves are drawn and animated in game (scripts/urchin.gd)."""
     c = ramp("urchin_" + col, URCHIN_COLS[col][0], dark=2, light=2)
     n = int(r * 2 + 3)
     cv = Canvas(n, n)
     cx = cy = n / 2 - 0.5
-    cv.ellipse(cx, cy, r, r, c[2])
-    for i in range(int(r * 3)):                                              # tubercle rows
-        a = i * 2.39996
-        d = r * 0.75 * math.sqrt((i + 0.5) / (r * 3))
-        cv.set(round(cx + math.cos(a) * d), round(cy + math.sin(a) * d), c[3] if i % 3 == 0 else c[1])
+    cv.ellipse(cx, cy, r, r * 0.9, c[2])
+    cv.ellipse(cx, cy + r * 0.35, r * 0.95, r * 0.55, c[1])                 # shaded underside
+    for k in range(5):                                                       # ambulacral bands over the dome
+        a0 = -math.pi / 2 + (k - 2) * 0.62
+        for i in range(1, int(r * 1.6) + 1):
+            t = i / (r * 1.6)
+            a = a0 * (0.35 + 0.65 * t) + (-math.pi / 2) * (1 - t) * 0.65
+            x, y = cx + math.cos(a) * r * t * 0.95, cy + math.sin(a) * r * t * 0.85
+            cv.set(round(x), round(y), c[3] if i % 2 else c[4])
+    for i in range(int(r * 2.2)):                                            # spine bosses round the rim
+        a = math.pi + math.pi * i / max(1, int(r * 2.2) - 1)
+        cv.set(round(cx + math.cos(a) * (r - 0.6)), round(cy + math.sin(a) * (r * 0.9 - 0.6)), c[3])
+    cv.set(round(cx), round(cy - r * 0.55), c[4])                            # the apical disc catching light
     return finish(cv)
 
 
@@ -630,7 +645,9 @@ SPECIES.update({
                   school={"count": [2, 4], "speed": 14, "jitter": 1.0, "span": [44, 26]},
                   desc="Clownfish: small orange-and-white groups circling rocks and pillar bases.")),
     "stonefish": (stonefish, 2, dict(ROCKY, ai="ambush", disposition="passive", hp=40, speed=40, contact_damage=22,
-                  ground=True, desc="Stonefish: camouflaged as a pebbly rock, never moves. Touching it is very painful.")),
+                  lunge=24, lunge_damage=26, lunge_speed=150, lunge_cd=2.4, venom=4.0, ground=True,
+                  desc="Stonefish: camouflaged as a pebbly rock on the bottom. Come within 3 blocks and it bursts off the "
+                       "seabed at you (26, and venom: 3 damage a second for 4 s); touching it is just as painful.")),
     "blenny": (blenny, 3, dict(ROCKY, ai="perch", disposition="friendly", hp=5, speed=40, ground=True, perch_frame=2, body=[3, 2],
                desc="Blenny: perches on rock tops, hops in short bursts, darts into crevices and peeks out.")),
     "rock_crab_orange": ((lambda f: crab(f, "orange", 1.0)), 3, dict(ROCKY, ai="crawler", temper="patrol", disposition="friendly",
@@ -683,6 +700,16 @@ def build():
                     desc=(f"{'Floating' if fl else 'Seabed'} sea urchin ({c}, {sz}): long spines pulse in and out; touching "
                           "extended spines hurts. Hit it with melee while the spines are pulled in." +
                           (" Drifts slowly through open water, rising and sinking." if fl else ""))))
+    for c, (bc, sc, tc) in URCHIN_COLS.items():                # mini urchins: small, in clusters on the rocks
+        name = f"urchin_mini_{c}"
+        out[name] = urchin_body(c, MINI_URCHIN_R)
+        EXPORT[name] = f"game/assets/creatures/{name}.png"
+        entries.append(dict(name=name, category="creature", file=f"assets/creatures/{name}.png", frames=1, ai="urchin",
+            behaviour="urchin", drops=[["urchin_spike", 0.5, 1, 1]], biome="rocky", disposition="friendly", hp=8, speed=0,
+            radius=MINI_URCHIN_R, spike_len=5.5, spikes=14, spike_col=sc, tip_col=tc, contact_damage=12, floating=False,
+            group="urchin_mini",
+            desc=f"Mini sea urchin ({c}): a thumb-sized urchin that grows in clusters of 3-6 on the ledges and boulders of "
+                 "the Rocky Reef. Short spines that still sting (12): pick your way past them, don't just swim through."))
     out["lump_eggs"] = eggs()
     EXPORT["lump_eggs"] = "game/assets/creatures/lump_eggs.png"
     entries.append(dict(name="lump_eggs", category="fx", file="assets/creatures/lump_eggs.png",

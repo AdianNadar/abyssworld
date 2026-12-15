@@ -29,19 +29,22 @@ const BUFFS := {
 	"guarded": {"name": "Guarded", "good": true, "desc": "Isopod armour set: take 50% less damage"},
 	"angel_sting": {"name": "Stung Cold", "good": false, "desc": "A sea angel's sting: 50% slower"},
 	"stung": {"name": "Stung", "good": false, "desc": "A ghost eel's sting: 3 damage per second", "dps": 3.0},
+	"venom": {"name": "Venom", "good": false, "desc": "A stonefish's sting: 3 damage per second", "dps": 3.0},
+	"glowing": {"name": "Glowing", "good": true, "desc": "Glow Juice: your light shines twice as far"},
 }
 ## Creature weights (kg), for Octo's Arm pulls and the Fishapedia. Name first, then group.
 const CREATURE_KG := {
 	"fish_yellow": 0.3, "fish_orange": 0.3, "fish_blue": 0.3, "fish_pink": 0.3, "spikefin": 2.0, "puffer": 1.2,
-	"lanternjaw": 6.0, "dolphin": 150.0, "sunfish": 250.0, "lumpsucker": 2.5, "wrasse": 0.5, "damselfish": 0.1,
+	"lanternjaw": 6.0, "dolphin": 150.0, "sunfish": 250.0, "sea_turtle": 160.0, "nurse_shark": 110.0, "lumpsucker": 2.5, "wrasse": 0.5, "damselfish": 0.1,
 	"kelp_perch": 0.8, "dogfish": 4.0, "rockfish": 3.0, "seabass": 6.0, "lionfish": 1.0, "clownfish": 0.1,
 	"stonefish": 2.0, "blenny": 0.1, "crab": 0.8, "rock_crab": 1.0, "rock_crab_large": 3.0, "seastar": 0.4,
 	"urchin": 0.3, "urchin_float": 0.3, "penguin": 25.0, "greenland_shark": 700.0, "walrus": 1200.0,
 	"walrus_calf": 150.0, "narwhal": 1000.0, "lions_mane": 50.0, "sea_spider": 40.0, "sea_spider_young": 8.0,
 	"arctic_char": 2.0, "cod": 5.0, "bull_shark": 230.0, "barracuda": 20.0, "ghostfish": 4.0, "red_snapper": 5.0,
 	"octopus": 15.0, "drowned_cutlass": 60.0, "drowned_musket": 60.0,
-	"whitetip": 20.0, "moray": 12.0, "tang": 0.6, "cardinalfish": 0.05, "chromis": 0.05, "fairy_basslet": 0.05,
+	"whitetip": 20.0, "moray": 12.0, "sand_worm": 0.1, "tang": 0.6, "cardinalfish": 0.05, "chromis": 0.05, "fairy_basslet": 0.05,
 	"seahorse": 0.02, "reef_snail": 0.1, "ghost_eel": 6.0, "bonefish": 0.5, "grouper": 90.0, "grouper_young": 12.0, "king_crabnaut": 4000.0, "crab_knight": 35.0,
+	"dead_swarm": 3000.0, "damned_fish": 1.0, "wrecked_mini": 0.1, "vengeful_snapper": 4.0,
 	"ghost_louse": 1.5, "ghost_louse_large": 6.0, "plankton": 0.001, "krill": 0.002,
 	"kelp_bass": 3.0, "greenling": 0.3, "sea_cucumber": 0.5, "moss_monster": 8.0, "wolffish": 15.0,
 	"arctic_anemone": 0.5, "blobfish": 2.0, "greenland_shark_young": 120.0, "sea_angel": 0.001,
@@ -50,7 +53,8 @@ const CREATURE_KG := {
 const NOT_FISH := ["dolphin", "penguin", "walrus", "walrus_calf", "narwhal", "lions_mane", "sea_spider",
 	"sea_spider_young", "octopus", "drowned_cutlass", "drowned_musket", "bonefish"]
 const BASE_STATS := {"defense": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0,
-	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "crab_resist": 0.0}   # last three: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
+	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "crab_resist": 0.0,
+	"knockback": 0.0, "zoom_out": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
 
 ## Cold (Arctic Waters). `cold` 0 = warm .. 1 = frozen. The world sets `cold_exposure` from
 ## the biome (0 elsewhere) and `cold_warmth` (0..1) near heat sources (the Tide Beacon).
@@ -101,7 +105,8 @@ func _ready() -> void:
 	font = load("res://assets/ui/pixel_font.fnt")
 	var f := FileAccess.open("res://assets/items/items.json", FileAccess.READ)
 	for d in JSON.parse_string(f.get_as_text()):
-		d["tex"] = load("res://" + d.icon)
+		d["world_tex"] = load("res://" + d.icon)      # classic art in the world (dropped, held, placed)
+		d["tex"] = tex("res://" + d.icon)              # inventory / UI icon: HD when assets_hd has one
 		if d.has("held"):                                  # a bigger sprite for when it is in your hand
 			d["held_tex"] = load("res://" + d.held)
 		items[d.name] = d
@@ -110,13 +115,14 @@ func _ready() -> void:
 			+ _json("res://assets/creatures/arctic.json") + _json("res://assets/creatures/wrecks.json") \
 			+ _json("res://assets/creatures/reef_under.json") + _json("res://assets/creatures/wrecks_under.json") \
 			+ _json("res://assets/creatures/plankton.json") + _json("res://assets/creatures/kelp_under.json") \
-			+ _json("res://assets/creatures/arctic_under.json") + _json("res://assets/creatures/crab_boss.json"):
-		d["tex"] = load("res://" + d.file)
+			+ _json("res://assets/creatures/arctic_under.json") + _json("res://assets/creatures/crab_boss.json") \
+			+ _json("res://assets/creatures/critters.json") + _json("res://assets/creatures/dead_swarm.json") + _json("res://assets/creatures/rare_visitors.json"):
+		d["tex"] = tex("res://" + d.file)
 		if d.category != "creature":
 			continue
 		var gp: String = "res://" + d.file.replace(".png", "_glow.png")
 		if ResourceLoader.exists(gp):
-			d["glow_tex"] = load(gp)
+			d["glow_tex"] = tex(gp)
 		creatures[d.name] = d
 		d["kg"] = float(CREATURE_KG.get(d.name, CREATURE_KG.get(str(d.get("group", "")), 1.0)))
 		d["fish"] = _is_fish(d)
@@ -143,6 +149,7 @@ func reset_player() -> void:
 	for sl in EQUIP_SLOTS:
 		equip[sl] = null
 	trash = null
+	clock_frozen = false
 	buffs.clear()
 	seen.clear()
 	selected = 0
@@ -167,21 +174,55 @@ func reset_player() -> void:
 ## A brand-new character: the starting gear only (the trident, juice and building bits wait
 ## in the starting chest beside the Tide Beacon of every new world).
 func starter_kit() -> void:
-	for pair in [["reef_excavator", 1], ["shell_shovel", 1], ["home_pearl", 1]]:
+	for pair in [["coral_pickaxe", 1], ["shell_shovel", 1], ["home_pearl", 1]]:
 		add_item(pair[0], pair[1])
 
 
 ## The developer test kit (test worlds, smoke tests, running game.tscn directly).
+# ------------------------------------------------------------------ HD art (test)
+## HD art: 2x textures in res://assets_hd/ (art scripts rendered with `py draw.py --hd`) are
+## used in place of res://assets/ ones, wrapped so they keep their 1x size (HDTexture). Only
+## assets that have an HD version change. Off: `--nohd` on the command line, or "hd_art": false
+## in user://settings.json (Settings > HD art).
+var _hd = null
+
+
+func hd() -> bool:
+	if _hd == null:
+		_hd = true
+		var f := FileAccess.open("user://settings.json", FileAccess.READ)
+		if f:
+			var cfg = JSON.parse_string(f.get_as_text())
+			if cfg is Dictionary and cfg.has("hd_art"):
+				_hd = bool(cfg.hd_art)
+		if "--nohd" in OS.get_cmdline_user_args():
+			_hd = false
+		elif "--hd" in OS.get_cmdline_user_args():
+			_hd = true
+	return _hd
+
+
+## load() for art: the HD version when HD art is on and one exists.
+func tex(path: String) -> Texture2D:
+	if hd() and path.begins_with("res://assets/"):
+		var hp := path.replace("res://assets/", "res://assets_hd/")
+		if ResourceLoader.exists(hp):
+			var t := HDTexture.new()
+			t.inner = load(hp)
+			return t
+	return load(path)
+
+
 func give_test_kit() -> void:
-	for pair in [["mini_trident", 1], ["reef_excavator", 1], ["shell_shovel", 1], ["octo_arm", 1],
+	for pair in [["mini_trident", 1], ["coral_pickaxe", 1], ["shell_shovel", 1], ["octo_arm", 1],
 			["fish_juice", 5], ["home_pearl", 1], ["evil_pearl", 1], ["glow_lantern", 12], ["sand", 80],
 			["coralstone", 60], ["hardsand", 40], ["sand_wall", 60], ["kelp_fiber", 6], ["dolphin_mount", 1], ["loom", 1], ["deadmans_mining_kit", 1], ["fish_scanner", 1],
-			["fish_juice", 10], ["pocket_watch", 1]]:
+			["fish_juice", 10], ["pocket_watch", 1], ["iron_hammer", 1]]:
 		add_item(pair[0], pair[1])
 	equip["hook"] = {"id": "octo_arm", "n": 1}       # ready on Q / R from the start
 	equip["mount"] = {"id": "dolphin_mount", "n": 1}
 	var i := 20
-	for id in ["shell_helm", "scale_mail", "fin_greaves", "pearl_charm", "current_anklet", "fleeting_charm", "neptune_wings",
+	for id in ["coral_helmet", "coral_chestplate", "coral_tail", "pearl_charm", "current_anklet", "fleeting_charm", "neptune_wings",
 			"ghostly_curse", "book_of_souls"]:
 		inv[i] = {"id": id, "n": 1}
 		i += 1
@@ -197,6 +238,36 @@ func give_test_kit() -> void:
 		add_item(id, 1)
 	inventory_changed.emit()
 	stats_changed.emit()
+
+
+## Boss test loadout (world.gd `_boss_test`, --bosstest / F7): full Crabplate, accessories,
+## potions, 3 Empty Ghost Pearls and a spread of weapons to try against The Dead Swarm.
+func give_boss_kit() -> void:
+	reset_player()
+	var bar := [["crab_lance", 1], ["cutlass", 1], ["harpoon", 1], ["iron_spike", 1], ["sand_launcher", 1],
+			["book_of_souls", 1], ["icecaster", 1], ["empty_ghost_pearl", 3], ["fish_juice", 10], ["iron_spear", 40]]
+	for i in bar.size():
+		inv[i] = {"id": bar[i][0], "n": bar[i][1]}
+	for pair in [["kelp_lash", 1], ["fish_skinner", 1], ["coral_spear", 1], ["mini_trident", 1], ["fin_potion", 5],
+			["crab_delight", 5], ["fish_snack", 5], ["urchin_flesh", 10], ["dynamite", 10], ["sulphur_screen", 10],
+			["neptune_wings", 1], ["ghost_charmer", 1], ["fish_scanner", 1], ["burrowing_claws", 1],
+			["isopod_helmet", 1], ["isopod_chestplate", 1], ["isopod_tail", 1],
+			["iron_helmet", 1], ["iron_chestplate", 1], ["iron_tail", 1], ["home_pearl", 1]]:
+		add_item(pair[0], pair[1])
+	equip["head"] = {"id": "crabplate_helmet", "n": 1}
+	equip["body"] = {"id": "crabplate_chestpiece", "n": 1}
+	equip["legs"] = {"id": "crabplate_legs", "n": 1}
+	var accs := ["crabulet", "current_anklet", "iron_plate", "fleeting_charm", "pocket_watch"]
+	for i in accs.size():
+		equip["acc%d" % (i + 1)] = {"id": accs[i], "n": 1}
+	equip["potion"] = {"id": "fish_juice", "n": 10}
+	equip["ammo1"] = {"id": "sand", "n": 999}
+	equip["hook"] = {"id": "octo_arm", "n": 1}
+	equip["mount"] = {"id": "dolphin_mount", "n": 1}
+	selected = 0
+	inventory_changed.emit()
+	stats_changed.emit()
+	life_changed.emit()
 
 
 # ------------------------------------------------------------------ character (save files)
@@ -292,12 +363,19 @@ func set_look(m: ShaderMaterial, lk: Dictionary) -> void:
 # ------------------------------------------------------------------ world clock (Pocket Watch)
 ## Minutes since midnight in the world; one in-game minute per real second (a 24-minute day).
 var world_minutes := 480.0
+var clock_frozen := false          # boss test world: time stands still (set at night)
 
 
 func clock_text() -> String:
 	var m := int(world_minutes) % 1440
 	var h := m / 60
 	return "%d:%02d %s" % [12 if h % 12 == 0 else h % 12, m % 60, "AM" if h < 12 else "PM"]
+
+
+## Night: 7 PM to 5 AM on the world clock (The Dead Swarm can only be summoned then).
+func is_night() -> bool:
+	var m := int(world_minutes) % 1440
+	return m >= 19 * 60 or m < 5 * 60
 
 
 ## Carrying a clock item (Pocket Watch) anywhere in the bag or an accessory slot.
@@ -352,18 +430,25 @@ func add_item(id: String, n: int) -> int:
 	return n
 
 
+## Group ingredients (item type "group", e.g. any_sand): any of `group` counts.
+func _members(id: String) -> Array:
+	return items[id].group if items.has(id) and items[id].type == "group" else [id]
+
+
 func count_item(id: String) -> int:
+	var ids := _members(id)
 	var c := 0
 	for s in inv:
-		if s != null and s.id == id:
+		if s != null and s.id in ids:
 			c += s.n
 	return c
 
 
 func remove_item(id: String, n: int) -> void:
+	var ids := _members(id)
 	for i in range(INV_SIZE - 1, -1, -1):
 		var s = inv[i]
-		if n > 0 and s != null and s.id == id:
+		if n > 0 and s != null and s.id in ids:
 			var k := mini(n, s.n)
 			s.n -= k
 			n -= k
@@ -555,7 +640,7 @@ func stats() -> Dictionary:
 		var d: Dictionary = items[st.id]
 		if d.type in ["mount", "hook"]:
 			continue
-		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "crab_resist"]:
+		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "crab_resist", "knockback", "zoom_out"]:
 			if d.has(stat):
 				s[stat] += float(d[stat])
 	if wearing_set("crabplate"):                       # Crabplate set: +5 defense, 5% slower
@@ -566,6 +651,8 @@ func stats() -> Dictionary:
 		s.regen *= 2.0
 	if buffs.has("finned"):
 		s.speed += 20.0
+	if buffs.has("glowing"):                           # Glow Juice: double light
+		s.light_bonus += 100.0
 	if buffs.has("snacked"):
 		s.speed += 5.0
 		s.regen *= 1.1
@@ -749,7 +836,7 @@ func encounter(d: Dictionary) -> void:
 func _is_fish(d: Dictionary) -> bool:
 	if d.name in NOT_FISH:
 		return false
-	return not (str(d.get("ai", "")) in ["crawler", "drift", "urchin", "traverse"])
+	return not (str(d.get("ai", "")) in ["crawler", "drift", "urchin", "traverse", "sand_worm"])
 
 
 ## God mode (Settings): immune to all damage; the HUD star opens the item browser.
@@ -761,7 +848,8 @@ func god() -> bool:
 func damage(amount: float) -> float:
 	if god():
 		return 0.0
-	var d := maxf(1.0, amount - stats().defense * 0.5)
+	# armour takes defense/2 off each hit, but never more than 75%: every hit still matters
+	var d := maxf(maxf(1.0, amount * 0.25), amount - stats().defense * 0.5)
 	if buffs.has("guarded"):
 		d = maxf(1.0, d * 0.5)
 	if wearing_set("isopod"):                         # the shell closes up: Guarded for 2 s after a hit
@@ -831,7 +919,8 @@ func _tick_cold(delta: float) -> void:
 func _process(delta: float) -> void:
 	if world == null or not is_instance_valid(world):
 		return
-	world_minutes = fmod(world_minutes + delta, 1440.0)
+	if not clock_frozen:
+		world_minutes = fmod(world_minutes + delta, 1440.0)
 	_tick_cold(delta)
 	var held = selected_def()
 	var lure: bool = held != null and held.get("use", "") == "lure"
