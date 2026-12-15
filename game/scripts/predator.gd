@@ -309,7 +309,7 @@ func _bonefish(delta: float, to_p: Vector2) -> bool:
 				var hit: bool = world.solid.has(Vector2i((nose / world.TILE).floor())) \
 						or nose.distance_to(player.global_position) < 9.0 or _dash_left <= 0.0
 				if not hit:
-					for c in get_tree().get_nodes_in_group("creatures"):
+					for c in Game.live_creatures():
 						if c != self and c.global_position.distance_to(nose) < 7.0:
 							hit = true
 							break

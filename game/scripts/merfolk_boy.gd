@@ -190,7 +190,7 @@ func _pick_targets() -> void:
 	_threat = null
 	var bf := float(def.fight)
 	var bt := float(def.notice) * 1.2
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if not _hostile(c):
 			continue
 		var d: float = c.global_position.distance_to(global_position)

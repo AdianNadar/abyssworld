@@ -27,6 +27,8 @@ var _hide := Rect2()           # the title: click to tuck the guide away
 var _scroll := 0.0
 var _content_h := 0.0
 var _hover_id := ""
+var _press = null              # where a left press landed (it acts on release unless it dragged)
+var _dragged := false          # the press became a drag: it scrolls the guide
 
 
 func _init(h: Control) -> void:
@@ -186,6 +188,26 @@ func _hit(p: Vector2) -> String:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and _press != null:          # drag (finger / held mouse) scrolls
+		if _dragged or (e.position as Vector2).distance_to(_press) > 6.0:
+			_dragged = true
+			_scroll = clampf(_scroll - e.relative.y, 0.0, maxf(0.0, _content_h - size.y))
+			queue_redraw()
+			accept_event()
+			return
+	if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if _press != null and not _dragged:
+			if _hide.has_point(e.position):
+				hud.set_guide_hidden(true)
+			else:
+				var id := _hit(e.position)
+				if id != "":
+					show_item(id)
+					hud.focus_item(id, false)
+		_press = null
+		_dragged = false
+		accept_event()
+		return
 	if e is InputEventMouseMotion:
 		if _hide.has_point(e.position):
 			if _hover_id != "#hide":
@@ -204,13 +226,8 @@ func _gui_input(e: InputEvent) -> void:
 			queue_redraw()
 			accept_event()
 		elif e.button_index == MOUSE_BUTTON_LEFT:
-			if _hide.has_point(e.position):
-				hud.set_guide_hidden(true)
-			else:
-				var id := _hit(e.position)
-				if id != "":
-					show_item(id)
-					hud.focus_item(id, false)
+			_press = e.position                      # acts on release (a drag scrolls instead)
+			_dragged = false
 			accept_event()
 
 

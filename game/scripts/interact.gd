@@ -312,6 +312,9 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 		if hit == null:
 			if cursor_ok and world.cut_plant(cursor):
 				return
+			if Touch.active() and Touch.tap and cursor_ok and world.wall.has(cursor):
+				_mine(def, cursor, true, delta)        # touch (no right button): a tap with nothing solid in the way digs the wall
+				return
 			_reset()
 			return
 		var cells := _smart_cells(def, hit)          # smart mining: the nearest block of the passage first

@@ -136,10 +136,10 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 		"nester":
 			_make_nest()
 	if d.has("true_form"):
-		_true_tex = Game.tex("res://" + str(d.true_form))
+		_true_tex = load("res://" + str(d.true_form))
 		var gp := "res://" + str(d.true_form).replace(".png", "_glow.png")
 		if ResourceLoader.exists(gp):
-			_true_glow = Game.tex(gp)
+			_true_glow = load(gp)
 
 
 ## Sunfish <-> true sunfish (noon): a full reskin at once, glowing like a little sun.

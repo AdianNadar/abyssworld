@@ -46,7 +46,7 @@ func damage() -> float:
 func _target() -> Node2D:
 	var best: Node2D = null
 	var bd := RANGE
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if not is_instance_valid(c) or c.get("dead") == true:
 			continue
 		var d = c.get("def")

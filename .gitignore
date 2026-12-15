@@ -6,3 +6,6 @@ art/out/
 # Python
 __pycache__/
 *.pyc
+
+# Android APK exports
+builds/

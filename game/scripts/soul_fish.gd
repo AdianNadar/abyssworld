@@ -37,7 +37,7 @@ func setup(w: Node2D, pos: Vector2, damage: float) -> void:
 func _closest() -> Node2D:
 	var best: Node2D = null
 	var bd := SEEK
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if c.is_in_group("npcs"):
 			continue                                     # never homes in on the merfolk boy
 		var d: float = c.global_position.distance_to(global_position)

@@ -80,24 +80,27 @@ var _press_at = null    # where a plain left press landed (a chest item is taken
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-		if _press_at != null and ref.kind == "chest" and (e.position as Vector2).distance_to(_press_at) < 8.0 \
-				and not get_viewport().gui_is_dragging():
+		var tapped: bool = _press_at != null and (e.position as Vector2).distance_to(_press_at) < 8.0 \
+				and not get_viewport().gui_is_dragging() and not hud.swiped
+		if tapped and ref.kind == "chest":
 			hud.take_from_chest(ref)              # tap / click a chest item: into the inventory (stacks merge)
+			accept_event()
+		elif tapped and ref.kind == "recipe":     # on release, so a swipe over the rows only scrolls
+			if hud.recipe_sel == ref.key:
+				hud.craft_selected()              # tap the selected recipe again to craft it
+			else:
+				hud.select_recipe(ref.key)
 			accept_event()
 		_press_at = null
 		return
 	if not (e is InputEventMouseButton and e.pressed):
 		return
-	_press_at = e.position if e.button_index == MOUSE_BUTTON_LEFT and not e.shift_pressed and not e.double_click else null
+	_press_at = e.position if e.button_index == MOUSE_BUTTON_LEFT and not e.shift_pressed \
+			and (not e.double_click or ref.kind == "recipe") else null
 	if e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		hud.pin_tip(self)                     # its tooltip stays up until you press somewhere else
 	if ref.kind == "recipe":
-		if e.button_index == MOUSE_BUTTON_LEFT:
-			if hud.recipe_sel == ref.key or e.double_click:
-				hud.craft_selected()
-			else:
-				hud.select_recipe(ref.key)
-		return
+		return                                    # picked / crafted on release (above)
 	if e.button_index == MOUSE_BUTTON_LEFT:
 		if e.shift_pressed:
 			hud.quick_move(ref)

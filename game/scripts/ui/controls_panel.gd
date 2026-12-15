@@ -82,6 +82,8 @@ const ROWS := [
 	["opacity", "Opacity", "slider", [0.2, 1.0, 0.05, "%d%%"]],
 	["deadzone", "Stick dead zone", "slider", [0.05, 0.5, 0.01, "%d%%"]],
 	["aim_reach", "Aim reach", "slider", [0.5, 1.5, 0.05, "%d%%"]],
+	["left_y", "Left side up / down", "slider", [-0.6, 0.6, 0.05, "%d"]],
+	["right_y", "Right side up / down", "slider", [-0.6, 0.6, 0.05, "%d"]],
 	["floating", "Move stick", "choice", [[true, false], ["Floating", "Fixed"]]],
 	["smart_mining", "Smart mining", "toggle", []],
 	["smart_aim", "Smart aim (weapons)", "toggle", []],
@@ -127,7 +129,7 @@ func _build() -> void:
 					var i := vals.find(Touch.cfg[key])
 					Touch.set_cfg(key, vals[(i + 1) % vals.size()]))
 		_rows.append(row)
-		y += 19.0
+		y += 18.0
 	var eb := _button("Edit Layout", Rect2(14, y + 6, 132, 22), func(): if on_edit.is_valid(): on_edit.call())
 	eb.disabled = not on_edit.is_valid()
 	if not on_edit.is_valid():

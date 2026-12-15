@@ -19,14 +19,20 @@ const DEFAULTS := {
 	"opacity": 0.75,           # 0.2 .. 1.0
 	"deadzone": 0.18,          # fraction of the stick radius that does nothing
 	"aim_reach": 1.0,          # how far the use stick reaches (x the item's reach)
-	"floating": true,          # move stick appears where your thumb lands (else fixed)
+	"floating": false,         # move stick appears where your thumb lands (else fixed)
 	"smart_mining": true,      # mine a 3-tall column / 2-wide row when swimming toward the dig
 	"smart_aim": true,         # weapons lock onto the nearest creature when the use stick isn't pushed
 	"tap_to_use": true,        # touching the world uses the item there (mine / place / attack)
 	"left_handed": false,      # mirror the layout
+	"left_y": 0.0,             # raise (+) / lower (-) the left side's controls, x100 px
+	"right_y": 0.0,            # the same for the right side
 	"haptics": true,           # short vibration on button presses
 	"god_mode": false,         # Settings > God Mode: no damage, star button = item browser (testing)
 	"layout": {},              # control id -> [anchor, x, y] (moved in Edit Layout)
+	"fps": "max",              # frame rate cap: 30 | 60 | max (the screen's refresh rate)
+	"effects": "high",         # high | low (low: no light rays or parallax layers)
+	"lights": "all",           # all | fewer (fewer: creatures don't glow)
+	"v": 2,                    # settings version (2: fixed move stick by default)
 }
 
 var cfg := DEFAULTS.duplicate(true)
@@ -50,8 +56,29 @@ func _ready() -> void:
 		var d = JSON.parse_string(f.get_as_text())
 		if d is Dictionary and d.get("touch") is Dictionary:
 			for k in d.touch:
-				if DEFAULTS.has(k):
+				if DEFAULTS.has(k) or k == "hd_art":
 					cfg[k] = d.touch[k]
+			if int(d.touch.get("v", 1)) < 2:          # older settings: the move stick is now fixed
+				cfg.floating = false
+				cfg.v = 2
+	apply_gfx()
+
+
+## Frame rate setting: caps the frame rate; at "max" the physics steps match the screen's
+## refresh rate (a 90 Hz phone moving the diver 60 times a second looks juddery).
+func apply_gfx() -> void:
+	var rate := DisplayServer.screen_get_refresh_rate()
+	match str(cfg.fps):
+		"30":
+			Engine.max_fps = 30
+			Engine.physics_ticks_per_second = 60
+		"60":
+			Engine.max_fps = 60
+			Engine.physics_ticks_per_second = 60
+		_:
+			Engine.max_fps = 0
+			Engine.physics_ticks_per_second = clampi(roundi(rate), 60, 144) if rate > 0.0 else 60
+	Engine.max_physics_steps_per_frame = maxi(8, Engine.physics_ticks_per_second / 8)
 
 
 ## Auto: always on phones / tablets; on a PC with a touch screen the controls appear when you
@@ -85,6 +112,8 @@ func _input(e: InputEvent) -> void:
 func set_cfg(k: String, v) -> void:
 	cfg[k] = v
 	save()
+	if k == "fps":
+		apply_gfx()
 	changed.emit()
 
 

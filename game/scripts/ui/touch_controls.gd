@@ -1,35 +1,38 @@
 extends Control
 ## On-screen touch controls (mobile), Terraria-style. Full screen, above the HUD; drawn in
 ## one pass and driven by raw multi-touch so a thumb can steer while the other aims.
-##   move stick (left)    swim; floating: it appears where your thumb lands in the left zone
+##   move stick (left)    swim (fixed in place unless "floating" is on); flick it the same way
+##                        twice quickly to dash that way
 ##   use stick (right)    push to aim + use the selected item (mine, attack, place: for blocks,
 ##                        how far you push = how far away it is placed); hold in the centre
 ##                        for smart aim (weapons) or straight ahead
-##   tap the world        use the item right there (tap a chest / door / fuse to open / light it)
+##   tap the world        use the item right there (tap a chest / door / fuse to open / light it;
+##                        with a tool in hand the tap breaks it instead)
 ##   Dash, Hook (equipped hook's icon), Ride (equipped mount),
-##   Interact (hand: uses become right-click: dig walls, open chests, light fuses)
-##   Potion (left, above the move stick): drinks the Potion slot (else the best healer in the bag)
-##   pinch with two fingers on the world (or the world map) to zoom
-##   top bar (next to the gear): Inventory, Armour (+ the hud's God Mode star when it is on);
+##   Potion (right, above the use stick): drinks the Potion slot (else the best healer in the bag)
+##   pinch with two fingers on the world (or the world map) to zoom, or slide the zoom bar
+##   along the bottom edge (zoom_rect)
+##   with the inventory open, a tap off it (on the world) closes it
+##   Bag button (top left, under the hotbar; hud.bag_rect()): opens the inventory + equipment;
 ##   tap the minimap for the world map
 ## Positions are anchored to the screen corners inside the device's safe area, so every phone
 ## shape works; Edit Layout (Controls settings) lets players drag each control anywhere.
 
 const TEX := "res://assets/ui/touch/%s.png"
 const R_STICK := 40.0                 # base stick radius (x stick size)
+const MOVE_K := 1.3                   # the move stick is 30% bigger than the use stick
 const R_BTN := 16.0                   # base button radius (x button size)
 ## id -> kind, anchor corner, centre offset from that corner (right-handed, scale 1)
 const DEFS := {
-	"move": {"kind": "stick", "a": "bl", "o": Vector2(78, -84)},
+	"move": {"kind": "stick", "a": "bl", "o": Vector2(100, -84)},
 	"use": {"kind": "stick", "a": "br", "o": Vector2(-78, -84)},
 	"dash": {"kind": "btn", "a": "br", "o": Vector2(-162, -38), "icon": "touch_dash", "name": "Dash"},
 	"hook": {"kind": "btn", "a": "br", "o": Vector2(-170, -94), "name": "Hook"},
 	"ride": {"kind": "btn", "a": "br", "o": Vector2(-142, -146), "name": "Ride"},
-	"alt": {"kind": "btn", "a": "br", "o": Vector2(-60, -170), "icon": "touch_hand", "name": "Interact"},
-	"potion": {"kind": "btn", "a": "bl", "o": Vector2(30, -168), "icon": "touch_heal", "name": "Potion"},
+	"potion": {"kind": "btn", "a": "br", "o": Vector2(-60, -170), "icon": "touch_heal", "name": "Potion"},
 }
-## touch-only top-bar buttons (HUD box coordinates, beside the Fishapedia and the gear)
-const BAR := [["inv", 348, "touch_bag", "Inventory"], ["armour", 376, "touch_armour", "Armour"]]
+## touch-only bar buttons (placed by the hud: bag_rect())
+const BAR := [["inv", 0, "touch_bag", "Inventory"]]
 const PINCH_STEP := 1.18              # finger spread ratio per zoom step
 
 var hud: Control
@@ -42,6 +45,14 @@ var knob := {"move": Vector2.ZERO, "use": Vector2.ZERO}
 var _drag := ""                       # Edit Layout: the control being moved
 var _edit_btns := {}                  # Edit Layout: "done" / "reset" rects
 var _pinch_d := 0.0                   # finger distance at the last zoom step
+# double flick on the move stick = dash: pushed hard, let back, pushed hard the same way again
+const FLICK_ON := 0.75                # stick length that counts as a hard push
+const FLICK_OFF := 0.3                # ... and as let back
+const FLICK_GAP := 0.3                # seconds between the two pushes
+var _flick_strong := false
+var _flick_dir := Vector2.ZERO
+var _flick_t := -10.0
+var _dash_hold := 0.0                 # the flick's dash press is let go after this
 
 
 func _init(h: Control) -> void:
@@ -52,8 +63,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for n in ["touch_btn", "touch_btn_on", "touch_stick", "touch_knob", "touch_dash", "touch_heal", "touch_hand", "touch_bag",
-			"touch_armour"]:
+	for n in ["touch_btn", "touch_btn_on", "touch_stick", "touch_knob", "touch_dash", "touch_heal", "touch_bag"]:
 		tex[n] = load(TEX % n)
 	Touch.changed.connect(relayout)
 	relayout()
@@ -73,7 +83,9 @@ func _scr() -> Rect2:
 
 
 func radius(id: String) -> float:
-	return R_STICK * float(Touch.cfg.stick_scale) if DEFS[id].kind == "stick" else R_BTN * float(Touch.cfg.button_scale)
+	if DEFS[id].kind == "stick":
+		return R_STICK * float(Touch.cfg.stick_scale) * (MOVE_K if id == "move" else 1.0)
+	return R_BTN * float(Touch.cfg.button_scale)
 
 
 func _corner(a: String, r: Rect2) -> Vector2:
@@ -101,6 +113,7 @@ func relayout() -> void:
 			a = _mirror(a)
 			o.x = -o.x
 		var p := _corner(a, r) + o
+		p.y -= float(Touch.cfg.get("left_y" if p.x < r.get_center().x else "right_y", 0.0)) * 100.0   # side raised / lowered
 		var rad := radius(id)
 		p.x = clampf(p.x, r.position.x + rad, r.end.x - rad)
 		p.y = clampf(p.y, r.position.y + rad, r.end.y - rad)
@@ -112,6 +125,7 @@ func relayout() -> void:
 ## Save a moved control: anchored to its nearest corner, stored right-handed.
 func _store(id: String, p: Vector2) -> void:
 	var r := _scr()
+	p.y += float(Touch.cfg.get("left_y" if p.x < r.get_center().x else "right_y", 0.0)) * 100.0   # (relayout adds it back)
 	var a := ("t" if p.y < r.get_center().y else "b") + ("l" if p.x < r.get_center().x else "r")
 	var o := p - _corner(a, r)
 	if Touch.cfg.left_handed:
@@ -123,8 +137,26 @@ func _store(id: String, p: Vector2) -> void:
 	Touch.save()
 
 
-func _bar_rect(i: int) -> Rect2:
-	return Rect2(hud.position + Vector2(BAR[i][1], 5), Vector2(26, 26))
+func _bar_rect(_i: int) -> Rect2:
+	return hud.bag_rect()
+
+
+## The Bag button works unless the Fishapedia or the god browser has the screen.
+func _bar_on() -> bool:
+	return not (hud.paused or hud.settings_open or hud.map_open or hud.fishapedia.visible or hud.god_panel != null)
+
+
+## Zoom slider: a bar centred along the bottom edge (screen coordinates).
+func zoom_rect() -> Rect2:
+	var r := _scr()
+	return Rect2(roundf(r.get_center().x - 80.0), r.end.y - 13.0, 160.0, 8.0)
+
+
+func _zoom_to(x: float) -> void:
+	var zr := zoom_rect()
+	var z: Vector3i = hud.zoom_steps()
+	var k := clampf((x - zr.position.x) / zr.size.x, 0.0, 1.0)
+	hud.set_zoom_step(z.x + roundi(k * float(z.y - z.x)))
 
 
 # ------------------------------------------------------------------ state
@@ -157,7 +189,11 @@ func _on() -> bool:
 	return Touch.active() or Touch.editing
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _dash_hold > 0.0:
+		_dash_hold -= delta
+		if _dash_hold <= 0.0 and not held.has("dash"):
+			Input.action_release("dash")
 	if not _on():
 		if not fingers.is_empty():
 			_release_all()
@@ -179,7 +215,26 @@ func _process(_delta: float) -> void:
 		for i in fingers:
 			if fingers[i].kind == "tap":
 				Touch.tap_world = hud.ui_to_world(fingers[i].p)
-	queue_redraw()
+	# redraw only while a finger is down or when what the controls show changes
+	var sig := _look()
+	if not fingers.is_empty() or _held_was or sig != _sig or Touch.editing:
+		_sig = sig
+		queue_redraw()
+	_held_was = not fingers.is_empty()
+
+
+var _sig := ""
+var _held_was := true
+
+
+## Everything the drawing depends on besides the fingers (cheap to build each frame).
+func _look() -> String:
+	var def = Game.selected_def()
+	var ref := Game.quick_ref()
+	return "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [Game.buffs.has("seasick"),
+		def.id if def != null else "", "" if ref.is_empty() else "%s%d" % [Game.get_slot(ref).id, Game.get_slot(ref).n],
+		Game.equip.get("hook") != null, Game.equip.get("mount") != null, _play(), hud.inv_open, hud.paused,
+		hud.settings_open or hud.map_open, hud.bag_rect(), "%s%s%s" % [Touch.cfg.opacity, hud.zoom_steps(), _bar_on()]]
 
 
 func _over_ui(p: Vector2) -> bool:
@@ -225,7 +280,7 @@ func _down(i: int, p: Vector2) -> bool:
 		return true
 	if hud.paused or hud.settings_open:
 		return false
-	for b in (BAR.size() if not hud.map_open else 0):                                   # top bar
+	for b in (BAR.size() if _bar_on() else 0):                                          # Bag button
 		if _bar_rect(b).has_point(p):
 			fingers[i] = {"kind": "bar"}
 			_bar(str(BAR[b][0]))
@@ -235,8 +290,16 @@ func _down(i: int, p: Vector2) -> bool:
 		fingers[i] = {"kind": "world", "p": p}
 		_try_pinch(i)
 		return false
+	if hud.inv_open and not hud.confirm_box.visible and not hud.on_inventory(p):
+		hud.toggle_inventory(false)                         # a tap off the inventory (the world) closes it
+		fingers[i] = {"kind": "done"}
+		return true
 	if not _play():
 		return false
+	if zoom_rect().grow(10.0).has_point(p):                # the zoom slider
+		fingers[i] = {"kind": "zoom", "p": p}
+		_zoom_to(p.x)
+		return true
 	for id in DEFS:                                        # buttons
 		if DEFS[id].kind == "btn" and p.distance_to(pos[id]) <= radius(id) * 1.2:
 			fingers[i] = {"kind": "btn", "id": id}
@@ -324,12 +387,15 @@ func _moved(i: int, p: Vector2) -> void:
 			var out: Vector2 = Vector2.ZERO if v.length() < dz else v.normalized() * ((v.length() - dz) / (1.0 - dz))
 			if id == "move":
 				Touch.move = out
+				_flick(out)
 			else:
 				Touch.use_vec = out
 				if out != Vector2.ZERO:
 					Touch.last_aim = out
 		"tap":
 			Touch.tap_world = hud.ui_to_world(p)
+		"zoom":
+			_zoom_to(p.x)
 		"pinch":
 			_pinch_moved()
 
@@ -344,6 +410,7 @@ func _up(i: int) -> void:
 			_drag = ""
 			relayout()
 		"move":
+			_flick(Vector2.ZERO)
 			Touch.move = Vector2.ZERO
 			knob["move"] = Vector2.ZERO
 			stick_c["move"] = pos["move"]
@@ -364,6 +431,24 @@ func _up(i: int) -> void:
 				Input.action_release(act)
 
 
+## Double flick: a hard push, back toward the centre, and a hard push the same way within
+## FLICK_GAP s dashes (the dash goes the way the stick points).
+func _flick(v: Vector2) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if v.length() >= FLICK_ON:
+		if not _flick_strong:
+			_flick_strong = true
+			if now - _flick_t <= FLICK_GAP and v.normalized().dot(_flick_dir) > 0.7:
+				_flick_t = -10.0
+				Input.action_press("dash")
+				_dash_hold = 0.1
+				Touch.buzz()
+		_flick_dir = v.normalized()
+	elif v.length() <= FLICK_OFF and _flick_strong:
+		_flick_strong = false
+		_flick_t = now
+
+
 func _press(id: String) -> void:
 	held[id] = true
 	Touch.buzz()
@@ -372,22 +457,12 @@ func _press(id: String) -> void:
 			Input.action_press(id)
 		"potion":
 			Game.quick_use()
-		"alt":
-			Touch.alt = not Touch.alt
-			Game.popup.emit(Game.world.player.global_position + Vector2(0, -16),
-					"Interact mode: dig walls, open chests" if Touch.alt else "Use mode", Color(0.8, 0.95, 1.0))
 
 
 func _bar(id: String) -> void:
 	match id:
-		"inv":
+		"inv":                                     # the bag, equipment and crafting
 			hud.toggle_inventory(not hud.inv_open)
-		"armour":                                  # the bag with the Crafting Guide tucked away
-			if hud.inv_open:
-				hud.toggle_inventory(false)
-			else:
-				hud.toggle_inventory(true)
-				hud.set_guide_hidden(true)
 
 
 # ------------------------------------------------------------------ drawing
@@ -423,17 +498,34 @@ func _draw() -> void:
 	var op := float(Touch.cfg.opacity)
 	var f := Game.font
 	# top bar (shown whenever the HUD is: it opens and closes the panels)
-	if not (hud.paused or hud.settings_open or hud.map_open) and Touch.active():
+	if _bar_on() and Touch.active():
 		for b in BAR.size():
 			var r := _bar_rect(b)
 			draw_rect(r, Color(0.03, 0.08, 0.16, 0.86))
-			var on: bool = BAR[b][0] in ["inv", "armour"] and hud.inv_open
+			var on: bool = BAR[b][0] == "inv" and hud.inv_open
 			draw_rect(r, Color(0.65, 0.97, 1.0) if on else Color(0.32, 0.64, 0.86, 0.75), false, 1.0)
-			draw_texture(tex[BAR[b][2]], r.position + Vector2(5, 5))
+			var bt: Texture2D = tex[BAR[b][2]]
+			var bk := r.size.x / 26.0                   # the icon grows with the button
+			draw_texture_rect(bt, Rect2(r.position + Vector2(5, 5) * bk, bt.get_size() * bk), false)
 	if not _play() and not Touch.editing:
 		return
 	if Touch.editing:
 		draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(0, 0.02, 0.06, 0.55))
+	else:                                                  # zoom slider: track, notches, knob, - / +
+		var zr := zoom_rect()
+		var z: Vector3i = hud.zoom_steps()
+		var zc := Color(0.65, 0.97, 1.0, op)
+		draw_rect(zr, Color(0.03, 0.08, 0.16, 0.8 * op))
+		draw_rect(zr, Color(0.32, 0.64, 0.86, 0.75 * op), false, 1.0)
+		var n := maxi(1, z.y - z.x)
+		for j in n + 1:
+			var tx := roundf(zr.position.x + zr.size.x * j / float(n))
+			draw_rect(Rect2(tx, zr.position.y + 3, 1, 2), Color(0.5, 0.75, 0.95, 0.6 * op))
+		var kx := roundf(zr.position.x + zr.size.x * (z.z - z.x) / float(n))
+		draw_rect(Rect2(kx - 3, zr.position.y - 3, 7, 14), Color(0.05, 0.15, 0.28, op))
+		draw_rect(Rect2(kx - 3, zr.position.y - 3, 7, 14), zc, false, 1.0)
+		draw_string(f, Vector2(zr.position.x - 10, zr.end.y), "-", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, zc)
+		draw_string(f, Vector2(zr.end.x + 5, zr.end.y), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, zc)
 	for id in DEFS:
 		var rad := radius(id)
 		var a := op
@@ -450,10 +542,8 @@ func _draw() -> void:
 					var it: Texture2D = def.tex
 					var isz := it.get_size() * maxf(1.0, roundf(rad / 20.0))
 					draw_texture_rect(it, Rect2(kc - isz / 2.0, isz), false, Color(1, 1, 1, a * 0.9))
-				if Touch.alt:
-					draw_texture(tex.touch_hand, c + Vector2(rad * 0.55, -rad) - Vector2(8, 8), Color(1, 1, 1, a))
 		else:
-			var lit: bool = held.has(id) or (id == "alt" and Touch.alt)
+			var lit: bool = held.has(id)
 			var dim := 1.0 if _usable(id) else 0.4
 			var p: Vector2 = pos[id]
 			draw_texture_rect(tex.touch_btn_on if lit else tex.touch_btn, Rect2(p - Vector2(rad, rad), Vector2(rad, rad) * 2.0),

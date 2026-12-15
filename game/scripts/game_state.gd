@@ -202,7 +202,9 @@ func hd() -> bool:
 		var f := FileAccess.open("user://settings.json", FileAccess.READ)
 		if f:
 			var cfg = JSON.parse_string(f.get_as_text())
-			if cfg is Dictionary and cfg.has("hd_art"):
+			if cfg is Dictionary and cfg.get("touch") is Dictionary and cfg.touch.has("hd_art"):
+				_hd = bool(cfg.touch.hd_art)             # (Touch saves every setting under "touch")
+			elif cfg is Dictionary and cfg.has("hd_art"):
 				_hd = bool(cfg.hd_art)
 		if "--nohd" in OS.get_cmdline_user_args():
 			_hd = false
@@ -212,6 +214,32 @@ func hd() -> bool:
 
 
 ## load() for art: the HD version when HD art is on and one exists.
+## Every creature (group "creatures"), gathered at most once per frame and shared: about 20
+## systems (allies, pets, the boy, AI, attacks, the world) loop over it, often every frame.
+## Read-only: never change the returned array.
+var _cr_frame := -1
+var _cr: Array = []
+var _tg_frame := -1
+var _tg: Array = []
+
+
+func live_creatures() -> Array:
+	var f := Engine.get_process_frames()
+	if f != _cr_frame:
+		_cr_frame = f
+		_cr = get_tree().get_nodes_in_group("creatures")
+	return _cr
+
+
+## Creatures + props (training dummies, cushions): what player attacks can hit. Shared per frame.
+func targets() -> Array:
+	var f := Engine.get_process_frames()
+	if f != _tg_frame:
+		_tg_frame = f
+		_tg = live_creatures() + get_tree().get_nodes_in_group("props")
+	return _tg
+
+
 func tex(path: String) -> Texture2D:
 	if hd() and path.begins_with("res://assets/"):
 		var hp := path.replace("res://assets/", "res://assets_hd/")

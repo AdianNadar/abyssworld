@@ -446,7 +446,7 @@ func _tick_hook(delta: float, dir: Vector2) -> bool:
 					hook.state = "back"
 					_hook_cd = hook.cd
 					return false
-			for c in get_tree().get_nodes_in_group("creatures"):
+			for c in Game.live_creatures():
 				if not c.visible or c.get("def") == null:
 					continue
 				var hit := false

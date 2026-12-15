@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 			or target.global_position.distance_to(p) > GUARD * 1.6:
 		target = null
 		var bd := GUARD
-		for c in get_tree().get_nodes_in_group("creatures"):
+		for c in Game.live_creatures():
 			if _hostile(c) and c.global_position.distance_to(p) < bd:
 				bd = c.global_position.distance_to(p)
 				target = c

@@ -37,7 +37,7 @@ func _pick() -> Vector2:
 	var pp: Vector2 = player.global_position
 	var r := _rng.randf()
 	if r < 0.3:
-		for c in get_tree().get_nodes_in_group("creatures"):
+		for c in Game.live_creatures():
 			if c.visible and c.global_position.distance_to(pp) < 60.0:
 				return c.global_position + Vector2(_rng.randf_range(-8, 8), -10)
 	if r < 0.65:

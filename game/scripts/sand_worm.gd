@@ -192,7 +192,7 @@ func _burst() -> void:
 	var to_p: Vector2 = player.global_position - den
 	aim = Vector2.UP.rotated(clampf(Vector2.UP.angle_to(to_p), -0.6, 0.6))
 	world.dust.puff(den, Vector2(0, -10), _sand, 6)
-	for c in get_tree().get_nodes_in_group("creatures"):    # the nest stirs
+	for c in Game.live_creatures():    # the nest stirs
 		if c != self and c.has_method("wake") and c.den.distance_to(den) < 48.0:
 			c.wake(_rng.randf_range(0.05, 0.4))
 

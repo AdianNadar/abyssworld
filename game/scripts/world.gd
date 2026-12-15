@@ -233,9 +233,9 @@ var _built := false                 # false while generating (and applying a sav
 func _ready() -> void:
 	Game.world = self
 	cam = player.get_node("Camera2D")
-	hdk = 2.0 if Game.hd() else 1.0
-	cam.zoom = Vector2(hdk, hdk)                  # HD art: the viewport has 2x the pixels
-	_tk = 2 if Game.hd() and ResourceLoader.exists("res://assets_hd/tiles/terrain_atlas.png") else 1
+	hdk = 2.0 if Game.hd() else 1.0               # HD player / merfolk boy: the world viewport has 2x the pixels
+	cam.zoom = Vector2(hdk, hdk)
+	_tk = 1
 	tiles.tile_set = _terrain_tileset()
 	walls.tile_set = _walls_tileset()
 	tiles.scale = Vector2.ONE / _tk                 # HD tiles: 16 px art in 8 px cells
@@ -2922,7 +2922,7 @@ func _director_tick(delta: float) -> void:
 	var far := _cfg("despawn") * TILE
 	_grid.clear()
 	var crowd := {}
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if not c.has_meta("dir"):
 			continue
 		if c.global_position.distance_to(pp) > far:
@@ -2970,7 +2970,7 @@ func _in_view(p: Vector2, margin := 0.0) -> bool:
 func _cap_usage(pp: Vector2) -> Dictionary:
 	var used := {"hostile": 0, "passive": 0}
 	var r := _cfg("cap_radius") * TILE
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if c.global_position.distance_to(pp) < r:
 			used[_cls(c)] += _pts(c)
 	return used
@@ -3190,7 +3190,7 @@ func _separate(delta: float) -> void:
 	var pp := player.global_position
 	var hash_ := {}
 	var bodies: Array = []
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if not c.visible or c.global_position.distance_to(pp) > 520.0 or not c.has_method("_half"):
 			continue
 		var h: Vector2 = c._half()
@@ -3245,7 +3245,7 @@ func _scan_tick(delta: float) -> void:
 	var pp := player.global_position
 	var h := 0
 	var ps := 0
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if c.global_position.distance_to(pp) > r:
 			continue
 		var angry: bool = c.get("anger") != null and float(c.get("anger")) > 0.0
@@ -3666,7 +3666,34 @@ func _follow_camera() -> void:
 	_paint_near()
 
 
+## Graphics settings (Touch.cfg, hud Settings menu): Effects low hides the light rays and the
+## parallax layers; Glow Lights fewer switches off the creatures' own lights (checked twice a second).
+var _gfx_t := 0.0
+
+
+func _tick_gfx(delta: float) -> void:
+	var fx_on := str(Touch.cfg.get("effects", "high")) != "low"
+	if rays.visible != fx_on:
+		rays.visible = fx_on
+		parallax_root.visible = fx_on
+	_gfx_t -= delta
+	if _gfx_t > 0.0:
+		return
+	_gfx_t = 0.5
+	var glow := str(Touch.cfg.get("lights", "all")) != "fewer"
+	for c in Game.live_creatures():
+		for ch in c.get_children():
+			if ch is PointLight2D and ch.enabled != glow:
+				if glow and ch.has_meta("gfx_off"):
+					ch.enabled = true
+					ch.remove_meta("gfx_off")
+				elif not glow and ch.enabled:
+					ch.enabled = false
+					ch.set_meta("gfx_off", true)   # only lights this setting put out come back
+
+
 func _process(delta: float) -> void:
+	_tick_gfx(delta)
 	_rope_t += delta
 	if not ropes.is_empty():
 		for k in _rope_cd.keys():
@@ -5106,7 +5133,7 @@ var _sundials: Array = []            # placed Sundials (their object dicts)
 ## Everything a player attack can hit: creatures, plus props (group "props": Training Dummies,
 ## floating Kelp Cushions), which have hurt() / hit_radius() (/ hit_test) like creatures do.
 func targets() -> Array:
-	return get_tree().get_nodes_in_group("creatures") + get_tree().get_nodes_in_group("props")
+	return Game.targets()
 
 
 var cushions: Array = []             # floating Kelp Cushions, oldest first (cushion.gd MAX at once)
@@ -6101,7 +6128,7 @@ func _tick_decoy(delta: float) -> void:
 	var pp := player.global_position
 	var bonus: float = float(npc.def.get("aggro_bonus", 1.5)) if up else 1.0
 	_decoyed.clear()
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if c == npc or c.is_in_group("npcs") or not "player" in c or c.get("def") == null:
 			continue
 		var on_npc: bool = c.player == npc and up
@@ -6200,7 +6227,7 @@ func bone_burst(src: Node2D, pos: Vector2, r: float, dmg: float) -> void:
 	l.position = pos
 	add_child(l)
 	get_tree().create_timer(0.15).timeout.connect(l.queue_free)
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if c == src:
 			continue
 		var rr := 7.0
@@ -6303,7 +6330,7 @@ func _is_big(d: Dictionary) -> bool:
 
 
 func _big_nearby(p: Vector2, r: float) -> bool:
-	for c in get_tree().get_nodes_in_group("creatures"):
+	for c in Game.live_creatures():
 		if _is_big(c.def) and c.global_position.distance_to(p) < r:
 			return true
 	return false
@@ -6385,7 +6412,7 @@ func _habitat_point(h: String) -> Vector2:
 func _load_rubble() -> void:
 	var f := FileAccess.open("res://assets/decor/rubble/rubble.json", FileAccess.READ)
 	for d in JSON.parse_string(f.get_as_text()):
-		d["tex"] = Game.tex("res://" + d.file)
+		d["tex"] = load("res://" + d.file)
 		if not rubble_defs.has(d.mat):
 			rubble_defs[d.mat] = []
 		rubble_defs[d.mat].append(d)
@@ -6448,9 +6475,9 @@ func _load_decor() -> void:
 		if f:
 			defs += JSON.parse_string(f.get_as_text())
 	for d in defs:
-		d["tex"] = Game.tex("res://" + d.file)
+		d["tex"] = load("res://" + d.file)
 		if d.glow:
-			d["glow_tex"] = Game.tex("res://" + str(d.file).replace(".png", "_glow.png"))
+			d["glow_tex"] = load("res://" + str(d.file).replace(".png", "_glow.png"))
 		if not decor_defs.has(d.kind):
 			decor_defs[d.kind] = []
 		decor_defs[d.kind].append(d)
@@ -7225,7 +7252,7 @@ func _autoplay() -> void:
 		230:
 			interact.debug_use = false
 			interact.debug_cell = null
-			for c in get_tree().get_nodes_in_group("creatures"):
+			for c in Game.live_creatures():
 				if c.global_position.distance_to(player.global_position) < 80.0 and c != _visitor_node:
 					c.hurt(999.0, player.global_position, 10.0)
 		236:
@@ -7331,7 +7358,7 @@ func _structure_tour() -> void:
 	if k == 0:
 		player.position = Vector2(z.c) * TILE + Vector2(4, 4)
 		player.velocity = Vector2.ZERO
-		for c in get_tree().get_nodes_in_group("creatures"):
+		for c in Game.live_creatures():
 			if c.global_position.distance_to(player.position) < 200.0:
 				c.queue_free()
 	elif k < 38:
