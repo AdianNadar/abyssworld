@@ -36,7 +36,8 @@ var craft_panel: Panel
 var chest_panel: Panel
 var chest_title: Label
 var chest_slots: Array = []
-var craft_btn: Button
+var craft_btn: Control         # drawn "Craft" button under the recipe rows
+var _craft_ok := false
 var station_label: Label
 var tip: PanelContainer
 var tip_label: Label
@@ -68,7 +69,7 @@ var _confirm_label: Label
 var _confirm_yes := Callable()
 var settings_btn: Control      # gear button beside the Fishapedia
 var god_btn: Control           # god mode star (left of the Fishapedia), opens god_panel
-var god_panel: Panel = null
+var god_panel: Control = null
 var _god_row: Button
 var _potion_hint: Label        # "H use" under the Potion slot (keyboard only)
 var settings: Panel            # the settings menu (pauses the game)
@@ -252,7 +253,7 @@ func _tick_effects() -> void:
 		var stage := "Freezing" if c > 0.75 else ("Cold" if c > 0.4 else "Chilly")
 		_fx_list.append([_chill_tex, stage, "Chilled (%s)" % stage,
 				"-%d%% swim speed. Warm up away from icy water." % int(round(Game.cold_slow() * 100.0)), false, c])
-	effects.visible = not _fx_list.is_empty() and not fishapedia.visible and not map_open
+	effects.visible = not _fx_list.is_empty() and not fishapedia.visible and not map_open and god_panel == null
 	effects.position = Vector2(8, craft_panel.position.y + craft_panel.size.y + 4) if inv_open else Vector2(8, 48)
 	effects.size.x = maxf(26.0, _fx_list.size() * 30.0)
 	effects.queue_redraw()
@@ -444,9 +445,9 @@ func _build_equipment() -> void:
 	equip_panel = _panel(Rect2(460, 36, 174, 262))
 	_label("Equipment", Vector2(6, 2), 8, equip_panel)
 	var ghosts := {"head": "coral_helmet", "body": "coral_chestplate", "legs": "coral_tail",
-			"mount": "dolphin_mount", "hook": "octo_arm", "potion": "fish_juice"}
+			"mount": "dolphin_mount", "hook": "octo_arm", "pet": "tiny_glow", "potion": "fish_juice"}
 	var pos := {"head": Vector2(6, 18), "body": Vector2(6, 50), "legs": Vector2(6, 82),
-			"mount": Vector2(142, 18), "hook": Vector2(142, 66), "potion": Vector2(142, 210)}
+			"mount": Vector2(142, 18), "hook": Vector2(142, 66), "pet": Vector2(142, 104), "potion": Vector2(142, 210)}
 	for i in 7:
 		var row := 0 if i < 4 else 1
 		var n := 4 if row == 0 else 3
@@ -459,11 +460,11 @@ func _build_equipment() -> void:
 		s.ghost = Game.items[ghosts[k]].tex
 	_label("R ride", Vector2(141, 45), 8, equip_panel).modulate = Color(1, 1, 1, 0.6)
 	_label("Q hook", Vector2(140, 93), 8, equip_panel).modulate = Color(1, 1, 1, 0.6)
+	_label("Pet", Vector2(124, 113), 8, equip_panel).modulate = Color(1.0, 0.75, 0.85, 0.8)
 	var doll := Doll.new()
 	doll.position = Vector2(37, 14)
 	equip_panel.add_child(doll)
 	_label("Accessories", Vector2(6, 126), 8, equip_panel).modulate = Color(0.55, 0.85, 1.0)
-	_label("drag gear onto her", Vector2(44, 112), 8, equip_panel).modulate = Color(1, 1, 1, 0.45)
 	stats_label = _label("", Vector2(8, 200), 8, equip_panel)
 	_label("Potion", Vector2(136, 198), 8, equip_panel).modulate = Color(1.0, 0.6, 0.6)
 	_potion_hint = _label("H use", Vector2(140, 237), 8, equip_panel)
@@ -476,21 +477,34 @@ func _build_crafting() -> void:
 	for i in 30:                                  # up to 30: the Iron Vault
 		chest_slots.append(_slot({"kind": "chest", "key": i}, Vector2(6 + (i % 10) * STEP, 14 + (i / 10) * STEP), chest_panel))
 	chest_panel.visible = false
-	var rows := ceili(Game.recipes.size() / 10.0)
-	craft_panel = _panel(Rect2(6, 124, 292, 16 + rows * STEP + 4))
+	craft_panel = _panel(Rect2(6, 124, 292 + CRAFT_BAR, 16 + CRAFT_ROWS * STEP + 18))
 	_label("Crafting", Vector2(6, 2), 8, craft_panel)
 	station_label = _label("", Vector2(70, 2), 8, craft_panel)
 	for i in Game.recipes.size():
 		recipe_slots.append(_slot({"kind": "recipe", "key": i}, Vector2.ZERO, craft_panel))
+	_craft_empty = _label("Nothing to craft yet: gather materials\n(the Crafting Guide shows every recipe)", Vector2(8, 30), 8, craft_panel)
+	_craft_empty.modulate = Color(0.7, 0.85, 1.0, 0.75)
+	_craft_scroll = Control.new()                 # scroll strip: up / down arrows and a thumb
+	_craft_scroll.position = Vector2(290, 16)
+	_craft_scroll.size = Vector2(12, CRAFT_ROWS * STEP - 2)
+	_craft_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	_craft_scroll.draw.connect(_draw_craft_scroll)
+	_craft_scroll.gui_input.connect(_craft_scroll_input)
+	craft_panel.add_child(_craft_scroll)
 	_layout_recipes()
-	craft_btn = Button.new()
-	craft_btn.text = "Craft"
-	craft_btn.add_theme_font_size_override("font_size", 8)
-	craft_btn.add_theme_font_override("font", Game.font)
-	craft_btn.position = Vector2(238, 1)
-	craft_btn.size = Vector2(48, 14)
-	craft_btn.focus_mode = Control.FOCUS_NONE
-	craft_btn.pressed.connect(craft_selected)
+	craft_btn = Control.new()                     # under the rows: the selected recipe's name + Craft
+	craft_btn.position = Vector2(6, 16 + CRAFT_ROWS * STEP)
+	craft_btn.size = Vector2(296, 14)
+	craft_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	craft_btn.draw.connect(_draw_craft_btn)
+	craft_btn.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseMotion:
+			craft_btn.queue_redraw()
+		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT \
+				and _craft_btn_rect().has_point(e.position):
+			craft_selected()
+			craft_btn.accept_event())
+	craft_btn.mouse_exited.connect(func(): craft_btn.queue_redraw())
 	craft_panel.add_child(craft_btn)
 
 
@@ -641,7 +655,11 @@ func _build_god_btn() -> void:
 	god_btn.size = Vector2(26, 26)
 	god_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	god_btn.draw.connect(func():
-		var hov := god_btn.get_global_rect().has_point(get_global_mouse_position())
+		var hov := god_panel != null or (not Touch.active() and god_btn.get_global_rect().has_point(get_global_mouse_position()))
+		if Touch.active():                            # touch: a top-bar button like the bag / armour
+			var r := Rect2(Vector2.ZERO, god_btn.size)
+			god_btn.draw_rect(r, PANEL_BG)
+			god_btn.draw_rect(r, Color(1.0, 0.84, 0.4) if god_panel != null else PANEL_BORDER, false, 1.0)
 		var pts := PackedVector2Array()
 		var ctr := Vector2(13, 13 if hov else 14)
 		for i in 10:
@@ -663,16 +681,27 @@ func _build_god_btn() -> void:
 	add_child(god_btn)
 
 
+## The god star sits in the bottom-left corner (desktop only; touch puts it in the top bar).
+func _god_corner() -> bool:
+	return god_btn.visible and not Touch.active()
+
+
 func toggle_god(on: bool) -> void:
 	if on and god_panel == null and Game.god():
+		if inv_open:                               # one big panel at a time (bag / map / god browser)
+			_set_inv(false)
+		if map_open:
+			toggle_map(false)
 		god_panel = GodPanel.new(self)
 		add_child(god_panel)
+		god_btn.queue_redraw()
 	elif not on and god_panel:
 		if god_panel.search.has_focus():
 			Game.input_locked = false
 		god_panel.queue_free()
 		god_panel = null
 		tip_text("")
+		god_btn.queue_redraw()
 
 
 func _menu_button(text: String, r: Rect2, parent: Node) -> Button:
@@ -774,6 +803,17 @@ func open_settings(on: bool) -> void:
 	if not on and controls:
 		_close_controls()
 		return
+	if on:                                         # settings take the whole screen: every other panel closes
+		close_dialogue()
+		if inv_open:
+			_set_inv(false)                        # (also closes an open chest)
+		if map_open:
+			toggle_map(false)
+		toggle_god(false)
+		if fishapedia.visible:
+			toggle_fishapedia(false)
+		if confirm_box.visible:
+			_answer(false)                         # a yes / no question counts as no (it is asked again next time)
 	settings_open = on
 	settings.visible = on
 	get_tree().paused = on or paused
@@ -846,18 +886,55 @@ func _build_dialogue() -> void:
 	_dlg_name = _label("", Vector2(8, 4), 8, dialogue)
 	_dlg_name.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
 	_dlg_text = _label("", Vector2(8, 16), 8, dialogue)
-	_dlg_text.size = Vector2(284, 28)
+	_dlg_text.size = Vector2(DLG_W - 16, 10)
 	_dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for b in [["Chat", 176.0, true], ["Close", 236.0, false]]:
-		var btn := Button.new()
-		btn.text = b[0]
-		btn.add_theme_font_size_override("font_size", 8)
-		btn.add_theme_font_override("font", Game.font)
-		btn.position = Vector2(b[1], 44)
-		btn.size = Vector2(54, 16)
-		var more: bool = b[2]
-		btn.pressed.connect(func(): _talk() if more else close_dialogue())
-		dialogue.add_child(btn)
+	_dlg_bar = Control.new()                       # two small drawn buttons, bottom right inside the box
+	_dlg_bar.size = Vector2(DLG_BTN * 2 + 4, 13)
+	_dlg_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	_dlg_bar.draw.connect(_draw_dlg_buttons)
+	_dlg_bar.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseMotion:
+			_dlg_bar.queue_redraw()
+		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			if e.position.x < DLG_BTN:
+				_talk()
+			elif e.position.x >= DLG_BTN + 4:
+				close_dialogue()
+			_dlg_bar.accept_event())
+	_dlg_bar.mouse_exited.connect(func(): _dlg_bar.queue_redraw())
+	dialogue.add_child(_dlg_bar)
+	_layout_dialogue()
+
+
+const DLG_W := 300.0
+const DLG_BTN := 40.0
+const DLG_BOTTOM := 328.0                          # the box grows upwards from here
+var _dlg_bar: Control
+
+
+func _draw_dlg_buttons() -> void:
+	var mp := _dlg_bar.get_local_mouse_position()
+	var f := Game.font
+	for i in 2:
+		var r := Rect2(i * (DLG_BTN + 4), 0, DLG_BTN, 13)
+		var hov := r.has_point(mp) and not Touch.active()
+		_dlg_bar.draw_rect(r, Color(0.1, 0.28, 0.42) if hov else Color(0.05, 0.14, 0.26))
+		_dlg_bar.draw_rect(r, Color(0.6, 0.95, 1.0) if hov else PANEL_BORDER, false, 1.0)
+		var t := "Chat" if i == 0 else "Close"
+		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		_dlg_bar.draw_string(f, Vector2(roundf(r.get_center().x - w / 2.0), 10), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
+				Color(0.85, 1.0, 1.0) if hov else Color(0.85, 0.9, 1.0))
+
+
+## Size the talk box to its text (wrapped lines), the button strip always inside at the bottom.
+func _layout_dialogue() -> void:
+	var lines := maxi(1, _dlg_text.get_line_count())
+	var th := lines * float(_dlg_text.get_line_height())
+	_dlg_text.size = Vector2(DLG_W - 16, th)
+	var bar_y := roundf(16.0 + th + 3.0)
+	_dlg_bar.position = Vector2(DLG_W - 6.0 - _dlg_bar.size.x, bar_y)
+	dialogue.size = Vector2(DLG_W, bar_y + 13.0 + 5.0)
+	dialogue.position = Vector2(170, DLG_BOTTOM - dialogue.size.y)
 
 
 ## Talk to an NPC (merfolk_boy.gd): his name and a random line; Chat = another line.
@@ -872,6 +949,7 @@ func open_dialogue(n: Node2D) -> void:
 func _talk() -> void:
 	if _dlg_npc and is_instance_valid(_dlg_npc):
 		_dlg_text.text = _dlg_npc.next_line()
+		_layout_dialogue()
 
 
 func close_dialogue() -> void:
@@ -898,13 +976,17 @@ const CHAT_LIFE := 10.0
 
 func _draw_chat() -> void:
 	var sr := screen_rect()
-	var y := sr.end.y - (34.0 if clock_ui.visible or god_btn.visible else 12.0)
+	var y := sr.end.y - (34.0 if clock_ui.visible or _god_corner() else 12.0)
+	var x := sr.position.x + 6.0
+	if Touch.active() and touch_ui:                   # touch: beside the stick / buttons in the bottom-left
+		x = maxf(x, touch_ui.left_clear_x() - position.x)
+		y = sr.end.y - 8.0
 	var f := Game.font
 	for i in range(_chat.size() - 1, -1, -1):          # newest at the bottom
 		var m: Array = _chat[i]
 		var c: Color = m[1]
 		c.a = clampf((CHAT_LIFE - float(m[2])) / 1.5, 0.0, 1.0)
-		var p := Vector2(sr.position.x + 6.0, y).round()
+		var p := Vector2(x, y).round()
 		chat_log.draw_string(f, p + Vector2(1, 1), m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, c.a * 0.8))
 		chat_log.draw_string(f, p, m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, c)
 		y -= 11.0
@@ -986,6 +1068,10 @@ func _build_tooltip() -> void:
 
 # ------------------------------------------------------------------ state
 func _set_inv(open: bool) -> void:
+	if open:                                    # the bag, the world map and the god browser never share the screen
+		toggle_god(false)
+		if map_open:
+			toggle_map(false)
 	if open and not inv_open:
 		guide_hidden = true                         # the Crafting Guide starts tucked away (G / the button opens it)
 	inv_open = open
@@ -1009,6 +1095,7 @@ func _set_inv(open: bool) -> void:
 	item_name.visible = not open
 	if not open:
 		tip.visible = false
+		_pin = null
 	_refresh()
 
 
@@ -1025,6 +1112,18 @@ func _refresh() -> void:
 	_update_craft_info()
 
 
+## The Crafting Guide panel grows / shrinks to its content (guide.gd measures it each draw),
+## up to the full height under the top bar; anything longer scrolls.
+const GUIDE_MAX := 320.0
+
+
+func fit_guide(content_h: float) -> void:
+	var h := clampf(ceilf(content_h) + 4.0, 40.0, GUIDE_MAX)
+	if guide_panel.size.y != h:
+		guide_panel.size.y = h
+		guide.size.y = h - 4.0
+
+
 func set_guide_hidden(h: bool) -> void:
 	guide_hidden = h
 	guide_tab.text = "Crafting Guide" if Touch.active() else "Crafting Guide  G"
@@ -1036,8 +1135,15 @@ func set_guide_hidden(h: bool) -> void:
 func hover(s) -> void:
 	_hovered = s
 	if s == null:
-		tip.visible = false
+		if _pinned():
+			_slot_tip(_pin)                          # a clicked / tapped slot keeps its tooltip up
+		else:
+			tip.visible = false
 		return
+	_slot_tip(s)
+
+
+func _slot_tip(s) -> void:
 	var st = s.stack()
 	if st == null:
 		tip.visible = false
@@ -1048,13 +1154,36 @@ func hover(s) -> void:
 	tip_text(t)
 
 
+## Pinned tooltip: pressing a slot (bag, gear, recipe; a tap on touch) keeps its tooltip up
+## until the next press somewhere else (hud _input), even after the cursor leaves it.
+var _pin = null
+
+
+func pin_tip(s) -> void:
+	_pin = s
+	_slot_tip(s)
+
+
+func _pinned() -> bool:
+	return _pin != null and is_instance_valid(_pin) and _pin.is_visible_in_tree() and _pin.stack() != null
+
+
+func unpin_tip() -> void:
+	_pin = null
+	if _hovered == null:
+		tip.visible = false
+
+
 func tip_text(t: String) -> void:
 	if Touch.active() and t != "":                 # touch: no keyboard hints such as "(B)" or "(Esc)"
 		var re := RegEx.create_from_string("\\s*\\((?:[A-Z0-9]|Esc|Tab|F\\d+)\\)")
 		t = re.sub(t, "", true)
 	if t == "":
 		if _hovered == null:
-			tip.visible = false
+			if _pinned():
+				_slot_tip(_pin)
+			else:
+				tip.visible = false
 		return
 	tip_label.text = t
 	tip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -1182,19 +1311,101 @@ func _ingredients(r: Dictionary) -> String:
 
 
 ## Recipes that use (or make) the focused item come first, then craftable ones, then the rest.
+## The crafting panel is a fixed window (CRAFT_ROWS rows) onto the recipes you hold at least one
+## ingredient for (plus every recipe for the item clicked in the bag): the clicked item's first,
+## then what you can craft now, then by how much of the recipe you already have. Scrolled with the
+## wheel or the strip on the right; the Crafting Guide still lists every recipe.
+const CRAFT_ROWS := 3
+const CRAFT_BAR := 14
+var _craft_row := 0
+var _craft_list: Array = []
+var _craft_scroll: Control
+var _craft_empty: Label
+
+
+func _recipe_score(i: int) -> float:
+	var r: Dictionary = Game.recipes[i]
+	var have := 0.0
+	for ing in r.inputs:
+		have += minf(1.0, Game.count_item(ing[0]) / maxf(1.0, float(ing[1])))
+	var sc := have / maxf(1.0, r.inputs.size()) * 10.0
+	if Game.can_craft(r):
+		sc += 100.0
+	if related(i):
+		sc += 1000.0
+	if have <= 0.0 and not related(i):
+		return -1.0                                 # nothing for it in the bag: not listed
+	return sc
+
+
 func _layout_recipes() -> void:
-	var order := range(Game.recipes.size())
-	var score := func(i: int) -> int:
-		var r: Dictionary = Game.recipes[i]
-		var sc := 0
-		if focus_id != "" and (r.output == focus_id or r.inputs.any(func(g): return g[0] == focus_id)):
-			sc -= 100
-		if Game.can_craft(r):
-			sc -= 10
-		return sc
-	order.sort_custom(func(a, b): return score.call(a) * 100 + a < score.call(b) * 100 + b)
-	for n in order.size():
-		recipe_slots[order[n]].position = Vector2(6 + (n % 10) * STEP, 16 + (n / 10) * STEP)
+	var sc := {}
+	for i in Game.recipes.size():
+		sc[i] = _recipe_score(i)
+	_craft_list = range(Game.recipes.size()).filter(func(i): return sc[i] >= 0.0)
+	_craft_list.sort_custom(func(a, b): return sc[a] > sc[b] or (sc[a] == sc[b] and a < b))
+	_craft_row = clampi(_craft_row, 0, _craft_max_row())
+	var spot := {}                                   # recipe -> where it shows (only the visible window)
+	for n in _craft_list.size():
+		var row: int = n / 10 - _craft_row
+		if row >= 0 and row < CRAFT_ROWS:
+			spot[_craft_list[n]] = Vector2(6 + (n % 10) * STEP, 16 + row * STEP)
+	for i in recipe_slots.size():                    # only touch what changed, so a hovered recipe's
+		var s: Control = recipe_slots[i]            # tooltip never blinks out on the periodic refresh
+		var on := spot.has(i)
+		if s.visible != on:
+			s.visible = on
+		if on and s.position != spot[i]:
+			s.position = spot[i]
+	_craft_empty.visible = _craft_list.is_empty()
+	_craft_scroll.visible = _craft_max_row() > 0
+	_craft_scroll.queue_redraw()
+
+
+func _craft_max_row() -> int:
+	return maxi(0, ceili(_craft_list.size() / 10.0) - CRAFT_ROWS)
+
+
+func scroll_recipes(d: int) -> void:
+	var r := clampi(_craft_row + d, 0, _craft_max_row())
+	if r != _craft_row:
+		_craft_row = r
+		_layout_recipes()
+		tip.visible = false
+
+
+func _draw_craft_scroll() -> void:
+	var c := _craft_scroll
+	var h := c.size.y
+	var mx := _craft_max_row()
+	for up in [true, false]:                         # arrow buttons
+		var r := Rect2(0, 0 if up else h - 12, 12, 12)
+		var live := (_craft_row > 0) if up else (_craft_row < mx)
+		c.draw_rect(r, Color(0.05, 0.14, 0.26))
+		c.draw_rect(r, PANEL_BORDER if live else Color(0.2, 0.3, 0.42, 0.6), false, 1.0)
+		var col := Color(0.75, 0.95, 1.0) if live else Color(0.4, 0.5, 0.6, 0.5)
+		var cy := r.position.y + (4.0 if up else 8.0)
+		var dy := 1.0 if up else -1.0
+		for k in 4:                                  # a little pixel triangle
+			c.draw_rect(Rect2(5 - k, cy + k * dy, k * 2 + 2, 1), col)
+	var track := Rect2(2, 14, 8, h - 28)
+	c.draw_rect(track, Color(0.02, 0.05, 0.11))
+	var rows := float(mx + CRAFT_ROWS)
+	var th := maxf(6.0, roundf(track.size.y * CRAFT_ROWS / rows))
+	var ty := track.position.y + roundf((track.size.y - th) * (_craft_row / float(maxi(1, mx))))
+	c.draw_rect(Rect2(2, ty, 8, th), Color(0.32, 0.64, 0.86))
+
+
+func _craft_scroll_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed:
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP or (e.button_index == MOUSE_BUTTON_LEFT and e.position.y < 13):
+			scroll_recipes(-1)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN or (e.button_index == MOUSE_BUTTON_LEFT and e.position.y > _craft_scroll.size.y - 13):
+			scroll_recipes(1)
+		elif e.button_index == MOUSE_BUTTON_LEFT:        # the track: jump there
+			var k := clampf((e.position.y - 14.0) / maxf(1.0, _craft_scroll.size.y - 28.0), 0.0, 1.0)
+			scroll_recipes(roundi(k * _craft_max_row()) - _craft_row)
+		_craft_scroll.accept_event()
 
 
 func related(i: int) -> bool:
@@ -1204,6 +1415,7 @@ func related(i: int) -> bool:
 
 func focus_item(id: String, show := true) -> void:
 	focus_id = id
+	_craft_row = 0                                   # its recipes come first: show the top
 	if show and guide:
 		guide.show_item(id)
 	_layout_recipes()
@@ -1219,7 +1431,30 @@ func select_recipe(i: int) -> void:
 
 
 func _update_craft_info() -> void:
-	craft_btn.disabled = recipe_sel < 0 or not Game.can_craft(Game.recipes[recipe_sel])
+	_craft_ok = recipe_sel >= 0 and Game.can_craft(Game.recipes[recipe_sel])
+	craft_btn.queue_redraw()
+
+
+func _craft_btn_rect() -> Rect2:
+	return Rect2(craft_btn.size.x - 60, 0, 60, 14)
+
+
+func _draw_craft_btn() -> void:
+	var f := Game.font
+	if recipe_sel >= 0:                              # what Craft will make
+		var r: Dictionary = Game.recipes[recipe_sel]
+		var nm: String = Game.items[r.output].display + ("  x%d" % int(r.count) if int(r.count) > 1 else "")
+		craft_btn.draw_string(f, Vector2(0, 10), nm, HORIZONTAL_ALIGNMENT_LEFT, craft_btn.size.x - 66, 8,
+				Color(0.85, 0.92, 1.0) if _craft_ok else Color(0.6, 0.7, 0.8, 0.7))
+	else:
+		craft_btn.draw_string(f, Vector2(0, 10), "Pick a recipe", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.6, 0.7, 0.8, 0.6))
+	var br := _craft_btn_rect()
+	var hov := _craft_ok and br.has_point(craft_btn.get_local_mouse_position()) and not Touch.active()
+	craft_btn.draw_rect(br, Color(0.1, 0.28, 0.42) if hov else (Color(0.05, 0.14, 0.26) if _craft_ok else Color(0.04, 0.07, 0.12)))
+	craft_btn.draw_rect(br, Color(1.0, 0.84, 0.4) if _craft_ok else Color(0.2, 0.3, 0.42, 0.8), false, 1.0)
+	var w := f.get_string_size("Craft", HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	craft_btn.draw_string(f, Vector2(roundf(br.get_center().x - w / 2.0), 10), "Craft", HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
+			Color(1.0, 0.95, 0.75) if _craft_ok else Color(0.45, 0.5, 0.6))
 
 
 func craft_selected() -> void:
@@ -1336,6 +1571,8 @@ static func equip_key(d: Dictionary) -> String:
 		"hook": return "hook"
 		"consumable": return "potion"
 		"accessory":
+			if d.has("pet"):
+				return "pet"
 			for i in range(1, 8):
 				if Game.equip["acc%d" % i] == null:
 					return "acc%d" % i
@@ -1345,6 +1582,9 @@ static func equip_key(d: Dictionary) -> String:
 
 # ------------------------------------------------------------------ input
 func _input(e: InputEvent) -> void:
+	if _pin != null and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if not (_pinned() and _pin.get_global_rect().has_point(get_global_mouse_position())):
+			unpin_tip()                              # pressed somewhere else: the pinned tooltip goes
 	if e is InputEventKey and e.pressed and not e.echo and (e.keycode == KEY_F11 or (e.keycode == KEY_ENTER and e.alt_pressed)):
 		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -1421,6 +1661,11 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode >= KEY_0 and e.keycode <= KEY_9:
 		Game.select((e.keycode - KEY_1 + 10) % 10)
+	elif e is InputEventMouseButton and e.pressed and inv_open and craft_panel.visible \
+			and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] \
+			and craft_panel.get_global_rect().has_point(get_global_mouse_position()):
+		scroll_recipes(1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)   # the recipe list
+		get_viewport().set_input_as_handled()
 	elif e is InputEventMouseButton and e.pressed and not map_open and not fishapedia.visible:
 		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			Game.select(Game.selected + 1)
@@ -1433,6 +1678,10 @@ func toggle_inventory(open: bool) -> void:
 
 
 func toggle_map(open: bool) -> void:
+	if open:                                       # one big panel at a time (bag / map / god browser)
+		if inv_open:
+			_set_inv(false)
+		toggle_god(false)
 	map_open = open
 	bigmap.visible = open
 	Game.input_locked = open                       # no swimming or using items behind the map
@@ -1531,7 +1780,9 @@ func _process(delta: float) -> void:
 	if tip.visible and Touch.active() and not inv_open:
 		tip.visible = false                          # touch: no hover, so no stray tooltips in play
 	if tip.visible:
-		var p := get_global_mouse_position() + Vector2(10, 10)
+		var p := get_global_mouse_position() - position + Vector2(10, 10)    # (HUD-local: the box is centred on wide screens)
+		if _pinned() and (_hovered == null or _hovered == _pin) and not _pin.get_global_rect().has_point(get_global_mouse_position()):
+			p = _pin.get_global_rect().end + Vector2(2, 2) - position    # stays by the pinned slot
 		p.x = minf(p.x, screen_rect().end.x - tip.size.x - 2.0)
 		p.y = minf(p.y, screen_rect().end.y - tip.size.y - 2.0)
 		tip.position = p
@@ -1540,13 +1791,16 @@ func _process(delta: float) -> void:
 	scanner_ui.visible = not Game.scan.is_empty() and not inv_open and not map_open and not fishapedia.visible
 	if scanner_ui.visible:
 		scanner_ui.get_meta("view").queue_redraw()
-	if god_btn.visible:                                # god mode star: the bottom-left corner
-		var gr := screen_rect()
-		god_btn.position = Vector2(gr.position.x + 4.0, gr.end.y - 29.0).round()
+	if god_btn.visible:                                # god mode star: the bottom-left corner (touch: the top bar,
+		var gr := screen_rect()                        # clear of the move stick, after Bag / Armour)
+		var gp := Vector2(404, 5) if Touch.active() else Vector2(gr.position.x + 4.0, gr.end.y - 29.0).round()
+		if god_btn.position != gp:
+			god_btn.position = gp
+			god_btn.queue_redraw()
 	clock_ui.visible = Game.has_clock() and not inv_open and not map_open and not fishapedia.visible
 	if clock_ui.visible:
 		var sr := screen_rect()                        # bottom-left corner, out of the way
-		clock_ui.position = Vector2(sr.position.x + (36.0 if god_btn.visible else 6.0), sr.end.y - 22.0).round()
+		clock_ui.position = Vector2(sr.position.x + (36.0 if _god_corner() else 6.0), sr.end.y - 22.0).round()
 		clock_ui.get_meta("view").queue_redraw()
 	var goal := 0.0 if Touch.cfg.get("map_rolled", false) else 1.0
 	if _roll != goal or (map_rod.visible == inv_open):

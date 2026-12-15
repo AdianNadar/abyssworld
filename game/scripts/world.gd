@@ -3427,6 +3427,9 @@ func _start_at_arena() -> void:
 func respawn() -> void:
 	player.position = Vector2(W / 2 * TILE + 4, (surface[W / 2] - 3) * TILE)
 	player.velocity = Vector2.ZERO
+	for k in _pets:                                  # pets come with you (they never despawn while worn)
+		if is_instance_valid(_pets[k]):
+			_pets[k].position = player.position + Vector2(-10, -12)
 	_follow_camera()
 
 
@@ -4925,7 +4928,8 @@ var _allies := {}                    # ally kind -> Sprite2D: one of each summon
 
 ## Summon accessories (Ghost Charmer, Crabulet...): every different ally type equipped keeps
 ## its own companion around the player; two of the same type still give only one.
-## Pets (accessories with `pet`, e.g. Tiny Glow -> tiny_glow.gd): one each while worn.
+## Pets (items with `pet`, worn in the Pet equip slot, e.g. Tiny Glow -> tiny_glow.gd): kept
+## (remade if ever freed) for as long as one is equipped, through death and respawn.
 var _pets := {}
 
 

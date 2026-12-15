@@ -2,7 +2,8 @@ extends Control
 ## Crafting Guide (inventory side panel). Click any item - in the inventory, a recipe, your gear
 ## or inside this panel - to see what class it is, its full crafting tree ("Made from", every
 ## ingredient expandable down to raw materials, with how many you have / need) and what it is
-## "Used in". Raw materials say where they are found. "< back" walks the history.
+## "Used in". Raw materials say where they are found. No history: it shows the last item
+## clicked. Click the title to tuck it away (G). The HUD sizes the panel to fit (hud.fit_guide).
 
 const Slot = preload("res://scripts/ui/slot.gd")
 const ROW := 14
@@ -21,10 +22,8 @@ const CLASS_COL := {"Block": Color(0.7, 0.8, 0.95), "Wall": Color(0.6, 0.7, 0.85
 
 var hud: Control
 var item := ""
-var history: Array = []
 var _hits: Array = []          # [Rect2 (scrolled), item id]
-var _back := Rect2()
-var _hide := Rect2()
+var _hide := Rect2()           # the title: click to tuck the guide away
 var _scroll := 0.0
 var _content_h := 0.0
 var _hover_id := ""
@@ -36,13 +35,9 @@ func _init(h: Control) -> void:
 	clip_contents = true
 
 
-func show_item(id: String, push := true) -> void:
+func show_item(id: String, _push := true) -> void:
 	if id == "" or not Game.items.has(id) or id == item:
 		return
-	if push and item != "":
-		history.append(item)
-		if history.size() > 30:
-			history.pop_front()
 	item = id
 	_scroll = 0.0
 	queue_redraw()
@@ -91,21 +86,13 @@ func _draw() -> void:
 	_hits.clear()
 	var f := Game.font
 	_text("Crafting Guide", Vector2(4, 10), C_HEAD)
-	_back = Rect2()
-	var hl := "Hide" if Touch.active() else "Hide G"
-	var hw := f.get_string_size(hl, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 8
-	_hide = Rect2(size.x - hw - 2, 1, hw, 12)
-	draw_rect(_hide, Color(0.12, 0.28, 0.46, 0.95))
-	draw_rect(_hide, Color(0.55, 0.85, 1.0, 0.8), false, 1.0)
-	_text(hl, _hide.position + Vector2(4, 9), C_TEXT)
-	if not history.is_empty():
-		_back = Rect2(_hide.position.x - 42, 1, 40, 12)
-		draw_rect(_back, Color(0.1, 0.22, 0.36, 0.9))
-		_text("< back", _back.position + Vector2(4, 9), C_GOLD)
+	_hide = Rect2(0, 0, size.x, 13)
 	draw_line(Vector2(2, 14), Vector2(size.x - 2, 14), Color(0.32, 0.64, 0.86, 0.4))
 	if item == "":
-		_wrap("Click any item - in your bag, a recipe or your gear - to see its crafting tree, "
+		var hh := _wrap("Click any item - in your bag, a recipe or your gear - to see its crafting tree, "
 				+ "what it is used in, and where raw materials are found.", Vector2(4, 28), C_DIM, 8)
+		_content_h = 20.0 + hh + 8.0
+		hud.fit_guide.call_deferred(_content_h)
 		return
 	var y := 20.0 - _scroll
 	var d: Dictionary = Game.items[item]
@@ -147,6 +134,7 @@ func _draw() -> void:
 	if not uses.is_empty():
 		y += 20.0
 	_content_h = y + _scroll + 6.0
+	hud.fit_guide.call_deferred(_content_h)            # the panel is only as tall as its content
 
 
 ## One row per ingredient: indent per depth, icon, name, have/need (green when you have enough).
@@ -199,6 +187,11 @@ func _hit(p: Vector2) -> String:
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
+		if _hide.has_point(e.position):
+			if _hover_id != "#hide":
+				_hover_id = "#hide"
+				hud.tip_text("Hide the Crafting Guide  (G)")
+			return
 		var id := _hit(e.position)
 		if id != _hover_id:
 			_hover_id = id
@@ -213,20 +206,11 @@ func _gui_input(e: InputEvent) -> void:
 		elif e.button_index == MOUSE_BUTTON_LEFT:
 			if _hide.has_point(e.position):
 				hud.set_guide_hidden(true)
-			elif _back.has_point(e.position):
-				item = history.pop_back()
-				_scroll = 0.0
-				queue_redraw()
 			else:
 				var id := _hit(e.position)
 				if id != "":
 					show_item(id)
 					hud.focus_item(id, false)
-			accept_event()
-		elif e.button_index == MOUSE_BUTTON_RIGHT and not history.is_empty():
-			item = history.pop_back()
-			_scroll = 0.0
-			queue_redraw()
 			accept_event()
 
 

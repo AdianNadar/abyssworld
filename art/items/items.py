@@ -1313,6 +1313,8 @@ def item_class(it):
     """The class shown on every item: Block, Wall, Tool, Weapon, Armour, Accessory, Mount, Hook,
     Pet, Decor, Station, Consumable or Material."""
     t = it["type"]
+    if it.get("pet"):
+        return "Pet"                                   # worn in the Pet equip slot
     if t == "furniture":
         return "Station" if it.get("station") else "Decor"
     return {"block": "Block", "wall": "Wall", "tool": "Tool", "utility": "Tool", "weapon": "Weapon",
@@ -1981,7 +1983,7 @@ def build():
              desc="A shark's dorsal fin. Mix it with Fish Juice in the Blender for a Fin Potion."),
         dict(id="swiftfin_band", name="Swiftfin Band", type="accessory", slot="acc", speed=10, dash_range=10,
              desc="A band with a little silver fin. +10% swim speed and +10% dash distance."),
-        dict(id="tiny_glow", name="Tiny Glow", type="accessory", slot="acc", pet="tiny_glow",
+        dict(id="tiny_glow", name="Tiny Glow", type="accessory", slot="pet", pet="tiny_glow",
              desc="A little purple glow, like a sea fae, follows you about: it drifts round you curiously, pokes at "
                   "things and lights up the water wherever it goes."),
         dict(id="rubber_glove", name="Rubber Glove", type="accessory", slot="acc", knockback=25,

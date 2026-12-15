@@ -10,7 +10,8 @@ extends Control
 ##   Interact (hand: uses become right-click: dig walls, open chests, light fuses)
 ##   Potion (left, above the move stick): drinks the Potion slot (else the best healer in the bag)
 ##   pinch with two fingers on the world (or the world map) to zoom
-##   top bar (next to the gear): Inventory, Armour; tap the minimap for the world map
+##   top bar (next to the gear): Inventory, Armour (+ the hud's God Mode star when it is on);
+##   tap the minimap for the world map
 ## Positions are anchored to the screen corners inside the device's safe area, so every phone
 ## shape works; Edit Layout (Controls settings) lets players drag each control anywhere.
 
@@ -130,7 +131,19 @@ func _bar_rect(i: int) -> Rect2:
 ## Gameplay controls are hidden while a panel is open (the top bar stays).
 func _play() -> bool:
 	return Touch.active() and not (hud.inv_open or hud.map_open or hud.fishapedia.visible or hud.paused \
-			or hud.settings_open or hud.confirm_box.visible)
+			or hud.settings_open or hud.confirm_box.visible or hud.god_panel != null)
+
+
+## Screen x just right of the controls in the bottom-left corner (the message log starts there).
+func left_clear_x() -> float:
+	var r := _scr()
+	var x := r.position.x
+	for id in pos:
+		var p: Vector2 = pos[id]
+		var rad := radius(id)
+		if p.x < r.get_center().x and p.y + rad > r.end.y - 80.0:
+			x = maxf(x, p.x + rad + 6.0)
+	return x
 
 
 func _release_all() -> void:

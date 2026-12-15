@@ -12,6 +12,7 @@ crabs: claws out to the sides, eyes on stalks):
 Three colourings, equally likely each summoning: dark purple, dark brown, dark grey; the
 knights he calls match him. king_crabnaut.png is the assembled boss (Fishapedia picture).
 Crab knight sheet (40 x 36, 6 frames, drawn like the reef crabs): 0-1 walk, 2 jump, 3 digging out, 4-5 claw hook attack.
+knight_<col>_ally.png: the same knight redrawn at 70% (ALLY_K) for the Crabulet's ally (crab_ally.gd).
 """
 import math
 import random
@@ -189,16 +190,39 @@ def eyeball():
 # ---------------------------------------------------------------- crab knight
 EYE = (16, 16, 26)                 # the reef crabs' eye colour (art/creatures/fauna.py)
 KNIGHT_FRAMES = 6
+ALLY_K = 0.7                       # the Crabulet's knight is 30% smaller than the boss's
 
 
-def knight(col, f):
+class _Scaled:
+    """Draws on a canvas with every coordinate (and radius) multiplied by k, so the knight can be
+    re-rasterised smaller instead of shrunk as a bitmap. Single pixels stay single pixels."""
+    def __init__(self, cv, k):
+        self.cv, self.k = cv, k
+
+    def _p(self, v):
+        return round(v * self.k)
+
+    def set(self, x, y, c, emit=None):
+        self.cv.set(self._p(x), self._p(y), c, emit=emit) if emit is not None else self.cv.set(self._p(x), self._p(y), c)
+
+    def line(self, x0, y0, x1, y1, c):
+        self.cv.line(self._p(x0), self._p(y0), self._p(x1), self._p(y1), c)
+
+    def ellipse(self, cx, cy, rx, ry, c):
+        self.cv.ellipse(cx * self.k, cy * self.k, max(0.6, rx * self.k), max(0.6, ry * self.k), c)
+
+    def poly(self, pts, c):
+        self.cv.poly([(x * self.k, y * self.k) for x, y in pts], c)
+
+
+def knight(col, f, k=1.0):
     """A Crab Knight, drawn like the reef's crabs (fauna.py crab(): wide oval shell, stick legs,
     round pincers on thin arms, eyes on top) but big, armoured and standing tall on its legs:
     a spiked shell rim, a gold-tipped crest and eyes on stalks. Frames: 0-1 walk, 2 jump (legs
     tucked), 3 digging out (claws up), 4 attack wind-up (right claw cocked high and open),
     5 attack hook (right claw swung out low, snapped shut; left claw guarding)."""
     b = R(col)
-    cv = Canvas(52, 36)
+    cv = _Scaled(Canvas(round(52 * k), round(36 * k)), k)
     cx, sy = 25.5, 22.0                                        # shell centre
     rx, ry = 12.0, 6.5
     jump, raised, wind, hook = f == 2, f == 3, f == 4, f == 5
@@ -256,13 +280,13 @@ def knight(col, f):
         for sx in (-1, 1):
             ax, ay = (cx + sx * 16, sy - 13) if raised else (cx + sx * 17, sy - 8)
             claw(sx, ax, ay, raised)
-    cv = finish(cv)
+    cv.cv = finish(cv.cv)
     for sx in (-1, 1):                                         # pupils (dark, like every crab's), an amber glint
         ex = round(cx + sx * 4.5 + sx)
         cv.set(ex, round(sy - 10), EYE)
         cv.set(ex, round(sy - 11), EYE)
         cv.set(ex - sx, round(sy - 11), SCLERA[3], emit=0.8)
-    return cv
+    return cv.cv
 
 
 def sheet(frames):
@@ -354,6 +378,8 @@ def build():
         kn = sheet([knight(col, f) for f in range(KNIGHT_FRAMES)])
         out[f"crab_knight_{col}"] = kn
         EXPORT[f"crab_knight_{col}"] = f"game/assets/creatures/crab_boss/knight_{col}.png"
+        out[f"crab_knight_{col}_ally"] = sheet([knight(col, f, ALLY_K) for f in range(KNIGHT_FRAMES)])
+        EXPORT[f"crab_knight_{col}_ally"] = f"game/assets/creatures/crab_boss/knight_{col}_ally.png"
     one = {k: (v if k != "body" else body("purple")) for k, v in parts_by["purple"].items()}
     pic = assembled(one, "purple")
     out["king_crabnaut"] = pic
@@ -394,9 +420,10 @@ def build():
             x += cv.w + 3
         y += max(c.h for c in parts_by[col].values()) + 3
     out["crab_boss_parts"] = rv
-    lin = Canvas(pic.w + 3 * 54 + 10, max(pic.h, 40) + 4)
+    lin = Canvas(pic.w + 3 * 54 + 3 * 40 + 10, max(pic.h, 40) + 4)
     lin.paste(pic, 2, 2)
     for i, col in enumerate(COLS):
         lin.paste(knight(col, 0), pic.w + 6 + i * 54, lin.h - 38)
+        lin.paste(knight(col, 0, ALLY_K), pic.w + 6 + 3 * 54 + i * 40, lin.h - 2 - knight(col, 0, ALLY_K).h)    # the Crabulet ally size
     out["crab_boss_lineup"] = lin
     return out

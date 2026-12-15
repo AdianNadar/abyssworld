@@ -77,6 +77,8 @@ static func draw_icon(ci: CanvasItem, tex: Texture2D, box: Rect2, mod := Color.W
 func _gui_input(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton and e.pressed):
 		return
+	if e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		hud.pin_tip(self)                     # its tooltip stays up until you press somewhere else
 	if ref.kind == "recipe":
 		if e.button_index == MOUSE_BUTTON_LEFT:
 			if hud.recipe_sel == ref.key or e.double_click:

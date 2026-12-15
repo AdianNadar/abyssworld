@@ -1,13 +1,10 @@
 extends Control
 ## The mermaid on the equipment panel. Drop armour or an accessory onto her to equip it;
-## equipped pieces are drawn over the figure.
+## worn gear is not drawn on her (it lives in the slots around her).
 
 const K := 3.0
 var frames: Texture2D
 var _t := 0.0
-# where each piece sits on the 32x32 idle frame (centre, in frame pixels)
-const SPOT := {"head": Vector2(15, 5), "body": Vector2(15, 13), "legs": Vector2(15, 24),
-	"acc1": Vector2(9, 14), "acc2": Vector2(22, 26)}
 
 
 func _ready() -> void:
@@ -28,13 +25,6 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.06, 0.13, 0.7))
 	var fr := int(_t * 7.0) % 8
 	draw_texture_rect_region(frames, Rect2(Vector2.ZERO, size), Rect2(fr * 32, 0, 32, 32))
-	for k in SPOT:
-		var s = Game.equip[k]
-		if s == null:
-			continue
-		var tex: Texture2D = Game.items[s.id].tex
-		var sz := tex.get_size() * 2.0
-		draw_texture_rect(tex, Rect2((SPOT[k] * K - sz / 2.0).round(), sz), false)
 
 
 func _can_drop_data(_p: Vector2, data) -> bool:

@@ -13,7 +13,7 @@ signal biome_entered(title: String)   # crossed into another biome of the full w
 
 const INV_SIZE := 40
 const HOTBAR := 10
-const EQUIP_SLOTS := ["head", "body", "legs", "acc1", "acc2", "acc3", "acc4", "acc5", "acc6", "acc7", "mount", "hook", "potion",
+const EQUIP_SLOTS := ["head", "body", "legs", "acc1", "acc2", "acc3", "acc4", "acc5", "acc6", "acc7", "mount", "hook", "pet", "potion",
 	"ammo1", "ammo2", "ammo3"]   # ammo slots: stacks of ammo items (is_ammo), used before the bag
 const PLAYER_KG := 30.0
 ## Timed effects on the player (shown with their time left under the hotbar).
@@ -301,9 +301,18 @@ func apply_char(d: Dictionary) -> void:
 	for i in mini(src.size(), INV_SIZE):
 		inv[i] = {"id": str(src[i].id), "n": int(src[i].n)} if _stack_ok(src[i]) else null
 	var eq: Dictionary = d.get("equip", {})
+	var stray: Array = []
 	for sl in EQUIP_SLOTS:
 		var st = eq.get(sl)
-		equip[sl] = {"id": str(st.id), "n": int(st.n)} if _stack_ok(st) and accepts({"kind": "equip", "key": sl}, st) else null
+		var ok := _stack_ok(st)
+		equip[sl] = {"id": str(st.id), "n": int(st.n)} if ok and accepts({"kind": "equip", "key": sl}, st) else null
+		if ok and equip[sl] == null:
+			stray.append({"id": str(st.id), "n": int(st.n)})
+	for st in stray:                                 # older saves: a pet worn as an accessory moves to the Pet
+		if equip.pet == null and accepts({"kind": "equip", "key": "pet"}, st):    # slot, anything else to the bag
+			equip.pet = st
+		else:
+			add_item(st.id, st.n)
 	for k in d.get("seen", []):
 		seen[str(k)] = true
 	selected = clampi(int(d.get("selected", 0)), 0, INV_SIZE - 1)
@@ -580,8 +589,10 @@ func accepts(ref: Dictionary, stack) -> bool:
 	var key: String = ref.key
 	if key.begins_with("ammo"):
 		return d.get("is_ammo", false)
+	if key == "pet":
+		return d.has("pet")                          # pets (Tiny Glow) only go in the Pet slot
 	if key.begins_with("acc"):
-		return d.type == "accessory"
+		return d.type == "accessory" and not d.has("pet")
 	if key == "mount":
 		return d.type == "mount"
 	if key == "hook":
