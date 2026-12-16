@@ -11,7 +11,7 @@ import random
 import numpy as np
 
 from pixelkit import Canvas, R, ramp, shade
-from pixelkit import hd
+from pixelkit import hd, gems
 
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
@@ -19,6 +19,7 @@ import furniture as _furn   # noqa: E402  (art/items/furniture.py: the furniture
 import farming as _farm     # noqa: E402  (art/items/farming.py: plant mush farming, the Algae Vat)
 import night_items as _night   # noqa: E402  (art/items/night_items.py: Sundial, Dragon Kelp, Antifreeze, Spiky Mace)
 import sponge_items as _sponge   # noqa: E402  (art/items/sponge_items.py: sea sponges, training dummies)
+import julium as _jul       # noqa: E402  (art/items/julium.py: julium, crystal weapons, ink)
 import tidal as _tidal     # noqa: E402  (art/items/tidal.py: Shining Pearl, Tidal Charm, HUD tide orbs)
 from pixelkit.catalog import write_manifest
 
@@ -94,6 +95,7 @@ silver = ramp("tail_silver", "#8ab0c8", dark=2, light=2)
 sulr = ramp("sulphur", "#d8c040", dark=2, light=2)
 powr = ramp("gunpowder", "#4a4a52", dark=2, light=2)
 mag = ramp("magma_charge", "#f07820", dark=2, light=3)
+MAGMA_GEM = [mag[0], mag[1], mag[2], mag[4], mag[5]]                  # rim .. glowing tip (pixelkit.gems)
 tntr = ramp("tnt", "#c43a2c", dark=2, light=2)
 musr = ramp("mussel", "#34406a", dark=2, light=3, hue_shift=0.02)
 meat = ramp("mussel_meat", "#e88a4a", dark=2, light=2)
@@ -142,8 +144,46 @@ def rope_seg():
     return cv
 
 
-def trident(barbed=False):
-    """Diagonal trident, butt bottom-left, prongs top-right."""
+# Thrust weapons are held by the shaft (interact.gd `_update_held`): the point `grip` px up the
+# shaft from the butt sits HAND px out from the diver and jabs at most JAB px, so the held
+# sprite is made long enough for its tip to reach the weapon's range. id -> (range, grip).
+HAND, JAB = 3, 8
+THRUST = {"gold_trident": (22, 5), "iron_spike": (36, 5), "mini_trident": (31, 5),
+          "coral_spear": (46, 5), "crab_lance": (73, 8), "julium_spear": (64, 5)}
+
+
+def held_n(wid):
+    """Canvas size (before the 1 px outline) of a thrust weapon's held sprite."""
+    rng, grip = THRUST[wid]
+    return max(12, round((rng - HAND - JAB + grip) / 1.4142) - 2)
+
+
+def lengthen(cv, n, cut):
+    """Stretch a square diagonal weapon (butt bottom-left, head top-right) to n x n: pixels with
+    x - y < cut (the butt end) move down, the rest (the head) move right, and the two shaft
+    pixels just below the cut are repeated along the diagonal to fill the gap."""
+    k = n - cv.w
+    if k <= 0:
+        return cv
+    out = Canvas(n, n)
+    for y in range(cv.h):
+        for x in range(cv.w):
+            c = cv.get(x, y)
+            if c[3] == 0:
+                continue
+            a = x - y
+            if a in (cut - 1, cut - 2):
+                for j in range(k + 1):
+                    out.set(x + j, y + k - j, c)
+            elif a < cut:
+                out.set(x, y + k, c)
+            else:
+                out.set(x + k, y, c)
+    return out
+
+
+def trident(barbed=False, n=12):
+    """Diagonal trident, butt bottom-left, prongs top-right (n > 12: the long held sprite)."""
     cv = Canvas(12, 12)
     sh = bone if barbed else wood
     for x in range(1, 8):
@@ -158,7 +198,7 @@ def trident(barbed=False):
     if barbed:
         for (x, y) in [(4, 1), (11, 6), (9, 0), (11, 2)]:
             cv.set(x, y, bone[3])
-    return _outline(cv, darken=3)
+    return _outline(lengthen(cv, n, 0), darken=3)
 
 
 FANG = """
@@ -1123,7 +1163,55 @@ def spear(tip, shaft):
     return _outline(cv, darken=3)
 
 
-def mini_trident():
+def coral_spear(n=16, blade=None, shaft=None, bind=None):
+    """Coral Spear: a long spear lying on the diagonal (tip top-right, butt bottom-left): a thick
+    driftwood shaft, a coral butt knob, a kelp-cord binding and a broad leaf-shaped coral blade
+    with a centre ridge and two coral barbs flaring back. Pixels are placed by along = x - y and
+    across = x + y - (n - 1). n=12 is the icon, held_n("coral_spear") the long held sprite."""
+    m = n - 1
+    cv = Canvas(n, n)
+    c, w, r = blade or coralp, shaft or wood, bind or kelpr
+    big = n >= 16
+    widths = [1, 2, 2, 2, 2, 1, 1, 0, 0, 0] if big else [1, 2, 2, 1, 1, 0, 0, 0]
+    blade0 = m - len(widths) + 1                         # along where the blade starts
+
+    def put(al, ac, col):
+        if (al + ac + m) % 2:
+            return
+        x, y = (al + ac + m) // 2, (ac + m - al) // 2
+        if 0 <= x < n and 0 <= y < n:
+            cv.set(x, y, col)
+
+    for al in range(-m, blade0):                         # shaft: two diagonals thick
+        for ac in (0, 1):
+            put(al, ac, (w[2] if (al // 2) % 3 else w[1]) if ac == 0 else (w[3] if (al // 2) % 4 else w[2]))
+    for al in range(blade0 - 4, blade0 - 1):             # kelp-cord binding
+        for ac in (-1, 0, 1, 2):
+            put(al, ac, r[1] if (al + ac) % 4 else r[2])
+    for al in (-m, -m + 1, -m + 2):                      # coral butt knob
+        for ac in (-1, 0, 1, 2):
+            put(al, ac, c[2] if ac > 0 else c[3])
+    for i, hw in enumerate(widths):                      # the blade
+        al = blade0 + i
+        for ac in range(-hw - 1, hw + 2):
+            if abs(ac - 0.5) > hw + 0.5:
+                continue
+            col = c[3] if ac < 0 else c[2]
+            if ac in (0, 1):
+                col = c[4]                               # centre ridge
+            if ac == hw + 1:
+                col = c[1]
+            put(al, ac, col)
+    x0, y0 = (blade0 + 1 + m) // 2, (1 + m - blade0) // 2    # blade base on the axis
+    for j in range(1, 4 if big else 3):                  # barbs flaring back from the blade base
+        cv.set(x0 - j, y0 - 1, c[3] if j < 3 else c[4])  # upper barb: out to the left
+        cv.set(x0 + 1, y0 + j, c[2] if j < 3 else c[1])  # lower barb: down
+    put(m, 0, pearl[3])                                  # a bright glint on the point
+    put(m - 1, 1, pearl[2])
+    return _outline(cv, darken=3)
+
+
+def mini_trident(n=12):
     """The starter: a short coral-and-pearl trident (longer reach than the gold one)."""
     cv = Canvas(12, 12)
     for x in range(1, 8):
@@ -1135,7 +1223,7 @@ def mini_trident():
         cv.set(x, y, teal[3] if y < 2 else teal[2])
     for (x, y) in [(7, 1), (8, 0), (10, 4), (11, 3)]:
         cv.set(x, y, teal[3])
-    return _outline(cv, darken=3)
+    return _outline(lengthen(cv, n, 0), darken=3)
 
 
 
@@ -1240,8 +1328,8 @@ def crab_lance(size=24):
         cv.set(x, y, b[2]); cv.set(x + 1, y, b[3]); cv.set(x, y - 1, b[3] if i % 3 else b[1])
     cv.line(1, 23 + e, 3, 21 + e, b[1])                        # butt cap
     cv.set(0, 23 + e, g[2])
-    cv.ellipse(6 + e * 0.4, 18 + e * 0.6, 2.2, 2.2, g[2])      # gold vamplate (hand guard)
-    cv.set(round(5 + e * 0.4), round(17 + e * 0.6), g[4])
+    cv.ellipse(6, 18 + e, 2.2, 2.2, g[2])                      # gold vamplate (hand guard)
+    cv.set(5, 17 + e, g[4])
     cv.ellipse(15.5 + e, 9.5, 4.6, 4.6, b[3])                      # the claw's swollen palm
     cv.ellipse(14.5 + e, 8.5, 2.6, 2.4, b[4])
     cv.set(13 + e, 7, b[5]); cv.set(14 + e, 7, b[5])
@@ -1366,6 +1454,7 @@ SOURCES = {
     "plant_mush": "Dig the green plant-mush deposits in the Kelp Forest underground.",
     "algae": "Breaking a plant mush block also drops its algae crust; an Algae Vat brews 30 kelp into 10; moss monsters drop 2-3.",
     "kelp_seed": "1 in 10 pieces of kelp you break (small or giant) drops a seed.",
+    "bone": "Bonefish (The Wrecks underground) drop one 1 time in 20.",
     "cucumber": "Dropped by sea cucumbers in the Kelp Forest underground.",
     "gloop": "Dropped by blobfish (2-3), rare in the Arctic underground.",
     "sand": "Dig the seabed almost anywhere (Beginner Reef, Rocky Reef).",
@@ -1383,8 +1472,9 @@ SOURCES = {
     "frost_rock": "Mine the frosty stone of the Arctic seabed.",
     "wreck_sand": "Dig the seabed of The Wrecks (far east).",
     "grave_rock": "Mine the grey stone of The Wrecks.",
+    "darkstone": "Mine the Dark Caverns at the bottom of the world (needs a tier 4 tool, e.g. the Crab Axe).",
     "coral": "Break coral on the Beginner Reef (any tool or weapon).",
-    "biog": "Break anything that glows (glowing coral, sea whips, glow plants) or defeat glowing creatures (lanternjaws drop 5).",
+    "biog": "Break anything that glows (glowing coral, sea whips, glow plants, the Dark Caverns' glowing plants and dangling glow vines) or defeat glowing creatures (lanternjaws drop 5).",
     "fish_guts": "Every fish drops one when defeated; plankton and krill now and then (10%).",
     "wood": "Mine shipwreck timber in The Wrecks, or hit the floating wreck debris (50% chance each hit).",
     "iron_ore": "Mine iron veins deep underground in every biome (needs a tier 2 pickaxe, e.g. the Coral Pickaxe).",
@@ -1424,7 +1514,7 @@ SOURCES = {
     "tiny_glow": "Surface and underground chests (not in The Wrecks). The rarest of the chest accessories.",
     "rubber_glove": "Surface and underground chests (not in The Wrecks).",
     "rusty_goggles": "Surface and underground chests (not in The Wrecks).",
-    "resonant_crystal": "Rare white crystal clusters deep underground; mine with the Crab Axe or better.",
+    "resonant_crystal": "Rare white crystal clusters deep underground; only the Julium Pickaxe mines them.",
 }
 
 
@@ -1728,6 +1818,7 @@ def build():
     }
     tool_icons |= {
         "gold_trident": trident(False),
+        "gold_trident_held": trident(False, held_n("gold_trident")),
         "kelp_fiber": icon(FIBER, {"a": kelpr[1], "b": kelpr[3]}),
         "coral": icon(CORAL, {"a": coralp[3], "b": coralp[2], "c": coralp[1]}),
         "biog": icon(BIOG, {"g": glandr[1], "G": glandr[3], "Y": glandr[4]}, glow={"g": 0.4, "G": 0.8, "Y": 1.0}),
@@ -1742,8 +1833,10 @@ def build():
                            glow={"R": 0.7, "r": 1.0}),
         "coral_pickaxe": icon(PICKAXE, {"a": coralp[1], "b": coralp[2], "c": coralp[3], "w": wood[2], "g": wood[1]}),
         "coral_shovel": icon(CORAL_SHOVEL, {"a": coralp[1], "b": coralp[2], "c": coralp[3], "w": wood[2], "g": wood[1]}),
-        "coral_spear": spear(coralp, wood),
+        "coral_spear": coral_spear(12),
+        "coral_spear_held": coral_spear(held_n("coral_spear")),
         "mini_trident": mini_trident(),
+        "mini_trident_held": mini_trident(held_n("mini_trident")),
         "isopod_husk": icon(ISO_HUSK, {"a": isor[0], "b": isor[2], "c": isor[3]}),
         "isopod_helmet": icon(ISO_HELM, {"a": isor[0], "b": isor[2], "c": isor[4]}),
         "isopod_chestplate": icon(ISO_MAIL, {"a": isor[0], "b": isor[2], "c": isor[4]}),
@@ -1771,6 +1864,8 @@ def build():
         "iron_pickaxe": icon(PICKAXE, {"a": ironi[1], "b": ironi[2], "c": ironi[3], "w": wood[2], "g": wood[1]}),
         "iron_shovel": icon(CORAL_SHOVEL, {"a": ironi[1], "b": ironi[2], "c": ironi[3], "w": wood[2], "g": wood[1]}),
         "iron_spike": icon(IRON_SPIKE, {"a": ironi[1], "b": ironi[3], "W": ironi[4], "w": wood[2]}),
+        "iron_spike_held": _outline(lengthen(Canvas.from_ascii(IRON_SPIKE, {"a": ironi[1], "b": ironi[3], "W": ironi[4],
+                                                                        "w": wood[2]}), held_n("iron_spike"), -1), darken=3),
         "iron_spear": spear(ironi, wood),
         "iron_helmet": icon(HELM, {"a": ironi[1], "b": ironi[2], "c": ironi[3]}),
         "iron_chestplate": icon(MAIL, {"a": ironi[1], "b": ironi[2], "c": ironi[3]}),
@@ -1804,7 +1899,8 @@ def build():
         "cooked_mussel": icon(COOKED_MUSSEL, {"a": musr[0], "b": musr[2], "O": meat[2], "o": meat[1]}),
         "dynamite": icon(DYNAMITE, {"a": wood[0], "b": wood[1], "c": wood[2], "r": tntr[2], "W": bone_w[3], "f": roper[1],
                                     "s": mag[4], "Y": mag[2]}, glow={"s": 1.0, "Y": 0.6}),
-        "charged_crystal": icon(CHARGED_CRYSTAL, {"a": mag[0], "O": mag[2], "Y": mag[4]}, glow={"O": 0.5, "Y": 1.0}),
+        "charged_crystal": _outline(gems.cluster(10, 8, MAGMA_GEM, [(2, 5, 1.2, -0.8), (7, 6, 1.3, 0.8), (5, 8, 1.8, 0.2)],
+                                                 emit=0.8), darken=3),
         "fish_snack": icon(FISH_SNACK, {"a": fried[0], "b": fried[2], "W": fried[4], "c": wood[2]}),
         "sulphur_screen": icon(SULPHUR_SCREEN, {"a": powr[0], "b": powr[2], "r": roper[2], "f": cord[2],
                                                 "F": (255, 170, 60)}, glow={"F": 1.0}),
@@ -1814,7 +1910,7 @@ def build():
                                             "p": crabmeat[1], "g": kelpr[3], "k": pearl[1], "K": pearl[3]}),
         "crab_axe": icon(CRAB_AXE, {"a": crabr[0], "b": crabr[2], "c": crabr[3], "W": crabr[5], "w": wood[2], "g": goldr[2]}),
         "crab_lance": crab_lance(),
-        "crab_lance_held": crab_lance(34),
+        "crab_lance_held": crab_lance(held_n("crab_lance")),
         "sand_launcher": sand_launcher(),
         "crabulet": icon(CRABULET, {"a": goldr[2], "b": crabr[1], "c": crabr[3], "W": (230, 60, 80)}, glow={"W": 0.7}),
         "crabplate_helmet": icon(HELM, {"a": crabr[0], "b": crabr[2], "c": crabr[4]}),
@@ -1862,6 +1958,11 @@ def build():
     for k, cv in list(_furn.art().items()) + list(_farm.art(icon).items()) + list(_night.art(icon).items()) + list(_sponge.art(icon).items()):
         EXPORT[k.replace("/", "_")] = f"game/assets/items/{k}.png"
         out[k.replace("/", "_")] = cv
+    shapes = {"bar": IRON_BAR, "pick": PICKAXE, "shovel": CORAL_SHOVEL, "hammer": HAMMER, "helm": HELM,
+              "mail": MAIL, "greaves": GREAVES, "skinner": FISH_SKINNER, "screen": SULPHUR_SCREEN}
+    for k, cv in _jul.art(icon, shapes, _outline, coral_spear, held_n).items():
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
     for k, cv in _tidal.art(icon).items():
         EXPORT[k] = f"game/assets/ui/{k}.png" if k.startswith("tide_") else f"game/assets/items/{k}.png"
         out[k] = cv
@@ -1890,10 +1991,12 @@ def build():
     bcn = _outline(Canvas.from_ascii(BEACON, bk, glow={"P": 1.0, "W": 1.0, "G": 1.0}), darken=3)
     out["beacon"] = bcn
     EXPORT["beacon"] = "game/assets/decor/beacon.png"
+    out["magma_charge"] = _outline(gems.cluster(16, 15, MAGMA_GEM, [(3, 8, 1.6, -1.4), (13, 9, 1.6, 1.4),
+                                                                    (7, 15, 2.6, 0.2), (10, 7, 1.4, 0.7)],
+                                                emit=0.8), darken=3)   # same gem look as julium (pixelkit.gems)
+    EXPORT["magma_charge"] = "game/assets/decor/magma_charge.png"
     for k, art, cols, gl in (
-            ("magma_charge", MAGMA_CHARGE, {"a": mag[0], "O": mag[2], "Y": mag[4], "d": mag[1], "W": (255, 236, 200)},
-             {"O": 0.5, "Y": 1.0, "d": 0.4, "W": 1.0}),
-            ("sulphur_deposit", SULPHUR_DEPOSIT, {"a": sulr[0], "b": sulr[2], "c": sulr[1], "W": sulr[4]}, {"W": 0.4})):
+            ("sulphur_deposit", SULPHUR_DEPOSIT, {"a": sulr[0], "b": sulr[2], "c": sulr[1], "W": sulr[4]}, {"W": 0.4}),):
         out[k] = icon(art, cols, glow=gl)
         EXPORT[k] = f"game/assets/decor/{k}.png"
     out["kelp_rope_seg"] = rope_seg()
@@ -1937,10 +2040,13 @@ def build():
         dict(id="frost_rock", name="Frost Rock", type="block", tile=12, desc="Frost-crusted stone from the Arctic seabed."),
         dict(id="wreck_sand", name="Wreck Sand", type="block", tile=13, desc="Grey-beige sand from the floor of The Wrecks."),
         dict(id="grave_rock", name="Grave Rock", type="block", tile=14, desc="Dark grey stone from The Wrecks."),
+        dict(id="darkstone", name="Darkstone", type="block", tile=32,
+             desc="Near-black glassy stone from the Dark Caverns at the bottom of the world. Needs a tier 4 tool (Crab Axe)."),
         dict(id="sand_wall", name="Sand Wall", type="wall", wall=0, desc="Background wall. Place behind builds."),
         dict(id="coral_wall", name="Coralstone Wall", type="wall", wall=1, desc="Background wall."),
         dict(id="reef_wall", name="Reef Rock Wall", type="wall", wall=2, desc="Background wall."),
         dict(id="cave_wall", name="Cave Rock Wall", type="wall", wall=3, desc="Background wall."),
+        dict(id="darkstone_wall", name="Darkstone Wall", type="wall", wall=32, desc="Background wall of near-black darkstone."),
         dict(id="hardsand_wall", name="Hardened Sand Wall", type="wall", wall=4, desc="Background wall."),
         dict(id="ice_wall", name="Ice Wall", type="wall", wall=9, desc="Background wall of frosted ice."),
         dict(id="hull_wall", name="Hull Wall", type="wall", wall=15, desc="Dark ship planking for a background wall."),
@@ -2076,7 +2182,8 @@ def build():
         dict(id="mini_trident", name="Mini Trident", type="weapon", damage=11, range=31, cooldown=0.4, knockback=95,
              desc="Your first trident: coral prongs on a driftwood shaft. Click to thrust toward the cursor."),
         dict(id="coral_spear", name="Coral Spear", type="weapon", damage=18, range=46, cooldown=0.7, knockback=130,
-             desc="A long coral-tipped spear. Reaches much further, but each thrust is slow."),
+             desc="A long coral-bladed spear, held by the shaft and jabbed toward the cursor. Reaches much "
+                  "further, but each thrust is slow."),
         dict(id="pocket_watch", name="Pocket Watch", type="accessory", slot="acc", clock=True,
              desc="A brass pocket watch that still ticks. Tells the time of day: carry it (or wear it in an accessory slot) and the time shows under the minimap. Click it to check the time."),
         dict(id="home_pearl", name="Home Pearl", type="utility", use="home",
@@ -2117,7 +2224,7 @@ def build():
              desc="+12 defense. Crabplate set (all 3 pieces): +5 defense and the Crabulet's knight does 20% more damage, but you swim 5% slower."),
         dict(id="crabplate_legs", name="Crabplate Legs", type="armor", slot="legs", defense=7, set="crabplate",
              desc="+7 defense. Crabplate set (all 3 pieces): +5 defense and the Crabulet's knight does 20% more damage, but you swim 5% slower."),
-        dict(id="crab_lance", name="Crab Lance", type="weapon", held="assets/items/crab_lance_held.png", damage=48, range=73, cooldown=0.9, knockback=170,
+        dict(id="crab_lance", name="Crab Lance", type="weapon", damage=48, range=73, cooldown=0.9, knockback=170,
              desc="King Crabnaut's great lance, tipped with a crab claw. A slow, heavy thrust that reaches 9 tiles."),
         dict(id="sand_launcher", name="Sand Launcher", type="weapon", style="launcher", damage=20, cooldown=0.6,
              ammo="sand", blast=20, speed=240,
@@ -2159,16 +2266,22 @@ def build():
         dict(id="resonant_crystal", name="Resonant Crystal", type="furniture", w=2, h=3, light_col="f4dcea", light=0.8,
              resonant=True, sprite="assets/decor/resonant_crystal.png",
              desc="A player-sized cluster of white quartz with a pink blush. It glows with a soft pulse, and when struck it "
-                  "rings out an expanding wave of light (every 3s). Mined with the Crab Axe or better; place it anywhere."),
-    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items() + _tidal.items()
+                  "rings out an expanding wave of light (every 3s). Only the Julium Pickaxe mines it (it rings as it comes "
+                  "loose); place it anywhere."),
+    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items() + _tidal.items() + _jul.items()
+    for it in items:                                       # thrust weapons: the long held sprite + grip
+        if it["id"] in THRUST:
+            assert it["range"] == THRUST[it["id"]][0], f"THRUST range out of date for {it['id']}"
+            it["held"] = f"assets/items/{it['id']}_held.png"
+            it["grip"] = THRUST[it["id"]][1]
     for it in items:
         it["icon"] = f"assets/items/{it['id']}.png"
         it["stack"] = it.get("stack") or {"block": 999, "wall": 999, "material": 999, "light": 99, "furniture": 99,
                        "consumable": 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
         it["class"] = item_class(it)
-        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES:
+        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES or it["id"] in _jul.SOURCES:
             SOURCES.setdefault(it["id"], _night.SOURCES.get(it["id"]) or _sponge.SOURCES.get(it["id"])
-                               or _tidal.SOURCES.get(it["id"]))
+                               or _tidal.SOURCES.get(it["id"]) or _jul.SOURCES.get(it["id"]))
         if it["class"] == "Weapon" and it["type"] != "charge":
             it["wclass"] = weapon_class(it)
         if it["id"] in SOURCES:
@@ -2186,6 +2299,7 @@ def build():
         dict(output="coral_wall", count=4, inputs=[["coralstone", 1]], station=S),
         dict(output="reef_wall", count=4, inputs=[["reefrock", 1]], station=S),
         dict(output="cave_wall", count=4, inputs=[["caverock", 1]], station=S),
+        dict(output="darkstone_wall", count=4, inputs=[["darkstone", 1]], station=S),
         dict(output="hull_wall", count=4, inputs=[["wood", 1]], station=S),
         dict(output="coral_pickaxe", count=1, inputs=[["coral", 8]], station=S),
         dict(output="coral_helmet", count=1, inputs=[["coral", 10]], station=S),
@@ -2238,7 +2352,7 @@ def build():
         dict(output="chain", count=5, inputs=[["iron_bar", 1]], station=S),
         dict(output="empty_ghost_pearl", count=1, inputs=[["ghost_pearl_fragment", 5]], station=S),
         dict(output="dynamite", count=1, inputs=[["charged_crystal", 1], ["sulphur", 3], ["biog", 10], ["wood", 3]], station=S),
-    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes() + _tidal.recipes()
+    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes() + _tidal.recipes() + _jul.recipes()
     names = {it["id"]: it["name"] for it in items}
     write_manifest("assets/items/recipes.json", [
         dict(r, name=f"craft_{r['output']}", category="recipe", file=f"assets/items/{r['output']}.png",

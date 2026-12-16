@@ -22,23 +22,24 @@ const DIRS4: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vect
 
 enum Mat { SAND, CORAL, REEF, CAVE, HARDSAND, GOLDSAND, MOSSROCK, SEDIMENT, PEBBLES, ICE, BLUEICE, SILT, FROSTROCK,
 	WRECKSAND, GRAVEROCK, HULL, DECK, BEAM, SULPHUR, MAGMA, GLASS, IRON, MARBLE, PLANTMUSH, DEEPFROST, GOLDPLATE, BONE,
-	FROSTBRICK, MOSSBRICK, CORALBRICK, GRAVEBRICK, SANDSTONE }   # == atlas row groups (art/tiles/sunken_terrain.py)
+	FROSTBRICK, MOSSBRICK, CORALBRICK, GRAVEBRICK, SANDSTONE, DARKSTONE }   # == atlas row groups (art/tiles/sunken_terrain.py)
 const MAT_DUST := [Color8(214, 200, 160), Color8(128, 108, 160), Color8(66, 92, 120), Color8(44, 52, 80),
 	Color8(160, 120, 76), Color8(226, 170, 70), Color8(70, 92, 66), Color8(170, 96, 56), Color8(176, 132, 96),
 	Color8(214, 234, 248), Color8(120, 162, 214), Color8(160, 176, 192), Color8(96, 110, 128),
 	Color8(168, 158, 136), Color8(84, 88, 96), Color8(86, 70, 58), Color8(118, 104, 88), Color8(66, 56, 50),
 	Color8(200, 180, 70), Color8(255, 120, 40), Color8(190, 230, 245), Color8(208, 144, 92), Color8(222, 218, 208),
 	Color8(110, 170, 70), Color8(60, 72, 92), Color8(232, 184, 70), Color8(206, 196, 168),
-	Color8(120, 140, 168), Color8(74, 96, 70), Color8(150, 104, 184), Color8(88, 92, 102), Color8(208, 168, 116)]
+	Color8(120, 140, 168), Color8(74, 96, 70), Color8(150, 104, 184), Color8(88, 92, 102), Color8(208, 168, 116),
+	Color8(70, 62, 92)]
 # mining: seconds with a power-1 tool, tool tier needed, item dropped
-const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6, 2.2, 2.0, 1.5, 2.2, 1.6]
-const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1, 1, 1, 1, 1, 1]   # 9: no tool can mine it yet
+const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6, 2.2, 2.0, 1.5, 2.2, 1.6, 3.5]
+const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1, 1, 1, 1, 1, 1, 4]   # 9: no tool can mine it yet
 const DROP := ["sand", "coralstone", "reefrock", "caverock", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
 	"ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", "wood", "wood", "wood", "", "", "glass_block", "iron_ore", "", "plant_mush", "frost_rock", "", "",
-	"frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone"]
+	"frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone"]
 const WALL_DROP := ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", "hardsand_wall", "reef_wall", "reef_wall", "hardsand_wall",
 	"ice_wall", "ice_wall", "sand_wall", "reef_wall", "sand_wall", "reef_wall", "hull_wall", "hull_wall", "hull_wall", "reef_wall", "reef_wall", "glass_wall", "reef_wall", "", "reef_wall", "reef_wall", "", "",
-	"frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", ""]
+	"frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", "", "darkstone_wall"]
 ## Walls: values below NAT are natural (generated) walls - their own rough look, nothing drops
 ## when broken; walls the player places are stored as material + NAT (crafted look, they drop).
 const NAT := 40                  # == NAT_ROWS in art/tiles/sunken_terrain.py (spare rows for new materials)
@@ -134,7 +135,7 @@ var deco := {}                    # floor cell -> Array[Node] standing on it (re
 var rubble := {}                  # cell the rubble occupies -> Sprite2D
 var rubble_defs := {}             # mat ("sand"/"stone"/"coral"/"cave") -> Array[Dictionary]
 const RUBBLE_MAT := ["sand", "coral", "stone", "cave", "stone", "sand", "sand", "stone", "stone", "stone", "ice", "ice", "ice", "ice",
-	"wreck", "wreck", "wreck", "wreck", "wreck"]   # by Mat
+	"wreck", "wreck", "wreck", "wreck", "wreck", "", "", "", "", "", "", "", "", "", "", "", "", "", "dark"]   # by Mat
 var biome := "reef"
 var full := true                  # true: all biomes side by side (LAYOUT); false: one biome test world
 var _ox := 0                      # spawn context: tile x where the current biome's chunk starts
@@ -801,6 +802,9 @@ func _build_world(seed_: int) -> void:
 		_log_structures(Vector2i.ZERO)
 		_cells_all = [_cells]
 		_chunk = 0
+	await _step(0.78, "Hollowing the Dark Caverns...")
+	_dark_carve()
+	_dark_habitats()
 	await _step(0.80, "Burying iron...")
 	_drop_buried()
 	_place_iron()
@@ -826,6 +830,10 @@ func _build_world(seed_: int) -> void:
 	_spawn_npc(save)
 	if _start == "arena":
 		_start_at_arena()
+	elif _start == "dark":
+		_start_in_dark()
+	elif _start == "spears":
+		_start_spears()
 	elif _start != "":
 		_start_at_structure(_start)
 	_setup_parallax()
@@ -902,6 +910,7 @@ func _underground(seed_: int) -> void:
 	var gx := li * CHUNK if full else 0
 	var xl := 2 if not full or li == 0 else -1
 	var xr := W - 3 if not full or li == LAYOUT.size() - 1 else W
+	_dark_fill(gx)                                    # the Dark Caverns layer: solid darkstone, kept out of the carving
 	var floors: Array = []                            # decorated floors before carving (see _drop_floaters)
 	for c in deco:
 		if solid.has(c):
@@ -1248,7 +1257,8 @@ func _tick_regrow(delta: float) -> void:
 			continue
 		if absi(p.x - pc.x) < REGROW_FAR.x and absi(p.y - pc.y) < REGROW_FAR.y:
 			continue                                     # never in view: waits till you're away
-		if not solid.has(p):                             # its ground is gone: it never comes back
+		if not solid.has(p) or (solid[p] != Mat.DARKSTONE and e.nodes.any(func(pr): return is_instance_valid(pr[0]) \
+				and str(pr[0].get_meta("dkind", "")) == "julium")):   # gone (julium: only on darkstone)
 			_regrow.erase(p)
 			for pair in e.nodes:
 				if is_instance_valid(pair[0]):
@@ -2845,7 +2855,8 @@ func _tick_swarm() -> void:
 ##      and the density square they'd land in stays under `density_cap`.
 ## Creatures also push apart (_separate) so they never sit inside each other.
 const SPAWN_FILE := "res://data/spawns.txt"
-const UNDER_HABS := ["under", "under_open", "burrow", "coral_spot", "veg", "infest", "moss_lair", "bone_cave", "worm_nest"]
+const UNDER_HABS := ["under", "under_open", "burrow", "coral_spot", "veg", "infest", "moss_lair", "bone_cave", "worm_nest",
+	"dark_floor", "dark_open"]
 const SPAWN_DEFAULTS := {"interval": 1.0, "per_check": 2.0, "start_fill": 12.0, "spawn_near": 24.0, "spawn_far": 50.0,
 	"despawn": 75.0, "cap_radius": 55.0, "hostile_cap": 22.0, "passive_cap": 30.0, "density_cell": 10.0,
 	"density_cap": 7.0, "separation": 1.0, "dolphin_pods": 1.0, "night_hostile": 1.5, "night_passive": 0.3,
@@ -2854,7 +2865,8 @@ const UNDER_PICK := {"drowned": ["drowned_cutlass", "drowned_cutlass", "drowned_
 const UNDER_CRABS := ["rock_crab_orange", "rock_crab_orange", "rock_crab_orange", "rock_crab_red", "rock_crab_red",
 	"rock_crab_pebble", "rock_crab_pebble", "rock_crab_purple", "rock_crab_purple", "rock_crab_hermit", "rock_crab_large"]
 const UNDER_BOX := {"greenland_shark": Vector2(66, 14), "greenland_shark_young": Vector2(30, 7), "wolffish": Vector2(18, 6),
-	"moss_monster": Vector2(12, 6), "kelp_bass": Vector2(10, 5), "grouper": Vector2(20, 10)}   # room needed to spawn
+	"moss_monster": Vector2(12, 6), "kelp_bass": Vector2(10, 5), "grouper": Vector2(20, 10),
+	"frilled_shark": Vector2(24, 8), "deep_angler": Vector2(14, 10), "gulper_eel": Vector2(16, 6)}   # room needed to spawn
 const FLOOR_WALKERS := ["crab", "urchin", "reef_snail", "sea_cucumber", "arctic_anemone", "ghost_louse"]
 const NO_PUSH_AI := ["anchor", "moray", "sand_worm", "swarm", "school", "traverse", "urchin"]   # rooted / fixed / not crowding
 var spawn_cfg := {}
@@ -2903,6 +2915,8 @@ func _cfg(k: String) -> float:
 
 ## The zone at p: the biome there, plus ".under" when down in its underground caves.
 func zone_at(p: Vector2) -> String:
+	if in_dark_area(p):
+		return "dark"
 	var ci := _chunk_of(p.x)
 	var b: String = LAYOUT[ci] if full else biome
 	var cx := clampi(int(p.x / TILE), 0, W - 1)
@@ -2997,7 +3011,7 @@ func _cap_usage(pp: Vector2) -> Dictionary:
 	var used := {"hostile": 0, "passive": 0}
 	var r := _cfg("cap_radius") * TILE
 	for c in Game.live_creatures():
-		if c.global_position.distance_to(pp) < r:
+		if is_instance_valid(c) and c.global_position.distance_to(pp) < r:
 			used[_cls(c)] += _pts(c)
 	return used
 
@@ -3009,7 +3023,7 @@ func _try_spawn(initial: bool) -> void:
 	var zone := zone_at(pp)
 	var night := Game.is_night()
 	var list: Array = []
-	for ln in spawn_lists.get(zone, []) + (spawn_lists.get("night", []) if not zone.ends_with(".under") else []):
+	for ln in spawn_lists.get(zone, []) + (spawn_lists.get("night", []) if not zone.ends_with(".under") and zone != "dark" else []):
 		if ln.when == "any" or (ln.when == "night") == night:
 			list.append(ln)
 	if list.is_empty():
@@ -3069,6 +3083,8 @@ func _spawn_line(ln: Dictionary, key: String, zone: String, initial: bool) -> in
 		var dd := p.distance_to(pp)
 		if dd < near or dd > far:
 			continue
+		if (zone == "dark") != in_dark(Vector2i((p / TILE).floor())):
+			continue                                     # Dark Caverns life stays in, everything else out
 		if not under and p.distance_to(spawn_point) < 22.0 * TILE:
 			continue                                     # home stays safe
 		if int(_grid.get(_cell_of(p), 0)) + int(ln.pts) > int(_cfg("density_cap")):
@@ -3217,7 +3233,7 @@ func _separate(delta: float) -> void:
 	var hash_ := {}
 	var bodies: Array = []
 	for c in Game.live_creatures():
-		if not c.visible or c.global_position.distance_to(pp) > 520.0 or not c.has_method("_half"):
+		if not is_instance_valid(c) or not c.visible or c.global_position.distance_to(pp) > 520.0 or not c.has_method("_half"):
 			continue
 		var h: Vector2 = c._half()
 		if h.x < 3.5:
@@ -3709,6 +3725,8 @@ func _tick_gfx(delta: float) -> void:
 	_gfx_t = 0.5
 	var glow := str(Touch.cfg.get("lights", "all")) != "fewer"
 	for c in Game.live_creatures():
+		if not is_instance_valid(c):
+			continue
 		for ch in c.get_children():
 			if ch is PointLight2D and ch.enabled != glow:
 				if glow and ch.has_meta("gfx_off"):
@@ -3789,6 +3807,8 @@ func _process(delta: float) -> void:
 		col = col.darkened(0.3 * _kelp_density(player.global_position))
 	elif biome == "wrecks":                             # inside a hull it is very dark
 		col = col.darkened(0.42 * _inside)
+	_dark_k = move_toward(_dark_k, 1.0 if in_dark_area(player.global_position) else 0.0, delta * 2.0)
+	col = col.darkened(DARK_DIM * _dark_k)              # Dark Caverns: the darkstone walls swallow 20% of the light
 	var nk := Game.night_k()                            # night: the sea goes almost pitch dark
 	col = col.darkened(NIGHT_DARK * nk)
 	col.a = 1.0
@@ -3824,6 +3844,9 @@ func _process(delta: float) -> void:
 		player.sprite.self_modulate = Color(0.8, 1.0, 1.0, 0.55 + 0.08 * sin(Time.get_ticks_msec() / 400.0))
 	else:
 		player.sprite.self_modulate = Color.WHITE
+	_player_light.energy *= 1.0 - DARK_DIM * _dark_k     # Dark Caverns: your light too
+	if Game.buffs.has("inked"):                          # strawberry squid ink: every glow you give off is snuffed out
+		_player_light.energy = 0.0
 	_tick_ally()
 	_tick_pet()
 	_tick_sundials(delta)
@@ -4604,7 +4627,8 @@ const SHAPE_TL := 5           # solid top-left (ceiling)
 ## its edge against a full side.
 const SHAPE_SIDES := [15, 4, 6, 12, 3, 9]
 const SHAPE_SOLIDS := [Mat.SAND, Mat.CORAL, Mat.REEF, Mat.CAVE, Mat.HARDSAND, Mat.GOLDSAND, Mat.MOSSROCK, Mat.SEDIMENT,
-	Mat.PEBBLES, Mat.ICE, Mat.BLUEICE, Mat.SILT, Mat.FROSTROCK, Mat.WRECKSAND, Mat.GRAVEROCK, Mat.PLANTMUSH, Mat.DEEPFROST]
+	Mat.PEBBLES, Mat.ICE, Mat.BLUEICE, Mat.SILT, Mat.FROSTROCK, Mat.WRECKSAND, Mat.GRAVEROCK, Mat.PLANTMUSH, Mat.DEEPFROST,
+	Mat.DARKSTONE]
 
 
 ## Does solid cell q fill its side `side` (bit as in SHAPE_SIDES)?
@@ -4874,7 +4898,7 @@ func _clear_deco(p: Vector2i) -> void:
 ## Cut a plant standing in cell p (it is registered on the floor cell below).
 func cut_plant(p: Vector2i) -> bool:
 	var f := p + Vector2i.DOWN
-	if solid.has(p) or not deco.has(f):
+	if solid.has(p) or not deco.has(f) or julium_at(p) != NO_CELL:
 		return false
 	_clear_deco(f)
 	return true
@@ -5497,12 +5521,12 @@ func loot_chest(c: Vector2i, b: String, force := false, where := "under") -> boo
 
 ## Resonant crystal: struck by anything weaker than the Crab Axe it rings - a wave of light
 ## spreads out from it (at most every 3 s).
-func resonate(p: Vector2i) -> void:
+func resonate(p: Vector2i, force := false) -> void:
 	if not objects.has(p):
 		return
 	var o: Dictionary = objects[p]
 	var now := Time.get_ticks_msec() / 1000.0
-	if now - float(o.get("reso_t", -99.0)) < 3.0:
+	if now - float(o.get("reso_t", -99.0)) < 3.0 and not force:
 		return
 	o["reso_t"] = now
 	var fx := Node2D.new()
@@ -5634,14 +5658,14 @@ func _vent_clear(c: Vector2i) -> void:
 ## smoke = the Sulphur Screen's black cloud instead of a fire flash.
 ## blocks > 0: also blows up every block it can (not the vent's) within that many tiles;
 ## they drop as items.
-func explode(pos: Vector2, r: float, dmg: float, smoke: bool, blocks := 0.0) -> void:
+func explode(pos: Vector2, r: float, dmg: float, smoke: bool, blocks := 0.0, linger := 1.0, ink := false) -> void:
 	if Game.bound():
 		blocks = 0.0                                   # Evil Bind (boss fight): blasts still hurt, blocks stay
 	var fx := Node2D.new()
 	fx.set_script(preload("res://scripts/blast.gd"))
 	fx.position = pos
 	add_child(fx)
-	fx.setup(r, smoke)
+	fx.setup(r, smoke, Color(1.0, 0.55, 0.15), linger, ink)
 	if not smoke:
 		var l := PointLight2D.new()
 		l.texture = _light_tex
@@ -6037,6 +6061,23 @@ func line_open(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
+## A player hit from `a` (the weapon / shot) may reach creature `c` only with no block between
+## them: samples the line every 2 px, stopping 4 px short of the creature's centre (it may sit
+## against rock). Long bodies tested by their own hit_test are left to the clipped segment.
+func hits_open(a: Vector2, c) -> bool:
+	var b: Vector2 = (c as Node2D).global_position
+	var dist := a.distance_to(b)
+	if dist <= 4.0:
+		return true
+	var dir := (b - a) / dist
+	var t := 0.0
+	while t < dist - 4.0:
+		if point_solid(a + dir * t):
+			return false
+		t += 2.0
+	return true
+
+
 ## Where a segment stops at the first solid block.
 func clip_to_solid(a: Vector2, b: Vector2) -> Vector2:
 	var n := int(ceil(a.distance_to(b))) + 1
@@ -6091,7 +6132,7 @@ func attack(origin: Vector2, dir: Vector2, reach: float, dmg: float, knock: floa
 		var rr := 7.0
 		if c.has_method("hit_radius"):
 			rr = c.hit_radius()
-		if q.distance_to(c.global_position) < rr:
+		if q.distance_to(c.global_position) < rr and hits_open(q, c):
 			c.hurt(dmg * randf_range(0.85, 1.15), origin, knock)
 	for sc in fish_root.get_children():
 		if sc.has_method("hit_segment"):
@@ -6196,7 +6237,7 @@ func _tick_decoy(delta: float) -> void:
 	var bonus: float = float(npc.def.get("aggro_bonus", 1.5)) if up else 1.0
 	_decoyed.clear()
 	for c in Game.live_creatures():
-		if c == npc or c.is_in_group("npcs") or not "player" in c or c.get("def") == null:
+		if not is_instance_valid(c) or c == npc or c.is_in_group("npcs") or not "player" in c or c.get("def") == null:
 			continue
 		var on_npc: bool = c.player == npc and up
 		if not up:
@@ -6374,7 +6415,7 @@ func spawn_creature(d: Dictionary, p: Vector2, spawn_key := "") -> Node2D:
 	var path := "res://scripts/creature.gd"
 	match str(d.get("ai", "")):
 		"urchin": path = "res://scripts/urchin.gd"
-		"hunter", "ambusher", "ghost", "shoal", "cruiser", "eel", "bonefish", "grouper": path = "res://scripts/predator.gd"
+		"hunter", "ambusher", "ghost", "shoal", "cruiser", "eel", "bonefish", "grouper", "squid": path = "res://scripts/predator.gd"
 		"frilled": path = "res://scripts/frilled_shark.gd"
 		"moray": path = "res://scripts/moray.gd"
 		"octopus": path = "res://scripts/octopus.gd"
@@ -6537,7 +6578,8 @@ func _load_decor() -> void:
 	var defs: Array = []
 	for path in ["res://assets/decor/decor.json", "res://assets/decor/arctic/arctic_decor.json", "res://assets/decor/wreck/wreck_decor.json",
 			"res://assets/decor/ancient/ancient_decor.json", "res://assets/decor/kelp_under/kelp_under.json",
-			"res://assets/decor/structures/structures.json", "res://assets/decor/sponge/sponges.json"]:
+			"res://assets/decor/structures/structures.json", "res://assets/decor/sponge/sponges.json",
+			"res://assets/decor/dark/dark_decor.json"]:
 		var f := FileAccess.open(path, FileAccess.READ)
 		if f:
 			defs += JSON.parse_string(f.get_as_text())
@@ -6750,6 +6792,9 @@ func _place(d: Dictionary, p: Vector2i, cave: bool) -> Array:
 		s.set_meta("drop", "kelp_fiber")
 	elif d.kind in ["sponge", "sponge_small"]:
 		s.set_meta("drop", "sponge")
+	elif d.kind == "julium":                                  # 1 Julium Crystal per block of height
+		s.set_meta("drop", "julium_crystal")
+		s.set_meta("drop_n", ceili(float(d.h) / TILE))
 	elif str(d.kind).begins_with("coral") or d.kind == "brain":
 		s.set_meta("drop", "coral")
 		s.set_meta("drop_n", 2 if d.kind in ["coral_big", "brain"] else 1)
@@ -6769,7 +6814,7 @@ func _place(d: Dictionary, p: Vector2i, cave: bool) -> Array:
 			l.texture = _light_tex
 			l.texture_scale = 0.35 + d.h / 120.0
 			l.energy = 0.8
-			l.color = Color(0.5, 0.9, 1.0)
+			l.color = Color(1.0, 0.72, 0.9) if d.kind == "julium" else Color(0.5, 0.9, 1.0)
 			l.position = s.position + Vector2(d.w / 2.0, d.h / 2.0)
 			decor_back.add_child(l)
 			nodes.append(l)
@@ -7503,6 +7548,278 @@ func _swarm_test(delta: float) -> void:
 			get_tree().quit()
 
 
+# =================================================================== dark caverns
+## The Dark Caverns: the bottom DARK rows of the whole world, under every biome's underground.
+## Each chunk fills them with solid darkstone first (_dark_fill: darkstone walls behind, and
+## protected while the chunk generates, so no biome cave carving reaches in). Once the world is
+## put together, _dark_carve hollows the inside into one organic sponge from one side of the
+## world to the other: a meandering spine tunnel that always runs through, plus noise chambers
+## and holes. A ~3-block darkstone strip (DARK_STRIP, its top edge wobbling a block or two)
+## stays solid along the top and the bottom, so the only way in is to dig through it (darkstone
+## needs a tier 4 tool: the Crab Axe). Dressed with darkstone stalactites / stalagmites,
+## glowing plants, glowing things dangling from the roof, darkstone rubble and bone heaps (no
+## coral). Spawn zone "dark" (zone_at) only inside, in front of the darkstone walls; the light
+## there is DARK_DIM dimmer. Uses its own rng: the rest of the world is unchanged.
+const DARK := 60
+const DARK_STRIP := 3
+const DARK_DIM := 0.2
+var dark_top := PackedInt32Array()   # per column: first darkstone row (the top of the strip)
+var _dark_k := 0.0                    # eased 0..1: the player is in the Dark Caverns
+
+
+const JULIUM_CHANCE := 0.03        # per open darkstone floor cell in the caverns
+const JULIUM_HITS := 6.0           # tool power to break a julium cluster (Crab Axe: 2 hits, Julium Pickaxe: 1)
+const NO_CELL := Vector2i(-99999, -99999)
+var _julium_hits := {}             # floor cell -> power dealt so far
+
+
+## The floor cell of the julium cluster covering cell c (NO_CELL: none). A tall cluster
+## covers the two cells above its floor.
+func julium_at(c: Vector2i) -> Vector2i:
+	for dy in [1, 2]:
+		var f: Vector2i = c + Vector2i(0, dy)
+		if not deco.has(f) or not solid.has(f):
+			continue
+		for n in deco[f]:
+			if is_instance_valid(n) and str(n.get_meta("dkind", "")) == "julium" and n is Sprite2D:
+				if dy == 1 or (n as Sprite2D).texture.get_height() > TILE:
+					return f
+		return NO_CELL
+	return NO_CELL
+
+
+## A tool hit on the julium cluster standing on floor cell f. Returns "" when it broke or
+## took the hit, otherwise why not.
+func hit_julium(f: Vector2i, def: Dictionary) -> String:
+	if int(def.get("tier", 0)) < 4:
+		return "Too hard: needs a Crab Axe or better"
+	_julium_hits[f] = float(_julium_hits.get(f, 0.0)) + float(def.get("power", 1.0)) * Game.mining_speed()
+	dust.puff(Vector2(f) * TILE + Vector2(4, -5), Vector2(0, -8), Color(0.98, 0.78, 0.92), 5)
+	if float(_julium_hits[f]) >= JULIUM_HITS:
+		_julium_hits.erase(f)
+		_clear_deco(f)                              # drops its crystals, then grows back in time
+	return ""
+
+
+## Dark Caverns spawn habitats (after the carve), added to each chunk's habitat index:
+## dark_floor = an open cell on the caverns' floor, dark_open = open water with room round it
+## (every other cell). Only cells in the cavern proper (in_dark_area) count.
+func _dark_habitats() -> void:
+	for x in range(2, W - 2):
+		var ci: int = clampi(x / CHUNK, 0, _cells_all.size() - 1) if full else 0
+		var cells: Dictionary = _cells_all[ci]
+		for y in range(dark_top[x] + DARK_STRIP, H - 1):
+			var c := Vector2i(x, y)
+			if solid.has(c) or not in_dark_area(Vector2(c) * TILE + Vector2(4, 4)):
+				continue
+			if solid.has(c + Vector2i.DOWN) and not solid.has(c + Vector2i.UP):
+				if not cells.has("dark_floor"):
+					cells["dark_floor"] = []
+				cells["dark_floor"].append(c)
+			elif x % 2 == 0 and y % 2 == 0:
+				var open := true
+				for dy in range(-1, 2):
+					for dx in range(-2, 3):
+						if solid.has(c + Vector2i(dx, dy)):
+							open = false
+				if open:
+					if not cells.has("dark_open"):
+						cells["dark_open"] = []
+					cells["dark_open"].append(c)
+	var nf := 0
+	var no := 0
+	for cc in _cells_all:
+		nf += cc.get("dark_floor", []).size()
+		no += cc.get("dark_open", []).size()
+	print("dark caverns: %d floor cells, %d open-water cells" % [nf, no])
+
+
+## A strawberry squid's ink cloud at pos (ink_cloud.gd, tuned by the squid's def).
+func ink_cloud(pos: Vector2, def: Dictionary) -> void:
+	var n := Node2D.new()
+	n.set_script(preload("res://scripts/ink_cloud.gd"))
+	add_child(n)
+	n.setup(self, pos, def)
+
+
+func _dark_noise() -> FastNoiseLite:
+	return _noise(_seed0 + 90, 0.045)
+
+
+## Column (world x) -> the first darkstone row: H - DARK, wobbling by up to 2 blocks.
+func _dark_row(n: FastNoiseLite, xg: int) -> int:
+	return H - DARK + int(round(n.get_noise_1d(xg) * 2.2))
+
+
+func _dark_fill(gx: int) -> void:
+	var n := _dark_noise()
+	for x in range(-1, W + 1):
+		for y in range(_dark_row(n, x + gx), H + 1):
+			var c := Vector2i(x, y)
+			if deco.has(c):
+				for nd in deco[c]:
+					if is_instance_valid(nd):
+						nd.queue_free()
+				deco.erase(c)
+			rubble.erase(c)
+			solid[c] = Mat.DARKSTONE
+			if x >= 0 and x < W and y < H:
+				wall[c] = Mat.DARKSTONE
+			protected[c] = true
+
+
+## Is world cell c inside the darkstone layer (strip included)?
+func in_dark(c: Vector2i) -> bool:
+	return c.x >= 0 and c.x < dark_top.size() and c.y >= dark_top[c.x]
+
+
+## In the Dark Caverns proper: below the top strip, in front of a darkstone wall.
+func in_dark_area(p: Vector2) -> bool:
+	var c := Vector2i((p / TILE).floor())
+	return c.x >= 0 and c.x < dark_top.size() and c.y >= dark_top[c.x] + DARK_STRIP \
+			and int(wall.get(c, -1)) == Mat.DARKSTONE
+
+
+func _dark_carve() -> void:
+	var n := _dark_noise()
+	dark_top.resize(W)
+	for x in W:
+		dark_top[x] = _dark_row(n, x)
+	var r := RandomNumberGenerator.new()
+	r.seed = _seed0 + 91
+	var n_sp := _noise(_seed0 + 92, 0.085)              # the sponge: holes and pillars
+	n_sp.fractal_octaves = 3
+	var n_ch := _noise(_seed0 + 93, 0.03)               # bigger chambers
+	var n_y := _noise(_seed0 + 94, 0.02)                # the spine's wander
+	var n_r := _noise(_seed0 + 95, 0.06)                # and its width
+	var ph := r.randf() * TAU
+	var bot := H - 1 - DARK_STRIP                       # last open row above the bottom strip
+	for x in W:
+		var top := dark_top[x] + DARK_STRIP             # first open row under the top strip
+		for y in range(dark_top[x], H + 1):
+			protected.erase(Vector2i(x, y))
+		if x < 2 or x > W - 3:
+			continue                                     # the world's outer rim stays solid
+		var mid := (top + bot) / 2.0
+		var span := (bot - top) / 2.0
+		var yc := mid + span * 0.5 * sin(x * 0.012 + ph) + span * 0.35 * n_y.get_noise_1d(x)
+		var rad := 4.0 + 2.5 * (n_r.get_noise_1d(x) * 0.5 + 0.5)
+		yc = clampf(yc, top + rad, bot - rad)
+		for y in range(top, bot + 1):
+			var c := Vector2i(x, y)
+			var dy := absf(y - yc)
+			var open := dy < rad \
+					or n_sp.get_noise_2d(x, y * 1.35) > 0.1 \
+					or n_ch.get_noise_2d(x, y * 1.2) > 0.32
+			if open:
+				solid.erase(c)
+	_dark_dress(r)
+
+
+## Floors: stalagmites, glowing plants, bone heaps, darkstone rubble. Roofs: stalactites and
+## glowing things dangling down.
+func _dark_dress(r: RandomNumberGenerator) -> void:
+	var keep := rng                                      # _put / _hang / _place_rubble use `rng`:
+	rng = r                                              # lend them the caverns' own
+	var used := {}
+	for x in range(2, W - 2):
+		for y in range(dark_top[x] + DARK_STRIP, H):
+			var c := Vector2i(x, y)
+			if not solid.has(c):
+				continue
+			if not solid.has(c + Vector2i.UP) and not solid.has(c + Vector2i(0, -2)) and not used.has(c):
+				var k := r.randf()
+				if r.randf() < JULIUM_CHANCE and solid[c] == Mat.DARKSTONE and not solid.has(c + Vector2i(0, -3)):
+					_put("julium", c)                        # julium ore: only on darkstone, down here
+				elif k < 0.06:
+					_put("stalag_dark", c)
+				elif k < 0.21:
+					_put("dark_glow", c)
+				elif k < 0.235:
+					_put("bone_heap", c)
+				elif k < 0.32:
+					_place_rubble(c, used)
+			if not solid.has(c + Vector2i.DOWN) and not solid.has(c + Vector2i(0, 2)) and not solid.has(c + Vector2i(0, 3)):
+				var k := r.randf()
+				if k < 0.09:
+					_hang("stal_dark", c)
+				elif k < 0.16:
+					_hang("dark_hang", c)
+	rng = keep
+
+
+## --start=spears (spear_test.bat): every thrust weapon, bonemeal, bones, kelp seeds and two
+## training dummies in the hotbar (what was there goes to the bag), and kelp seedlings planted
+## on the floor round spawn to try the bonemeal on. Test worlds only.
+func _start_spears() -> void:
+	if Saves.active():
+		return
+	var bar := [["gold_trident", 1], ["mini_trident", 1], ["iron_spike", 1], ["coral_spear", 1], ["crab_lance", 1],
+			["bonemeal", 30], ["kelp_seed", 20], ["bone", 5], ["dummy", 2], ["coral_pickaxe", 1]]
+	var moved: Array = []
+	for i in bar.size():
+		if Game.inv[i] != null:
+			moved.append(Game.inv[i])
+		Game.inv[i] = {"id": bar[i][0], "n": bar[i][1]}
+	for it in moved:
+		Game.add_item(str(it.id), int(it.n))
+	Game.select(3)                                     # the Coral Spear
+	Game.inventory_changed.emit()
+	var px := int(player.position.x / TILE)
+	var planted := 0
+	for dx in [-3, 3, -5, 5, -7, 7, -9, 9, -11, 11, -13, 13]:
+		var x: int = px + int(dx)
+		if not in_world(Vector2i(x, 1)):
+			continue
+		for y in range(1, H - 1):
+			var c := Vector2i(x, y)
+			if solid.has(c + Vector2i.DOWN) and not solid.has(c):
+				if farm.plant(c):
+					planted += 1
+				break
+		if planted >= 6:
+			break
+
+
+## --start=dark: begin in the Dark Caverns, on the spine near the middle of the world. Test
+## worlds get the Dark Caverns kit: Crab Axe (selected), the julium tools and weapons, Inkscreens,
+## the iron, Crabplate and Julium armour sets and King Crabnaut's spoils in the bag (nothing
+## worn), julium / resonant / ink materials and a full tide bar.
+func _start_in_dark() -> void:
+	if not Saves.active():                             # test worlds: the Dark Caverns gear in the hotbar
+		var bar := [["crab_axe", 1], ["julium_pickaxe", 1], ["julium_spear", 1], ["julium_mace", 1],
+				["crystal_pulser", 1], ["crystal_cutter", 1], ["crystal_saber", 1], ["inkscreen", 10],
+				["julium_hammer", 1], ["julium_shovel", 1]]
+		for i in Game.INV_SIZE:                        # a clean bag: everything in the kit fits
+			Game.inv[i] = {"id": bar[i][0], "n": bar[i][1]} if i < bar.size() else null
+		for pair in [["iron_helmet", 1], ["iron_chestplate", 1], ["iron_tail", 1],          # three armour sets to pick from
+				["crabplate_helmet", 1], ["crabplate_chestpiece", 1], ["crabplate_legs", 1],
+				["julium_helmet", 1], ["julium_chestplate", 1], ["julium_tail", 1],
+				["crab_lance", 1], ["sand_launcher", 1], ["crabulet", 1], ["sand", 300],   # King Crabnaut's spoils
+				["julium_crystal", 40], ["julium_bar", 60], ["resonant_crystal", 4], ["ink_sack", 5],
+				["sulphur_screen", 5], ["chain", 20]]:
+			Game.add_item(pair[0], pair[1])
+		for sl in ["head", "body", "legs"]:            # nothing worn: pick a set from the bag
+			Game.equip[sl] = null
+		Game.tide_max = Game.TIDE_CAP                  # a full tide bar for the Crystal Pulser
+		Game.tide = float(Game.tide_max)
+		Game.select(0)
+		Game.inventory_changed.emit()
+		Game.stats_changed.emit()
+	for dx in range(0, 200):
+		for sgn in [1, -1]:
+			var x: int = W / 2 + dx * sgn
+			if x < 2 or x > W - 3:
+				continue
+			for y in range(dark_top[x] + DARK_STRIP, H - 2):
+				if not solid.has(Vector2i(x, y)) and not solid.has(Vector2i(x, y - 1)) and not solid.has(Vector2i(x, y - 2)) \
+						and solid.has(Vector2i(x, y + 1)):
+					player.position = Vector2(x * TILE + 4, (y - 1) * TILE)
+					player.velocity = Vector2.ZERO
+					_follow_camera()
+					return
+
+
 # =================================================================== shining pearls
 ## At night Shining Pearls (shining_pearl.gd) fall through the water: PEARLS_NIGHT a night over
 ## the full world (scaled down in the narrower test worlds), spread over what is left of the night,
@@ -8031,6 +8348,8 @@ func _place_hanging(d: Dictionary, p: Vector2i) -> Array:
 	s.centered = false
 	s.position = Vector2(p.x * TILE + TILE / 2 - int(d.w) / 2, (p.y + 1) * TILE - 1)
 	decor_back.add_child(s)
+	if d.glow and d.kind == "dark_hang":
+		s.set_meta("drop2", "biog")                   # Dark Caverns: glowing vines / pods drop biog like glow plants
 	var nodes: Array = [s]
 	if d.glow:
 		var g := Sprite2D.new()
@@ -8907,7 +9226,7 @@ var _zones: Array = []
 var _struct_trials := 0
 var _zones_extra: Array = []         # loose chests etc. (for the structure log)
 var _why := {}                       # (debug) why trials were dropped
-const NO_BIOG := ["bone_big", "reef_pillar", "ice_pillar", "igloo_furn", "moss_drape", "moss_mound", "bone_spike", "rib_arch",
+const NO_BIOG := ["stal_dark", "stalag_dark", "julium", "bone_big", "reef_pillar", "ice_pillar", "igloo_furn", "moss_drape", "moss_mound", "bone_spike", "rib_arch",
 	"gold_pile", "treasure"]
 
 

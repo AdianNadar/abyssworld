@@ -18,6 +18,10 @@ extends "res://scripts/swimmer.gd"
 ##             a locked straight line and bursts into bones on whatever it hits (world.bone_burst).
 ##   grouper   grouper (wrecks underground): a slow, heavy, camouflaged fish that ignores you
 ##             unless you come within `close` px - then it lumbers after you and bites.
+##   squid     strawberry squid (Dark Caverns): drifts, keeping its distance; come within
+##             `ink_range` px and it squirts an ink cloud (world.ink_cloud: hurts and leaves you
+##             Inked) toward you and jets away for `flee_time` s (again after `ink_cd`); hit,
+##             it inks and flees too. Touching it hurts (contact_damage).
 ##   shoal     red snapper: schools around the wrecks. Hit one and every snapper in
 ##             alert_range turns on you, biting in staggered runs until anger_time runs out,
 ##             then they regroup round their leader.
@@ -49,9 +53,9 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 		add_child(glow)
 		var l := PointLight2D.new()
 		l.texture = w._light_tex
-		l.texture_scale = 0.3
-		l.energy = 0.6
-		l.color = Color(0.55, 1.0, 0.85)
+		l.texture_scale = _f("light_k", 0.3)            # deep angler: a big light (light_k / light_energy / light_col)
+		l.energy = _f("light_energy", 0.6)
+		l.color = Color(str(d.get("light_col", "8cffd9")))
 		add_child(l)
 	_orbit = 1.0 if _rng.randf() < 0.5 else -1.0
 	_hover_y = pos.y
@@ -80,6 +84,7 @@ func _process(delta: float) -> void:
 		"ambusher": _ambusher(delta, to_p)
 		"ghost": _ghost(delta, to_p)
 		"shoal": _shoal(delta, to_p)
+		"squid": _squid(delta, to_p)
 	if not (ai == "ambusher" and state == "dash"):
 		_avoid(delta)
 	_locomote(delta)
@@ -542,6 +547,46 @@ func _draw() -> void:
 			draw_line(a.round(), b.round(), col, 1.0)
 
 
+# ------------------------------------------------------------------ strawberry squid
+var _ink_cd := 0.0
+var _touch_cd := 0.0
+
+
+func _squid(delta: float, to_p: Vector2) -> void:
+	_ink_cd -= delta
+	_touch_cd -= delta
+	var dist := to_p.length()
+	if state == "flee":                                  # jetting away, mantle first
+		want_dir = _away(-to_p)
+		want_speed = _f("burst", 130.0)
+		_frame_over = int(_f("jet_frame", 4.0))
+		turn_k = 2.0
+		accel_k = 2.0
+		if _timer <= 0.0:
+			state = "cruise"
+	else:
+		var keep := 70.0                                 # hangs about, a little way off
+		if dist < _f("notice", 110.0) * Game.lure_k() * float(world.decoy_k(self)) and dist < keep:
+			want_dir = _away(-to_p)
+			want_speed = _f("speed", 16.0)
+		else:
+			want_dir = Vector2(sin(_t * 0.4 + home.x), sin(_t * 0.27) * 0.5).normalized()
+			want_speed = _f("speed", 16.0) * 0.4
+		if dist < _f("ink_range", 24.0) and _ink_cd <= 0.0:
+			_squirt(to_p)
+	if dist < body().x + 6.0 and _touch_cd <= 0.0:      # touching it hurts
+		_touch_cd = 1.0
+		world.hurt_player(_f("contact_damage", 12.0), global_position, self)
+
+
+## Ink toward you, then jet off.
+func _squirt(to_p: Vector2) -> void:
+	_ink_cd = _f("ink_cd", 5.0)
+	world.ink_cloud(global_position + to_p.normalized() * 10.0, def)
+	state = "flee"
+	_timer = _f("flee_time", 2.5)
+
+
 # ------------------------------------------------------------------ combat
 func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	hp -= amount
@@ -568,6 +613,13 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 		"ambusher":
 			if state == "cruise":
 				_atk_cd = 0.0
+		"squid":
+			if state != "flee":
+				if _ink_cd <= 0.0:
+					_squirt(player.global_position - global_position)
+				else:
+					state = "flee"
+					_timer = _f("flee_time", 2.5)
 		"ghost":
 			if state in ["cruise", "hover"]:            # struck: it vanishes back, then returns
 				state = "retreat"

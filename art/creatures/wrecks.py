@@ -451,8 +451,8 @@ SPECIES = {
                      "it calms down and regroups.")),
     "octopus": (octopus, OCTO_FRAMES, dict(B, ai="octopus", disposition="hostile", hp=70, speed=22, jet=120, damage=9,
                 grab_damage=5, grab_time=1.6, notice=70, reach=36, attack_cooldown=2.2, arm_len=24, body=[6, 6],
-                skirt_y=OCTO_SKIRT - OCTO_H // 2, roots=octo_stubs(), arm_col="#a4483a", arm_dark="#3c1416", sucker="#f0c0aa", drops=[["kelp_fiber", 0.0, 0, 0]],
-                desc="Octopus: lurks on wreck timber and rocks, its skin shifting to match what it clings to. Eight arms "
+                skirt_y=OCTO_SKIRT - OCTO_H // 2, roots=octo_stubs(), arm_col="#a4483a", arm_dark="#3c1416", sucker="#f0c0aa", drops=[["ink_sack", 0.05, 1, 1]],
+                desc="Red octopus: lurks on wreck timber and rocks, its skin shifting to match what it clings to. Eight arms "
                      "move on their own, curling, reaching and gripping the surface as it crawls. Come close and it "
                      "lashes out, grabbing you and holding on while it squeezes, then jets off into the wreckage in a "
                      "cloud of ink.")),

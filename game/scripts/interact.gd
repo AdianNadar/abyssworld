@@ -31,6 +31,8 @@ var _swing_t := -1.0         # >= 0 while a tool / placing swing plays
 var _swing_hit := false
 var _thrust := 0.0           # 1 -> 0 while a weapon thrust plays
 var _thrust_len := 0.3
+const RESONANT_TIER := 5       # only the Julium Pickaxe (tier 5) mines resonant crystals
+const JAB := 8.0              # how far a held spear (item `grip`) is pushed out on a thrust
 var _aim := Vector2.RIGHT
 var _lmb_was := false
 var _harpoon: Node2D = null
@@ -164,7 +166,7 @@ func _process(delta: float) -> void:
 			_talk_hold = false
 	_aim = (mpos - ppos).normalized() if mpos != ppos else Vector2(player.facing, 0)
 	cursor_ok = centre_of(cursor).distance_to(ppos) <= reach * world.TILE + 4.0
-	show_cursor = def != null and (def.type in ["block", "wall", "light", "furniture", "rope", "charge"] or def.has("seed")) \
+	show_cursor = def != null and (def.type in ["block", "wall", "light", "furniture", "rope", "charge"] or def.has("seed") or def.has("grow")) \
 			and (not touch or Touch.using())
 	has_target = false
 
@@ -190,6 +192,15 @@ func _process(delta: float) -> void:
 			_bind_say()                    # Evil Bind (boss fight): nothing can be placed
 	elif def.has("summon"):
 		_use_summon(def, lmb, delta)
+	elif def.has("grow"):                              # bonemeal: a seedling shoots up to full height
+		if lmb and cursor_ok and _cool <= 0.0:
+			_cool = 0.3
+			var why: String = world.farm.bonemeal(cursor)
+			if why == "":
+				Game.consume_selected()
+				_start_swing()
+			elif lmb_click:
+				_say(why)
 	elif def.has("seed"):                              # kelp seed: plant on sand or plant mush
 		if lmb and cursor_ok and _cool <= 0.0 and world.farm.plant(cursor):
 			Game.consume_selected()
@@ -206,6 +217,7 @@ func _process(delta: float) -> void:
 					"launcher": _use_launcher(def, lmb, mpos)
 					"whip": _use_whip(def, lmb)
 					"icecaster": _use_icecaster(def, lmb_click)
+					"pulser": _use_pulser(def, lmb, mpos)
 					_: _use_weapon(def, lmb)
 			"block":
 				if lmb and cursor_ok and _cool <= 0.0 and world.place_tile(cursor, int(def.tile)):
@@ -328,11 +340,24 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 				world.hit_rope(cursor)
 				_cool = 0.25
 			return
+		var jf: Vector2i = world.julium_at(cursor) if cursor_ok else world.NO_CELL
+		if jf != world.NO_CELL:                      # julium ore: a tier 4+ tool chips it off
+			if _cool <= 0.0:
+				var why: String = world.hit_julium(jf, def)
+				if why != "" and Time.get_ticks_msec() - _no_tide_ms > 1500:
+					_no_tide_ms = Time.get_ticks_msec()     # (shares the "not enough tide" throttle)
+					_say(why)
+				_cool = 0.3 / Game.attack_speed()
+				_start_swing()
+			return
 		if cursor_ok and world.objects.has(cursor):
-			if _cool <= 0.0 and Game.items[world.objects[cursor].id].get("resonant", false) and int(def.get("tier", 0)) < 4:
+			var reso: bool = Game.items[world.objects[cursor].id].get("resonant", false)
+			if _cool <= 0.0 and reso and int(def.get("tier", 0)) < RESONANT_TIER:
 				world.resonate(cursor)                  # too soft a tool: the crystal just rings
 				_cool = 0.3
 				return
+			if _cool <= 0.0 and reso:
+				world.resonate(cursor, true)            # mined: it rings out its light one last time
 			if _cool <= 0.0 and world.chest_storage(cursor) != null:
 				if not world.chest_in_reach(cursor, player.global_position):
 					_say("Too far away")
@@ -559,6 +584,29 @@ func _use_icecaster(def: Dictionary, click: bool) -> void:
 	_ice.setup(world, player, float(def.damage))
 
 
+## Crystal Pulser (tidal): each wave costs `tide_cost` and travels toward the cursor
+## (pulse_wave.gd). Holding the button keeps firing at its cooldown.
+func _use_pulser(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
+	_reset()
+	if absf(_aim.x) > 0.05:
+		player.facing = signf(_aim.x)
+	if not lmb or _cool > 0.0:
+		return
+	if not Game.spend_tide(float(def.get("tide_cost", 0))):
+		_cool = 0.25
+		if Time.get_ticks_msec() - _no_tide_ms > 1500:
+			_no_tide_ms = Time.get_ticks_msec()
+			Game.popup.emit(player.global_position + Vector2(0, -14), "Not enough tide", Color(0.55, 0.75, 1.0))
+		return
+	_cool = float(def.cooldown) / Game.attack_speed()
+	_thrust_len = 0.2
+	_thrust = 1.0
+	var w := Node2D.new()
+	w.set_script(preload("res://scripts/pulse_wave.gd"))
+	world.add_child(w)
+	w.setup(world, def, player.global_position + _aim * 8.0, mpos)
+
+
 func _use_harpoon(def: Dictionary, click: bool, mpos: Vector2) -> void:
 	_reset()
 	if click and _cool <= 0.0 and (_harpoon == null or not is_instance_valid(_harpoon)):
@@ -690,6 +738,13 @@ func _update_held(def, delta: float) -> void:
 	if def.type == "weapon" and def.get("style", "") == "harpoon" and _harpoon != null and is_instance_valid(_harpoon):
 		held.visible = false
 		return
+	if def.type == "weapon" and def.get("style", "") == "pulser":
+		held.offset = Vector2.ZERO                     # held out, crystal toward the cursor; a kick per wave
+		held.flip_h = false
+		held.flip_v = false
+		held.position = ppos + Vector2(0, 1) + _aim * (8.0 - 3.0 * _thrust)
+		held.rotation = _aim.angle() + PI / 2.0
+		return
 	if def.type == "weapon" and def.get("style", "") == "launcher":
 		var kick := -5.0 * _thrust                         # held out toward the cursor, kicks back on a shot
 		held.offset = Vector2.ZERO
@@ -701,6 +756,23 @@ func _update_held(def, delta: float) -> void:
 	held.flip_v = false
 	if def.type == "weapon" and def.get("style", "") in ["sword", "book"]:
 		pass                                           # swung / held like a tool (below)
+	elif def.type == "weapon" and def.has("grip") and _thrust <= 0.0:
+		held.texture = def.world_tex                   # resting: the short sprite, carried like a tool
+		sz = (held.texture as Texture2D).get_size()
+	elif def.type == "weapon" and def.has("grip"):
+		# a long spear held by its shaft: `grip` px up the shaft from the butt stays in the hand,
+		# the arm pulls back a little then jabs out at most JAB px (the spear never leaves the hand)
+		var k := 1.0 - _thrust
+		var out := 0.0
+		if _thrust > 0.0:
+			out = -2.0 + sin(clampf(k * 1.25, 0.0, 1.0) * PI) * (JAB + 2.0)
+		var dir := _aim
+		var half_diag := sz.x * 0.7071                 # sprite centre -> butt corner along the shaft
+		held.offset = Vector2.ZERO
+		held.flip_h = false
+		held.position = ppos + Vector2(0, 1) + dir * (3.0 + out + half_diag - float(def.grip))
+		held.rotation = dir.angle() + PI / 4.0
+		return
 	elif def.type == "weapon":
 		# thrust: pull back a little, then jab out along the aim line
 		var k := 1.0 - _thrust

@@ -10,7 +10,8 @@ const MAP_COL := [Color8(232, 214, 168), Color8(150, 112, 192), Color8(64, 104, 
 	Color8(164, 154, 134), Color8(76, 80, 88), Color8(96, 78, 62), Color8(120, 104, 86), Color8(70, 58, 50),
 	Color8(52, 48, 58), Color8(255, 110, 40), Color8(180, 220, 236), Color8(214, 140, 84), Color8(226, 222, 212),
 	Color8(100, 160, 64), Color8(56, 66, 84), Color8(236, 190, 70), Color8(210, 200, 172),
-	Color8(124, 146, 176), Color8(80, 104, 74), Color8(160, 110, 196), Color8(92, 96, 108), Color8(214, 174, 120)]
+	Color8(124, 146, 176), Color8(80, 104, 74), Color8(160, 110, 196), Color8(92, 96, 108), Color8(214, 174, 120),
+	Color8(58, 52, 78)]
 const WALL_COL := Color8(22, 34, 60)
 
 var world: Node2D

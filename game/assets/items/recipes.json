@@ -90,6 +90,21 @@
   "desc": "4x Cave Rock Wall <- 1 Cave Rock (at Coral Shelf)"
  },
  {
+  "output": "darkstone_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "darkstone",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_darkstone_wall",
+  "category": "recipe",
+  "file": "assets/items/darkstone_wall.png",
+  "desc": "4x Darkstone Wall <- 1 Darkstone (at Coral Shelf)"
+ },
+ {
   "output": "hull_wall",
   "count": 4,
   "inputs": [
@@ -2437,6 +2452,21 @@
   "desc": "1x Green Cracker <- 20 Algae (by hand)"
  },
  {
+  "output": "bonemeal",
+  "count": 3,
+  "inputs": [
+   [
+    "bone",
+    1
+   ]
+  ],
+  "station": "",
+  "name": "craft_bonemeal",
+  "category": "recipe",
+  "file": "assets/items/bonemeal.png",
+  "desc": "3x Bonemeal <- 1 Bone (by hand)"
+ },
+ {
   "output": "algae_vat",
   "count": 1,
   "inputs": [
@@ -2533,5 +2563,216 @@
   "category": "recipe",
   "file": "assets/items/tidal_charm.png",
   "desc": "1x Tidal Charm <- 5 Shining Pearl (by hand)"
+ },
+ {
+  "output": "julium_bar",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_crystal",
+    4
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_julium_bar",
+  "category": "recipe",
+  "file": "assets/items/julium_bar.png",
+  "desc": "1x Julium Bar <- 4 Julium Crystal (at Furnace)"
+ },
+ {
+  "output": "julium_pickaxe",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    12
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_pickaxe",
+  "category": "recipe",
+  "file": "assets/items/julium_pickaxe.png",
+  "desc": "1x Julium Pickaxe <- 12 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "julium_shovel",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    8
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_shovel",
+  "category": "recipe",
+  "file": "assets/items/julium_shovel.png",
+  "desc": "1x Julium Shovel <- 8 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "julium_hammer",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    8
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_hammer",
+  "category": "recipe",
+  "file": "assets/items/julium_hammer.png",
+  "desc": "1x Julium Hammer <- 8 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "julium_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    12
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_helmet",
+  "category": "recipe",
+  "file": "assets/items/julium_helmet.png",
+  "desc": "1x Julium Helmet <- 12 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "julium_chestplate",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    20
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_chestplate",
+  "category": "recipe",
+  "file": "assets/items/julium_chestplate.png",
+  "desc": "1x Julium Chestplate <- 20 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "julium_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    16
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_tail",
+  "category": "recipe",
+  "file": "assets/items/julium_tail.png",
+  "desc": "1x Julium Tail <- 16 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "julium_spear",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    14
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_spear",
+  "category": "recipe",
+  "file": "assets/items/julium_spear.png",
+  "desc": "1x Julium Spear <- 14 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "julium_mace",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    15
+   ],
+   [
+    "chain",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_mace",
+  "category": "recipe",
+  "file": "assets/items/julium_mace.png",
+  "desc": "1x Julium Mace <- 15 Julium Bar + 10 Chain (at Anvil)"
+ },
+ {
+  "output": "crystal_pulser",
+  "count": 1,
+  "inputs": [
+   [
+    "resonant_crystal",
+    3
+   ],
+   [
+    "julium_bar",
+    12
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_crystal_pulser",
+  "category": "recipe",
+  "file": "assets/items/crystal_pulser.png",
+  "desc": "1x Crystal Pulser <- 3 Resonant Crystal + 12 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "crystal_cutter",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_crystal_cutter",
+  "category": "recipe",
+  "file": "assets/items/crystal_cutter.png",
+  "desc": "1x Crystal Cutter <- 10 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "crystal_saber",
+  "count": 1,
+  "inputs": [
+   [
+    "resonant_crystal",
+    1
+   ],
+   [
+    "julium_bar",
+    14
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_crystal_saber",
+  "category": "recipe",
+  "file": "assets/items/crystal_saber.png",
+  "desc": "1x Crystal Saber <- 1 Resonant Crystal + 14 Julium Bar (at Anvil)"
+ },
+ {
+  "output": "inkscreen",
+  "count": 1,
+  "inputs": [
+   [
+    "ink_sack",
+    1
+   ],
+   [
+    "sulphur_screen",
+    1
+   ]
+  ],
+  "station": "",
+  "name": "craft_inkscreen",
+  "category": "recipe",
+  "file": "assets/items/inkscreen.png",
+  "desc": "1x Inkscreen <- 1 Ink Sack + 1 Sulphur Screen (by hand)"
  }
 ]

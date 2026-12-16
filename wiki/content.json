@@ -427,7 +427,10 @@
         "Natural walls",
         "Resonant crystals",
         "Sand worms",
-        "Kelp pockets"
+        "Kelp pockets",
+        "Dark Caverns",
+        "Dark Caverns creatures",
+        "Julium"
       ]
     },
     {
@@ -447,7 +450,9 @@
         "Speed bonuses",
         "Damage & defense",
         "Tidal Charge",
-        "Weapon classes"
+        "Weapon classes",
+        "Ink & Inked",
+        "Held spears"
       ]
     },
     {

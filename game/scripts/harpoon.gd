@@ -3,7 +3,8 @@ extends Node2D
 ## first creature it touches, then reels back to the player. Hitting a block also turns it back.
 ## The Spiky Mace (def throw_speed / out_time / reel_time) flies slower on a chain, stops at the
 ## first thing it strikes (or a block, or its range) and hangs there; out_time s after the throw
-## it draws back to you, taking reel_time s.
+## it draws back to you, taking reel_time s. With def `reel_hit` (Julium Mace) the ball also
+## strikes every creature it passes on the way back (each once per draw).
 
 var world: Node2D
 var def: Dictionary
@@ -14,6 +15,7 @@ var _age := 0.0
 var _reel_from := Vector2.ZERO
 var _reel_t := 0.0
 var mace := false
+var _reel_hits := {}              # reel_hit: creatures already struck on this draw
 const SPEED := 360.0
 const REEL := 430.0
 
@@ -43,7 +45,10 @@ func _physics_process(delta: float) -> void:
 	if state == "draw":
 		_reel_t += delta
 		var k := clampf(_reel_t / float(def.get("reel_time", 1.0)), 0.0, 1.0)
+		var was := tip
 		tip = _reel_from.lerp(hand, k * k * (3.0 - 2.0 * k))
+		if def.get("reel_hit", false):
+			_strike_on_reel(was)
 		if k >= 1.0:
 			queue_free()
 			return
@@ -59,8 +64,9 @@ func _physics_process(delta: float) -> void:
 				var rr := 7.0
 				if c.has_method("hit_radius"):
 					rr = c.hit_radius()
-				if c.global_position.distance_to(tip) < rr + 3.0:
+				if c.global_position.distance_to(tip) < rr + 3.0 and world.hits_open(tip, c):
 					c.hurt(float(def.damage) * Game.damage_mult() * randf_range(0.9, 1.1), hand, float(def.knockback))
+					_reel_hits[c] = true             # the one it struck isn't hit again as it's drawn back
 					world.dust.puff(tip, Vector2.ZERO, Color(0.9, 0.3, 0.3), 4)
 					state = "hold" if mace else "back"
 					break
@@ -73,6 +79,20 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 	queue_redraw()
+
+
+func _strike_on_reel(from: Vector2) -> void:
+	for c in world.targets():
+		if not is_instance_valid(c) or _reel_hits.has(c):
+			continue
+		var rr := 7.0
+		if c.has_method("hit_radius"):
+			rr = c.hit_radius()
+		var q := Geometry2D.get_closest_point_to_segment(c.global_position, from, tip)
+		if q.distance_to(c.global_position) < rr + 4.0 and world.hits_open(q, c):
+			_reel_hits[c] = true
+			c.hurt(float(def.damage) * Game.damage_mult() * randf_range(0.9, 1.1), tip, float(def.knockback) * 0.6)
+			world.dust.puff(tip, Vector2.ZERO, Color(0.95, 0.7, 0.88), 4)
 
 
 func _draw() -> void:

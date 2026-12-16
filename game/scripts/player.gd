@@ -453,7 +453,8 @@ func _tick_hook(delta: float, dir: Vector2) -> bool:
 				if c.has_method("hit_test"):
 					hit = c.hit_test(prev, tip)
 				else:
-					hit = Geometry2D.get_closest_point_to_segment(c.global_position, prev, tip).distance_to(c.global_position) < 7.0
+					var hq := Geometry2D.get_closest_point_to_segment(c.global_position, prev, tip)
+					hit = hq.distance_to(c.global_position) < 7.0 and w.hits_open(hq, c)
 				if hit:
 					hook.c = c
 					hook.state = "grab"

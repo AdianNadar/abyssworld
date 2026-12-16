@@ -72,8 +72,12 @@ coralbrick = ramp("coralbrick", "#9a68b8", dark=3, light=2, hue_shift=0.015)
 gravebrick = ramp("gravebrick", "#585c66", dark=3, light=2, hue_shift=0.01)
 sandstone = ramp("sandstone", "#c89e6c", dark=3, light=2, hue_shift=0.02)
 sandstonelip = ramp("sandstonelip", "#e8cc98", dark=2, light=2)
+darkstone = ramp("darkstone", "#2a2634", dark=3, light=2, hue_shift=0.02)   # dark caverns: the only stone down there
+darklip = ramp("darklip", "#4a4462", dark=2, light=2)
+darkglint = ramp("darkglint", "#8a7cc0", dark=1, light=2)
 
 DESCS = {
+    "darkstone": "Darkstone: near-black violet-grey stone with glassy glints; the Dark Caverns at the bottom of the world are made of nothing else. Needs a tier 4 tool (Crab Axe).",
     "frostbrick": "Frost Rock Bricks: crafted blue-grey bricks in 4-high courses with frosted top edges and pale frost mortar.",
     "mossbrick": "Mossy Rock Bricks: uneven courses of dark green-grey brick with moss growing in the joints and over the faces.",
     "coralbrick": "Coral Bricks: small rounded violet coral bricks, one pore in each, in deep purple mortar.",
@@ -142,6 +146,7 @@ MATERIALS = [
     ("coralbrick", coralbrick, "brick", 0, None),
     ("gravebrick", gravebrick, "brick", 0, None),
     ("sandstone", sandstone, "brick", 0, sandstonelip),
+    ("darkstone", darkstone, "pebble", 1, darklip),
 ]
 NAT_ROWS = 40    # the walls atlas: natural rows 0..NAT_ROWS-1 (spare rows padded), crafted rows from NAT_ROWS (== world.NAT)
 WOOD = ("planks", "boards", "beam")
@@ -474,6 +479,16 @@ def textures(i, name, rmp, style, n):
             ore_chunks(t, iron_ore, random.Random(170 + v), v)
         if name == "marble":
             marble_block(t, v)
+        if name == "darkstone":                      # glassy glints and a dark fracture
+            rr = random.Random(190 + v)
+            for _ in range(2):
+                x, y = rr.randrange(1, 7), rr.randrange(1, 7)
+                t.set(x, y, darkglint[2])
+                t.set(x + 1, y, darkglint[1])
+            x, y = rr.randrange(8), 0
+            for k in range(rr.randint(3, 5)):
+                t.set(x, y + k, darkstone[0])
+                x = max(0, min(7, x + rr.choice((-1, 0, 1))))
         out.append(t)
     return out
 
@@ -542,7 +557,7 @@ def build():
             rows += sets
             walls.append([wall(t, tint=(6, 12, 30), k=0.36) for t in texs])
             nat.append(_native(lambda: [natural_wall(t.phys(), si * 31 + v) for v, t in enumerate(nat16)]))
-            mats["SCRAHGMXPIBLFWKUDYZQVNEJTO123456"[i]] = sets
+            mats["SCRAHGMXPIBLFWKUDYZQVNEJTO1234567"[i]] = sets
             continue
         texs = textures(si, name, rmp, style, n)
         sets = [autotiles(t, rmp, lip, seed=si * 10 + v) for v, t in enumerate(texs)]
@@ -560,7 +575,7 @@ def build():
             nat.append([bone_patches(natural_wall(t, 14 * 31 + v), 900 + v) for v, t in enumerate(grave)])
         else:
             nat.append([natural_wall(t, si * 31 + v) for v, t in enumerate(texs)])
-        mats["SCRAHGMXPIBLFWKUDYZQVNEJTO123456"[i]] = sets
+        mats["SCRAHGMXPIBLFWKUDYZQVNEJTO1234567"[i]] = sets
     while len(nat) < NAT_ROWS:                # spare natural rows: new materials never shift crafted walls
         nat.append(nat[3])
     write_manifest("assets/tiles/tiles.json", [
@@ -571,10 +586,10 @@ def build():
     # item icons (8x8; the UI draws them 2x): isolated block + framed wall swatch
     item_ids = ["sand", "coralstone", "reefrock", "caverock", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
                 "ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", None, None, None, None, None, "glass_block", "iron_ore", None,
-                "plant_mush", None, None, None, "frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone"]
+                "plant_mush", None, None, None, "frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone"]
     wall_ids = ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", None, None, None, None,
                 "ice_wall", None, None, None, None, None, "hull_wall", None, None, None, None, "glass_wall", None, None, None, None, None, None,
-                "frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", None]
+                "frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", None, "darkstone_wall"]
     out_icons = {}
     for i, (name, rmp, *_ ) in enumerate(MATERIALS):
         if item_ids[i]:

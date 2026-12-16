@@ -346,5 +346,65 @@
   "h": 11,
   "glow": false,
   "desc": "Wreck rubble: old crates and barrels, some stove in. The Wrecks floors, decks and holds. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_dark_0",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "dark",
+  "size": "s",
+  "file": "assets/decor/rubble/rubble_dark_0.png",
+  "w": 10,
+  "h": 8,
+  "glow": true,
+  "desc": "Darkstone rubble: black glassy shards with tiny glowing chips. Dark Caverns floors. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_dark_1",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "dark",
+  "size": "s",
+  "file": "assets/decor/rubble/rubble_dark_1.png",
+  "w": 10,
+  "h": 8,
+  "glow": true,
+  "desc": "Darkstone rubble: black glassy shards with tiny glowing chips. Dark Caverns floors. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_dark_2",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "dark",
+  "size": "m",
+  "file": "assets/decor/rubble/rubble_dark_2.png",
+  "w": 14,
+  "h": 9,
+  "glow": true,
+  "desc": "Darkstone rubble: black glassy shards with tiny glowing chips. Dark Caverns floors. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_dark_3",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "dark",
+  "size": "m",
+  "file": "assets/decor/rubble/rubble_dark_3.png",
+  "w": 14,
+  "h": 9,
+  "glow": true,
+  "desc": "Darkstone rubble: black glassy shards with tiny glowing chips. Dark Caverns floors. Breaks in one hit, drops nothing."
+ },
+ {
+  "name": "rubble_dark_4",
+  "category": "decor",
+  "kind": "rubble",
+  "mat": "dark",
+  "size": "l",
+  "file": "assets/decor/rubble/rubble_dark_4.png",
+  "w": 18,
+  "h": 11,
+  "glow": true,
+  "desc": "Darkstone rubble: black glassy shards with tiny glowing chips. Dark Caverns floors. Breaks in one hit, drops nothing."
  }
 ]

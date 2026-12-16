@@ -33,6 +33,7 @@ const BUFFS := {
 	"glowing": {"name": "Glowing", "good": true, "desc": "Glow Juice: your light shines twice as far"},
 	"sucked": {"name": "Sucked", "good": false, "desc": "A cookie cutter shark is stuck to you: you deal 20% less damage"},
 	"anti_icing": {"name": "Anti-Icing", "good": true, "desc": "Anti-Icing Juice: immune to the Arctic's cold"},
+	"inked": {"name": "Inked", "good": false, "desc": "Strawberry squid ink: your glow is snuffed out"},
 	"evil_bind": {"name": "Evil Bind", "good": false, "desc": "A boss is fighting you: you can't place, mine or break blocks"},
 }
 ## Creature weights (kg), for Octo's Arm pulls and the Fishapedia. Name first, then group.
@@ -44,7 +45,8 @@ const CREATURE_KG := {
 	"urchin": 0.3, "urchin_float": 0.3, "penguin": 25.0, "greenland_shark": 700.0, "walrus": 1200.0,
 	"walrus_calf": 150.0, "narwhal": 1000.0, "lions_mane": 50.0, "sea_spider": 40.0, "sea_spider_young": 8.0,
 	"arctic_char": 2.0, "cod": 5.0, "bull_shark": 230.0, "barracuda": 20.0, "ghostfish": 4.0, "red_snapper": 5.0,
-	"octopus": 15.0, "drowned_cutlass": 60.0, "drowned_musket": 60.0,
+	"octopus": 15.0, "gulper_eel": 8.0, "lanternshark": 3.0, "loosejaw": 2.0, "strawberry_squid": 1.5,
+	"deep_angler": 12.0, "alfonsino": 1.5, "drowned_cutlass": 60.0, "drowned_musket": 60.0,
 	"whitetip": 20.0, "moray": 12.0, "sand_worm": 0.1, "tang": 0.6, "cardinalfish": 0.05, "chromis": 0.05, "fairy_basslet": 0.05,
 	"seahorse": 0.02, "reef_snail": 0.1, "ghost_eel": 6.0, "bonefish": 0.5, "grouper": 90.0, "grouper_young": 12.0, "king_crabnaut": 4000.0, "crab_knight": 35.0,
 	"dead_swarm": 3000.0, "damned_fish": 1.0, "wrecked_mini": 0.1, "vengeful_snapper": 4.0,
@@ -115,9 +117,12 @@ signal chat(text: String, color: Color)   # a game message for the HUD message l
 
 func _ready() -> void:
 	# The project opens windowed (so test runs never flash fullscreen); real play goes
-	# fullscreen here. Tests: --shot=..., --windowed, or a test autoload.
+	# fullscreen here. Tests (TEST_FLAGS, --windowed, or a test autoload) stay windowed.
 	var args: Array = Array(OS.get_cmdline_args()) + Array(OS.get_cmdline_user_args())
-	var testing: bool = args.has("--windowed") or args.has("--headless") or args.any(func(a): return str(a).begins_with("--shot") or str(a).begins_with("--structs")) \
+	const TEST_FLAGS := ["--shot", "--structs", "--survey", "--biome", "--start", "--pearls", "--bosstest", "--tank", "--furniture",
+			"--props", "--swarm", "--visitor", "--touch"]          # every test world / photo mode stays windowed
+	var testing: bool = args.has("--windowed") or args.has("--headless") \
+			or args.any(func(a): return TEST_FLAGS.any(func(f): return str(a).begins_with(f))) \
 			or ProjectSettings.has_setting("autoload/T")
 	if not testing:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -137,7 +142,7 @@ func _ready() -> void:
 			+ _json("res://assets/creatures/plankton.json") + _json("res://assets/creatures/kelp_under.json") \
 			+ _json("res://assets/creatures/arctic_under.json") + _json("res://assets/creatures/crab_boss.json") \
 			+ _json("res://assets/creatures/critters.json") + _json("res://assets/creatures/dead_swarm.json") + _json("res://assets/creatures/rare_visitors.json") \
-			+ _json("res://assets/creatures/npcs.json") + _json("res://assets/creatures/night.json"):
+			+ _json("res://assets/creatures/npcs.json") + _json("res://assets/creatures/night.json") + _json("res://assets/creatures/dark.json"):
 		d["tex"] = tex("res://" + d.file)
 		if d.category != "creature":
 			continue
@@ -240,8 +245,10 @@ var _tg_frame := -1
 var _tg: Array = []
 
 
+## Cached per frame: keyed on the process AND physics frame, since freed creatures leave the
+## tree between frames and a physics tick can run before the process counter moves on.
 func live_creatures() -> Array:
-	var f := Engine.get_process_frames()
+	var f := Engine.get_process_frames() * 100003 + Engine.get_physics_frames()
 	if f != _cr_frame:
 		_cr_frame = f
 		_cr = get_tree().get_nodes_in_group("creatures")
@@ -250,7 +257,7 @@ func live_creatures() -> Array:
 
 ## Creatures + props (training dummies, cushions): what player attacks can hit. Shared per frame.
 func targets() -> Array:
-	var f := Engine.get_process_frames()
+	var f := Engine.get_process_frames() * 100003 + Engine.get_physics_frames()
 	if f != _tg_frame:
 		_tg_frame = f
 		_tg = live_creatures() + get_tree().get_nodes_in_group("props")
@@ -737,6 +744,8 @@ func stats() -> Dictionary:
 	if wearing_set("crabplate"):                       # Crabplate set: +5 defense, 5% slower
 		s.defense += 5.0
 		s.speed -= 5.0
+	if wearing_set("julium"):                          # Julium set: +10% mining speed (and +10% damage)
+		s.mining_speed += 10.0
 	if buffs.has("juiced"):
 		s.speed += 15.0
 		s.regen *= 2.0
@@ -898,7 +907,8 @@ func dps() -> float:
 
 
 func damage_mult() -> float:
-	return (1.05 if buffs.has("juiced") else 1.0) * (1.1 if buffs.has("snacked") else 1.0) * (0.8 if buffs.has("sucked") else 1.0)
+	return (1.05 if buffs.has("juiced") else 1.0) * (1.1 if buffs.has("snacked") else 1.0) * (0.8 if buffs.has("sucked") else 1.0) \
+			* (1.1 if wearing_set("julium") else 1.0)
 
 
 func add_buff(id: String, t: float) -> void:

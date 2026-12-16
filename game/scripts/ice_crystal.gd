@@ -88,7 +88,7 @@ func _process(delta: float) -> void:
 				if c.has_method("hit_radius"):
 					rr += c.hit_radius()
 				var q := Geometry2D.get_closest_point_to_segment(c.global_position, global_position, stop)
-				if q.distance_to(c.global_position) < rr:
+				if q.distance_to(c.global_position) < rr and world.hits_open(q, c):
 					c.hurt(damage() * Game.damage_mult(), global_position, 80.0 + 30.0 * size)
 					_shatter()
 					return

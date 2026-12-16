@@ -414,5 +414,18 @@
   "variants": 3,
   "edge_masks": 16,
   "has_wall": true
+ },
+ {
+  "name": "darkstone",
+  "category": "tile",
+  "desc": "Darkstone: near-black violet-grey stone with glassy glints; the Dark Caverns at the bottom of the world are made of nothing else. Needs a tier 4 tool (Crab Axe).",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   96,
+   98
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
  }
 ]

@@ -67,7 +67,7 @@ func _burst() -> void:
 		var r := 7.0
 		if c.has_method("hit_radius"):
 			r = c.hit_radius()
-		if (c as Node2D).global_position.distance_to(position) < blast + r * 0.5:
+		if (c as Node2D).global_position.distance_to(position) < blast + r * 0.5 and world.hits_open(position, c):
 			c.hurt(dmg * randf_range(0.9, 1.1), position, 90.0)
 	for sc in world.fish_root.get_children():                 # school fish and plankton all round
 		if sc.has_method("hit_circle"):

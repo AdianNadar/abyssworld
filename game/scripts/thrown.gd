@@ -8,7 +8,9 @@ var fuse := 1.0
 var dmg := 20.0
 var spear := false             # Iron Spear: fast shallow arc, hits one creature, sticks in walls
 var _stuck := -1.0
-const RADIUS := 28.0
+var radius := 28.0             # the cloud (item `radius`; Inkscreen 56)
+var linger := 1.0              # how long the cloud hangs, x (item `linger`; Inkscreen 2)
+var ink := false               # Inkscreen: a cloud of octopus ink, not sulphur smoke
 
 
 func setup(w: Node2D, def: Dictionary, from: Vector2, to: Vector2) -> void:
@@ -17,6 +19,9 @@ func setup(w: Node2D, def: Dictionary, from: Vector2, to: Vector2) -> void:
 	position = from
 	fuse = float(def.get("fuse", 1.0))
 	dmg = float(def.get("damage", 20))
+	radius = float(def.get("radius", 28.0))
+	linger = float(def.get("linger", 1.0))
+	ink = def.get("id", "") == "inkscreen"
 	var d := (to - from)
 	vel = d.normalized() * clampf(d.length() * 2.2, 90.0, 190.0) + Vector2(0, -20)
 	z_index = 2
@@ -41,11 +46,11 @@ func _physics_process(delta: float) -> void:
 			var rr := 7.0
 			if c.has_method("hit_radius"):
 				rr = c.hit_radius()
-			if c.global_position.distance_to(nxt) < rr + 2.0:
+			if c.global_position.distance_to(nxt) < rr + 2.0 and world.hits_open(position, c):
 				hit = true
 				break
 	if hit or fuse <= 0.0:
-		world.explode(position, RADIUS, dmg, true)
+		world.explode(position, radius, dmg, true, 0.0, linger, ink)
 		queue_free()
 		return
 	position = nxt
@@ -68,7 +73,7 @@ func _spear(delta: float) -> void:
 		var rr := 7.0
 		if c.has_method("hit_radius"):
 			rr = c.hit_radius()
-		if c.global_position.distance_to(nxt) < rr + 2.0:
+		if c.global_position.distance_to(nxt) < rr + 2.0 and world.hits_open(position, c):
 			c.hurt(dmg * Game.damage_mult() * randf_range(0.9, 1.1), position, 110.0)
 			world.dust.puff(nxt, Vector2.ZERO, Color(0.9, 0.3, 0.3), 4)
 			queue_free()

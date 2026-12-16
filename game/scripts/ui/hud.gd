@@ -13,7 +13,7 @@ const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const ControlsPanel = preload("res://scripts/ui/controls_panel.gd")
 const BUFF_TEX := {"sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
 	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting",
-	"venom": "debuff_venom", "glowing": "buff_glowing", "evil_bind": "debuff_evil_bind"}
+	"venom": "debuff_venom", "glowing": "buff_glowing", "evil_bind": "debuff_evil_bind", "inked": "debuff_inked"}
 const STEP := 28
 const PANEL_BG := Color(0.03, 0.08, 0.16, 0.86)
 const PANEL_BORDER := Color(0.32, 0.64, 0.86, 0.75)

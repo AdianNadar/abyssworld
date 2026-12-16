@@ -19,7 +19,7 @@ var hud: Control
 var entries: Array = []        # [{key, def, biome, name}]
 var _when := {}                # creature name -> {"day": true, "night": true, "any": true} from spawns.txt / def when
 var _zones := {}               # creature name -> {"<zone>|<when>": true} from spawns.txt (the Found row)
-const ZONE_NAME := {"reef": "Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef", "arctic": "Arctic", "wrecks": "Wrecks"}
+const ZONE_NAME := {"reef": "Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef", "arctic": "Arctic", "wrecks": "Wrecks", "dark": "Dark Caverns"}
 const DAMAGE_KEYS := ["damage", "contact_damage", "lunge_damage", "grab_damage", "pincer_damage", "slam_damage",
 	"volley_damage", "blob_damage", "shark_damage", "shark_contact"]
 var sel := -1
@@ -165,12 +165,15 @@ func inflicts_text(d: Dictionary) -> String:
 		out.append(t)
 	if str(d.get("ai", "")) == "latch":
 		out.append("Sucked (%d s): -20%% damage" % int(d.get("latch_time", 10.0)))
+	if d.has("inked_time"):
+		out.append("Inked (%d s): no glow; ink %d/s" % [int(d.inked_time), int(d.get("ink_dps", 0))])
 	return ", ".join(out)
 
 
 static func display_name(k: String) -> String:
 	const NAMES := {"reef_fish": "Reef Fish", "urchin_float": "Floating Urchin", "crab": "Kelp Crab",
-		"lions_mane": "Lion's Mane Jelly", "drowned_cutlass": "Drowned Cutlass", "drowned_musket": "Drowned Musketeer"}
+		"lions_mane": "Lion's Mane Jelly", "drowned_cutlass": "Drowned Cutlass", "drowned_musket": "Drowned Musketeer",
+		"octopus": "Red Octopus"}
 	return NAMES.get(k, k.replace("_", " ").capitalize())
 
 

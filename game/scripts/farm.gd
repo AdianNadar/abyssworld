@@ -174,6 +174,39 @@ func _fit(kind: String, p: Vector2i) -> int:
 	return -1 if ok.is_empty() else ok[randi() % ok.size()]
 
 
+## The tallest plant def that fits the open water above p (-1: none fits).
+func _tallest(kind: String, p: Vector2i) -> int:
+	var defs: Array = world.decor_defs.get(kind, [])
+	var room := 0
+	while room < 8 and not world.solid.has(p + Vector2i(0, -1 - room)) and not world.objects.has(p + Vector2i(0, -1 - room)):
+		room += 1
+	var best := -1
+	for i in defs.size():
+		if ceili(float(defs[i].h) / 8.0) <= room and (best < 0 or float(defs[i].h) > float(defs[best].h)):
+			best = i
+	return best
+
+
+## Bonemeal on a growing kelp seedling (clicked on its water cell or its floor): it grows at
+## once into the tallest kelp that fits under whatever is above it. "" = done, else why not.
+func bonemeal(cell: Vector2i) -> String:
+	var f := cell + Vector2i.DOWN
+	if not plots.has(f) and plots.has(cell):
+		f = cell
+	if not plots.has(f) or plots[f].s != "seed":
+		return "Use it on a growing kelp seedling"
+	var i := _tallest("kelp", f)
+	if i < 0:
+		return "No room above it to grow"
+	var pl: Dictionary = plots[f]
+	pl.s = "kelp"
+	pl.i = i
+	_show(f, pl)
+	_puff(f)
+	world.dust.puff(Vector2(f) * 8.0 + Vector2(4, -6), Vector2(0, -10), Color(0.95, 0.92, 0.82), 8)
+	return ""
+
+
 ## A plot's plant was cut (world._clear_deco) or its floor / space is gone.
 func cut(p: Vector2i) -> void:
 	var pl: Dictionary = plots[p]

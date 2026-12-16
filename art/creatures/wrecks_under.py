@@ -270,7 +270,7 @@ SPECIES = {
     "bonefish": (bonefish, BONE_DRIFT + 2, dict(B, ai="bonefish", disposition="hostile", hp=16, speed=6, zoom=230,
                  notice=130, tell=0.45, damage=30, blast=26, swim_frames=BONE_DRIFT, tell_frame=BONE_TELL,
                  zoom_frame=BONE_ZOOM, fps=3.0, body=[7, 3], body_off=2, mouth=10, climb=1.5, tilt=1.5, flip_cd=0.2,
-                 behind=0.2, turn_keep=0.8, only_drops=True, drops=[],
+                 behind=0.2, turn_keep=0.8, only_drops=True, drops=[["bone", 0.05, 1, 1]],
                  desc="Bonefish: a drifting fish skeleton with ember eyes. When it sees you it shudders, then "
                       "shoots at you in a straight line - it can't turn once it goes - and bursts into bones on "
                       "whatever it hits, hurting everything close by.")),

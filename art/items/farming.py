@@ -3,6 +3,9 @@
 
   green_cracker   snack pressed from 20 algae (Snacked 1 min)
   kelp_seed       1 in 10 broken kelp drops one; ammo-slot item; planted on any sand or plant mush
+  bone            bonefish drop one 1 time in 20; crafts 3 bonemeal by hand
+  bonemeal        click a growing kelp seedling: it shoots up to full height at once (capped by
+                  the first block above it, farm.gd `bonemeal`)
   algae_vat       2 x 3 crafting station: a glass fermenting vat on a metal base, 3 progress
                   lights on its lid (the liquid, motes and lit lights are drawn by vat.gd)
 World art (assets/items/farm/): kelp_seedling (a planted seed) and algae_crust (4 variants,
@@ -13,6 +16,7 @@ algae = ramp("farm_algae", "#4c9a3a", dark=2, light=2)
 cracker = ramp("farm_cracker", "#5e9a36", dark=2, light=2, hue_shift=0.02)
 seedr = ramp("farm_seed", "#7a6a3a", dark=2, light=2)
 sprout = ramp("farm_sprout", "#5cae3a", dark=2, light=2)
+boner = ramp("farm_bone", "#e2d8c0", dark=3, light=1)
 metal = ramp("farm_metal", "#7c8894", dark=2, light=2)
 glass = ramp("farm_glass", "#a8d8e0", dark=2, light=2)
 bulb_off = (40, 70, 46)
@@ -41,6 +45,31 @@ KELP_SEED = """
 ..abb...
 ...a....
 """
+BONE = """
+.........aa.
+........abba
+.......abWba
+......abbaa.
+.....abba...
+....abba....
+...abba.....
+..abba......
+.aabba......
+abWba.......
+abba........
+.aa.........
+"""
+BONEMEAL = """
+.....aa.....
+....abWa....
+...abbbba...
+..abcbbWba..
+..abbbbcba..
+.abWbbbbbba.
+.abbbcbbWba.
+abbbbbbbcbba
+aaaaaaaaaaaa
+"""
 
 
 def icons(icon):
@@ -49,6 +78,8 @@ def icons(icon):
         "green_cracker": icon(GREEN_CRACKER, {"a": cracker[0], "b": cracker[2], "c": cracker[1], "W": cracker[4]}),
         "kelp_seed": icon(KELP_SEED, {"a": seedr[0], "b": seedr[2], "c": seedr[1], "W": seedr[4],
                                       "g": sprout[2], "k": sprout[3]}),
+        "bone": icon(BONE, {"a": boner[1], "b": boner[3], "W": boner[4]}),
+        "bonemeal": icon(BONEMEAL, {"a": boner[1], "b": boner[3], "c": boner[2], "W": boner[4]}),
     }
 
 
@@ -155,6 +186,12 @@ def items():
         dict(id="kelp_seed", name="Kelp Seed", type="material", seed="kelp", is_ammo=True,
              desc="One in ten pieces of kelp you break drops one. Plant it on any sand or on plant mush and it "
                   "grows into kelp (4x faster on plant mush). Fits the ammo slots."),
+        dict(id="bone", name="Bone", type="material",
+             desc="A bleached fish bone. Bonefish drop one now and then (1 in 20). Grind it by hand into "
+                  "3 Bonemeal."),
+        dict(id="bonemeal", name="Bonemeal", type="material", grow=True,
+             desc="Ground fish bone. Click a growing kelp seedling with it and the kelp shoots up to full "
+                  "height at once - as tall as kelp grows, or up to the first block above it."),
         dict(id="algae_vat", name="Algae Vat", type="furniture", w=2, h=3, station=True, vat=True,
              sprite="assets/items/algae_vat_frame.png", light_col="7dff6a", light=0.5, light_at=[8, 2],
              desc="Crafting station (2 wide, 3 tall): turns 20 algae into a plant mush block. Right-click it "
@@ -167,6 +204,7 @@ def items():
 def recipes():
     return [
         dict(output="green_cracker", count=1, inputs=[["algae", 20]], station=""),
+        dict(output="bonemeal", count=3, inputs=[["bone", 1]], station=""),
         dict(output="algae_vat", count=1, inputs=[["glass_block", 30], ["wood", 5]], station="kiln"),
         dict(output="plant_mush", count=1, inputs=[["algae", 20]], station="algae_vat"),
     ]

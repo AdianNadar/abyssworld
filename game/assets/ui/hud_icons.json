@@ -100,5 +100,11 @@
   "category": "ui",
   "file": "assets/ui/debuff_evil_bind.png",
   "desc": "Evil Bind debuff: held while a boss fight is on; you can't place, mine or break any blocks."
+ },
+ {
+  "name": "debuff_inked",
+  "category": "ui",
+  "file": "assets/ui/debuff_inked.png",
+  "desc": "Inked debuff: caught in a strawberry squid's ink; all your glow is snuffed out for 3 s."
  }
 ]

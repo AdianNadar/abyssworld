@@ -246,10 +246,10 @@
   "sucker": "#f0c0aa",
   "drops": [
    [
-    "kelp_fiber",
-    0.0,
-    0,
-    0
+    "ink_sack",
+    0.05,
+    1,
+    1
    ],
    [
     "ghost_pearl_fragment",
@@ -258,7 +258,7 @@
     1
    ]
   ],
-  "desc": "Octopus: lurks on wreck timber and rocks, its skin shifting to match what it clings to. Eight arms move on their own, curling, reaching and gripping the surface as it crawls. Come close and it lashes out, grabbing you and holding on while it squeezes, then jets off into the wreckage in a cloud of ink.",
+  "desc": "Red octopus: lurks on wreck timber and rocks, its skin shifting to match what it clings to. Eight arms move on their own, curling, reaching and gripping the surface as it crawls. Come close and it lashes out, grabbing you and holding on while it squeezes, then jets off into the wreckage in a cloud of ink.",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"
  },

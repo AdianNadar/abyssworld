@@ -6,6 +6,7 @@ mat (which ground it spawns on, see world.gd RUBBLE_MAT):
   stone  angular reef-rock chunks                  (reef rock)
   coral  broken coralstone and dead coral sticks   (coralstone)
   cave   dark cave-rock scree, the odd glinting crystal (cave rock)
+  dark   black darkstone shards with tiny glowing chips (darkstone, the Dark Caverns)
 Sizes: small (1 tile), medium and large (2 tiles wide).
 """
 import math
@@ -27,6 +28,9 @@ bone = ramp("rub_bone", "#d8cfe0", dark=2, light=1)
 cave = ramp("rub_cave", "#44507e", dark=2, light=2)
 icer = ramp("rub_ice", "#b8d6ec", dark=3, light=2)
 frost = ramp("rub_frost", "#5a6878", dark=2, light=2)
+dark = ramp("rub_dark", "#2e2a3a", dark=2, light=2, hue_shift=0.02)
+darkglow = ramp("rub_darkglow", "#5af0e0", dark=1, light=2)
+darkpink = ramp("rub_darkpink", "#e060f0", dark=1, light=2)
 
 SIZES = {"s": (8, 5), "m": (12, 6), "l": (16, 8)}
 
@@ -120,6 +124,23 @@ def pile(mat, size, seed):
                     if rnd.random() < 0.7:
                         cv.set(x, y, icer[4])
                     break
+    elif mat == "dark":                                                      # darkstone shards, glowing bits
+        n = 2 + w // 4
+        for i in range(n):
+            r = rnd.uniform(1.3, 2.2)
+            x = (i + 0.5) / n * w + rnd.uniform(-1, 1)
+            chunk(cv, min(max(x, r), w - r), base - r * 0.8, r, dark[rnd.randint(1, 2)], rnd)
+        for _ in range(max(1, w // 6)):                                     # a jagged shard standing up
+            x = rnd.randint(2, w - 3)
+            L = rnd.randint(2, h)
+            for k in range(L):
+                cv.set(x, h - k, dark[3] if k < L - 1 else dark[4])
+        for _ in range(rnd.randint(1, 2 if size == "l" else 1)):            # a glowing nub or crystal chip
+            g = darkglow if rnd.random() < 0.6 else darkpink
+            x = rnd.randint(1, w - 2)
+            y = rnd.randint(max(1, h - 3), h - 1)
+            cv.set(x, y, g[2], 0.9)
+            cv.set(x, y - 1, g[3], 1.0)
     else:  # cave
         n = 2 + w // 4
         for i in range(n):
@@ -138,12 +159,13 @@ def pile(mat, size, seed):
 
 VARIANTS = {"sand": ["s", "s", "m", "m", "l"], "stone": ["s", "s", "m", "m", "l"],
             "coral": ["s", "m", "m", "l"], "cave": ["s", "s", "m", "l"], "ice": ["s", "s", "m", "m", "l"],
-            "wreck": ["s", "s", "s", "m", "l", "l"]}
+            "wreck": ["s", "s", "s", "m", "l", "l"], "dark": ["s", "s", "m", "m", "l"]}
 DESCS = {"sand": "Sandy rubble: a little mound with shells and pebbles. Sand and hardened sand floors.",
          "stone": "Stone rubble: loose reef-rock chunks. Reef rock floors.",
          "coral": "Coral rubble: broken coralstone and bleached coral sticks. Coralstone floors.",
          "cave": "Cave rubble: dark scree, sometimes with a glinting crystal. Cave floors.",
          "wreck": "Wreck rubble: old crates and barrels, some stove in. The Wrecks floors, decks and holds.",
+         "dark": "Darkstone rubble: black glassy shards with tiny glowing chips. Dark Caverns floors.",
          "ice": "Frozen rubble: broken ice chunks and frost-dusted stones. Arctic Waters floors."}
 
 

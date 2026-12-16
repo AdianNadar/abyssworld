@@ -187,6 +187,7 @@ sand_worm              24   worm_nest      1.0     0       hostile   # nests of 
 #      hole in a cave wall), coral_spot (next to cave coral), veg (among the kelp-
 #      cave plants), infest (a ghost-lice infestation spot in the wreck caves),
 #      worm_nest (a sand worm nest on a tunnel floor, every underground)
+#  Dark Caverns:  dark_floor (on the caverns' floor), dark_open (open cavern water)
 #
 # SPECIAL NAMES (they do a bit more when they spawn)
 #  crab (rocky.under)  a random rock crab    urchin  a random urchin
@@ -198,3 +199,16 @@ sand_worm              24   worm_nest      1.0     0       hostile   # nests of 
 #  packs (tangs, kelp bass, moss monsters, penguins, narwhals, highhats, moon jellies...) spawn as a group
 #  [night] lines use the generic habitats (upper / open); in The Wrecks they mean open_wreck
 # ============================================================================
+
+# The Dark Caverns: the darkstone layer at the bottom of the world, under every biome.
+# Only spawns while you are inside it (below the top strip, in front of darkstone walls), and
+# only inside it. Everything here is hostile (alfonsino once provoked); no [night] list.
+[dark]
+lanternshark           4    dark_open      1.0     2       hostile   # in twos and threes
+loosejaw               4    dark_open      1.0     2       hostile
+gulper_eel             3    dark_open      0.8     2       hostile
+strawberry_squid       4    dark_open      0.9     1       hostile   # inks you (Inked) and flees
+deep_angler            2    dark_open      0.5     3       hostile   # its lure lights up the dark
+alfonsino              10   dark_open      1.0     1       passive   # schools of 3-5; bite if provoked
+ghost_louse            10   dark_floor     0.6     1       hostile   # an infestation, like the wreck caves
+frilled_shark          1    dark_open      0.15    4       hostile   # uncommon down here

@@ -25,6 +25,7 @@ RARITY = {
     "fairy_basslet": "common", "ghost_louse": "common", "greenling": "common", "sea_cucumber": "common",
     "plankton": "common", "krill": "common", "sea_angel": "common", "lumpsucker": "common",
     "arctic_anemone": "common", "kelp_bass": "common", "sand_worm": "common", "urchin_mini": "common",
+    "lanternshark": "common", "loosejaw": "common", "alfonsino": "common",
     # uncommon
     "spikefin": "uncommon", "lanternjaw": "uncommon", "dogfish": "uncommon", "rockfish": "uncommon",
     "seabass": "uncommon", "lionfish": "uncommon", "stonefish": "uncommon", "rock_crab_large": "uncommon",
@@ -32,6 +33,7 @@ RARITY = {
     "drowned_cutlass": "uncommon", "drowned_musket": "uncommon", "seahorse": "uncommon", "moray": "uncommon",
     "ghost_eel": "uncommon", "bonefish": "uncommon", "grouper_young": "uncommon", "moss_monster": "uncommon",
     "wolffish": "uncommon", "walrus_calf": "uncommon", "octopus": "uncommon",
+    "gulper_eel": "uncommon", "strawberry_squid": "uncommon",
     # rare
     "sunfish": "rare", "dolphin": "rare", "narwhal": "rare", "sea_spider": "rare", "walrus": "rare",
     "bull_shark": "rare", "whitetip": "rare", "grouper": "rare", "ghost_louse_large": "rare",
@@ -41,7 +43,7 @@ RARITY = {
     "moon_jelly": "common", "midnight_snapper": "uncommon", "sculpin": "uncommon", "woolly_sculpin": "uncommon",
     "icefish": "uncommon", "scorpionfish": "uncommon", "bat_ray": "uncommon", "cookie_cutter": "uncommon",
     "port_jackson": "uncommon", "lemon_shark": "rare", "urchin_glow": "rare", "seastar_glow": "rare",
-    "hammerhead": "rare", "frilled_shark": "super_rare", "leafy_seadragon": "super_rare",
+    "hammerhead": "rare", "deep_angler": "rare", "frilled_shark": "super_rare", "leafy_seadragon": "super_rare",
     # super rare
     "greenland_shark": "super_rare", "blobfish": "super_rare",
     # hidden: only appear in boss fights (King Crabnaut; The Dead Swarm)

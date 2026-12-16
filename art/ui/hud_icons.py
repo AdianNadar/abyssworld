@@ -27,7 +27,8 @@ EXPORT = {"buff_juiced": "game/assets/ui/buff_juiced.png",
           "buff_glowing": "game/assets/ui/buff_glowing.png",
           "debuff_sucked": "game/assets/ui/debuff_sucked.png",
           "buff_anti_icing": "game/assets/ui/buff_anti_icing.png",
-          "debuff_evil_bind": "game/assets/ui/debuff_evil_bind.png"}
+          "debuff_evil_bind": "game/assets/ui/debuff_evil_bind.png",
+          "debuff_inked": "game/assets/ui/debuff_inked.png"}
 REVIEW = list(EXPORT)
 W, H = 320, 180
 
@@ -405,6 +406,31 @@ def debuff_evil_bind():
     return cv
 
 
+def debuff_inked():
+    """Inked: a little glow (a pale light with rays) drowned under a splat of dark-red squid
+    ink, drips running down."""
+    cv = _frame(False)
+    for (x, y) in ((6, 3), (6, 4), (3, 6), (4, 6), (8, 6), (9, 6), (6, 8), (6, 9), (4, 4), (8, 4)):
+        cv.set(x, y, (255, 236, 150))                                     # the light's rays
+    for y in range(5, 8):
+        for x in range(5, 8):
+            cv.set(x, y, (255, 250, 210))
+    ink, hi = (52, 10, 24), (110, 24, 44)
+    for y in range(4, 17):                                                # the ink splat over it
+        for x in range(4, 17):
+            d = ((x - 10.5) ** 2 + (y - 10) ** 2) ** 0.5
+            wob = 0.9 * ((x * 7 + y * 3) % 5) / 4
+            if d < 4.6 + wob:
+                cv.set(x, y, hi if d < 2.0 and x < 11 and y < 10 else ink)
+    for (x, y0, n) in ((8, 14, 3), (12, 14, 4), (15, 12, 3)):             # drips
+        for k in range(n):
+            if y0 + k < 18:
+                cv.set(x, y0 + k, ink)
+    for (x, y) in ((4, 13), (16, 6), (14, 4)):                            # flecks
+        cv.set(x, y, ink)
+    return cv
+
+
 def build():
     write_manifest("assets/ui/hud_icons.json", [
         {"name": "buff_juiced", "category": "ui", "file": "assets/ui/buff_juiced.png",
@@ -440,5 +466,7 @@ def build():
         {"name": "buff_anti_icing", "category": "ui", "file": "assets/ui/buff_anti_icing.png",
          "desc": "Anti-Icing buff (from Anti-Icing Juice, 8 min): immune to the Arctic's cold."},
         {"name": "debuff_evil_bind", "category": "ui", "file": "assets/ui/debuff_evil_bind.png",
-         "desc": "Evil Bind debuff: held while a boss fight is on; you can't place, mine or break any blocks."}])
+         "desc": "Evil Bind debuff: held while a boss fight is on; you can't place, mine or break any blocks."},
+        {"name": "debuff_inked", "category": "ui", "file": "assets/ui/debuff_inked.png",
+         "desc": "Inked debuff: caught in a strawberry squid's ink; all your glow is snuffed out for 3 s."}])
     return {k: globals()[k]() for k in EXPORT}
