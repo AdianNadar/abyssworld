@@ -406,5 +406,101 @@
   "sway": 0.0,
   "front": false,
   "glow": true
+ },
+ {
+  "name": "nest_eggs",
+  "category": "decor",
+  "kind": "nest_eggs",
+  "desc": "The Dark Goliath's clutch: a mound of big glowing amber eggs in the middle of a grouper nest. Break them and the Dark Goliath comes out of the dark to defend them. They grow back in a day.",
+  "file": "assets/decor/dark/nest_eggs.png",
+  "w": 41,
+  "h": 23,
+  "sway": 0.0,
+  "front": false,
+  "glow": true
+ },
+ {
+  "name": "nest_shells",
+  "category": "decor",
+  "kind": "nest_eggs",
+  "desc": "A broken clutch of Dark Goliath eggs: torn skins and spilled yolk. A new clutch fills the bowl after a day.",
+  "file": "assets/decor/dark/nest_shells.png",
+  "w": 46,
+  "h": 12,
+  "sway": 0.0,
+  "front": false,
+  "glow": true
+ },
+ {
+  "name": "nest_rock_0",
+  "category": "decor",
+  "kind": "nest_rock",
+  "desc": "A lumpy boulder of nest rock with fish bones grown into it (Dark Goliath nests).",
+  "file": "assets/decor/dark/nest_rock_0.png",
+  "w": 12,
+  "h": 11,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "nest_rock_1",
+  "category": "decor",
+  "kind": "nest_rock",
+  "desc": "A lumpy boulder of nest rock with fish bones grown into it (Dark Goliath nests).",
+  "file": "assets/decor/dark/nest_rock_1.png",
+  "w": 19,
+  "h": 13,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "nest_rock_2",
+  "category": "decor",
+  "kind": "nest_rock",
+  "desc": "A lumpy boulder of nest rock with fish bones grown into it (Dark Goliath nests).",
+  "file": "assets/decor/dark/nest_rock_2.png",
+  "w": 11,
+  "h": 9,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "fish_bones_0",
+  "category": "decor",
+  "kind": "nest_bones",
+  "desc": "The bare skeleton of a big fish on the floor of a grouper nest - something the Dark Goliath ate.",
+  "file": "assets/decor/dark/fish_bones_0.png",
+  "w": 30,
+  "h": 11,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "fish_bones_1",
+  "category": "decor",
+  "kind": "nest_bones",
+  "desc": "The bare skeleton of a big fish on the floor of a grouper nest - something the Dark Goliath ate.",
+  "file": "assets/decor/dark/fish_bones_1.png",
+  "w": 38,
+  "h": 11,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "fish_bones_2",
+  "category": "decor",
+  "kind": "nest_bones",
+  "desc": "The bare skeleton of a big fish on the floor of a grouper nest - something the Dark Goliath ate.",
+  "file": "assets/decor/dark/fish_bones_2.png",
+  "w": 24,
+  "h": 10,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
  }
 ]

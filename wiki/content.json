@@ -1,798 +1,841 @@
 {
-  "_readme": "Hand-written wiki text. Edit freely, then run `py wiki/build.py` (or `py catalog.py`). Game numbers (stats, drops, recipes, spawns) are NOT written here: they come from the game's own data files.",
-  "site": {
-    "title": "Abyssal",
-    "subtitle": "O-Fish-ial Wiki",
-    "tagline": "Everything that swims, sinks, glows or bites beneath the waves."
+ "_readme": "Hand-written wiki text. Edit freely, then run `py wiki/build.py` (or `py catalog.py`). Game numbers (stats, drops, recipes, spawns) are NOT written here: they come from the game's own data files.",
+ "site": {
+  "title": "Abyssal",
+  "subtitle": "O-Fish-ial Wiki",
+  "tagline": "Everything that swims, sinks, glows or bites beneath the waves."
+ },
+ "home": {
+  "intro": [
+   "Abyssal is an underwater sandbox adventure. You play a merfolk diver who explores a hand-crafted ocean of five biomes, mines and builds, crafts gear, records every creature in the Fishapedia and takes on the bosses sleeping in the deep.",
+   "This wiki is generated from the game's own data files, so every stat, drop, recipe and spawn table here matches the build it was made from."
+  ],
+  "quick": [
+   {
+    "label": "Getting started",
+    "href": "#/page/start"
+   },
+   {
+    "label": "Controls",
+    "href": "#/page/controls"
+   },
+   {
+    "label": "King Crabnaut",
+    "href": "#/boss/king_crabnaut"
+   },
+   {
+    "label": "The Dead Swarm",
+    "href": "#/boss/dead_swarm"
+   },
+   {
+    "label": "Crafting",
+    "href": "#/crafting"
+   },
+   {
+    "label": "Tester notes",
+    "href": "#/page/testers"
+   }
+  ]
+ },
+ "pages": {
+  "start": {
+   "title": "Getting started",
+   "sections": [
+    {
+     "h": "Characters and worlds",
+     "p": [
+      "From the title screen press Play. First pick or create a character: give them a name and choose their hair, skin, tail and top colours (up to 5 characters). Then pick or create a world: give it a name and, if you like, a seed (up to 3 worlds). Any character can visit any world.",
+      "A new character carries a Coral Pickaxe, a Shell Shovel, a Home Pearl and a Sundial. Every new world has a starting chest beside the Tide Beacon with your Mini Trident, a Pocket Watch, 5 Fish Juice, 19 Coral, 10 Kelp and 5 Glow Patches.",
+      "The gear button at the top of the screen (or Esc) pauses the game and opens Settings: Save & Leave saves your world and character and returns to the title screen. Closing the window saves too. You always rejoin at the Tide Beacon."
+     ]
+    },
+    {
+     "h": "Your first dive",
+     "p": [
+      "You start at the Tide Beacon on the Beginner Reef, in the middle of the world. The reef is the gentlest biome: open sand, coral and only a few hostile fish.",
+      "Break coral for Coral and mine sand and rock with your excavator. Turn coral into Coral Blocks by hand, then build a Coral Shelf: it is the basic crafting place and unlocks walls, furniture and coral tools.",
+      "You won't be alone at the beacon: a cursed merfolk boy lives there. He comes over when you're near, follows you a little and pokes at anything dangerous with his tiny trident. Right-click him to talk; he has tips and odd thoughts. If he dies he pulls himself back together at the beacon a few seconds later."
+     ]
+    },
+    {
+     "h": "Crafting stations",
+     "p": [
+      "Most recipes need you to stand near a station. Stations are furniture: craft one, place it and stand close by. The Crafting Guide (open with the inventory) shows every recipe tree, what an item is used in, and where raw materials come from."
+     ]
+    },
+    {
+     "h": "Getting stronger",
+     "p": [
+      "Smelt iron ore at the Furnace into Iron Bars, then build an Anvil for iron tools, armour and weapons. Armour pieces add defense; full sets give a set bonus.",
+      "Food and potions give buffs (shown as icons under your hearts). Fish Juice heals and makes you Juiced, but leaves you Seasick for a while."
+     ]
+    },
+    {
+     "h": "Going deeper",
+     "p": [
+      "Every biome has an underground below its rock layer, with its own caves, creatures and secrets. The deeper you go, the darker it gets: carry lanterns or glow patches.",
+      "Deep under the Rocky Reef lies an ancient marble arena with a great crab statue. Strike it only when you're ready."
+     ]
+    },
+    {
+     "h": "The Fishapedia",
+     "p": [
+      "Swim close to a creature (or let it come to you) to record it. Press B to open the Fishapedia: it lists every creature by biome with its stats, drops and rarity. Bosses have their own section at the top."
+     ]
+    },
+    {
+     "h": "Night",
+     "p": [
+      "Night lasts from 8 PM to 6 AM (about ten minutes). The sea fades to near pitch black from 7 PM and brightens again from 6 AM, so carry light. Night brings more and nastier hostile creatures, fewer peaceful ones, and night-only fish in every biome.",
+      "Place your Sundial (a grand 2 x 4 monument) near home: its hand points to the hour, the moon glows at night and the sun glows at noon. Within 10 tiles of it the clock shows on your HUD.",
+      "At noon (12 PM to 1 PM) sunfish turn into golden true sunfish. Don't touch one: its wave deals 600 damage."
+     ]
+    }
+   ]
   },
-  "home": {
-    "intro": [
-      "Abyssal is an underwater sandbox adventure. You play a merfolk diver who explores a hand-crafted ocean of five biomes, mines and builds, crafts gear, records every creature in the Fishapedia and takes on the bosses sleeping in the deep.",
-      "This wiki is generated from the game's own data files, so every stat, drop, recipe and spawn table here matches the build it was made from."
+  "controls": {
+   "title": "Controls",
+   "table": [
+    [
+     "W A S D",
+     "Swim"
     ],
-    "quick": [
-      {
-        "label": "Getting started",
-        "href": "#/page/start"
-      },
-      {
-        "label": "Controls",
-        "href": "#/page/controls"
-      },
-      {
-        "label": "King Crabnaut",
-        "href": "#/boss/king_crabnaut"
-      },
-      {
-        "label": "The Dead Swarm",
-        "href": "#/boss/dead_swarm"
-      },
-      {
-        "label": "Crafting",
-        "href": "#/crafting"
-      },
-      {
-        "label": "Tester notes",
-        "href": "#/page/testers"
-      }
+    [
+     "Space / Shift",
+     "Dash"
+    ],
+    [
+     "Left mouse",
+     "Use the selected item: mine toward the cursor, place, attack, drink"
+    ],
+    [
+     "Right mouse",
+     "Dig walls, open/close doors, open chests, light dynamite"
+    ],
+    [
+     "Right-click (or click) on an NPC",
+     "Talk. A click right on him always talks, even with a weapon in hand; attacks aimed past him can still hit him. Chat = another line, Close / Esc / swimming away ends it"
+    ],
+    [
+     "Right-click / double-click / E over a slot",
+     "Equip gear"
+    ],
+    [
+     "1 - 0, mouse wheel",
+     "Select a hotbar slot"
+    ],
+    [
+     "= / - or Ctrl + wheel",
+     "Zoom 50% - 200% (pixel-perfect)"
+    ],
+    [
+     "I / Tab / E",
+     "Inventory, crafting and equipment"
+    ],
+    [
+     "G",
+     "Show / hide the Crafting Guide (inventory open; it starts hidden)"
+    ],
+    [
+     "H",
+     "Quick-use: drink the potion in your Potion slot (else your best healing item)"
+    ],
+    [
+     "R",
+     "Ride your mount"
+    ],
+    [
+     "Q",
+     "Fire your hook"
+    ],
+    [
+     "B",
+     "Fishapedia"
+    ],
+    [
+     "M",
+     "World map (drag to pan, wheel or pinch to zoom; you can't move while it's open). Clicking the minimap opens it too; Close, M or a click outside it closes it"
+    ],
+    [
+     "Minimap rod",
+     "Click the scroll's rod to roll the minimap up or down"
+    ],
+    [
+     "P",
+     "Pause"
+    ],
+    [
+     "F11 / Alt + Enter",
+     "Fullscreen"
+    ],
+    [
+     "Esc",
+     "Close panels; with nothing open, the Settings menu (pause, Save & Leave)"
+    ],
+    [
+     "Gear button (top bar)",
+     "Settings menu: Resume, Fullscreen, Save & Leave, Save & Quit"
     ]
-  },
-  "pages": {
-    "start": {
-      "title": "Getting started",
-      "sections": [
-        {
-          "h": "Characters and worlds",
-          "p": [
-            "From the title screen press Play. First pick or create a character: give them a name and choose their hair, skin, tail and top colours (up to 5 characters). Then pick or create a world: give it a name and, if you like, a seed (up to 3 worlds). Any character can visit any world.",
-            "A new character carries a Coral Pickaxe, a Shell Shovel, a Home Pearl and a Sundial. Every new world has a starting chest beside the Tide Beacon with your Mini Trident, a Pocket Watch, 5 Fish Juice, 19 Coral, 10 Kelp and 5 Glow Patches.",
-            "The gear button at the top of the screen (or Esc) pauses the game and opens Settings: Save & Leave saves your world and character and returns to the title screen. Closing the window saves too. You always rejoin at the Tide Beacon."
-          ]
-        },
-        {
-          "h": "Your first dive",
-          "p": [
-            "You start at the Tide Beacon on the Beginner Reef, in the middle of the world. The reef is the gentlest biome: open sand, coral and only a few hostile fish.",
-            "Break coral for Coral and mine sand and rock with your excavator. Turn coral into Coral Blocks by hand, then build a Coral Shelf: it is the basic crafting place and unlocks walls, furniture and coral tools.",
-            "You won't be alone at the beacon: a cursed merfolk boy lives there. He comes over when you're near, follows you a little and pokes at anything dangerous with his tiny trident. Right-click him to talk; he has tips and odd thoughts. If he dies he pulls himself back together at the beacon a few seconds later."
-          ]
-        },
-        {
-          "h": "Crafting stations",
-          "p": [
-            "Most recipes need you to stand near a station. Stations are furniture: craft one, place it and stand close by. The Crafting Guide (open with the inventory) shows every recipe tree, what an item is used in, and where raw materials come from."
-          ]
-        },
-        {
-          "h": "Getting stronger",
-          "p": [
-            "Smelt iron ore at the Furnace into Iron Bars, then build an Anvil for iron tools, armour and weapons. Armour pieces add defense; full sets give a set bonus.",
-            "Food and potions give buffs (shown as icons under your hearts). Fish Juice heals and makes you Juiced, but leaves you Seasick for a while."
-          ]
-        },
-        {
-          "h": "Going deeper",
-          "p": [
-            "Every biome has an underground below its rock layer, with its own caves, creatures and secrets. The deeper you go, the darker it gets: carry lanterns or glow patches.",
-            "Deep under the Rocky Reef lies an ancient marble arena with a great crab statue. Strike it only when you're ready."
-          ]
-        },
-        {
-          "h": "The Fishapedia",
-          "p": [
-            "Swim close to a creature (or let it come to you) to record it. Press B to open the Fishapedia: it lists every creature by biome with its stats, drops and rarity. Bosses have their own section at the top."
-          ]
-        },
-        {
-          "h": "Night",
-          "p": [
-            "Night lasts from 8 PM to 6 AM (about ten minutes). The sea fades to near pitch black from 7 PM and brightens again from 6 AM, so carry light. Night brings more and nastier hostile creatures, fewer peaceful ones, and night-only fish in every biome.",
-            "Place your Sundial (a grand 2 x 4 monument) near home: its hand points to the hour, the moon glows at night and the sun glows at noon. Within 10 tiles of it the clock shows on your HUD.",
-            "At noon (12 PM to 1 PM) sunfish turn into golden true sunfish. Don't touch one: its wave deals 600 damage."
-          ]
-        }
-      ]
+   ],
+   "sections": [
+    {
+     "h": "Touch controls (phones and tablets)",
+     "p": [
+      "The game plays in landscape and fits any screen shape: wider phones simply see more of the ocean to the sides, and the buttons stay clear of notches and rounded corners.",
+      "Left stick: swim. By default it appears wherever your left thumb lands (Floating); switch to Fixed in Settings > Controls.",
+      "Right stick: use the selected item in the direction you drag (mine, attack, place). A quick tap on the right stick uses it toward the nearest target with Smart aim on.",
+      "Tap the world to use the selected item right there (mine that block, place a block, strike a fish). Tapping a chest, door, relic or dynamite opens, toggles or lights it.",
+      "Round buttons by the right stick: Dash, Hook (fires Octo's Arm the way you're aiming), Ride (mount) and Interact (makes your next use act like a right-click: dig walls, open chests). Hold the right stick while pressing them to aim.",
+      "Potion button (left, above the move stick): drinks the potion in your Potion equipment slot, or your best healing item if the slot is empty.",
+      "Pinch with two fingers to zoom the view (and the world map). Tap the minimap for the world map; tap its rod to roll it up.",
+      "Top bar: tap a hotbar slot to select it. Bag opens inventory and crafting, Armour opens the equipment view. The gear opens Settings. The phone's Back button works like Esc.",
+      "In the inventory, tap a slot to pick it up and tap another to drop or swap it; double-tap gear to equip it."
+     ]
     },
-    "controls": {
-      "title": "Controls",
-      "table": [
-        [
-          "W A S D",
-          "Swim"
-        ],
-        [
-          "Space / Shift",
-          "Dash"
-        ],
-        [
-          "Left mouse",
-          "Use the selected item: mine toward the cursor, place, attack, drink"
-        ],
-        [
-          "Right mouse",
-          "Dig walls, open/close doors, open chests, light dynamite"
-        ],
-        [
-          "Right-click (or click) on an NPC",
-          "Talk. A click right on him always talks, even with a weapon in hand; attacks aimed past him can still hit him. Chat = another line, Close / Esc / swimming away ends it"
-        ],
-        [
-          "Right-click / double-click / E over a slot",
-          "Equip gear"
-        ],
-        [
-          "1 - 0, mouse wheel",
-          "Select a hotbar slot"
-        ],
-        [
-          "= / - or Ctrl + wheel",
-          "Zoom 50% - 200% (pixel-perfect)"
-        ],
-        [
-          "I / Tab / E",
-          "Inventory, crafting and equipment"
-        ],
-        [
-          "G",
-          "Show / hide the Crafting Guide (inventory open; it starts hidden)"
-        ],
-        [
-          "H",
-          "Quick-use: drink the potion in your Potion slot (else your best healing item)"
-        ],
-        [
-          "R",
-          "Ride your mount"
-        ],
-        [
-          "Q",
-          "Fire your hook"
-        ],
-        [
-          "B",
-          "Fishapedia"
-        ],
-        [
-          "M",
-          "World map (drag to pan, wheel or pinch to zoom; you can't move while it's open). Clicking the minimap opens it too; Close, M or a click outside it closes it"
-        ],
-        [
-          "Minimap rod",
-          "Click the scroll's rod to roll the minimap up or down"
-        ],
-        [
-          "P",
-          "Pause"
-        ],
-        [
-          "F11 / Alt + Enter",
-          "Fullscreen"
-        ],
-        [
-          "Esc",
-          "Close panels; with nothing open, the Settings menu (pause, Save & Leave)"
-        ],
-        [
-          "Gear button (top bar)",
-          "Settings menu: Resume, Fullscreen, Save & Leave, Save & Quit"
-        ]
-      ],
-      "sections": [
-        {
-          "h": "Touch controls (phones and tablets)",
-          "p": [
-            "The game plays in landscape and fits any screen shape: wider phones simply see more of the ocean to the sides, and the buttons stay clear of notches and rounded corners.",
-            "Left stick: swim. By default it appears wherever your left thumb lands (Floating); switch to Fixed in Settings > Controls.",
-            "Right stick: use the selected item in the direction you drag (mine, attack, place). A quick tap on the right stick uses it toward the nearest target with Smart aim on.",
-            "Tap the world to use the selected item right there (mine that block, place a block, strike a fish). Tapping a chest, door, relic or dynamite opens, toggles or lights it.",
-            "Round buttons by the right stick: Dash, Hook (fires Octo's Arm the way you're aiming), Ride (mount) and Interact (makes your next use act like a right-click: dig walls, open chests). Hold the right stick while pressing them to aim.",
-            "Potion button (left, above the move stick): drinks the potion in your Potion equipment slot, or your best healing item if the slot is empty.",
-            "Pinch with two fingers to zoom the view (and the world map). Tap the minimap for the world map; tap its rod to roll it up.",
-            "Top bar: tap a hotbar slot to select it. Bag opens inventory and crafting, Armour opens the equipment view. The gear opens Settings. The phone's Back button works like Esc.",
-            "In the inventory, tap a slot to pick it up and tap another to drop or swap it; double-tap gear to equip it."
-          ]
-        },
-        {
-          "h": "Settings > Controls",
-          "p": [
-            "Touch controls: Auto (on for phones and tablets; on a touchscreen PC they appear when you touch the screen and hide when you use the mouse or keyboard), On or Off.",
-            "Smart mining (on by default, PC and touch): swim toward the block you're mining and it digs a passage you fit through - sideways the 3 blocks of your height, up or down 2 wide (the column you aim at and the one beside it). The blocks break one at a time, nearest to you first.",
-            "Button size, Joystick size, Opacity, Stick dead zone and Aim reach sliders; Floating or Fixed move stick; Smart aim; Tap world to use; Left-handed (mirrors every control); Vibration.",
-            "Edit Layout (in game): drag any button or stick where it feels right, then Done. Reset layout puts them back. Reset All restores every control setting."
-          ]
-        },
-        {
-          "h": "Inventory extras",
-          "p": [
-            "Three ammo slots beside the bag take only ammo (Sand, for the Sand Launcher); ammo there is used before ammo in the bag. Right-click ammo to put it in.",
-            "The trash slot under them throws away whatever you drop in. The last thing trashed stays there until you trash something else, so you can take it back.",
-            "Summon accessories of different types all work at once (one companion per type)."
-          ]
-        },
-        {
-          "h": "God mode (for testing)",
-          "p": [
-            "Settings > God Mode: you take no damage at all, and a gold star appears in the bottom-left corner. The star opens a search box with every item in the game: hover for its description, click to take one. Turn God Mode off to play normally again."
-          ]
-        }
-      ]
+    {
+     "h": "Settings > Controls",
+     "p": [
+      "Touch controls: Auto (on for phones and tablets; on a touchscreen PC they appear when you touch the screen and hide when you use the mouse or keyboard), On or Off.",
+      "Smart mining (on by default, PC and touch): swim toward the block you're mining and it digs a passage you fit through - sideways the 3 blocks of your height, up or down 2 wide (the column you aim at and the one beside it). The blocks break one at a time, nearest to you first.",
+      "Button size, Joystick size, Opacity, Stick dead zone and Aim reach sliders; Floating or Fixed move stick; Smart aim; Tap world to use; Left-handed (mirrors every control); Vibration.",
+      "Edit Layout (in game): drag any button or stick where it feels right, then Done. Reset layout puts them back. Reset All restores every control setting."
+     ]
     },
-    "testers": {
-      "title": "Tester notes",
-      "sections": [
-        {
-          "h": "Test worlds",
-          "p": [
-            "Test Worlds on the title screen starts the developer world with the test kit (nothing is saved). There, F6 loads the full world (the default). F1 - F5 load a single biome on its own: Beginner Reef, Kelp Forest, Rocky Reef, Arctic Waters, The Wrecks. F8 makes a new world with a new seed.",
-            "Starting the game with `-- --start=arena` puts you beside the crab statue in the Rocky Reef's arena. `-- --biome=rocky` (or reef, kelp, arctic, wrecks) starts in a test world.",
-            "`-- --start=bone_cave` (or treasure, arch, clearing, crate, lair, igloo, shrine) starts beside the first structure of that kind in the full world. `-- --structs=C:/dir/prefix` photographs one of each structure and quits."
-          ]
-        },
-        {
-          "h": "Debug keys",
-          "p": [
-            "K deals debug damage to you (to test hearts, regeneration and death)."
-          ]
-        },
-        {
-          "h": "The test kit",
-          "p": [
-            "The Test Worlds start with a kit of gear (iron armour, weapons, tools, accessories, mounts and the boss's special drops) so you can try things out quickly. It is not part of a real playthrough."
-          ]
-        },
-        {
-          "h": "Reporting a bug",
-          "p": [
-            "Say what you were doing, which biome and how deep, what you expected and what happened. A screenshot helps a lot, and so does the wiki page of the item or creature involved."
-          ]
-        }
-      ]
+    {
+     "h": "Inventory extras",
+     "p": [
+      "Three ammo slots beside the bag take only ammo (Sand, for the Sand Launcher); ammo there is used before ammo in the bag. Right-click ammo to put it in.",
+      "The trash slot under them throws away whatever you drop in. The last thing trashed stays there until you trash something else, so you can take it back.",
+      "Summon accessories of different types all work at once (one companion per type)."
+     ]
+    },
+    {
+     "h": "God mode (for testing)",
+     "p": [
+      "Settings > God Mode: you take no damage at all, and a gold star appears in the bottom-left corner. The star opens a search box with every item in the game: hover for its description, click to take one. Turn God Mode off to play normally again."
+     ]
     }
+   ]
   },
-  "biome_order": [
-    "reef",
-    "kelp",
-    "rocky",
-    "arctic",
-    "wrecks"
-  ],
-  "biomes": {
-    "reef": {
-      "summary": "The home biome at the centre of the world: open pale sand, coral gardens and gentle water. Safe for beginners, with a layered reef, a superhot vent and caverns full of coral below. Its caverns hide crumpled reef-stone archways and glowing clearings where a chest hangs on chains.",
-      "bg_prefix": "bg.",
-      "systems": [
-        "Beginner Reef",
-        "Layered reef",
-        "Reef underground",
-        "Superhot vent",
-        "Moray burrows",
-        "Whitetip reef shark",
-        "Seahorses",
-        "Underground structures",
-        "Loot chests",
-        "Resonant crystals",
-        "Sand worms",
-        "Night spawns"
-      ]
+  "testers": {
+   "title": "Tester notes",
+   "sections": [
+    {
+     "h": "Test worlds",
+     "p": [
+      "Test Worlds on the title screen starts the developer world with the test kit (nothing is saved). There, F6 loads the full world (the default). F1 - F5 load a single biome on its own: Beginner Reef, Kelp Forest, Rocky Reef, Arctic Waters, The Wrecks. F8 makes a new world with a new seed.",
+      "Starting the game with `-- --start=arena` puts you beside the crab statue in the Rocky Reef's arena. `-- --biome=rocky` (or reef, kelp, arctic, wrecks) starts in a test world.",
+      "`-- --start=bone_cave` (or treasure, arch, clearing, crate, lair, igloo, shrine) starts beside the first structure of that kind in the full world. `-- --structs=C:/dir/prefix` photographs one of each structure and quits."
+     ]
     },
-    "kelp": {
-      "summary": "A forest of towering multi-coloured kelp over golden sand, lit green and gold. Below it lies a sponge of bubble caverns overgrown with plants. Overgrown wooden crates sit in the bubbles, and winding moss monster lairs end in a den with a chest.",
-      "bg_prefix": "kelp_bg",
-      "systems": [
-        "Kelp Forest",
-        "Giant kelp",
-        "Kelp underground",
-        "Underground structures",
-        "Loot chests",
-        "Resonant crystals",
-        "Sand worms",
-        "Night spawns"
-      ]
+    {
+     "h": "Debug keys",
+     "p": [
+      "K deals debug damage to you (to test hearts, regeneration and death)."
+     ]
     },
-    "rocky": {
-      "summary": "A hazard biome about awareness: rugged rock, pillars and crevices hiding stonefish, lionfish and crabs. Beneath it runs an ant-nest of tunnels leading to the ancient arena of King Crabnaut. Loose loot chests lie in its tunnels (with a chance of Burrowing Claws).",
-      "bg_prefix": "rocky_bg",
-      "systems": [
-        "Rocky Reef",
-        "Rocky Reef wildlife",
-        "Sea urchins",
-        "Rocky underground",
-        "Mussel stacks",
-        "Crab arena",
-        "Underground structures",
-        "Loot chests",
-        "Resonant crystals",
-        "Sand worms",
-        "Night spawns"
-      ]
+    {
+     "h": "The test kit",
+     "p": [
+      "The Test Worlds start with a kit of gear (iron armour, weapons, tools, accessories, mounts and the boss's special drops) so you can try things out quickly. It is not part of a real playthrough."
+     ]
     },
-    "arctic": {
-      "summary": "Cold, quiet and sparse: an ice shelf with huge icebergs hanging from it, frozen seabed and big, dangerous animals. The cold slows you down. Below the ice lie abandoned igloos and ancient ice shrines, each with a chest.",
-      "bg_prefix": "arctic_bg",
-      "systems": [
-        "Arctic Waters",
-        "Cold",
-        "Arctic wildlife",
-        "Arctic underground",
-        "Underground structures",
-        "Loot chests",
-        "Resonant crystals",
-        "Sand worms",
-        "Night spawns"
-      ]
-    },
-    "wrecks": {
-      "summary": "A graveyard of sunken ships on grey sand, haunted by predators, ghosts and drowned sailors. Wreck holds hide loot chests; underground, whole ships lie buried in cavern halls. Deeper still are bone caves full of giant bones (and bonefish) and small treasure shrines: wooden cages on gold-topped platforms. At night, an Empty Ghost Pearl held up above the wrecks summons The Dead Swarm.",
-      "bg_prefix": "wreck_bg",
-      "systems": [
-        "The Wrecks",
-        "Wreck wildlife",
-        "Wrecks underground",
-        "Wreck loot",
-        "Ghost lice",
-        "Bonefish",
-        "Groupers",
-        "Ghost eel & Stung",
-        "Underground structures",
-        "Loot chests",
-        "Resonant crystals",
-        "Sand worms",
-        "The Dead Swarm",
-        "Night spawns"
-      ]
+    {
+     "h": "Reporting a bug",
+     "p": [
+      "Say what you were doing, which biome and how deep, what you expected and what happened. A screenshot helps a lot, and so does the wiki page of the item or creature involved."
+     ]
     }
-  },
-  "bosses": {
-    "king_crabnaut": {
-      "where": "Rocky Reef underground, in the ancient marble arena at the bottom of the tunnels.",
-      "summon": [
-        "Find the arena: a great jagged cave with polished marble walls and a crab statue in the middle. There is only one way in.",
-        "Strike the statue. It resonates and glows, the entrance seals with marble, and three seconds later King Crabnaut claws his way out of the roof.",
-        "After he is beaten the statue lies cracked. Strike it again and offer 100 Fish Guts to rebuild it and fight him again."
-      ],
-      "phases": [
-        {
-          "h": "Phase 1",
-          "p": "He scuttles sideways back and forth past you on the floor and the ceiling, alternating 10 seconds of scuttling with 10 seconds of jumping between floor and roof. Attacks: a 4-swing pincer combo (alternating claws, each after a short rush) and a claw slam that sends out a shockwave."
-        },
-        {
-          "h": "Watch his eyes",
-          "p": "Before every leap, hop or drop he crouches and pulls his eyes into his head. Get out from under him."
-        },
-        {
-          "h": "The shell",
-          "p": "At half health he tucks into his shell and three Crab Knights dig out of the floor. He can't be hurt until they are all dead."
-        },
-        {
-          "h": "Phase 2",
-          "p": "His eyes pop back out and he fights 25% faster, with quicker attacks."
-        }
-      ],
-      "tips": [
-        "Long reach helps: spears and the harpoon let you hit him while staying out of his claws.",
-        "Leaving the arena (going 80 tiles away, or dying) ends the fight and resets it.",
-        "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start."
-      ]
-    },
-    "dead_swarm": {
-      "where": "The Wrecks, in open water above the seabed (not underground), at night.",
-      "summon": [
-        "Craft an Empty Ghost Pearl from 5 Ghost Pearl Fragments at the Coral Shelf. Fragments come from wreck chests and from Wrecks creatures (1 in 20).",
-        "Go to The Wrecks at night (7 PM to 5 AM; a Pocket Watch tells the time). Select the pearl and hold the use button for 5 seconds. The pearl rises over your head and souls stream into it.",
-        "The pearl is used up and The Dead Swarm pours out of it."
-      ],
-      "phases": [
-        {
-          "h": "The swarm",
-          "p": "A pulsing ghost-pearl core with 44 ghosts circling it: damned fish (spiked, red eyes), wrecked minis (tiny, sting on touch) and vengeful snappers (big fanged bites). Every ghost dies in one hit, but the core keeps sending out more. Only the core can be hurt, and it can be hit at any time. Packs of ghosts strike together from different sides every few seconds."
-        },
-        {
-          "h": "Attack 1: the volley",
-          "p": "Most of the swarm fades into the core and it stops still. Three times, one edge of the screen fills with ghost-light and a wave of fused ghost masses flies across at you. Watch the edge, then dodge, or hit the core while it's open."
-        },
-        {
-          "h": "Attack 2: the blob",
-          "p": "Every ghost melts into one living blob that follows you. It has its own health: hit it to knock fish loose until it breaks apart. The core sits still the whole time, so hit it too."
-        },
-        {
-          "h": "Half health: the shark",
-          "p": "The swarm fuses round the core into a ghost shark twice the size of a bull shark. It flares its eyes, charges and bites. After every hit, yours or its, it vanishes and reappears 7 blocks from you on another side. It shrinks as it weakens until only the core is left: hit it once more to shatter it."
-        }
-      ],
-      "tips": [
-        "The attacks alternate, with 8 seconds of swarming between them.",
-        "Wide swings clear ghosts around the core as you hit it.",
-        "Dying or going 110 tiles away ends the fight. The pearl is gone, so you need a new one.",
-        "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start."
-      ]
-    }
-  },
-  "system_groups": [
-    {
-      "name": "The world",
-      "systems": [
-        "Save files",
-        "Main menu",
-        "Character creation",
-        "Starting chest",
-        "Full world",
-        "Biomes (test worlds)",
-        "Underground",
-        "Terrain materials",
-        "Auto-tiling",
-        "Spawn beacon",
-        "Arrival Reef landmarks",
-        "Explore map",
-        "Underground structures",
-        "Natural walls",
-        "Resonant crystals",
-        "Sand worms",
-        "Kelp pockets",
-        "Dark Caverns",
-        "Dark Caverns creatures",
-        "Julium"
-      ]
-    },
-    {
-      "name": "Player & combat",
-      "systems": [
-        "Life",
-        "Combat",
-        "Equipment & stats",
-        "Equipping",
-        "Status effects",
-        "Item use",
-        "Attack slots",
-        "Dash stats",
-        "Mount combat",
-        "Death remains",
-        "Summons",
-        "Speed bonuses",
-        "Damage & defense",
-        "Tidal Charge",
-        "Weapon classes",
-        "Ink & Inked",
-        "Held spears"
-      ]
-    },
-    {
-      "name": "Mining & building",
-      "systems": [
-        "Mining",
-        "Building",
-        "Doors",
-        "Chests",
-        "Rubble",
-        "Fragments",
-        "Kelp rope",
-        "Glow patch",
-        "Iron Vault",
-        "Chains",
-        "Loot chests",
-        "Trash & ammo slots",
-        "Surface chests",
-        "Half blocks & slopes",
-        "Hammers",
-        "Furniture sets",
-        "Bricks & sandstone",
-        "Lamps & lights",
-        "Fences & poles",
-        "Glass",
-        "Sea sponges"
-      ]
-    },
-    {
-      "name": "Crafting",
-      "systems": [
-        "Crafting",
-        "Crafting Guide",
-        "Stations",
-        "Furnace",
-        "Anvil",
-        "Iron",
-        "Inventory",
-        "Drops & pickups",
-        "Fish drops & juice",
-        "Glow Juice",
-        "Workshop & Kiln",
-        "Crumpler",
-        "Plant mush farming",
-        "Algae Vat",
-        "Workshop replaces the Coral Shelf"
-      ]
-    },
-    {
-      "name": "Creatures",
-      "systems": [
-        "Fishapedia",
-        "Creatures & aggro",
-        "Fauna behaviours",
-        "Spawn director",
-        "Underground life",
-        "Fish schools",
-        "Plankton & krill swarms",
-        "Plankton",
-        "Rare visitors",
-        "Merfolk boy (NPC)",
-        "Message log"
-      ]
-    },
-    {
-      "name": "Day & night",
-      "systems": [
-        "Day & night",
-        "Night spawns",
-        "Sundial",
-        "True sunfish",
-        "Cookie cutters",
-        "Shining Pearls"
-      ]
-    },
-    {
-      "name": "Bosses",
-      "systems": [
-        "Crab arena",
-        "Boss event",
-        "King Crabnaut",
-        "The Dead Swarm",
-        "Boss test worlds"
-      ]
-    },
-    {
-      "name": "Gear & gadgets",
-      "systems": [
-        "Dolphin mount",
-        "Octo's Arm",
-        "Evil Pearl",
-        "Dynamite",
-        "Magma charges",
-        "Sulphur deposits",
-        "Sulphur Screen",
-        "Iron Spear",
-        "Cutlass",
-        "Harpoon",
-        "Ghost Charmer",
-        "Ghostly Curse",
-        "Book of Souls",
-        "Isopod armour & Guarded",
-        "Shark fins & Fin Potion",
-        "Wood",
-        "Wreck underground chests",
-        "Biome weapons",
-        "Row Boat",
-        "Ghost Pearl fragments",
-        "Chest accessories",
-        "DPS Meter",
-        "Kelp cushions (thrown)",
-        "Training dummies"
-      ]
-    },
-    {
-      "name": "Look & feel",
-      "systems": [
-        "Loading screen",
-        "Settings menu",
-        "Touch controls",
-        "God mode",
-        "Smart mining",
-        "Potion slot & quick-use",
-        "Minimap scroll",
-        "Controls settings",
-        "Screen sizes",
-        "Pocket Watch",
-        "Camera",
-        "Screen layout",
-        "Fullscreen",
-        "Pause",
-        "Pixel font",
-        "Light rays",
-        "Ground darkness",
-        "Depth darkness",
-        "Player light",
-        "Glow layer",
-        "Plant/coral sway",
-        "Bubble vents",
-        "Marine snow",
-        "Sediment puffs",
-        "Parallax"
-      ]
-    }
-  ],
-  "item_classes": [
-    "Weapon",
-    "Tool",
-    "Armour",
-    "Accessory",
-    "Consumable",
-    "Material",
-    "Block",
-    "Wall",
-    "Station",
-    "Monument",
-    "Decor",
-    "Mount",
-    "Hook"
-  ],
-  "stat_labels": {
-    "damage": [
-      "Damage",
-      ""
-    ],
-    "range": [
-      "Reach",
-      "px"
-    ],
-    "reach": [
-      "Reach",
-      "tiles"
-    ],
-    "cooldown": [
-      "Use time",
-      "s"
-    ],
-    "knockback": [
-      "Knockback",
-      ""
-    ],
-    "power": [
-      "Mining power",
-      ""
-    ],
-    "soft_bonus": [
-      "Soft-ground bonus",
-      "x"
-    ],
-    "tier": [
-      "Tier",
-      ""
-    ],
-    "defense": [
-      "Defense",
-      ""
-    ],
-    "regen": [
-      "Regeneration",
-      "/s"
-    ],
-    "speed": [
-      "Speed",
-      "%"
-    ],
-    "dash_range": [
-      "Dash distance",
-      "%"
-    ],
-    "dash_recharge": [
-      "Dash recharge",
-      "%"
-    ],
-    "mining_speed": [
-      "Mining speed",
-      "%"
-    ],
-    "mining_range": [
-      "Mining range",
-      "%"
-    ],
-    "light_bonus": [
-      "Light",
-      "%"
-    ],
-    "knockback_resist": [
-      "Knockback resist",
-      "%"
-    ],
-    "crab_resist": [
-      "Crab damage taken",
-      "% less"
-    ],
-    "scanner": [
-      "Scanner range",
-      "tiles"
-    ],
-    "heal": [
-      "Heals",
-      "life"
-    ],
-    "buff": [
-      "Buff",
-      ""
-    ],
-    "buff_time": [
-      "Buff time",
-      "s"
-    ],
-    "sick_time": [
-      "Seasick",
-      "s"
-    ],
-    "light": [
-      "Light",
-      ""
-    ],
-    "stack": [
-      "Stack",
-      ""
-    ],
-    "slot": [
-      "Slot",
-      ""
-    ],
-    "set": [
-      "Set",
-      ""
-    ],
-    "ally": [
-      "Summons",
-      ""
-    ],
-    "ally_damage": [
-      "Ally damage",
-      ""
-    ],
-    "ammo": [
-      "Ammo",
-      ""
-    ],
-    "blast": [
-      "Blast radius",
-      "px"
-    ],
-    "blast_tiles": [
-      "Blast radius",
-      "tiles"
-    ],
-    "fuse": [
-      "Fuse",
-      "s"
-    ],
-    "chest": [
-      "Storage",
-      "stacks"
-    ],
-    "w": [
-      "Width",
-      "cells"
-    ],
-    "h": [
-      "Height",
-      "cells"
-    ],
-    "hold": [
-      "Hold",
-      "s"
-    ],
-    "mount": [
-      "Mount",
-      ""
-    ],
-    "style": [
-      "Style",
-      ""
-    ],
-    "kind": [
-      "Kind",
-      ""
-    ],
-    "relic": [
-      "Message",
-      ""
-    ],
-    "zoom_out": [
-      "Zoom out",
-      "%"
-    ],
-    "pet": [
-      "Pet",
-      ""
-    ],
-    "tide_cost": [
-      "Tide per use",
-      ""
-    ],
-    "tide_max": [
-      "Max tide",
-      "+ for good"
-    ]
+   ]
   }
+ },
+ "biome_order": [
+  "reef",
+  "kelp",
+  "rocky",
+  "arctic",
+  "wrecks"
+ ],
+ "biomes": {
+  "reef": {
+   "summary": "The home biome at the centre of the world: open pale sand, coral gardens and gentle water. Safe for beginners, with a layered reef, a superhot vent and caverns full of coral below. Its caverns hide crumpled reef-stone archways and glowing clearings where a chest hangs on chains.",
+   "bg_prefix": "bg.",
+   "systems": [
+    "Beginner Reef",
+    "Layered reef",
+    "Reef underground",
+    "Superhot vent",
+    "Moray burrows",
+    "Whitetip reef shark",
+    "Seahorses",
+    "Underground structures",
+    "Loot chests",
+    "Resonant crystals",
+    "Sand worms",
+    "Night spawns"
+   ]
+  },
+  "kelp": {
+   "summary": "A forest of towering multi-coloured kelp over golden sand, lit green and gold. Below it lies a sponge of bubble caverns overgrown with plants. Overgrown wooden crates sit in the bubbles, and winding moss monster lairs end in a den with a chest.",
+   "bg_prefix": "kelp_bg",
+   "systems": [
+    "Kelp Forest",
+    "Giant kelp",
+    "Kelp underground",
+    "Underground structures",
+    "Loot chests",
+    "Resonant crystals",
+    "Sand worms",
+    "Night spawns"
+   ]
+  },
+  "rocky": {
+   "summary": "A hazard biome about awareness: rugged rock, pillars and crevices hiding stonefish, lionfish and crabs. Beneath it runs an ant-nest of tunnels leading to the ancient arena of King Crabnaut. Loose loot chests lie in its tunnels (with a chance of Burrowing Claws).",
+   "bg_prefix": "rocky_bg",
+   "systems": [
+    "Rocky Reef",
+    "Rocky Reef wildlife",
+    "Sea urchins",
+    "Rocky underground",
+    "Mussel stacks",
+    "Crab arena",
+    "Underground structures",
+    "Loot chests",
+    "Resonant crystals",
+    "Sand worms",
+    "Night spawns"
+   ]
+  },
+  "arctic": {
+   "summary": "Cold, quiet and sparse: an ice shelf with huge icebergs hanging from it, frozen seabed and big, dangerous animals. The cold slows you down. Below the ice lie abandoned igloos and ancient ice shrines, each with a chest.",
+   "bg_prefix": "arctic_bg",
+   "systems": [
+    "Arctic Waters",
+    "Cold",
+    "Arctic wildlife",
+    "Arctic underground",
+    "Underground structures",
+    "Loot chests",
+    "Resonant crystals",
+    "Sand worms",
+    "Night spawns"
+   ]
+  },
+  "wrecks": {
+   "summary": "A graveyard of sunken ships on grey sand, haunted by predators, ghosts and drowned sailors. Wreck holds hide loot chests; underground, whole ships lie buried in cavern halls. Deeper still are bone caves full of giant bones (and bonefish) and small treasure shrines: wooden cages on gold-topped platforms. At night, an Empty Ghost Pearl held up above the wrecks summons The Dead Swarm.",
+   "bg_prefix": "wreck_bg",
+   "systems": [
+    "The Wrecks",
+    "Wreck wildlife",
+    "Wrecks underground",
+    "Wreck loot",
+    "Ghost lice",
+    "Bonefish",
+    "Groupers",
+    "Ghost eel & Stung",
+    "Underground structures",
+    "Loot chests",
+    "Resonant crystals",
+    "Sand worms",
+    "The Dead Swarm",
+    "Night spawns"
+   ]
+  }
+ },
+ "bosses": {
+  "king_crabnaut": {
+   "where": "Rocky Reef underground, in the ancient marble arena at the bottom of the tunnels.",
+   "summon": [
+    "Find the arena: a great jagged cave with polished marble walls and a crab statue in the middle. There is only one way in.",
+    "Strike the statue. It resonates and glows, the entrance seals with marble, and three seconds later King Crabnaut claws his way out of the roof.",
+    "After he is beaten the statue lies cracked. Strike it again and offer 100 Fish Guts to rebuild it and fight him again."
+   ],
+   "phases": [
+    {
+     "h": "Phase 1",
+     "p": "He scuttles sideways back and forth past you on the floor and the ceiling, alternating 10 seconds of scuttling with 10 seconds of jumping between floor and roof. Attacks: a 4-swing pincer combo (alternating claws, each after a short rush) and a claw slam that sends out a shockwave."
+    },
+    {
+     "h": "Watch his eyes",
+     "p": "Before every leap, hop or drop he crouches and pulls his eyes into his head. Get out from under him."
+    },
+    {
+     "h": "The shell",
+     "p": "At half health he tucks into his shell and three Crab Knights dig out of the floor. He can't be hurt until they are all dead."
+    },
+    {
+     "h": "Phase 2",
+     "p": "His eyes pop back out and he fights 25% faster, with quicker attacks."
+    }
+   ],
+   "tips": [
+    "Long reach helps: spears and the harpoon let you hit him while staying out of his claws.",
+    "Leaving the arena (going 80 tiles away, or dying) ends the fight and resets it.",
+    "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start."
+   ]
+  },
+  "dead_swarm": {
+   "where": "The Wrecks, in open water above the seabed (not underground), at night.",
+   "summon": [
+    "Craft an Empty Ghost Pearl from 5 Ghost Pearl Fragments at the Coral Shelf. Fragments come from wreck chests and from Wrecks creatures (1 in 20).",
+    "Go to The Wrecks at night (7 PM to 5 AM; a Pocket Watch tells the time). Select the pearl and hold the use button for 5 seconds. The pearl rises over your head and souls stream into it.",
+    "The pearl is used up and The Dead Swarm pours out of it."
+   ],
+   "phases": [
+    {
+     "h": "The swarm",
+     "p": "A pulsing ghost-pearl core with 44 ghosts circling it: damned fish (spiked, red eyes), wrecked minis (tiny, sting on touch) and vengeful snappers (big fanged bites). Every ghost dies in one hit, but the core keeps sending out more. Only the core can be hurt, and it can be hit at any time. Packs of ghosts strike together from different sides every few seconds."
+    },
+    {
+     "h": "Attack 1: the volley",
+     "p": "Most of the swarm fades into the core and it stops still. Three times, one edge of the screen fills with ghost-light and a wave of fused ghost masses flies across at you. Watch the edge, then dodge, or hit the core while it's open."
+    },
+    {
+     "h": "Attack 2: the blob",
+     "p": "Every ghost melts into one living blob that follows you. It has its own health: hit it to knock fish loose until it breaks apart. The core sits still the whole time, so hit it too."
+    },
+    {
+     "h": "Half health: the shark",
+     "p": "The swarm fuses round the core into a ghost shark twice the size of a bull shark. It flares its eyes, charges and bites. After every hit, yours or its, it vanishes and reappears 7 blocks from you on another side. It shrinks as it weakens until only the core is left: hit it once more to shatter it."
+    }
+   ],
+   "tips": [
+    "The attacks alternate, with 8 seconds of swarming between them.",
+    "Wide swings clear ghosts around the core as you hit it.",
+    "Dying or going 110 tiles away ends the fight. The pearl is gone, so you need a new one.",
+    "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start."
+   ]
+  },
+  "dark_goliath": {
+   "where": "The Dark Caverns, in the grouper nests: three per world (one in a test world), spread far apart along the caverns. Each nest is an enclosed chamber of Evil Nest Blocks with a tunnel in from each side.",
+   "summon": [
+    "Find a grouper nest: a dark maroon chamber full of bones and fish skeletons, with a glowing mound of amber eggs in a bowl in the middle of its floor and little dark groupers circling it.",
+    "Break the eggs with any attack (explosions count). Hurting one of the babies while the eggs are whole wakes it too.",
+    "Two pale eyes open in the dark behind the nest, the silhouette of a giant grouper gathers round them, and the Dark Goliath swims out of the wall.",
+    "A broken clutch grows back after a full game day (24 minutes); then you can break it again to fight it again."
+   ],
+   "phases": [
+    {
+     "h": "Gulp",
+     "p": "Its jaw slowly gapes and it draws back, eyes flaring: then it lunges in a straight line to gulp you. Dash sideways."
+    },
+    {
+     "h": "Suction",
+     "p": "It opens its mouth wide (the throat glows) and sucks you, and the water around you, toward it. Swim or dash away, or get behind rock. Reach its mouth and it chomps down hard."
+    },
+    {
+     "h": "From the dark",
+     "p": "It sinks back into the background: only its glowing eyes and spots show, drifting behind the rock after you, and it can't be hit. When the eyes flare, it bursts out right where it is and lunges."
+    },
+    {
+     "h": "Cave shake",
+     "p": "It charges the nearest cave wall. The cave shakes and darkstone stalactites drop from the roof round you; watch for the dust falling from the roof before each one. Afterwards it is dazed for a moment: hit it now."
+    },
+    {
+     "h": "Ink belch",
+     "p": "It belches a spread of ink clouds. They hurt while you are inside them and snuff out your light."
+    },
+    {
+     "h": "Enraged",
+     "p": "At half health it sinks into the dark and comes back faster, with quicker wind-ups: suction is followed straight by a gulp, a burst from the dark by a wall charge, and it coughs up loosejaws."
+    }
+   ],
+   "tips": [
+    "Every hit it lands also leaves you Inked for 1 second: your light goes out.",
+    "It is slow, but its hits are the hardest in the game so far. Bring your best armour (Julium) and healing potions.",
+    "Nothing can be built inside a nest and none of its blocks can be broken, so you fight in the nest as it is.",
+    "Dying, or going 110 tiles from the nest, ends the fight: it sinks back into the dark. The eggs stay broken until they grow back.",
+    "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either)."
+   ]
+  }
+ },
+ "system_groups": [
+  {
+   "name": "The world",
+   "systems": [
+    "Save files",
+    "Main menu",
+    "Character creation",
+    "Starting chest",
+    "Full world",
+    "Biomes (test worlds)",
+    "Underground",
+    "Terrain materials",
+    "Auto-tiling",
+    "Spawn beacon",
+    "Arrival Reef landmarks",
+    "Explore map",
+    "Underground structures",
+    "Natural walls",
+    "Resonant crystals",
+    "Sand worms",
+    "Kelp pockets",
+    "Dark Caverns",
+    "Dark Caverns creatures",
+    "Julium",
+    "Grouper nests"
+   ]
+  },
+  {
+   "name": "Player & combat",
+   "systems": [
+    "Life",
+    "Combat",
+    "Equipment & stats",
+    "Equipping",
+    "Status effects",
+    "Item use",
+    "Attack slots",
+    "Dash stats",
+    "Mount combat",
+    "Death remains",
+    "Summons",
+    "Speed bonuses",
+    "Damage & defense",
+    "Tidal Charge",
+    "Weapon classes",
+    "Ink & Inked",
+    "Held spears"
+   ]
+  },
+  {
+   "name": "Mining & building",
+   "systems": [
+    "Mining",
+    "Building",
+    "Doors",
+    "Chests",
+    "Rubble",
+    "Fragments",
+    "Kelp rope",
+    "Glow patch",
+    "Iron Vault",
+    "Chains",
+    "Loot chests",
+    "Trash & ammo slots",
+    "Surface chests",
+    "Half blocks & slopes",
+    "Hammers",
+    "Furniture sets",
+    "Bricks & sandstone",
+    "Lamps & lights",
+    "Fences & poles",
+    "Glass",
+    "Sea sponges"
+   ]
+  },
+  {
+   "name": "Crafting",
+   "systems": [
+    "Crafting",
+    "Crafting Guide",
+    "Stations",
+    "Furnace",
+    "Anvil",
+    "Iron",
+    "Inventory",
+    "Drops & pickups",
+    "Fish drops & juice",
+    "Glow Juice",
+    "Workshop & Kiln",
+    "Crumpler",
+    "Plant mush farming",
+    "Algae Vat",
+    "Workshop replaces the Coral Shelf"
+   ]
+  },
+  {
+   "name": "Creatures",
+   "systems": [
+    "Fishapedia",
+    "Creatures & aggro",
+    "Fauna behaviours",
+    "Spawn director",
+    "Underground life",
+    "Fish schools",
+    "Plankton & krill swarms",
+    "Plankton",
+    "Rare visitors",
+    "Merfolk boy (NPC)",
+    "Message log"
+   ]
+  },
+  {
+   "name": "Day & night",
+   "systems": [
+    "Day & night",
+    "Night spawns",
+    "Sundial",
+    "True sunfish",
+    "Cookie cutters",
+    "Shining Pearls"
+   ]
+  },
+  {
+   "name": "Bosses",
+   "systems": [
+    "Crab arena",
+    "Boss event",
+    "King Crabnaut",
+    "The Dead Swarm",
+    "Boss test worlds"
+   ]
+  },
+  {
+   "name": "Gear & gadgets",
+   "systems": [
+    "Dolphin mount",
+    "Octo's Arm",
+    "Evil Pearl",
+    "Dynamite",
+    "Magma charges",
+    "Sulphur deposits",
+    "Sulphur Screen",
+    "Iron Spear",
+    "Cutlass",
+    "Harpoon",
+    "Ghost Charmer",
+    "Ghostly Curse",
+    "Book of Souls",
+    "Isopod armour & Guarded",
+    "Shark fins & Fin Potion",
+    "Wood",
+    "Wreck underground chests",
+    "Biome weapons",
+    "Row Boat",
+    "Ghost Pearl fragments",
+    "Chest accessories",
+    "DPS Meter",
+    "Kelp cushions (thrown)",
+    "Training dummies"
+   ]
+  },
+  {
+   "name": "Look & feel",
+   "systems": [
+    "Loading screen",
+    "Settings menu",
+    "Touch controls",
+    "God mode",
+    "Smart mining",
+    "Potion slot & quick-use",
+    "Minimap scroll",
+    "Controls settings",
+    "Screen sizes",
+    "Pocket Watch",
+    "Camera",
+    "Screen layout",
+    "Fullscreen",
+    "Pause",
+    "Pixel font",
+    "Light rays",
+    "Ground darkness",
+    "Depth darkness",
+    "Player light",
+    "Glow layer",
+    "Plant/coral sway",
+    "Bubble vents",
+    "Marine snow",
+    "Sediment puffs",
+    "Parallax"
+   ]
+  }
+ ],
+ "item_classes": [
+  "Weapon",
+  "Tool",
+  "Armour",
+  "Accessory",
+  "Consumable",
+  "Material",
+  "Block",
+  "Wall",
+  "Station",
+  "Monument",
+  "Decor",
+  "Mount",
+  "Hook"
+ ],
+ "stat_labels": {
+  "damage": [
+   "Damage",
+   ""
+  ],
+  "range": [
+   "Reach",
+   "px"
+  ],
+  "reach": [
+   "Reach",
+   "tiles"
+  ],
+  "cooldown": [
+   "Use time",
+   "s"
+  ],
+  "knockback": [
+   "Knockback",
+   ""
+  ],
+  "power": [
+   "Mining power",
+   ""
+  ],
+  "soft_bonus": [
+   "Soft-ground bonus",
+   "x"
+  ],
+  "tier": [
+   "Tier",
+   ""
+  ],
+  "defense": [
+   "Defense",
+   ""
+  ],
+  "regen": [
+   "Regeneration",
+   "/s"
+  ],
+  "speed": [
+   "Speed",
+   "%"
+  ],
+  "dash_range": [
+   "Dash distance",
+   "%"
+  ],
+  "dash_recharge": [
+   "Dash recharge",
+   "%"
+  ],
+  "mining_speed": [
+   "Mining speed",
+   "%"
+  ],
+  "mining_range": [
+   "Mining range",
+   "%"
+  ],
+  "light_bonus": [
+   "Light",
+   "%"
+  ],
+  "knockback_resist": [
+   "Knockback resist",
+   "%"
+  ],
+  "crab_resist": [
+   "Crab damage taken",
+   "% less"
+  ],
+  "scanner": [
+   "Scanner range",
+   "tiles"
+  ],
+  "heal": [
+   "Heals",
+   "life"
+  ],
+  "buff": [
+   "Buff",
+   ""
+  ],
+  "buff_time": [
+   "Buff time",
+   "s"
+  ],
+  "sick_time": [
+   "Seasick",
+   "s"
+  ],
+  "light": [
+   "Light",
+   ""
+  ],
+  "stack": [
+   "Stack",
+   ""
+  ],
+  "slot": [
+   "Slot",
+   ""
+  ],
+  "set": [
+   "Set",
+   ""
+  ],
+  "ally": [
+   "Summons",
+   ""
+  ],
+  "ally_damage": [
+   "Ally damage",
+   ""
+  ],
+  "ammo": [
+   "Ammo",
+   ""
+  ],
+  "blast": [
+   "Blast radius",
+   "px"
+  ],
+  "blast_tiles": [
+   "Blast radius",
+   "tiles"
+  ],
+  "fuse": [
+   "Fuse",
+   "s"
+  ],
+  "chest": [
+   "Storage",
+   "stacks"
+  ],
+  "w": [
+   "Width",
+   "cells"
+  ],
+  "h": [
+   "Height",
+   "cells"
+  ],
+  "hold": [
+   "Hold",
+   "s"
+  ],
+  "mount": [
+   "Mount",
+   ""
+  ],
+  "style": [
+   "Style",
+   ""
+  ],
+  "kind": [
+   "Kind",
+   ""
+  ],
+  "relic": [
+   "Message",
+   ""
+  ],
+  "zoom_out": [
+   "Zoom out",
+   "%"
+  ],
+  "pet": [
+   "Pet",
+   ""
+  ],
+  "tide_cost": [
+   "Tide per use",
+   ""
+  ],
+  "tide_max": [
+   "Max tide",
+   "+ for good"
+  ]
+ }
 }

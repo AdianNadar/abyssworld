@@ -1028,8 +1028,8 @@ func god() -> bool:
 func damage(amount: float) -> float:
 	if god():
 		return 0.0
-	# armour takes defense/2 off each hit, but never more than 75%: every hit still matters
-	var d := maxf(maxf(1.0, amount * 0.25), amount - stats().defense * 0.5)
+	# armour takes defense/2 off each hit, down to a floor of 1% of the hit (at least 1)
+	var d := maxf(maxf(1.0, amount * 0.01), amount - stats().defense * 0.5)
 	if buffs.has("guarded"):
 		d = maxf(1.0, d * 0.5)
 	if wearing_set("isopod"):                         # the shell closes up: Guarded for 2 s after a hit

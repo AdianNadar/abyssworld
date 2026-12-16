@@ -75,8 +75,12 @@ sandstonelip = ramp("sandstonelip", "#e8cc98", dark=2, light=2)
 darkstone = ramp("darkstone", "#2a2634", dark=3, light=2, hue_shift=0.02)   # dark caverns: the only stone down there
 darklip = ramp("darklip", "#4a4462", dark=2, light=2)
 darkglint = ramp("darkglint", "#8a7cc0", dark=1, light=2)
+nestrock = ramp("nestrock", "#3a2a34", dark=3, light=2, hue_shift=0.02)   # dark goliath nests: unbreakable
+nestlip = ramp("nestlip", "#6e5458", dark=2, light=1)
+nestbone = ramp("nestbone", "#b8ac90", dark=2, light=1)
 
 DESCS = {
+    "nestrock": "Evil Nest Block: dark, fleshy maroon stone shot through with fish bones and pale pits; the walls, floor and bowl of the Dark Goliath's grouper nests. Nothing can break it (for now), and nothing can be built in a nest.",
     "darkstone": "Darkstone: near-black violet-grey stone with glassy glints; the Dark Caverns at the bottom of the world are made of nothing else. Needs a tier 4 tool (Crab Axe).",
     "frostbrick": "Frost Rock Bricks: crafted blue-grey bricks in 4-high courses with frosted top edges and pale frost mortar.",
     "mossbrick": "Mossy Rock Bricks: uneven courses of dark green-grey brick with moss growing in the joints and over the faces.",
@@ -147,6 +151,7 @@ MATERIALS = [
     ("gravebrick", gravebrick, "brick", 0, None),
     ("sandstone", sandstone, "brick", 0, sandstonelip),
     ("darkstone", darkstone, "pebble", 1, darklip),
+    ("nestrock", nestrock, "porous", 1, nestlip),
 ]
 NAT_ROWS = 40    # the walls atlas: natural rows 0..NAT_ROWS-1 (spare rows padded), crafted rows from NAT_ROWS (== world.NAT)
 WOOD = ("planks", "boards", "beam")
@@ -479,6 +484,15 @@ def textures(i, name, rmp, style, n):
             ore_chunks(t, iron_ore, random.Random(170 + v), v)
         if name == "marble":
             marble_block(t, v)
+        if name == "nestrock":                       # fish bones grown into the rock, pale pits
+            rr = random.Random(210 + v)
+            x, y = rr.randrange(0, 4), rr.randrange(2, 6)
+            L = rr.randint(3, 4)
+            for k in range(L):
+                t.set(x + k, y, nestbone[2])
+            t.set(x + L - 1, y - 1, nestbone[3]); t.set(x + L - 1, y + 1, nestbone[1])
+            for _ in range(2):
+                t.set(rr.randrange(8), rr.randrange(8), nestrock[0])
         if name == "darkstone":                      # glassy glints and a dark fracture
             rr = random.Random(190 + v)
             for _ in range(2):
@@ -557,7 +571,7 @@ def build():
             rows += sets
             walls.append([wall(t, tint=(6, 12, 30), k=0.36) for t in texs])
             nat.append(_native(lambda: [natural_wall(t.phys(), si * 31 + v) for v, t in enumerate(nat16)]))
-            mats["SCRAHGMXPIBLFWKUDYZQVNEJTO1234567"[i]] = sets
+            mats["SCRAHGMXPIBLFWKUDYZQVNEJTO12345678"[i]] = sets
             continue
         texs = textures(si, name, rmp, style, n)
         sets = [autotiles(t, rmp, lip, seed=si * 10 + v) for v, t in enumerate(texs)]
@@ -570,12 +584,14 @@ def build():
         if name == "glass":
             for t in walls[-1]:
                 _see_through(t, 40, 110)
-        if name == "bone":                    # bone walls: the wrecks' grave-rock wall patched with bones
+        if name == "nestrock":                # nest walls: the nest rock thick with bones
+            nat.append([bone_patches(bone_patches(natural_wall(t, si * 31 + v), 950 + v), 960 + v) for v, t in enumerate(texs)])
+        elif name == "bone":                  # bone walls: the wrecks' grave-rock wall patched with bones
             grave = textures(14 + 1, "graverock", graverock, "pebble", 2)
             nat.append([bone_patches(natural_wall(t, 14 * 31 + v), 900 + v) for v, t in enumerate(grave)])
         else:
             nat.append([natural_wall(t, si * 31 + v) for v, t in enumerate(texs)])
-        mats["SCRAHGMXPIBLFWKUDYZQVNEJTO1234567"[i]] = sets
+        mats["SCRAHGMXPIBLFWKUDYZQVNEJTO12345678"[i]] = sets
     while len(nat) < NAT_ROWS:                # spare natural rows: new materials never shift crafted walls
         nat.append(nat[3])
     write_manifest("assets/tiles/tiles.json", [
@@ -586,10 +602,10 @@ def build():
     # item icons (8x8; the UI draws them 2x): isolated block + framed wall swatch
     item_ids = ["sand", "coralstone", "reefrock", "caverock", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
                 "ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", None, None, None, None, None, "glass_block", "iron_ore", None,
-                "plant_mush", None, None, None, "frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone"]
+                "plant_mush", None, None, None, "frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone", None]
     wall_ids = ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", None, None, None, None,
                 "ice_wall", None, None, None, None, None, "hull_wall", None, None, None, None, "glass_wall", None, None, None, None, None, None,
-                "frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", None, "darkstone_wall"]
+                "frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", None, "darkstone_wall", None]
     out_icons = {}
     for i, (name, rmp, *_ ) in enumerate(MATERIALS):
         if item_ids[i]:

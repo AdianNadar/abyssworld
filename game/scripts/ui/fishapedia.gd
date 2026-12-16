@@ -21,7 +21,7 @@ var _when := {}                # creature name -> {"day": true, "night": true, "
 var _zones := {}               # creature name -> {"<zone>|<when>": true} from spawns.txt (the Found row)
 const ZONE_NAME := {"reef": "Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef", "arctic": "Arctic", "wrecks": "Wrecks", "dark": "Dark Caverns"}
 const DAMAGE_KEYS := ["damage", "contact_damage", "lunge_damage", "grab_damage", "pincer_damage", "slam_damage",
-	"volley_damage", "blob_damage", "shark_damage", "shark_contact"]
+	"volley_damage", "blob_damage", "shark_damage", "shark_contact", "gulp_damage", "chomp_damage", "rock_damage"]
 var sel := -1
 var _scroll := 0.0
 var _rows_h := 0.0
@@ -109,6 +109,8 @@ func active_text(d: Dictionary) -> String:
 
 ## Where it lives, from spawns.txt: "Reef (night), Reef caves" ... ("" when the table doesn't list it).
 func found_text(d: Dictionary) -> String:
+	if d.has("found"):                                   # not from spawns.txt (e.g. the grouper nests)
+		return str(d.found)
 	var got := {}
 	for n in [str(d.get("name", "")), Game.bestiary_key(d)]:
 		if _zones.has(n):
@@ -166,7 +168,7 @@ func inflicts_text(d: Dictionary) -> String:
 	if str(d.get("ai", "")) == "latch":
 		out.append("Sucked (%d s): -20%% damage" % int(d.get("latch_time", 10.0)))
 	if d.has("inked_time"):
-		out.append("Inked (%d s): no glow; ink %d/s" % [int(d.inked_time), int(d.get("ink_dps", 0))])
+		out.append(("Inked (%d s): no glow" % int(d.inked_time)) + ("; ink %d/s" % int(d.ink_dps) if d.has("ink_dps") else ""))
 	return ", ".join(out)
 
 

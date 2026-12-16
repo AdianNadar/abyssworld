@@ -427,5 +427,18 @@
   "variants": 3,
   "edge_masks": 16,
   "has_wall": true
+ },
+ {
+  "name": "nestrock",
+  "category": "tile",
+  "desc": "Evil Nest Block: dark, fleshy maroon stone shot through with fish bones and pale pits; the walls, floor and bowl of the Dark Goliath's grouper nests. Nothing can break it (for now), and nothing can be built in a nest.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   99,
+   101
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
  }
 ]

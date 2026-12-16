@@ -400,10 +400,12 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 			return true
 		"hover":
 			# seahorses: upright, bobbing in place near their coral, drifting a little now and then
+			# (def roam [x, y] widens the patch: Dark Goliath babies circle their nest's eggs)
 			if state == State.FLEE:
 				return false
 			if position.distance_to(_wander_to) < 3.0 or _rng.randf() < delta * 0.15:
-				_wander_to = _free_target(home, 16.0, 10.0)
+				var roam: Array = def.get("roam", [16.0, 10.0])     # dark grouper babies roam round their eggs
+				_wander_to = _free_target(home, float(roam[0]), float(roam[1]))
 			var want := (_wander_to - position).limit_length(1.0) * speed
 			want.y += sin(_t * 1.6 + home.x) * 2.5
 			_steer(want, delta, 10.0)

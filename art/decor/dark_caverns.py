@@ -12,6 +12,10 @@ kind (where world.gd places it):
   julium       julium ore: pinkish-white gem crystals growing 1 or 2 blocks tall on the darkstone
                floor (world.gd mines them with a tier 4+ tool: 1 Julium Crystal per block of
                height; they regrow). Drawn with pixelkit.gems like every crystal in the game.
+  nest_eggs    the Dark Goliath's clutch (nest_eggs) and the broken clutch (nest_shells): drawn by
+               nest.gd in the middle of each grouper nest (world.gd `_dark_nests`), never placed as decor
+  nest_rock    lumpy nest-rock boulders with bones grown in (grouper nests)
+  nest_bones   big fish skeletons left on the nest floor (grouper nests)
 Glowing plants (dark_glow) and the dangling glow things (dark_hang) drop biog when broken, like
 other glowing decor; the rock pieces drop nothing.
 (Bone rubble down there reuses the Wrecks' bone_heap decor; stone rubble is rubble.py's `dark`.)
@@ -259,6 +263,119 @@ def drip_pod(seed, g):
     return finish(cv, light=False)
 
 
+# ------------------------------------------------------------------ grouper nests
+nest = ramp("nest_rock", "#3a2a34", dark=2, light=2, hue_shift=0.02)     # == sunken_terrain nestrock
+bonec = ramp("nest_bone", "#b8ac90", dark=2, light=1)
+EGG = ramp("goliath_egg", "#c88a6a", dark=2, light=3)                    # translucent amber-pink roe
+EMBRYO = (40, 22, 34)
+
+
+def nest_eggs():
+    """The Dark Goliath's clutch: a heaped mound of big translucent amber eggs, each with a dark
+    embryo and a glowing yolk, heaped in a bowl of nest rock and fish bones."""
+    rnd = random.Random(808)
+    cv = Canvas(46, 22)
+    for i in range(18):                                  # the bowl: nest rock and bone shards
+        x = rnd.uniform(2, 43)
+        cv.ellipse(round(x), 19 + rnd.randint(0, 1), rnd.randint(2, 4), 2, nest[1 + i % 3])
+    for i in range(6):
+        x = rnd.randint(3, 40)
+        cv.line(x, 19, x + rnd.randint(3, 5), 18 + rnd.randint(0, 2), bonec[2])
+    eggs = []
+    for row, (y, n, x0, x1) in enumerate(((16, 9, 5, 41), (12, 7, 9, 37), (8, 5, 13, 33), (4, 3, 18, 28))):
+        for k in range(n):
+            x = x0 + (x1 - x0) * (k + 0.5) / n + rnd.uniform(-1.2, 1.2)
+            eggs.append((x, y + rnd.uniform(-0.8, 0.8), rnd.choice((3, 3, 4))))
+    for (x, y, r) in eggs:                                 # back rows first: front eggs overlap them
+        x, y = round(x), round(y)
+        cv.ellipse(x, y, r, r, EGG[0])                                 # the skin's dark rim
+        cv.ellipse(x, y, r - 1, r - 1, EGG[2], emit=0.3)
+        cv.ellipse(x - 1, y - 1, max(1, r - 2), max(1, r - 2), EGG[3], emit=0.4)
+        cv.set(x - 1, y - r + 1, EGG[-1], 0.7)                         # wet highlight
+        if rnd.random() < 0.7:
+            cv.set(x + 1, y + 1, EMBRYO)                               # the embryo curled inside
+            cv.set(x, y + 1, EMBRYO)
+            cv.set(x + 1, y, (230, 240, 200), 0.9)                     # its tiny eye catches the light
+        else:
+            cv.set(x, y, EGG[-1], 0.9)                                 # glowing yolk
+    return finish(cv, light=False)
+
+
+def nest_shells():
+    """What is left of the clutch once broken: torn egg skins and spilled yolk glow in the bowl.
+    They fill out into a new clutch after a day."""
+    rnd = random.Random(809)
+    cv = Canvas(46, 12)
+    for i in range(18):
+        x = rnd.uniform(2, 43)
+        cv.ellipse(round(x), 9 + rnd.randint(0, 1), rnd.randint(2, 4), 2, nest[1 + i % 3])
+    for i in range(6):
+        x = rnd.randint(3, 40)
+        cv.line(x, 9, x + rnd.randint(3, 5), 8 + rnd.randint(0, 2), bonec[2])
+    for i in range(14):                                  # torn skins
+        x, y = rnd.uniform(5, 40), rnd.uniform(4, 8)
+        r = rnd.randint(2, 3)
+        for a in range(10):
+            ang = math.pi + a / 9 * math.pi * rnd.uniform(0.5, 1.0)
+            cv.set(round(x + math.cos(ang) * r), round(y + math.sin(ang) * r * 0.8), EGG[2], 0.2)
+    for i in range(5):                                   # spilled yolk, still faintly glowing
+        cv.set(rnd.randint(8, 37), rnd.randint(7, 9), EGG[-2], 0.5)
+    return finish(cv, light=False)
+
+
+def nest_rock(seed, w, h):
+    """A lumpy boulder of nest rock: dark fleshy stone with fish bones half grown into it."""
+    rnd = random.Random(seed)
+    cv = Canvas(w + 2, h + 2)
+    for i in range(5):
+        x = rnd.uniform(w * 0.3, w * 0.7)
+        y = rnd.uniform(h * 0.45, h * 0.75)
+        cv.ellipse(round(x), round(y), max(2, round(w * rnd.uniform(0.22, 0.34))), max(2, round(h * rnd.uniform(0.3, 0.45))),
+                   nest[1 + i % 3])
+    for y in range(h + 2):                                # sits flat on the floor
+        for x in range(cv.w):
+            if y >= h and cv.get(x, h - 1)[3]:
+                cv.set(x, y, nest[1])
+    for i in range(max(1, w // 6)):                       # bones grown into it
+        x = rnd.randint(2, w - 3)
+        y = rnd.randint(h // 3, h - 2)
+        if cv.get(x, y)[3]:
+            L = rnd.randint(2, 4)
+            for k in range(L):
+                if cv.get(x + k, y)[3]:
+                    cv.set(x + k, y, bonec[2])
+            cv.set(x + L - 1, y - 1, bonec[3])
+    for i in range(3):                                    # pale pits
+        x, y = rnd.randint(1, w), rnd.randint(1, h)
+        if cv.get(x, y)[3]:
+            cv.set(x, y, nest[0])
+    return finish(cv)
+
+
+def fish_bones(seed, n):
+    """A big fish skeleton lying on the floor - a meal the Goliath left: skull, spine, ribs, tail."""
+    rnd = random.Random(seed)
+    cv = Canvas(n + 12, 12)
+    y = 9
+    flip = rnd.random() < 0.5
+    cv.ellipse(5, y - 2, 4, 3, bonec[2])                  # skull
+    cv.ellipse(5, y - 2, 2, 1, bonec[0])                  # eye socket
+    cv.set(2, y, bonec[1]); cv.set(3, y + 1, bonec[1])    # jaw
+    for x in range(9, n + 7):                             # spine
+        cv.set(x, y - 1 + (1 if x % 7 == 0 else 0), bonec[3] if x % 2 else bonec[2])
+    for x in range(10, n + 2, 3):                         # ribs
+        L = round(4 * math.sin(math.pi * (x - 10) / max(1, n - 8))) + 1
+        cv.line(x, y - 2, x + 1, y - 2 - L, bonec[2])
+        cv.line(x, y, x + 1, y + 1, bonec[1])
+    tx = n + 7                                            # tail fan
+    cv.line(tx, y - 1, tx + 3, y - 4, bonec[2])
+    cv.line(tx, y - 1, tx + 3, y + 1, bonec[2])
+    cv.line(tx + 3, y - 4, tx + 3, y + 1, bonec[1])
+    if flip:
+        cv = cv.flip_x()
+    return finish(cv)
+
+
 def build():
     items = {}
 
@@ -302,6 +419,18 @@ def build():
             ("A tall cluster of julium crystals (2 blocks): mine it with a Crab Axe or better for 2 Julium Crystals."
              if tall else "A small cluster of julium crystals: mine it with a Crab Axe or better for 1 Julium Crystal.")
             + " Grows on darkstone in the Dark Caverns and grows back.")
+
+    add("nest_eggs", nest_eggs(), "nest_eggs",
+        "The Dark Goliath's clutch: a mound of big glowing amber eggs in the middle of a grouper nest. "
+        "Break them and the Dark Goliath comes out of the dark to defend them. They grow back in a day.")
+    add("nest_shells", nest_shells(), "nest_eggs",
+        "A broken clutch of Dark Goliath eggs: torn skins and spilled yolk. A new clutch fills the bowl after a day.")
+    for i, (w, h) in enumerate(((12, 8), (18, 11), (9, 6))):
+        add(f"nest_rock_{i}", nest_rock(820 + i, w, h), "nest_rock",
+            "A lumpy boulder of nest rock with fish bones grown into it (Dark Goliath nests).")
+    for i, n in enumerate((18, 26, 12)):
+        add(f"fish_bones_{i}", fish_bones(840 + i, n), "nest_bones",
+            "The bare skeleton of a big fish on the floor of a grouper nest - something the Dark Goliath ate.")
 
     manifest, out = [], {}
     for name, it in items.items():

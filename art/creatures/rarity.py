@@ -25,7 +25,7 @@ RARITY = {
     "fairy_basslet": "common", "ghost_louse": "common", "greenling": "common", "sea_cucumber": "common",
     "plankton": "common", "krill": "common", "sea_angel": "common", "lumpsucker": "common",
     "arctic_anemone": "common", "kelp_bass": "common", "sand_worm": "common", "urchin_mini": "common",
-    "lanternshark": "common", "loosejaw": "common", "alfonsino": "common",
+    "lanternshark": "common", "loosejaw": "common", "alfonsino": "common", "dark_grouper_baby": "uncommon",
     # uncommon
     "spikefin": "uncommon", "lanternjaw": "uncommon", "dogfish": "uncommon", "rockfish": "uncommon",
     "seabass": "uncommon", "lionfish": "uncommon", "stonefish": "uncommon", "rock_crab_large": "uncommon",
@@ -49,7 +49,7 @@ RARITY = {
     # hidden: only appear in boss fights (King Crabnaut; The Dead Swarm)
     "crab_knight": "hidden", "damned_fish": "hidden", "wrecked_mini": "hidden", "vengeful_snapper": "hidden",
     # unique: bosses
-    "king_crabnaut": "unique", "dead_swarm": "unique",
+    "king_crabnaut": "unique", "dead_swarm": "unique", "dark_goliath": "unique",
     # unique: NPCs (one of each per world)
     "merfolk_boy": "unique",
 }

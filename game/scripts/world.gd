@@ -22,7 +22,7 @@ const DIRS4: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vect
 
 enum Mat { SAND, CORAL, REEF, CAVE, HARDSAND, GOLDSAND, MOSSROCK, SEDIMENT, PEBBLES, ICE, BLUEICE, SILT, FROSTROCK,
 	WRECKSAND, GRAVEROCK, HULL, DECK, BEAM, SULPHUR, MAGMA, GLASS, IRON, MARBLE, PLANTMUSH, DEEPFROST, GOLDPLATE, BONE,
-	FROSTBRICK, MOSSBRICK, CORALBRICK, GRAVEBRICK, SANDSTONE, DARKSTONE }   # == atlas row groups (art/tiles/sunken_terrain.py)
+	FROSTBRICK, MOSSBRICK, CORALBRICK, GRAVEBRICK, SANDSTONE, DARKSTONE, NESTROCK }   # == atlas row groups (art/tiles/sunken_terrain.py)
 const MAT_DUST := [Color8(214, 200, 160), Color8(128, 108, 160), Color8(66, 92, 120), Color8(44, 52, 80),
 	Color8(160, 120, 76), Color8(226, 170, 70), Color8(70, 92, 66), Color8(170, 96, 56), Color8(176, 132, 96),
 	Color8(214, 234, 248), Color8(120, 162, 214), Color8(160, 176, 192), Color8(96, 110, 128),
@@ -30,16 +30,16 @@ const MAT_DUST := [Color8(214, 200, 160), Color8(128, 108, 160), Color8(66, 92, 
 	Color8(200, 180, 70), Color8(255, 120, 40), Color8(190, 230, 245), Color8(208, 144, 92), Color8(222, 218, 208),
 	Color8(110, 170, 70), Color8(60, 72, 92), Color8(232, 184, 70), Color8(206, 196, 168),
 	Color8(120, 140, 168), Color8(74, 96, 70), Color8(150, 104, 184), Color8(88, 92, 102), Color8(208, 168, 116),
-	Color8(70, 62, 92)]
+	Color8(70, 62, 92), Color8(92, 64, 74)]
 # mining: seconds with a power-1 tool, tool tier needed, item dropped
-const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6, 2.2, 2.0, 1.5, 2.2, 1.6, 3.5]
-const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1, 1, 1, 1, 1, 1, 4]   # 9: no tool can mine it yet
+const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6, 2.2, 2.0, 1.5, 2.2, 1.6, 3.5, 9.0]
+const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1, 1, 1, 1, 1, 1, 4, 9]   # 9: no tool can mine it yet
 const DROP := ["sand", "coralstone", "reefrock", "caverock", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
 	"ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", "wood", "wood", "wood", "", "", "glass_block", "iron_ore", "", "plant_mush", "frost_rock", "", "",
-	"frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone"]
+	"frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone", ""]
 const WALL_DROP := ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", "hardsand_wall", "reef_wall", "reef_wall", "hardsand_wall",
 	"ice_wall", "ice_wall", "sand_wall", "reef_wall", "sand_wall", "reef_wall", "hull_wall", "hull_wall", "hull_wall", "reef_wall", "reef_wall", "glass_wall", "reef_wall", "", "reef_wall", "reef_wall", "", "",
-	"frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", "", "darkstone_wall"]
+	"frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", "", "darkstone_wall", ""]
 ## Walls: values below NAT are natural (generated) walls - their own rough look, nothing drops
 ## when broken; walls the player places are stored as material + NAT (crafted look, they drop).
 const NAT := 40                  # == NAT_ROWS in art/tiles/sunken_terrain.py (spare rows for new materials)
@@ -373,7 +373,7 @@ func _props_test() -> void:
 ## and you can't be hurt. Keys: [ / ] the previous / next creature (replaces the ones out), Enter
 ## another of it, Backspace clear them all, T they ignore you / hunt you, \ day / noon / night.
 ## --tankshot=<prefix> also hides the HUD and saves <prefix>_0..5.png as it swims about, then quits.
-const TANK_SKIP_AI := ["boss_crab", "dead_swarm", "dead_swarm_unit", "crab_knight", "npc", "school", "swarm"]
+const TANK_SKIP_AI := ["boss_crab", "dead_swarm", "dark_goliath", "dead_swarm_unit", "crab_knight", "npc", "school", "swarm"]
 
 
 func _tank_start() -> void:
@@ -771,6 +771,16 @@ func _build_world(seed_: int) -> void:
 	if is_instance_valid(swarm):
 		swarm.queue_free()
 	swarm = null
+	if is_instance_valid(goliath):
+		goliath.queue_free()
+	goliath = null
+	for n in nests:
+		if is_instance_valid(n):
+			for b in n.babies:
+				if is_instance_valid(b):
+					b.queue_free()
+			n.queue_free()
+	nests.clear()
 	_shake = 0.0
 	Game.end_boss()
 	ropes.clear()
@@ -805,6 +815,7 @@ func _build_world(seed_: int) -> void:
 	await _step(0.78, "Hollowing the Dark Caverns...")
 	_dark_carve()
 	_dark_habitats()
+	_spawn_nests()
 	await _step(0.80, "Burying iron...")
 	_drop_buried()
 	_place_iron()
@@ -834,6 +845,12 @@ func _build_world(seed_: int) -> void:
 		_start_in_dark()
 	elif _start == "spears":
 		_start_spears()
+	elif _start == "nest":
+		_start_at_nest()
+	elif _start == "goliath":
+		_start_at_nest()
+		if not nests.is_empty():
+			nests[0].hurt(1.0, nests[0].global_position, 0.0)      # the clutch breaks: the fight starts
 	elif _start != "":
 		_start_at_structure(_start)
 	_setup_parallax()
@@ -1035,6 +1052,7 @@ func _drop_floaters(floors: Array) -> void:
 func save_state() -> Dictionary:
 	if not boss_ev.is_empty():
 		end_boss()                                   # an unfinished fight is abandoned: the gate reopens
+	end_goliath(true)
 	var cells := PackedInt32Array()
 	for c in edited:
 		cells.append_array([c.x, c.y, int(solid.get(c, -1)), int(wall.get(c, -1))])
@@ -1061,7 +1079,7 @@ func save_state() -> Dictionary:
 		if shape.has(c):
 			shapes.append_array([c.x, c.y, int(shape[c])])
 	return {"v": 1, "nat": NAT, "cells": cells, "shapes": shapes, "gone": deco_gone.keys(), "regrow": _regrow_save(), "objects": objs, "farm": farm.save(), "ropes": kelp_ropes, "chains": chains, "vault": vault_storage,
-			"pearls": _pearl_save(),
+			"pearls": _pearl_save(), "nests": nests.map(func(n): return n.save() if is_instance_valid(n) else 0.0),
 			"statue_broken": statue_broken, "npc_name": npc.npc_name if is_instance_valid(npc) else "", "map": explore.seen.compress(FileAccess.COMPRESSION_ZSTD),
 			"map_size": explore.seen.size(), "w": W, "h": H}
 
@@ -1096,6 +1114,9 @@ func _apply_save(d: Dictionary) -> void:
 		if solid.has(c):
 			shape[c] = sh[i + 2]
 	_pearl_load(d.get("pearls", {}))
+	var nt: Array = d.get("nests", [])
+	for i in mini(nt.size(), nests.size()):
+		nests[i].load_state(float(nt[i]))
 	var timers := {}
 	var rt: Array = d.get("regrow", [])
 	for i in range(0, rt.size() - 2, 3):
@@ -2776,6 +2797,8 @@ func _break_statue() -> void:
 func boss_calm(p: Vector2) -> bool:
 	if is_instance_valid(swarm) and p.distance_to(swarm.global_position) < BOSS_CALM * TILE:
 		return true
+	if is_instance_valid(goliath) and p.distance_to(goliath.global_position) < BOSS_CALM * TILE:
+		return true
 	return not boss_ev.is_empty() and is_instance_valid(boss_statue) and p.distance_to(boss_statue.position) < BOSS_CALM * TILE
 
 
@@ -2790,7 +2813,7 @@ var swarm: Node2D = null
 
 
 func summon_check(id: String) -> String:
-	if not Game.boss.is_empty() or is_instance_valid(swarm):
+	if not Game.boss.is_empty() or is_instance_valid(swarm) or goliath_up():
 		return "Something already stirs..."
 	if id == "dead_swarm":
 		if zone_at(player.global_position) != "wrecks":
@@ -3851,8 +3874,10 @@ func _process(delta: float) -> void:
 	_tick_pet()
 	_tick_sundials(delta)
 	_tick_decoy(delta)
+	_tick_goliath()
 	if Game.life <= 0.0:
 		end_swarm()                                  # died: the swarm leaves
+		end_goliath()                                # and the Dark Goliath sinks back into the dark
 		Game.life = Game.max_life
 		Game.tide = float(Game.tide_max)
 		Game.life_changed.emit()
@@ -4988,8 +5013,8 @@ func place_object(p: Vector2i, id: String, force := false) -> bool:
 			return false
 		if force:
 			continue
-		if solid.has(c) or (no_build.has(c) and def.get("door", false)):
-			return false                    # the arena allows furniture and lights, but no doors
+		if solid.has(c) or (no_build.has(c) and (def.get("door", false) or _nest_cells.has(c))):
+			return false                    # the arena allows furniture and lights, but no doors; a nest nothing
 		if def.type == "furniture" and not def.has("fence") and Rect2(Vector2(c) * TILE, Vector2(TILE, TILE)).intersects(prect):
 			return false
 	if force:
@@ -5819,7 +5844,7 @@ func rope_sway(p: Vector2i) -> float:
 func place_rope(p: Vector2i, id := "kelp_rope") -> bool:
 	if ropes.has(p):
 		p = Vector2i(p.x, rope_span(p).y + 1)
-	if not in_world(p) or solid.has(p) or objects.has(p) or ropes.has(p):
+	if not in_world(p) or solid.has(p) or objects.has(p) or ropes.has(p) or (no_build.has(p) and _nest_cells.has(p)):
 		return false
 	var up := p + Vector2i.UP
 	var dn := p + Vector2i.DOWN
@@ -7610,7 +7635,7 @@ func _dark_habitats() -> void:
 		var cells: Dictionary = _cells_all[ci]
 		for y in range(dark_top[x] + DARK_STRIP, H - 1):
 			var c := Vector2i(x, y)
-			if solid.has(c) or not in_dark_area(Vector2(c) * TILE + Vector2(4, 4)):
+			if solid.has(c) or _nest_cells.has(c) or not in_dark_area(Vector2(c) * TILE + Vector2(4, 4)):
 				continue
 			if solid.has(c + Vector2i.DOWN) and not solid.has(c + Vector2i.UP):
 				if not cells.has("dark_floor"):
@@ -7677,7 +7702,7 @@ func in_dark(c: Vector2i) -> bool:
 func in_dark_area(p: Vector2) -> bool:
 	var c := Vector2i((p / TILE).floor())
 	return c.x >= 0 and c.x < dark_top.size() and c.y >= dark_top[c.x] + DARK_STRIP \
-			and int(wall.get(c, -1)) == Mat.DARKSTONE
+			and int(wall.get(c, -1)) in [Mat.DARKSTONE, Mat.NESTROCK]
 
 
 func _dark_carve() -> void:
@@ -7713,7 +7738,9 @@ func _dark_carve() -> void:
 					or n_ch.get_noise_2d(x, y * 1.2) > 0.32
 			if open:
 				solid.erase(c)
+	_dark_nests()
 	_dark_dress(r)
+	_nest_dress()
 
 
 ## Floors: stalagmites, glowing plants, bone heaps, darkstone rubble. Roofs: stalactites and
@@ -7725,7 +7752,7 @@ func _dark_dress(r: RandomNumberGenerator) -> void:
 	for x in range(2, W - 2):
 		for y in range(dark_top[x] + DARK_STRIP, H):
 			var c := Vector2i(x, y)
-			if not solid.has(c):
+			if not solid.has(c) or _nest_cells.has(c):
 				continue
 			if not solid.has(c + Vector2i.UP) and not solid.has(c + Vector2i(0, -2)) and not used.has(c):
 				var k := r.randf()
@@ -7746,6 +7773,223 @@ func _dark_dress(r: RandomNumberGenerator) -> void:
 				elif k < 0.16:
 					_hang("dark_hang", c)
 	rng = keep
+
+
+# =================================================================== grouper nests (the Dark Goliath)
+## NESTS grouper nests in the Dark Caverns (one in a test world), one per equal stretch of the
+## world at a random spot in its middle, so never close together. Each is an oval chamber
+## (NEST_RX x NEST_RY) with a shell of Evil Nest Blocks (Mat.NESTROCK: nothing breaks them) and
+## nest-rock walls, a bowl in the middle of its floor holding the egg clutch, and a tunnel out
+## each side to the caverns. Every cell within NEST_R tiles of the eggs is protected (no mining,
+## hammering or blasting) and no_build. Dressed with nest rocks, fish skeletons, bone heaps and
+## giant bones (_nest_dress). The clutch and its babies are grouper_nest.gd (_spawn_nests); a
+## broken clutch (or a hurt baby) wakes the Dark Goliath (dark_goliath.gd, wake_goliath).
+## The cavern's own rng is untouched: nests use their own.
+const NESTS := 3
+const NEST_RX := 22
+const NEST_RY := 10
+const NEST_R := 24
+const GOLIATH_LEASH := 110.0           # tiles from its nest: the fight is abandoned
+var nests: Array = []                   # grouper_nest.gd nodes
+var goliath: Node2D = null
+var _nest_at: Array = []                # [egg floor cell, chamber centre cell] per nest
+var _nest_cells := {}                   # every nest cell (the caverns' dressing and spawns leave them alone)
+
+
+func _dark_nests() -> void:
+	_nest_at.clear()
+	_nest_cells.clear()
+	var r := RandomNumberGenerator.new()
+	r.seed = _seed0 + 97
+	var n := NESTS if W > CHUNK else 1
+	var sec := float(W) / n
+	var wob := _noise(_seed0 + 98, 0.12)
+	var bot := H - 1 - DARK_STRIP
+	for i in n:
+		var x := clampi(int(sec * i + sec * r.randf_range(0.3, 0.7)), NEST_RX + 40, W - NEST_RX - 41)
+		var top := dark_top[x] + DARK_STRIP
+		var cy := (top + bot) / 2 + 2
+		var fy := cy + NEST_RY - 3                       # the bowl's floor: the eggs stand on it
+		var egg := Vector2i(x, fy)
+		for dy in range(-NEST_R - 1, NEST_R + 2):
+			for dx in range(-NEST_R - 6, NEST_R + 7):
+				var c := Vector2i(x + dx, cy + dy)
+				if not in_world(c) or c.y < dark_top[c.x] + DARK_STRIP or c.y > bot:
+					continue
+				var e := pow(dx / float(NEST_RX), 2.0) + pow(dy / float(NEST_RY), 2.0)
+				var w := wob.get_noise_2d(c.x, c.y) * 0.18
+				var in_r := Vector2(c - egg).length() <= NEST_R
+				if e >= 1.55 + w and not in_r:
+					continue
+				_nest_cells[c] = true
+				if e < 1.0 + w:
+					solid.erase(c)                       # the chamber
+				elif e < 1.45 + w or solid.has(c):
+					solid[c] = Mat.NESTROCK              # its shell: whole, the tunnels are the ways in
+				wall[c] = Mat.NESTROCK
+				if in_r:
+					protected[c] = true
+					no_build[c] = true
+		for side in [-1, 1]:                             # a way in from each side
+			var y0 := cy + 1
+			for k in range(NEST_RX - 2, NEST_RX + 70):
+				var cx: int = x + side * k
+				var open_beyond := k > NEST_RX + 6 and not solid.has(Vector2i(cx, y0)) and not solid.has(Vector2i(cx, y0 - 1))
+				for dy in range(-2, 2):
+					solid.erase(Vector2i(cx, y0 + dy))
+				if open_beyond:
+					break
+		for dx in range(-12, 13):                        # the bowl: a flat floor with a raised rim
+			for y in range(fy + 1, cy + NEST_RY + 3):
+				var c := Vector2i(x + dx, y)
+				if in_world(c) and y <= bot:
+					solid[c] = Mat.NESTROCK
+					_nest_cells[c] = true
+			for y in range(fy - 7, fy + 1):
+				solid.erase(Vector2i(x + dx, y))
+			if absi(dx) >= 9:
+				solid[Vector2i(x + dx, fy)] = Mat.NESTROCK
+		_nest_at.append([egg, Vector2i(x, cy)])
+
+
+## Nest dressing: lumpy nest rocks, fish skeletons, bone heaps and the odd giant bone on the
+## floor, darkstone stalactites and a few glowing strands under the roof (never in the bowl).
+func _nest_dress() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = _seed0 + 99
+	var keep := rng
+	rng = r
+	for na in _nest_at:
+		var egg: Vector2i = na[0]
+		for c in _nest_cells:
+			if not solid.has(c) or (absi(c.x - egg.x) <= 13 and absi(c.y - egg.y) <= 3):
+				continue
+			if not solid.has(c + Vector2i.UP) and not solid.has(c + Vector2i(0, -2)):
+				var k := r.randf()
+				if k < 0.10:
+					_put("nest_rock", c)
+				elif k < 0.19:
+					_put("nest_bones", c)
+				elif k < 0.24:
+					_put("bone_heap", c)
+				elif k < 0.255:
+					_put("bone_big", c)
+			elif not solid.has(c + Vector2i.DOWN) and not solid.has(c + Vector2i(0, 2)) and not solid.has(c + Vector2i(0, 3)):
+				var k := r.randf()
+				if k < 0.1:
+					_hang("stal_dark", c)
+				elif k < 0.13:
+					_hang("dark_hang", c)
+	rng = keep
+
+
+func _spawn_nests() -> void:
+	for na in _nest_at:
+		var nd := Node2D.new()
+		nd.set_script(load("res://scripts/grouper_nest.gd"))
+		decor_back.add_child(nd)
+		var egg: Vector2i = na[0]
+		var mid: Vector2i = na[1]
+		nd.setup(self, Vector2(egg.x * TILE + 4.0, egg.y * TILE + TILE), Vector2(mid) * TILE + Vector2(4, 4))
+		nests.append(nd)
+		structures.append({"kind": "grouper_nest", "biome": "dark", "c": egg})
+
+
+func goliath_up() -> bool:
+	return is_instance_valid(goliath)
+
+
+## The clutch of nest n was broken (or a baby hurt): the Dark Goliath rises out of the dark
+## behind the nest (dark_goliath.gd "emerge"). One boss at a time.
+func wake_goliath(n: Node2D) -> void:
+	if goliath_up() or not Game.boss.is_empty() or is_instance_valid(swarm):
+		return
+	var d: Dictionary = Game.creatures.get("dark_goliath", {})
+	if d.is_empty():
+		return
+	goliath = Node2D.new()
+	goliath.set_script(load("res://scripts/dark_goliath.gd"))
+	creature_root.add_child(goliath)
+	goliath.setup(self, d, n, rng.randi())
+	goliath.set_meta("nest", n)
+	_shake = maxf(_shake, 0.5)
+	Game.start_boss(str(d.get("title", "The Dark Goliath")), int(d.hp))
+
+
+func _tick_goliath() -> void:
+	if not goliath_up():
+		return
+	var n = goliath.get_meta("nest")
+	var home: Vector2 = n.centre if is_instance_valid(n) else goliath.global_position
+	if player.global_position.distance_to(home) > GOLIATH_LEASH * TILE:
+		end_goliath()
+
+
+## Beaten: the bar goes (it drops nothing yet).
+func goliath_defeated() -> void:
+	goliath = null
+	Game.end_boss()
+	Game.message("The Dark Goliath has been defeated!", Color(0.7, 0.85, 1.0))
+
+
+## The fight is abandoned (you died, swam off, or the world is saved): it sinks back into the
+## dark. `now` frees it at once.
+func end_goliath(now := false) -> void:
+	if not goliath_up():
+		return
+	if now:
+		goliath.queue_free()
+	else:
+		goliath.leave()
+	goliath = null
+	Game.end_boss()
+
+
+## The Dark Goliath fight kit (test worlds, on top of the Dark Caverns kit): Julium armour worn
+## (the Crabplate set in the bag to swap), Iron Plate / Current Anklet / Fleeting Charm / Swiftfin
+## Band worn, a hotbar of weapons from every class, 30 Fish Juice in the Potion slot and sand in
+## the ammo slot. The Crab Axe and julium tools move to the bag.
+func _goliath_kit() -> void:
+	if Saves.active():
+		return
+	var bar := [["julium_spear", 1], ["crystal_saber", 1], ["julium_mace", 1], ["crystal_pulser", 1],
+			["crab_lance", 1], ["crystal_cutter", 1], ["harpoon", 1], ["sand_launcher", 1], ["inkscreen", 20], ["iron_spear", 30]]
+	var moved: Array = []
+	for i in bar.size():
+		if Game.inv[i] != null and not str(Game.inv[i].id) in bar.map(func(b): return b[0]):
+			moved.append(Game.inv[i])
+		Game.inv[i] = {"id": bar[i][0], "n": bar[i][1]}
+	for i in range(bar.size(), Game.INV_SIZE):                 # no doubles of the hotbar weapons in the bag
+		if Game.inv[i] != null and str(Game.inv[i].id) in bar.map(func(b): return b[0]):
+			Game.inv[i] = null
+	for it in moved:
+		Game.add_item(str(it.id), int(it.n))
+	for pair in [["julium_helmet", "head"], ["julium_chestplate", "body"], ["julium_tail", "legs"]]:
+		Game.remove_item(pair[0], 1)
+		Game.equip[pair[1]] = {"id": pair[0], "n": 1}
+	var accs := ["iron_plate", "current_anklet", "fleeting_charm", "swiftfin_band"]   # defense, speed and dash
+	for i in accs.size():
+		Game.remove_item(accs[i], 1)
+		Game.equip["acc%d" % (i + 1)] = {"id": accs[i], "n": 1}
+	Game.equip["potion"] = {"id": "fish_juice", "n": 30}
+	Game.equip["ammo1"] = {"id": "sand", "n": 999}
+	Game.select(0)
+	Game.inventory_changed.emit()
+	Game.stats_changed.emit()
+
+
+## --start=nest: the Dark Caverns kit + the Goliath kit (test worlds), beside the first grouper nest.
+## --start=goliath: the same, and the clutch breaks at once (the Dark Goliath rises).
+func _start_at_nest() -> void:
+	_dark_kit()
+	_goliath_kit()
+	if nests.is_empty():
+		print("no grouper nest in this world")
+		return
+	var n: Node2D = nests[0]
+	player.position = n.global_position + Vector2(-60, -16)
+	player.velocity = Vector2.ZERO
+	_follow_camera()
 
 
 ## --start=spears (spear_test.bat): every thrust weapon, bonemeal, bones, kelp seeds and two
@@ -7781,11 +8025,10 @@ func _start_spears() -> void:
 			break
 
 
-## --start=dark: begin in the Dark Caverns, on the spine near the middle of the world. Test
-## worlds get the Dark Caverns kit: Crab Axe (selected), the julium tools and weapons, Inkscreens,
-## the iron, Crabplate and Julium armour sets and King Crabnaut's spoils in the bag (nothing
-## worn), julium / resonant / ink materials and a full tide bar.
-func _start_in_dark() -> void:
+## The Dark Caverns test kit (test worlds only): Crab Axe (selected), the julium tools and
+## weapons, Inkscreens, the iron, Crabplate and Julium armour sets and King Crabnaut's spoils in
+## the bag (nothing worn), julium / resonant / ink materials and a full tide bar.
+func _dark_kit() -> void:
 	if not Saves.active():                             # test worlds: the Dark Caverns gear in the hotbar
 		var bar := [["crab_axe", 1], ["julium_pickaxe", 1], ["julium_spear", 1], ["julium_mace", 1],
 				["crystal_pulser", 1], ["crystal_cutter", 1], ["crystal_saber", 1], ["inkscreen", 10],
@@ -7806,6 +8049,14 @@ func _start_in_dark() -> void:
 		Game.select(0)
 		Game.inventory_changed.emit()
 		Game.stats_changed.emit()
+
+
+## --start=dark: begin in the Dark Caverns, on the spine near the middle of the world. Test
+## worlds get the Dark Caverns kit: Crab Axe (selected), the julium tools and weapons, Inkscreens,
+## the iron, Crabplate and Julium armour sets and King Crabnaut's spoils in the bag (nothing
+## worn), julium / resonant / ink materials and a full tide bar.
+func _start_in_dark() -> void:
+	_dark_kit()
 	for dx in range(0, 200):
 		for sgn in [1, -1]:
 			var x: int = W / 2 + dx * sgn
