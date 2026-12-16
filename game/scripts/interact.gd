@@ -42,6 +42,7 @@ var _whip := 0.0             # 1 -> 0 while a whip crack shows
 var _whip_dir := Vector2.RIGHT
 var _whip_len := 32.0
 var _ice: Node2D = null       # the Icecaster's crystal (forming / waiting above the player)
+var _no_tide_ms := -99999     # last "Not enough tide" popup
 var _rmb_was := false
 
 # autoplay hooks (the smoke test can't press real mouse buttons)
@@ -148,6 +149,11 @@ func _process(delta: float) -> void:
 		if n != null:
 			world.talk_npc(n)
 			_talk_hold = true
+		elif lmb_click or (rmb_click and touch):
+			var sp: Node2D = world.pearl_at(mpos, maxf(reach, 4.0) * world.TILE + 8.0)   # a Shining Pearl: any
+			if sp != null:                                                          # hit knocks it loose
+				sp.take()
+				_talk_hold = true
 	if _talk_hold:
 		if lmb or rmb:
 			lmb = false                               # held on from the click that opened the talk: no swing
@@ -533,8 +539,18 @@ func _use_icecaster(def: Dictionary, click: bool) -> void:
 	_reset()
 	if not click or _cool > 0.0:
 		return
+	var cost := float(def.get("tide_cost", 0))        # a tidal weapon: every click spends Tidal Charge
+	var waiting: bool = _ice != null and is_instance_valid(_ice) and _ice.state != "fly"
+	if waiting and not _ice.can_grow():
+		return                                        # already full size: nothing to spend on
+	if not Game.spend_tide(cost):
+		_cool = 0.25
+		if Time.get_ticks_msec() - _no_tide_ms > 1500:
+			_no_tide_ms = Time.get_ticks_msec()
+			Game.popup.emit(player.global_position + Vector2(0, -14), "Not enough tide", Color(0.55, 0.75, 1.0))
+		return
 	_cool = float(def.cooldown) / Game.attack_speed()
-	if _ice != null and is_instance_valid(_ice) and _ice.state != "fly":
+	if waiting:
 		_ice.grow()
 		return
 	_ice = Node2D.new()

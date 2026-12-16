@@ -3,7 +3,7 @@ extends Control
 ##   splash (logo loading screen) -> title -> characters -> [new character] -> worlds -> [new world]
 ##   -> Saves.play(character, world). Up to Saves.MAX_CHARS characters and MAX_WORLDS worlds;
 ##   any character can enter any world.
-## Behind it all: the living ocean of ui/menu_bg.gd. Smoke tests (--shot / --biome / --start / --swarm)
+## Behind it all: the living ocean of ui/menu_bg.gd. Smoke tests (--shot / --biome / --start / --swarm / --pearls)
 ## skip the menu and go straight into the test world.
 
 const Loading = preload("res://scripts/ui/loading.gd")
@@ -33,7 +33,7 @@ var _focus_after := ""
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var args: Array = Array(OS.get_cmdline_args()) + Array(OS.get_cmdline_user_args())
-	if args.any(func(a): return str(a).begins_with("--shot") or str(a).begins_with("--structs") or str(a).begins_with("--survey") or str(a).begins_with("--biome") or str(a).begins_with("--start") or str(a).begins_with("--swarm") or str(a).begins_with("--bosstest") or str(a) == "--props" or str(a).begins_with("--tank")):
+	if args.any(func(a): return str(a).begins_with("--shot") or str(a).begins_with("--structs") or str(a).begins_with("--survey") or str(a).begins_with("--biome") or str(a).begins_with("--start") or str(a).begins_with("--swarm") or str(a).begins_with("--bosstest") or str(a) == "--props" or str(a).begins_with("--pearls") or str(a).begins_with("--tank")):
 		Saves.start_dev.call_deferred()
 		return
 	Game.world = null

@@ -445,7 +445,9 @@
         "Death remains",
         "Summons",
         "Speed bonuses",
-        "Damage & defense"
+        "Damage & defense",
+        "Tidal Charge",
+        "Weapon classes"
       ]
     },
     {
@@ -517,7 +519,8 @@
         "Night spawns",
         "Sundial",
         "True sunfish",
-        "Cookie cutters"
+        "Cookie cutters",
+        "Shining Pearls"
       ]
     },
     {
@@ -777,6 +780,14 @@
     "pet": [
       "Pet",
       ""
+    ],
+    "tide_cost": [
+      "Tide per use",
+      ""
+    ],
+    "tide_max": [
+      "Max tide",
+      "+ for good"
     ]
   }
 }

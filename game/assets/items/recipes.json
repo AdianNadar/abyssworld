@@ -2518,5 +2518,20 @@
   "category": "recipe",
   "file": "assets/items/large_dummy.png",
   "desc": "1x Large Training Dummy <- 100 Sponge (at Coral Shelf)"
+ },
+ {
+  "output": "tidal_charm",
+  "count": 1,
+  "inputs": [
+   [
+    "shining_pearl",
+    5
+   ]
+  ],
+  "station": "",
+  "name": "craft_tidal_charm",
+  "category": "recipe",
+  "file": "assets/items/tidal_charm.png",
+  "desc": "1x Tidal Charm <- 5 Shining Pearl (by hand)"
  }
 ]

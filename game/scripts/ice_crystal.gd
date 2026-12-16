@@ -1,7 +1,7 @@
 extends Node2D
 ## Icecaster crystal. Forms above the player over 0.5 s, then shoots point-first at the
 ## closest enemy on screen (within 20 tiles): fast, straight, its base damage. With no enemy around
-## it waits above the player; every further use grows it (up to 3x size: 8 / 16 / 24 damage)
+## it waits above the player; every further use grows it (up to 3x size: 1x / 1.6x / 2.4x damage)
 ## until something comes close. Shatters on blocks.
 
 const FORM := 0.5
@@ -28,6 +28,11 @@ func setup(w: Node2D, p: Node2D, dmg: float) -> void:
 
 func _home() -> Vector2:
 	return player.global_position + Vector2(0, -22 - 3.0 * size)
+
+
+## Can another click grow it (so the Icecaster spends tide on it)? Waiting and not yet 3x.
+func can_grow() -> bool:
+	return state == "wait" and size < 3
 
 
 ## Another click while it waits: grow (max 3x).

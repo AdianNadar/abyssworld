@@ -19,6 +19,7 @@ import furniture as _furn   # noqa: E402  (art/items/furniture.py: the furniture
 import farming as _farm     # noqa: E402  (art/items/farming.py: plant mush farming, the Algae Vat)
 import night_items as _night   # noqa: E402  (art/items/night_items.py: Sundial, Dragon Kelp, Antifreeze, Spiky Mace)
 import sponge_items as _sponge   # noqa: E402  (art/items/sponge_items.py: sea sponges, training dummies)
+import tidal as _tidal     # noqa: E402  (art/items/tidal.py: Shining Pearl, Tidal Charm, HUD tide orbs)
 from pixelkit.catalog import write_manifest
 
 EXPORT = {}
@@ -1324,6 +1325,17 @@ def relic():
 
 
 
+def weapon_class(it):
+    """The four weapon classes: Tidal (spends Tidal Charge), Throwable, Ranged, Melee."""
+    if it.get("tide_cost"):
+        return "Tidal"
+    if it["type"] == "throwable":
+        return "Throwable"
+    if it.get("style") in ("launcher", "book"):
+        return "Ranged"
+    return "Melee"
+
+
 def item_class(it):
     """The class shown on every item: Block, Wall, Tool, Weapon, Armour, Accessory, Mount, Hook,
     Pet, Monument, Decor, Station, Consumable or Material."""
@@ -1850,6 +1862,9 @@ def build():
     for k, cv in list(_furn.art().items()) + list(_farm.art(icon).items()) + list(_night.art(icon).items()) + list(_sponge.art(icon).items()):
         EXPORT[k.replace("/", "_")] = f"game/assets/items/{k}.png"
         out[k.replace("/", "_")] = cv
+    for k, cv in _tidal.art(icon).items():
+        EXPORT[k] = f"game/assets/ui/{k}.png" if k.startswith("tide_") else f"game/assets/items/{k}.png"
+        out[k] = cv
     sponge_decor = []                                      # world sea sponges (decor kinds sponge / sponge_small)
     for k, (cv, kind, desc) in _sponge.decor().items():
         EXPORT[k] = f"game/assets/decor/sponge/{k}.png"
@@ -2120,10 +2135,11 @@ def build():
              knockback=60, desc="A small, quick skinning knife. Slashes a short arc in front of you. 11 damage."),
         dict(id="kelp_lash", name="Kelp Lash", type="weapon", style="whip", damage=12, range=32, cooldown=0.3, knockback=40,
              desc="A whip of braided kelp. Cracks toward the cursor up to 4 tiles away, hitting everything along it. Fast. 12 damage."),
-        dict(id="icecaster", name="Icecaster", type="weapon", style="icecaster", damage=10, range=160, cooldown=0.7,
-             desc="Click: an ice crystal forms above you over half a second, then shoots point-first at the closest enemy "
-                  "on screen (20 tiles), fast. 10 damage. With nothing to shoot, each click grows the waiting crystal "
-                  "(up to 3x: 10, 16, 24 damage) until an enemy comes close."),
+        dict(id="icecaster", name="Icecaster", type="weapon", style="icecaster", damage=30, range=160, cooldown=0.6,
+             tide_cost=3,
+             desc="Tidal weapon: every click costs 3 Tidal Charge. An ice crystal forms above you over half a second, "
+                  "then shoots point-first at the closest enemy on screen (20 tiles), fast. 30 damage. With nothing to "
+                  "shoot, each click grows the waiting crystal (up to 3x: 30, 48, 72 damage) until an enemy comes close."),
         dict(id="row_boat", name="Row Boat", type="mount", mount="boat", speed=150,
              desc="A little rowing boat (4 x 3). Rows sideways fast but builds speed slowly (full speed after 4s) and "
                   "carries its momentum when you turn; sinks slowly (half a tile a second) as you row. Put it in the "
@@ -2144,14 +2160,17 @@ def build():
              resonant=True, sprite="assets/decor/resonant_crystal.png",
              desc="A player-sized cluster of white quartz with a pink blush. It glows with a soft pulse, and when struck it "
                   "rings out an expanding wave of light (every 3s). Mined with the Crab Axe or better; place it anywhere."),
-    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items()
+    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items() + _tidal.items()
     for it in items:
         it["icon"] = f"assets/items/{it['id']}.png"
         it["stack"] = it.get("stack") or {"block": 999, "wall": 999, "material": 999, "light": 99, "furniture": 99,
                        "consumable": 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
         it["class"] = item_class(it)
-        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES:
-            SOURCES.setdefault(it["id"], _night.SOURCES.get(it["id"]) or _sponge.SOURCES.get(it["id"]))
+        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES:
+            SOURCES.setdefault(it["id"], _night.SOURCES.get(it["id"]) or _sponge.SOURCES.get(it["id"])
+                               or _tidal.SOURCES.get(it["id"]))
+        if it["class"] == "Weapon" and it["type"] != "charge":
+            it["wclass"] = weapon_class(it)
         if it["id"] in SOURCES:
             it["source"] = SOURCES[it["id"]]
             # raw = found in the world (the guide shows where, never a crafting tree)
@@ -2219,7 +2238,7 @@ def build():
         dict(output="chain", count=5, inputs=[["iron_bar", 1]], station=S),
         dict(output="empty_ghost_pearl", count=1, inputs=[["ghost_pearl_fragment", 5]], station=S),
         dict(output="dynamite", count=1, inputs=[["charged_crystal", 1], ["sulphur", 3], ["biog", 10], ["wood", 3]], station=S),
-    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes()
+    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes() + _tidal.recipes()
     names = {it["id"]: it["name"] for it in items}
     write_manifest("assets/items/recipes.json", [
         dict(r, name=f"craft_{r['output']}", category="recipe", file=f"assets/items/{r['output']}.png",
@@ -2229,6 +2248,9 @@ def build():
     write_manifest("assets/ui/ui.json", [
         {"name": "hearts", "category": "ui", "file": "assets/ui/heart_full.png",
          "desc": "Life hearts (full/empty), 10 hearts = 100 life, top-right HUD. Each heart refills smoothly (fades/fills in) while regenerating."},
+        {"name": "tide_orbs", "category": "ui", "file": "assets/ui/tide_5.png", "frames": 6,
+         "desc": "Tidal Charge orbs under the hearts (tide_0..tide_5): one orb per 5 points, white when empty, "
+                 "four shades to deep blue when full, each with a swirl; they pulse blue while the tide refills."},
         {"name": "crack", "category": "fx", "file": "assets/fx/crack.png", "frames": 4,
          "desc": "Mining progress overlay, 4 stages."},
         {"name": "beacon", "category": "decor", "kind": "landmark", "file": "assets/decor/beacon.png",

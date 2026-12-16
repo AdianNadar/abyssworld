@@ -28,6 +28,8 @@ var bag_slots: Array = []    # inventory rows 1..3
 var item_name: Label
 var life_label: Label
 var hearts: Control
+var tide_ui: Control          # Tidal Charge orbs under the hearts
+var _tide_tex: Array = []     # tide_0 .. tide_5
 var minimap: Control
 var bigmap: Control
 var equip_panel: Panel
@@ -108,6 +110,8 @@ func _ready() -> void:
 	theme.default_font_size = 8
 	for k in ["full", "empty"]:
 		_heart_tex[k] = load("res://assets/ui/heart_%s.png" % k)
+	for k in 6:
+		_tide_tex.append(load("res://assets/ui/tide_%d.png" % k))
 	left_box = Control.new()
 	left_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left_box.size = Vector2(320, 250)
@@ -231,6 +235,13 @@ func _build_life() -> void:
 	_shown_life = Game.life
 	_heart_pop.resize(10)
 	_heart_pop.fill(0.0)
+	tide_ui = Control.new()
+	tide_ui.position = Vector2(634 - w + 1, 31)
+	tide_ui.size = Vector2(w, 13)
+	tide_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tide_ui.draw.connect(_draw_tide)
+	tide_ui.z_index = 6
+	add_child(tide_ui)
 	_update_life()
 
 
@@ -303,6 +314,37 @@ func _effects_input(e: InputEvent) -> void:
 
 func _update_life() -> void:
 	life_label.text = "Life %d/%d" % [ceili(Game.life), int(Game.max_life)]
+
+
+## Tidal Charge: one orb per 5 points (Game.TIDE_STEP) under the hearts. An orb holding k of its 5
+## points uses shade tide_k (white = empty .. deep blue = full). While the tide refills the orbs
+## pulse blue; a tidal weapon refused for want of tide makes them flash.
+func _tick_tide() -> void:
+	tide_ui.visible = hearts.visible and not inv_open
+	var filling := Game.tide_filling()
+	var sig := "%d/%d/%s/%s" % [floori(Game.tide + 0.001), Game.tide_max, filling, Game.tide_short > 0.0]
+	if tide_ui.visible and (filling or Game.tide_short > 0.0 or sig != tide_ui.get_meta("sig", "")):
+		tide_ui.set_meta("sig", sig)
+		tide_ui.queue_redraw()
+
+
+func _draw_tide() -> void:
+	var n := int(Game.tide_max / Game.TIDE_STEP)
+	var t := Time.get_ticks_msec() / 1000.0
+	var pulse := 0.5 + 0.5 * sin(t * 5.0) if Game.tide_filling() else 0.0
+	var flash := clampf(Game.tide_short / 0.5, 0.0, 1.0) * (0.5 + 0.5 * sin(t * 30.0))
+	for i in n:
+		var pts := clampf(Game.tide - i * Game.TIDE_STEP, 0.0, float(Game.TIDE_STEP))
+		var k := clampi(floori(pts + 0.001), 0, 5)
+		var pos := Vector2(i * HEART_STEP, 0)
+		tide_ui.draw_texture(_tide_tex[k], pos)
+		if pulse > 0.0:
+			if k < 5:                                  # refilling: the orbs pulse blue
+				tide_ui.draw_texture(_tide_tex[5], pos, Color(1, 1, 1, 0.12 + 0.3 * pulse * (0.4 + 0.6 * pts / 5.0)))
+			else:
+				tide_ui.draw_texture(_tide_tex[5], pos, Color(1.6, 1.8, 2.0, 0.18 * pulse))
+		if flash > 0.0:
+			tide_ui.draw_texture(_tide_tex[0], pos, Color(1.4, 1.2, 1.2, 0.6 * flash))
 
 
 func _tick_hearts(delta: float) -> void:
@@ -393,13 +435,14 @@ func _build_dps() -> void:
 
 ## Minimap: a scroll under the hearts. Click / tap the map to open the world map; click the
 ## rod to roll it up out of the way (and again to unroll it). Remembered between sessions.
-const MAP_H := 84.0
+const MAP_H := 72.0          # (84 before the Tidal Charge row moved it 12 px down)
+const MAP_Y := 52.0
 var map_rod: Control
 var _roll := 1.0                     # 1 = unrolled, 0 = rolled up
 
 
 func _build_minimap() -> void:
-	var p := _panel(Rect2(494, 40, 140, MAP_H))
+	var p := _panel(Rect2(494, MAP_Y, 140, MAP_H))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.clip_contents = true
 	minimap = Control.new()
@@ -450,7 +493,7 @@ func _layout_minimap() -> void:
 	var h := roundf(MAP_H * _roll)
 	p.size.y = h
 	p.visible = h >= 3.0 and not inv_open
-	map_rod.position = Vector2(490, 34)
+	map_rod.position = Vector2(490, MAP_Y - 6.0)
 	map_rod.size = Vector2(148, h + 10.0)
 	map_rod.mouse_filter = Control.MOUSE_FILTER_STOP
 	map_rod.visible = not inv_open
@@ -1313,12 +1356,18 @@ func tip_text(t: String) -> void:
 const TIP_W := 150.0
 
 
+## "Tidal Weapon", "Melee Weapon"... for weapons (items.json `wclass`), else the item class.
+func _class_name(d: Dictionary) -> String:
+	var c: String = d.get("class", "Material")
+	return "%s %s" % [d.wclass, c] if d.has("wclass") else c
+
+
 ## Hover tooltip: name, class and one key line. The full text lives in the Crafting Guide.
 func short(id: String) -> String:
 	if id == "" or not Game.items.has(id):
 		return ""
 	var d: Dictionary = Game.items[id]
-	var lines := ["%s  [%s]" % [d.display, d.get("class", "Material")]]
+	var lines := ["%s  [%s]" % [d.display, _class_name(d)]]
 	var bits := []
 	match d.type:
 		"tool": bits.append("Power %.1f, tier %d" % [d.power, d.tier])
@@ -1329,11 +1378,15 @@ func short(id: String) -> String:
 				bits.append("%d dmg" % int(d.damage))
 		"throwable": bits.append("%d dmg, thrown" % int(d.get("damage", 0)))
 		"consumable":
-			if d.has("heal"):
+			if float(d.get("heal", 0)) > 0.0:
 				bits.append("Heals %d" % int(d.heal))
+			if d.has("tide_max"):
+				bits.append("+%d max tide" % int(d.tide_max))
 		"mount": bits.append("R to ride")
 		"hook": bits.append("Q to fire")
 		"utility": bits.append("Teleports you home" if d.get("use") == "home" else "Lures creatures")
+	if d.has("tide_cost"):
+		bits.append("%d tide" % int(d.tide_cost))
 	for k in ["defense", "regen"]:
 		if d.has(k):
 			bits.append("+%s %s" % [str(d[k]), k])
@@ -1372,7 +1425,7 @@ func describe(id: String) -> String:
 	if id == "" or not Game.items.has(id):
 		return ""
 	var d: Dictionary = Game.items[id]
-	var lines := [d.display, "[%s]" % d.get("class", "Material")]
+	var lines := [d.display, "[%s]" % _class_name(d)]
 	match d.type:
 		"tool": lines.append("Mining power %.1f  (x%.1f in sand)  tier %d" % [d.power, d.soft_bonus, d.tier])
 		"weapon":
@@ -1380,6 +1433,8 @@ func describe(id: String) -> String:
 				lines.append("%d damage   reach %d   %.2fs" % [d.damage, int(d.range), d.cooldown])
 			else:
 				lines.append("%d damage" % int(d.damage))
+			if d.has("tide_cost"):
+				lines.append("Costs %d Tidal Charge per use" % int(d.tide_cost))
 		"armor": lines.append("Armour (%s)" % d.slot)
 		"accessory": lines.append("Accessory")
 		"block": lines.append("Block - can be placed")
@@ -1388,8 +1443,10 @@ func describe(id: String) -> String:
 		"rope": lines.append("Rope - can be placed and climbed")
 		"material": lines.append("Crafting material")
 		"consumable":
-			if d.has("heal"):
+			if float(d.get("heal", 0)) > 0.0:
 				lines.append("Heals %d" % int(d.heal))
+			if d.has("tide_max"):
+				lines.append("+%d max Tidal Charge for good (up to %d)" % [int(d.tide_max), Game.TIDE_CAP])
 			if d.has("buff"):
 				lines.append("%s for %ds" % [Game.BUFFS[d.buff].name, int(d.get("buff_time", 30))])
 		"mount": lines.append("Mount - equip it, then R to ride")
@@ -2012,7 +2069,7 @@ func _process(delta: float) -> void:
 	if _roll != goal or (map_rod.visible == inv_open):
 		_roll = move_toward(_roll, goal, delta * 5.0)
 		_layout_minimap()
-	scanner_ui.position.y = 40.0 + roundf(MAP_H * _roll) + (6.0 if _roll < 0.05 else 10.0)
+	scanner_ui.position.y = MAP_Y + roundf(MAP_H * _roll) + (6.0 if _roll < 0.05 else 10.0)
 	dps_ui.visible = float(Game.stats().get("dps_meter", 0.0)) > 0.0 and not inv_open and not map_open and not fishapedia.visible
 	if dps_ui.visible:
 		dps_ui.position.y = scanner_ui.position.y + (34.0 if scanner_ui.visible else 0.0)
@@ -2023,6 +2080,7 @@ func _process(delta: float) -> void:
 		book.queue_redraw()
 	_book_was = _book_flash > 0.0
 	_tick_hearts(delta)
+	_tick_tide()
 	for p in _popups:
 		p[3] += delta
 	_popups = _popups.filter(func(p): return p[3] < 1.4)

@@ -51,6 +51,12 @@ var editing := false               # Edit Layout is open
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for arg in OS.get_cmdline_user_args():   # --touch[=WxH]: test the phone layout on a PC (never saved;
+		if arg.begins_with("--touch"):        # WxH sizes the window like a phone, e.g. 2400x1080)
+			_forced = true
+			var wh := arg.substr(8).split("x")
+			if wh.size() == 2:
+				(func(): get_window().size = Vector2i(int(wh[0]), int(wh[1]))).call_deferred()
 	var f := FileAccess.open(FILE, FileAccess.READ)
 	if f:
 		var d = JSON.parse_string(f.get_as_text())
@@ -83,7 +89,12 @@ func apply_gfx() -> void:
 
 ## Auto: always on phones / tablets; on a PC with a touch screen the controls appear when you
 ## touch the screen and step aside again the moment you use the mouse or keyboard.
+var _forced := false
+
+
 func active() -> bool:
+	if _forced:
+		return true
 	match str(cfg.mode):
 		"on": return true
 		"off": return false

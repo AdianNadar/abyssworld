@@ -83,6 +83,18 @@ var equip := {}            # slot -> stack or null
 var selected := 0
 var max_life := 100.0
 var life := 100.0
+# Tidal Charge (the "mana" of tidal weapons, e.g. the Icecaster): starts at TIDE_BASE, each Tidal Charm
+# adds TIDE_STEP for good (up to TIDE_CAP). It refills all the time at tide_rate() points/s, which grows
+# with the max but slower than it (bigger pools take a little longer to fill); TIDE_LOCK s after a
+# tidal weapon use it neither refills nor restores. HUD: one orb per 5 points under the hearts.
+const TIDE_BASE := 5
+const TIDE_STEP := 5
+const TIDE_CAP := 50
+const TIDE_LOCK := 1.0
+var tide_max := TIDE_BASE
+var tide := float(TIDE_BASE)
+var tide_lock := 0.0       # > 0: just used a tidal weapon, no refill yet
+var tide_short := 0.0      # > 0: a tidal weapon was refused for want of tide (the HUD orbs flash)
 var font: Font            # Abyssal Pixel (assets/ui/pixel_font.fnt), size 8 = 1x
 var regen_delay := 0.0     # regeneration pauses briefly after taking damage
 var input_locked := false  # true while the world map is open: the player can't move or act
@@ -165,6 +177,10 @@ func reset_player() -> void:
 	selected = 0
 	max_life = 100.0
 	life = 100.0
+	tide_max = TIDE_BASE
+	tide = float(TIDE_BASE)
+	tide_lock = 0.0
+	tide_short = 0.0
 	cold = 0.0
 	cold_exposure = 0.0
 	cold_warmth = 0.0
@@ -325,7 +341,7 @@ func char_data() -> Dictionary:
 	for sl in EQUIP_SLOTS:
 		eq[sl] = equip[sl]
 	return {"name": char_name, "look": look.duplicate(), "inv": inv.duplicate(true), "equip": eq.duplicate(true),
-		"life": life, "seen": seen.keys(), "selected": selected, "trash": trash}
+		"life": life, "seen": seen.keys(), "selected": selected, "trash": trash, "tide_max": tide_max}
 
 
 func apply_char(d: Dictionary) -> void:
@@ -357,6 +373,8 @@ func apply_char(d: Dictionary) -> void:
 	trash = {"id": str(tr.id), "n": int(tr.n)} if _stack_ok(tr) else null
 	_apply_curse()
 	life = clampf(float(d.get("life", max_life)), 1.0, max_life)
+	tide_max = clampi(int(d.get("tide_max", TIDE_BASE)), TIDE_BASE, TIDE_CAP)
+	tide = float(tide_max)
 	inventory_changed.emit()
 	stats_changed.emit()
 	life_changed.emit()
@@ -820,6 +838,36 @@ func _apply_curse() -> void:
 		life_changed.emit()
 
 
+## Tidal Charge refill rate (points/s): 0.8 * max^0.65. Full refill takes 2.2 s at 5 max, 4.9 s at 50.
+func tide_rate() -> float:
+	return 0.8 * pow(float(tide_max), 0.65)
+
+
+## Spend `cost` tide on a tidal weapon use. False (nothing spent, the orbs flash) if there isn't
+## enough. God mode never runs dry.
+func spend_tide(cost: float) -> bool:
+	if cost <= 0.0 or god():
+		return true
+	if tide + 0.001 < cost:
+		tide_short = 0.5
+		return false
+	tide -= cost
+	tide_lock = TIDE_LOCK
+	return true
+
+
+func _tick_tide(delta: float) -> void:
+	tide_lock = maxf(0.0, tide_lock - delta)
+	tide_short = maxf(0.0, tide_short - delta)
+	if tide < tide_max and tide_lock <= 0.0:
+		tide = minf(float(tide_max), tide + tide_rate() * delta)
+
+
+## Is the tide refilling right now (the HUD orbs pulse)?
+func tide_filling() -> bool:
+	return tide < tide_max and tide_lock <= 0.0
+
+
 func lured() -> bool:
 	return buffs.has("dark_lure")
 
@@ -868,7 +916,14 @@ func clear_buff(id: String) -> void:
 ## Use the selected consumable / utility item (left click), or the one in slot `from`.
 ## Returns true if it was used.
 func use_item(d: Dictionary, from := {}) -> bool:
+	if d.type == "consumable" and d.has("tide_max") and tide_max >= TIDE_CAP:     # Tidal Charm: at the cap
+		popup.emit(world.player.global_position + Vector2(0, -14), "Tide is at its fullest", Color(0.55, 0.8, 1.0))
+		return false
 	if d.type == "consumable":
+		if d.has("tide_max"):                      # Tidal Charm: +5 max Tidal Charge for good (not food)
+			tide_max = mini(TIDE_CAP, tide_max + int(d.tide_max))
+			tide = minf(float(tide_max), tide + float(d.tide_max))
+			popup.emit(world.player.global_position + Vector2(0, -14), "+%d max tide" % int(d.tide_max), Color(0.45, 0.75, 1.0))
 		if d.has("buff") and d.has("sick_time") and buffs.has("seasick"):     # juice: not while seasick
 			popup.emit(world.player.global_position + Vector2(0, -14), "Too seasick!", Color(0.6, 0.95, 0.5))
 			return false
@@ -1052,6 +1107,7 @@ func _process(delta: float) -> void:
 		if buffs[k].t <= 0.0:
 			clear_buff(k)
 	_tick_dots(delta)
+	_tick_tide(delta)
 	regen_delay -= delta
 	if life < max_life and regen_delay <= 0.0:
 		life = minf(max_life, life + stats().regen * delta)

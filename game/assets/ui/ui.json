@@ -6,6 +6,13 @@
   "desc": "Life hearts (full/empty), 10 hearts = 100 life, top-right HUD. Each heart refills smoothly (fades/fills in) while regenerating."
  },
  {
+  "name": "tide_orbs",
+  "category": "ui",
+  "file": "assets/ui/tide_5.png",
+  "frames": 6,
+  "desc": "Tidal Charge orbs under the hearts (tide_0..tide_5): one orb per 5 points, white when empty, four shades to deep blue when full, each with a swirl; they pulse blue while the tide refills."
+ },
+ {
   "name": "crack",
   "category": "fx",
   "file": "assets/fx/crack.png",

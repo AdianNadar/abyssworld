@@ -104,8 +104,9 @@ func _draw() -> void:
 	Slot.draw_icon(self, d.tex, Rect2(Vector2(6, y + 2), Vector2(24, 24)))
 	_text(d.display, Vector2(36, y + 9), C_TEXT)
 	var cls: String = d.get("class", "Material")
-	_text(cls, Vector2(36, y + 19), CLASS_COL.get(cls, C_TEXT))
-	_text("have %d" % Game.count_item(item), Vector2(36 + f.get_string_size(cls, 0, -1, 8).x + 8, y + 19), C_DIM)
+	var shown: String = "%s %s" % [d.wclass, cls] if d.has("wclass") else cls    # e.g. "Tidal Weapon"
+	_text(shown, Vector2(36, y + 19), CLASS_COL.get(cls, C_TEXT))
+	_text("have %d" % Game.count_item(item), Vector2(36 + f.get_string_size(shown, 0, -1, 8).x + 8, y + 19), C_DIM)
 	y += 32.0
 	y += _wrap(hud.touch_words(d.desc), Vector2(4, y + 8), C_DIM, 4) + 8.0
 	# made from

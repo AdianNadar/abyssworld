@@ -287,6 +287,10 @@ func _ready() -> void:
 			_propstest = true
 			biome = "reef"
 			full = false
+		elif a.begins_with("--pearls"):
+			_pearl_shot = a.substr(9) if a.begins_with("--pearls=") else "-"     # "-": play, no photos
+			biome = "reef"
+			full = false
 		elif a.begins_with("--swarm="):
 			_swarm_shot = a.substr(8)
 			biome = "wrecks"
@@ -758,6 +762,7 @@ func _build_world(seed_: int) -> void:
 		if is_instance_valid(ic.node):
 			ic.node.queue_free()
 	_falling.clear()
+	_pearls_reset()
 	boss_statue = null
 	statue_broken = false
 	_statue_cracks.clear()
@@ -1047,6 +1052,7 @@ func save_state() -> Dictionary:
 		if shape.has(c):
 			shapes.append_array([c.x, c.y, int(shape[c])])
 	return {"v": 1, "nat": NAT, "cells": cells, "shapes": shapes, "gone": deco_gone.keys(), "regrow": _regrow_save(), "objects": objs, "farm": farm.save(), "ropes": kelp_ropes, "chains": chains, "vault": vault_storage,
+			"pearls": _pearl_save(),
 			"statue_broken": statue_broken, "npc_name": npc.npc_name if is_instance_valid(npc) else "", "map": explore.seen.compress(FileAccess.COMPRESSION_ZSTD),
 			"map_size": explore.seen.size(), "w": W, "h": H}
 
@@ -1080,6 +1086,7 @@ func _apply_save(d: Dictionary) -> void:
 		var c := Vector2i(sh[i], sh[i + 1])
 		if solid.has(c):
 			shape[c] = sh[i + 2]
+	_pearl_load(d.get("pearls", {}))
 	var timers := {}
 	var rt: Array = d.get("regrow", [])
 	for i in range(0, rt.size() - 2, 3):
@@ -3739,6 +3746,7 @@ func _process(delta: float) -> void:
 	_director_tick(delta)
 	_tick_icicles(delta)
 	_tick_regrow(delta)
+	_tick_pearls(delta)
 	_tick_boss(delta)
 	_tick_swarm()
 	_encounters(delta)
@@ -3823,6 +3831,7 @@ func _process(delta: float) -> void:
 	if Game.life <= 0.0:
 		end_swarm()                                  # died: the swarm leaves
 		Game.life = Game.max_life
+		Game.tide = float(Game.tide_max)
 		Game.life_changed.emit()
 		respawn()
 	_update_doors()
@@ -3833,6 +3842,8 @@ func _process(delta: float) -> void:
 		_autoplay()
 	elif _swarm_shot != "":
 		_swarm_test(delta)
+	elif _pearl_shot != "":
+		_pearl_test()
 	elif _tour != "":
 		_structure_tour()
 	if _tank_shot != "":
@@ -3842,6 +3853,11 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Saves.active():
 		return                      # saved worlds: no test-world keys (F1-F6, F8)
+	if _pearl_shot == "-" and event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_BACKSLASH:
+		Game.world_minutes = 5.0 * 60.0 + 57.0     # pearl test: skip to just before dawn
+		get_viewport().set_input_as_handled()
+		return
 	if _tank != "" and event is InputEventKey and event.pressed and not event.echo and _tank_key(event.keycode):
 		get_viewport().set_input_as_handled()
 		return
@@ -7485,6 +7501,249 @@ func _swarm_test(delta: float) -> void:
 		"quit":
 			print("swarm test done: boss=", Game.boss, " swarm=", is_instance_valid(swarm))
 			get_tree().quit()
+
+
+# =================================================================== shining pearls
+## At night Shining Pearls (shining_pearl.gd) fall through the water: PEARLS_NIGHT a night over
+## the full world (scaled down in the narrower test worlds), spread over what is left of the night,
+## each on the first floor below the open water of a random column (under an ice shelf in the
+## Arctic), never within PEARL_GAP tiles of a pearl that landed earlier the same night. A hit
+## knocks one loose as an item; when night ends the rest fade (end_pearls). Saved: the pearls on
+## the ground, the night's landing spots and count.
+const PEARLS_NIGHT := 20
+const PEARL_GAP := 6.0
+var pearls: Array = []             # live shining_pearl.gd nodes
+var _pearl_spots: Array = []       # this night's landing cells (Vector2)
+var _pearl_n := 0                  # fallen this night
+var _pearl_t := 5.0                # s to the next one
+var _pearl_night := false
+var _pearl_shot := ""              # --pearls=<prefix>: drop one by the player and photograph it
+
+
+func _tick_pearls(delta: float) -> void:
+	if not _built:
+		return
+	var night := Game.is_night()
+	if night != _pearl_night:
+		_pearl_night = night
+		if night:
+			_pearl_n = 0
+			_pearl_spots.clear()
+			_pearl_t = randf_range(5.0, 30.0)
+		else:
+			end_pearls()
+	if not night:
+		return
+	var want := maxi(1, roundi(PEARLS_NIGHT * W / 1600.0))
+	if _pearl_n >= want or _pearl_shot != "":
+		return
+	_pearl_t -= delta
+	if _pearl_t > 0.0:
+		return
+	var m := fmod(Game.world_minutes, 1440.0)       # 1 game minute = 1 s
+	var left := (360.0 - m) if m < 360.0 else (1800.0 - m)
+	_pearl_t = randf_range(0.3, 1.7) * maxf(5.0, left - 20.0) / float(want - _pearl_n)
+	drop_pearl()
+
+
+## Drop a pearl on a random column (or column `at_x`, ignoring the gap). False if no spot was found.
+func drop_pearl(at_x := -1) -> bool:
+	for attempt in 16:
+		var x := at_x if at_x >= 0 else randi_range(3, W - 4)
+		var f := _pearl_floor(x)
+		if f.y < 0:
+			continue
+		var cell := Vector2(x, f.y)
+		var clear := true
+		for sp in _pearl_spots:
+			if cell.distance_to(sp) <= PEARL_GAP:
+				clear = false
+				break
+		if not clear and at_x < 0:
+			continue
+		_pearl_spots.append(cell)
+		_pearl_n += 1
+		var to := Vector2(x * TILE + TILE / 2.0, f.y * TILE - 6.0)
+		_add_pearl(Vector2(to.x, f.x * TILE - 24.0), to, false)
+		return true
+	return false
+
+
+## Column x: (first open-water row, the floor row below it); (-1, -1) if there is none.
+func _pearl_floor(x: int) -> Vector2i:
+	var y := 0
+	while y < H and solid.has(Vector2i(x, y)):      # an ice shelf / anything over the water
+		y += 1
+	var top := y
+	while y < H and not solid.has(Vector2i(x, y)):
+		y += 1
+	if y >= H or y - top < 3:
+		return Vector2i(-1, -1)
+	return Vector2i(top, y)
+
+
+func _add_pearl(from: Vector2, to: Vector2, landed: bool) -> Node2D:
+	var p := Node2D.new()
+	p.set_script(preload("res://scripts/shining_pearl.gd"))
+	add_child(p)
+	p.setup(self, from, to, landed)
+	pearls.append(p)
+	return p
+
+
+## The hovering pearl under `at` within `reach` px of the player (a click with anything, even a
+## pickaxe, knocks it loose: new characters have no weapon).
+func pearl_at(at: Vector2, reach: float) -> Node2D:
+	for p in pearls:
+		if is_instance_valid(p) and p.state in ["land", "ground"] and p.global_position.distance_to(at) < 9.0 \
+				and p.global_position.distance_to(player.global_position) < reach:
+			return p
+	return null
+
+
+func pearl_gone(p: Node2D) -> void:
+	pearls.erase(p)
+
+
+## Night is over: every pearl still out there fades away.
+func end_pearls() -> void:
+	for p in pearls:
+		if is_instance_valid(p):
+			p.fade()
+	pearls.clear()
+	_pearl_spots.clear()
+	_pearl_n = 0
+
+
+func _pearls_reset() -> void:
+	for p in pearls:
+		if is_instance_valid(p):
+			p.queue_free()
+	pearls.clear()
+	_pearl_spots.clear()
+	_pearl_n = 0
+	_pearl_night = Game.is_night()
+	_pearl_t = randf_range(5.0, 30.0)
+
+
+func _pearl_save() -> Dictionary:
+	var on: Array = []
+	for p in pearls:
+		if is_instance_valid(p) and p.state in ["land", "ground"]:
+			on.append(p.ground)
+	return {"on": on, "spots": _pearl_spots.duplicate(), "n": _pearl_n} if Game.is_night() else {}
+
+
+func _pearl_load(d: Dictionary) -> void:
+	if d.is_empty() or not Game.is_night():
+		return
+	_pearl_n = int(d.get("n", 0))
+	_pearl_spots = Array(d.get("spots", [])).duplicate()
+	for g in d.get("on", []):
+		_add_pearl(g, g, true)
+
+
+var _pt_f := 0
+var _pt_i := 0
+
+
+## --pearls=<prefix>: Beginner Reef at 10 PM, 20 max tide. A pearl falls 6 tiles right of the
+## player; shots: falling (0), the landing burst (1), hovering (2), knocked loose (3), tide spent
+## by the Icecaster with the orbs refilling (4), after a Tidal Charm (5). Then quits.
+func _pearl_test() -> void:
+	_pt_f += 1
+	if _pearl_shot == "-":
+		_pearl_play()
+		return
+	var p: Node2D = pearls[0] if not pearls.is_empty() and is_instance_valid(pearls[0]) else null
+	if _pt_f == 10:
+		Game.world_minutes = 22.0 * 60.0
+		Game.clock_frozen = true
+		Game.tide_max = 20
+		Game.tide = 20.0
+		var px := int(player.global_position.x / TILE) + 6
+		print("pearl dropped: ", drop_pearl(px), " floor=", _pearl_floor(px), " player=", player.global_position)
+	elif _pt_i == 0 and p != null and p.state == "fall" and p.position.y > p.ground.y - 70.0:
+		_pearl_snap(0)
+	elif _pt_i == 1 and p != null and p.state == "land" and p.t > 0.12:
+		_pearl_snap(1)
+	elif _pt_i == 2 and p != null and p.state == "ground" and p.t > 1.3:
+		_pearl_snap(2)
+		print("pearl is a prop: ", p in targets())
+		p.hurt(5.0, player.global_position)
+		_pt_f = 1000
+	elif _pt_i == 3 and _pt_f == 1030:
+		_pearl_snap(3)
+		Game.inv[0] = {"id": "icecaster", "n": 1}
+		Game.select(0)
+		Game.inventory_changed.emit()
+		for i in 4:
+			print("icecaster spend 3: ", Game.spend_tide(3.0), " tide=", Game.tide)
+		_pt_f = 2000
+	elif _pt_i == 4 and _pt_f == 2030:
+		_pearl_snap(4)
+		Game.tide = 2.0
+		print("short (2 tide, cost 3): ", Game.spend_tide(3.0))
+		Game.inv[1] = {"id": "tidal_charm", "n": 2}
+		Game.use_item(Game.items.tidal_charm, {"kind": "inv", "key": 1})
+		print("charm: max=", Game.tide_max, " tide=", Game.tide, " rate=", Game.tide_rate())
+		_pt_f = 3000
+	elif _pt_i == 5 and _pt_f == 3020:
+		_pearl_snap(5)
+		print("pearl test done")
+		get_tree().quit()
+	elif _pt_f == 900:
+		print("pearl test timed out: state=", p.state if p else "none")
+		get_tree().quit()
+
+
+## --pearls / pearl_test.bat: the Beginner Reef at 10 PM with the Icecaster and 20 max tide; while
+## it is night a pearl falls within 14 tiles of you (on screen) every 5 s, the first after 1 s
+## (the 6-block gap holds between the pearls lying there; collected ones free their spot).
+## \ skips to just before dawn, when the rest fade. Nothing is saved.
+func _pearl_play() -> void:
+	if _pt_f == 10:
+		Game.world_minutes = 22.0 * 60.0
+		Game.tide_max = 20
+		Game.tide = 20.0
+		var slot := 0                                  # the Icecaster in the hotbar (first free slot, else 1),
+		for i in 10:                                   # selected
+			if Game.inv[i] == null:
+				slot = i
+				break
+		Game.inv[slot] = {"id": "icecaster", "n": 1}
+		Game.select(slot)
+		Game.inventory_changed.emit()
+		Game.message("Pearl test: pearls fall beside you every 5 s. \\ skips to dawn.", Color(0.6, 0.85, 1.0))
+		_pearl_t = 1.0
+	if _pt_f < 10 or not Game.is_night():
+		return
+	_pearl_t -= get_process_delta_time()
+	if _pearl_t > 0.0:
+		return
+	_pearl_t = 5.0
+	_pearl_spots.clear()                       # (test only: collected pearls free their spot again)
+	for pl in pearls:
+		if is_instance_valid(pl):
+			_pearl_spots.append(Vector2(floorf(pl.ground.x / TILE), floorf((pl.ground.y + 6.0) / TILE)))
+	var px := int(player.global_position.x / TILE)
+	for i in 10:
+		var x := clampi(px + randi_range(-14, 14), 3, W - 4)       # on screen
+		var f := _pearl_floor(x)
+		if f.y < 0:
+			continue
+		var cell := Vector2(x, f.y)
+		if _pearl_spots.any(func(sp): return cell.distance_to(sp) <= PEARL_GAP):
+			continue
+		drop_pearl(x)
+		return
+
+
+func _pearl_snap(i: int) -> void:
+	_shot = _pearl_shot
+	_snap(i)
+	_shot = ""
+	_pt_i = i + 1
 
 
 func _snap(i: int) -> void:
