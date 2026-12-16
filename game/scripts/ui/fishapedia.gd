@@ -223,7 +223,7 @@ func _draw() -> void:
 	_close = Rect2(PANEL.end.x - 18, PANEL.position.y + 4, 14, 12)
 	draw_rect(_close, Color(0.3, 0.1, 0.12, 0.9))
 	_text("x", _close.position + Vector2(4, 9), Color(1, 0.8, 0.8))
-	_text("B / Esc to close", PANEL.position + Vector2(400, 14), Color(0.6, 0.72, 0.84, 0.7))
+	_text(hud.touch_words("B / Esc to close"), PANEL.position + Vector2(400, 14), Color(0.6, 0.72, 0.84, 0.7))
 	# grid, grouped by biome
 	var clip := Rect2(PANEL.position.x + 4, GRID.y - 4, DETAIL_X - PANEL.position.x - 10, PANEL.end.y - GRID.y)
 	var y := GRID.y - _scroll
@@ -349,7 +349,7 @@ func _draw_detail() -> void:
 				dx = x + 50.0
 				y += 13
 		y += 13
-	draw_multiline_string(Game.font, Vector2(x, y + 12), str(d.get("desc", "")), HORIZONTAL_ALIGNMENT_LEFT,
+	draw_multiline_string(Game.font, Vector2(x, y + 12), hud.touch_words(str(d.get("desc", ""))), HORIZONTAL_ALIGNMENT_LEFT,
 			box.size.x, 8, maxi(1, int((PANEL.end.y - y - 12) / 10.0)), Color(0.66, 0.78, 0.9))
 
 

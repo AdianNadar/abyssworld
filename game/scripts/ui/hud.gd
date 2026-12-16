@@ -13,7 +13,7 @@ const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const ControlsPanel = preload("res://scripts/ui/controls_panel.gd")
 const BUFF_TEX := {"sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
 	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting",
-	"venom": "debuff_venom", "glowing": "buff_glowing"}
+	"venom": "debuff_venom", "glowing": "buff_glowing", "evil_bind": "debuff_evil_bind"}
 const STEP := 28
 const PANEL_BG := Color(0.03, 0.08, 0.16, 0.86)
 const PANEL_BORDER := Color(0.32, 0.64, 0.86, 0.75)
@@ -73,6 +73,7 @@ var god_btn: Control           # god mode star (left of the Fishapedia), opens g
 var god_panel: Control = null
 var _god_row: Button
 var _potion_hint: Label        # "H use" under the Potion slot (keyboard only)
+var _key_hints: Array = []     # "R ride" / "Q hook" in the equipment (keyboard only)
 var settings: Panel            # the settings menu (pauses the game)
 var settings_open := false
 var clock_ui: Panel            # Pocket Watch readout under the minimap
@@ -255,7 +256,7 @@ func _tick_effects() -> void:
 		var b: Dictionary = Game.buffs[k]
 		var info: Dictionary = Game.BUFFS.get(k, {"name": k, "good": false, "desc": ""})
 		var t := float(b.t)
-		var txt := ("held" if k == "dark_lure" else ("%d/s" % int(b.get("dps", info.get("dps", 0))))) if is_inf(t) else (("%d:%02d" % [int(t) / 60, int(t) % 60]) if t >= 60.0 else "%ds" % ceili(t))
+		var txt := ("held" if k in ["dark_lure", "evil_bind"] else ("%d/s" % int(b.get("dps", info.get("dps", 0))))) if is_inf(t) else (("%d:%02d" % [int(t) / 60, int(t) % 60]) if t >= 60.0 else "%ds" % ceili(t))
 		var fill := 1.0 if is_inf(t) else clampf(t / maxf(0.01, float(b.max)), 0.0, 1.0)
 		_fx_list.append([_fx_tex.get(k, _chill_tex), txt, info.name, info.desc, info.good, fill])
 	var c := Game.cold
@@ -495,8 +496,9 @@ func _build_equipment() -> void:
 			continue                              # (beside the bag: _build_hotbar_and_bag)
 		var s := _slot({"kind": "equip", "key": k}, pos[k], equip_panel)
 		s.ghost = Game.items[ghosts[k]].tex
-	_label("R ride", Vector2(141, 45), 8, equip_panel).modulate = Color(1, 1, 1, 0.6)
-	_label("Q hook", Vector2(140, 93), 8, equip_panel).modulate = Color(1, 1, 1, 0.6)
+	_key_hints = [_label("R ride", Vector2(141, 45), 8, equip_panel), _label("Q hook", Vector2(140, 93), 8, equip_panel)]
+	for kl in _key_hints:
+		kl.modulate = Color(1, 1, 1, 0.6)
 	_label("Pet", Vector2(124, 113), 8, equip_panel).modulate = Color(1.0, 0.75, 0.85, 0.8)
 	var doll := Doll.new()
 	doll.position = Vector2(37, 14)
@@ -753,11 +755,13 @@ func _god_corner() -> bool:
 
 
 func toggle_god(on: bool) -> void:
-	if on and god_panel == null and Game.god() and not fishapedia.visible:
-		if inv_open:                               # one big panel at a time: everything else closes
+	if on and god_panel == null and Game.god():
+		if inv_open:                               # one big panel at a time: everything else closes first
 			_set_inv(false)
 		if map_open:
 			toggle_map(false)
+		if fishapedia.visible:
+			toggle_fishapedia(false)
 		close_dialogue()
 		god_panel = GodPanel.new(self)
 		add_child(god_panel)
@@ -1063,8 +1067,8 @@ func _draw_chat() -> void:
 		var c: Color = m[1]
 		c.a = clampf((CHAT_LIFE - float(m[2])) / 1.5, 0.0, 1.0)
 		var p := Vector2(x, y).round()
-		chat_log.draw_string(f, p + Vector2(1, 1), m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, c.a * 0.8))
-		chat_log.draw_string(f, p, m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, c)
+		chat_log.draw_string(f, p + Vector2(1, 1), touch_words(m[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, c.a * 0.8))
+		chat_log.draw_string(f, p, touch_words(m[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, c)
 		y -= 11.0
 
 
@@ -1169,6 +1173,8 @@ func _set_inv(open: bool) -> void:
 	inv_open = open
 	if _potion_hint:
 		_potion_hint.visible = not Touch.active()
+	for kl in _key_hints:
+		kl.visible = not Touch.active()
 	for s in bag_slots:
 		s.visible = open
 	if not open and Game.chest != null:
@@ -1264,10 +1270,28 @@ func unpin_tip() -> void:
 		tip.visible = false
 
 
+## Touch: text for a phone - no keyboard hints such as "(B)" or "(Esc)", and mouse words
+## become taps ("Right-click: dig walls." -> "Tap a wall: dig it."). Desktop text is unchanged.
+const TOUCH_WORDS := [["Right-click: dig walls.", "Tap a wall: dig it."], ["Right-click holding", "Tap holding"],
+		["right-click it", "tap it"], ["Right-click", "Tap"], ["right-click", "tap"], ["Double-click", "Double-tap"],
+		["double-click", "double-tap"], ["Shift-click", "Tap"], ["shift-click", "tap"], ["Click", "Tap"], ["click", "tap"],
+		["B / Esc to close", "tap outside to close"], ["Esc  resume", ""]]
+var _key_re: RegEx
+
+
+func touch_words(t: String) -> String:
+	if t == "" or not Touch.active():
+		return t
+	if _key_re == null:
+		_key_re = RegEx.create_from_string("\\s*\\((?:[A-Z0-9]|Esc|Tab|F\\d+)\\)")
+	t = _key_re.sub(t, "", true)
+	for w in TOUCH_WORDS:
+		t = t.replace(w[0], w[1])
+	return t
+
+
 func tip_text(t: String) -> void:
-	if Touch.active() and t != "":                 # touch: no keyboard hints such as "(B)" or "(Esc)"
-		var re := RegEx.create_from_string("\\s*\\((?:[A-Z0-9]|Esc|Tab|F\\d+)\\)")
-		t = re.sub(t, "", true)
+	t = touch_words(t)
 	if t == "":
 		if _hovered == null:
 			if _pinned():
@@ -1947,6 +1971,8 @@ var _heart_was := true
 
 
 func _process(delta: float) -> void:
+	if Game.world and not Game.world._built:
+		return                                       # the world is still being built behind the curtain
 	var h := get_viewport().gui_get_hovered_control()
 	Game.ui_blocking = map_open or fishapedia.visible or paused or settings_open or confirm_box.visible or get_viewport().gui_is_dragging() or (h != null and h != view)
 	if tip.visible and Touch.active() and not inv_open:
@@ -2244,7 +2270,7 @@ func _draw_popups() -> void:
 		var c: Color = p[2]
 		c.a = clampf(1.6 - t * 1.4, 0.0, 1.0)
 		var w := f.get_string_size(p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		fx.draw_string(f, (pos - Vector2(w / 2, 0)).round(), p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, c)
+		fx.draw_string(f, (pos - Vector2(w / 2, 0)).round(), touch_words(p[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, c)
 	var n = Game.world.get("npc")
 	if n != null and is_instance_valid(n) and not Touch.active() and n.hovered():   # hover: his name and life
 		var t := "%s  %d/%d" % [n.npc_name, int(ceil(n.hp)), int(n.def.hp)]

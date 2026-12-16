@@ -2,6 +2,8 @@ extends Control
 ## Loading screen (boot splash and the curtain over world loads / saves): the ABYSSAL logo
 ## rising out of the dark with a pulsing glow, light shafts, rising bubbles, drifting motes,
 ## silhouette fish crossing behind, and a ring of bubbles turning under the status text.
+## While a world is built (`set_progress`) the ring becomes a progress bar with a fish swimming
+## along its fill edge, the current stage and an estimate of the time left.
 ## Drawn at 640x360 (the UI size); the logo at 3x so it stays pixel-crisp.
 
 const K := 3.0
@@ -16,6 +18,28 @@ var _motes: Array = []
 var _fish: Array = []             # [pos, speed, size, frames texture, frames, phase]
 var _fish_t := 0.6
 var _fish_tex: Array = []
+var progress := -1.0              # < 0 = no bar (spinner); 0..1 = world build progress
+var stage := ""
+var _shown := 0.0                 # the bar's drawn fill, easing toward `progress`
+var _p_start := 0                 # ms when the build started (for the time-left estimate)
+var _left := ""
+
+
+## Called by the world build per stage (and by Saves.play at 0 before the scene change).
+func set_progress(p: float, label: String) -> void:
+	if progress < 0.0 or p <= 0.0:
+		_p_start = Time.get_ticks_msec()
+		_shown = 0.0
+	progress = clampf(p, 0.0, 1.0)
+	stage = label
+	var el := (Time.get_ticks_msec() - _p_start) / 1000.0
+	if progress >= 1.0:
+		_left = ""
+	elif progress > 0.05 and el > 0.5:
+		var rest := ceili(el * (1.0 - progress) / progress)
+		_left = "about %d s left" % rest if rest > 1 else "almost there"
+	else:
+		_left = "estimating..."
 
 
 func _ready() -> void:
@@ -75,6 +99,8 @@ func _process(delta: float) -> void:
 				sc, ft[0], ft[1], randf() * 10.0])
 	for f in _fish:
 		f[0].x += f[1] * delta
+	if progress >= 0.0:                          # glide toward the reported progress (the build stalls between stages)
+		_shown = move_toward(_shown, progress, maxf(delta * 0.6, (progress - _shown) * minf(delta * 6.0, 1.0)))
 	_fish = _fish.filter(func(f): return f[0].x > -120 and f[0].x < _sz().x + 120)
 	queue_redraw()
 
@@ -131,8 +157,45 @@ func _draw() -> void:
 	if sub != "":
 		var w2 := f.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		draw_string(f, Vector2(roundf(C.x - w2 / 2.0), C.y + 70), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.55, 0.75, 0.9, ease_))
+	if progress >= 0.0:
+		_draw_bar(C, f, ease_)
+		return
 	for i in 8:                                    # spinner: a ring of bubbles chasing round
 		var a := t * 3.0 - i * 0.45
 		var q := Vector2(C.x, C.y + 104) + Vector2(cos(a), sin(a)) * 10.0
 		var al := (1.0 - i / 8.0) * ease_
 		draw_rect(Rect2(q.floor() - Vector2.ONE, Vector2(3 - i / 4, 3 - i / 4)), Color(0.55, 0.95, 1.0, al))
+
+
+## The progress bar: a framed trough with a glowing fill, a fish swimming at its edge,
+## the stage under it and the estimated time left.
+func _draw_bar(C: Vector2, f: Font, a: float) -> void:
+	var bw := 220.0
+	var r := Rect2(roundf(C.x - bw / 2.0), C.y + 100, bw, 8)
+	draw_rect(r.grow(2), Color(0.0, 0.03, 0.07, 0.85 * a))
+	draw_rect(r.grow(2), Color(0.35, 0.65, 0.85, 0.7 * a), false, 1.0)
+	var fw := roundf(bw * _shown)
+	if fw > 0.0:
+		draw_rect(Rect2(r.position, Vector2(fw, r.size.y)), Color(0.12, 0.55, 0.8, a))
+		draw_rect(Rect2(r.position, Vector2(fw, 2)), Color(0.45, 0.9, 1.0, a))
+		for i in int(fw / 12.0):                  # bubbles drifting up inside the fill
+			var bx := r.position.x + fmod(i * 12.0 + t * 9.0, maxf(fw - 2.0, 1.0))
+			var by := r.position.y + 6.0 - fmod(t * 7.0 + i * 3.7, 5.0)
+			draw_rect(Rect2(Vector2(bx, by).floor(), Vector2.ONE), Color(0.8, 1.0, 1.0, 0.6 * a))
+	if not _fish_tex.is_empty():                  # the fish, nose at the fill edge, bobbing
+		var ft: Array = _fish_tex[0]
+		var tex: Texture2D = ft[0]
+		var n: int = ft[1]
+		var w := tex.get_width() / n
+		var h := tex.get_height()
+		var fr := int(t * 8.0) % n
+		var sz := Vector2(w, h) * 2.0
+		var p := Vector2(r.position.x + fw - sz.x * 0.75, r.position.y + r.size.y / 2.0 - sz.y / 2.0 + sin(t * 4.0) * 1.5).round()
+		draw_texture_rect_region(tex, Rect2(p, sz), Rect2(fr * w, 0, w, h), Color(1, 1, 1, a))
+	var pct := "%d%%" % int(round(_shown * 100.0))
+	draw_string(f, Vector2(r.end.x + 8, r.position.y + 7), pct, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.75, 0.95, 1.0, a))
+	for row in [[stage, 22.0, Color(0.6, 0.85, 1.0, a)], [_left, 32.0, Color(0.45, 0.65, 0.8, a)]]:
+		if row[0] == "":
+			continue
+		var tw := f.get_string_size(row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		draw_string(f, Vector2(roundf(C.x - tw / 2.0), r.position.y + row[1]), row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, row[2])

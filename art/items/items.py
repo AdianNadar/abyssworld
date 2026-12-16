@@ -1964,7 +1964,7 @@ def build():
              desc="A little gauge that reads how hard you hit: shows your damage per second (allies included) on the HUD."),
         dict(id="deadmans_mining_kit", name="Deadman's Mining Kit", type="accessory", slot="acc",
              mining_speed=400, mining_range=50, light_bonus=100,
-             desc="A drowned miner's satchel. +400% mining speed, +50% mining range and +100% light."),
+             desc="A drowned miner's satchel. +400% mining speed, +50% mining range and +100% light range."),
         dict(id="plant_mush", name="Plant Mush", type="block", tile=23,
              desc="Soil. Packed green plant matter from the Kelp Forest underground (or 20 algae at an Algae Vat). "
                   "Plants on it grow 4x faster; left bare it sprouts plants of its own, and its open top grows an "
@@ -1985,7 +1985,7 @@ def build():
         dict(id="ghost_charmer", name="Ghost Charmer", type="accessory", slot="acc", ally="ghost_fish", ally_damage=10,
              desc="A ghost fish swims with you and attacks nearby enemies."),
         dict(id="ghostly_curse", name="Ghostly Curse", type="accessory", slot="acc", curse=True,
-             desc="Halves your max life. Creatures notice you from half as far. You turn translucent and glow (double light)."),
+             desc="Halves your max life. Creatures notice you from half as far. You turn translucent and glow (your light reaches 50% further)."),
         dict(id="book_of_souls", name="Book of Souls", type="weapon", style="book", damage=50, cooldown=0.5,
              desc="Hold to summon ghost fish around you (2, then 3, then 4 a second). They hunt the closest living thing and burst in pale light. 50 damage."),
         dict(id="glass_block", name="Glass", type="block", tile=20, desc="A clear glass block, smelted from sand."),

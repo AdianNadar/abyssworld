@@ -28,7 +28,7 @@ func setup(w: Node2D) -> void:
 	light.texture = w._light_tex
 	light.color = Color(0.72, 0.5, 1.0)
 	light.energy = 0.9
-	light.texture_scale = 0.9
+	light.texture_scale = 1.4                       # lights ~11 tiles round it
 	add_child(light)
 
 

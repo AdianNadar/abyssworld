@@ -370,7 +370,8 @@
       ],
       "tips": [
         "Long reach helps: spears and the harpoon let you hit him while staying out of his claws.",
-        "Leaving the arena (going 80 tiles away, or dying) ends the fight and resets it."
+        "Leaving the arena (going 80 tiles away, or dying) ends the fight and resets it.",
+        "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start."
       ]
     },
     "dead_swarm": {
@@ -401,7 +402,8 @@
       "tips": [
         "The attacks alternate, with 8 seconds of swarming between them.",
         "Wide swings clear ghosts around the core as you hit it.",
-        "Dying or going 110 tiles away ends the fight. The pearl is gone, so you need a new one."
+        "Dying or going 110 tiles away ends the fight. The pearl is gone, so you need a new one.",
+        "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start."
       ]
     }
   },

@@ -221,9 +221,11 @@ func _process(delta: float) -> void:
 		_sig = sig
 		queue_redraw()
 	_held_was = not fingers.is_empty()
+	_was_play = _play()
 
 
 var _sig := ""
+var _was_play := false       # the gameplay controls were up last frame (see _down)
 var _held_was := true
 
 
@@ -294,7 +296,10 @@ func _down(i: int, p: Vector2) -> bool:
 		hud.toggle_inventory(false)                         # a tap off the inventory (the world) closes it
 		fingers[i] = {"kind": "done"}
 		return true
-	if not _play():
+	# A press that closed a panel (the Fishapedia, the talk box: the GUI gets its mouse copy
+	# first) must not also land on the world and use the held item: only once the controls
+	# were already up last frame does a touch become a world tap / button press.
+	if not _play() or not _was_play:
 		return false
 	if zoom_rect().grow(10.0).has_point(p):                # the zoom slider
 		fingers[i] = {"kind": "zoom", "p": p}
@@ -551,6 +556,8 @@ func _draw() -> void:
 			var ic := _icon_for(id)
 			if ic:
 				var s := maxf(1.0, roundf(rad / 16.0 * (2.0 if ic.get_width() <= 12 else 1.0)))
+				if id == "potion":                         # the drink it will use: twice as big, still inside the button
+					s = minf(s * 2.0, maxf(1.0, floorf(rad * 1.9 / maxf(ic.get_width(), ic.get_height()))))
 				var isz := ic.get_size() * s
 				draw_texture_rect(ic, Rect2((p - isz / 2.0).round(), isz), false, Color(1, 1, 1, a * dim))
 			if id == "potion":

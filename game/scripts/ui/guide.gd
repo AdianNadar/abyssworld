@@ -91,8 +91,8 @@ func _draw() -> void:
 	_hide = Rect2(0, 0, size.x, 13)
 	draw_line(Vector2(2, 14), Vector2(size.x - 2, 14), Color(0.32, 0.64, 0.86, 0.4))
 	if item == "":
-		var hh := _wrap("Click any item - in your bag, a recipe or your gear - to see its crafting tree, "
-				+ "what it is used in, and where raw materials are found.", Vector2(4, 28), C_DIM, 8)
+		var hh := _wrap(hud.touch_words("Click any item - in your bag, a recipe or your gear - to see its crafting tree, "
+				+ "what it is used in, and where raw materials are found."), Vector2(4, 28), C_DIM, 8)
 		_content_h = 20.0 + hh + 8.0
 		hud.fit_guide.call_deferred(_content_h)
 		return
@@ -107,7 +107,7 @@ func _draw() -> void:
 	_text(cls, Vector2(36, y + 19), CLASS_COL.get(cls, C_TEXT))
 	_text("have %d" % Game.count_item(item), Vector2(36 + f.get_string_size(cls, 0, -1, 8).x + 8, y + 19), C_DIM)
 	y += 32.0
-	y += _wrap(d.desc, Vector2(4, y + 8), C_DIM, 4) + 8.0
+	y += _wrap(hud.touch_words(d.desc), Vector2(4, y + 8), C_DIM, 4) + 8.0
 	# made from
 	var r := recipe_for(item)
 	_text("Made from" if not r.is_empty() else "Raw material", Vector2(4, y + 8), C_HEAD)

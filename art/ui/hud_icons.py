@@ -3,6 +3,7 @@
   buff_juiced     : 20x20 buff icon (gold rim): a red fish-juice droplet with a rising chevron.
   debuff_seasick  : 20x20 debuff icon (red rim): a queasy green spiral.
   debuff_dark_lure: 20x20 debuff icon (red rim): the violet evil pearl with a slit eye.
+  debuff_evil_bind: 20x20 debuff icon (red rim): a pickaxe bound by crossed dark-violet chains.
   fishapedia_icon : 24x24 HUD button: a teal-bound book with a fish on its cover.
 All drawn 1:1 in UI pixels (the HUD is 640x360). Buffs use a gold rim, debuffs a red one;
 the HUD prints the time left under each icon.
@@ -25,7 +26,8 @@ EXPORT = {"buff_juiced": "game/assets/ui/buff_juiced.png",
           "debuff_venom": "game/assets/ui/debuff_venom.png",
           "buff_glowing": "game/assets/ui/buff_glowing.png",
           "debuff_sucked": "game/assets/ui/debuff_sucked.png",
-          "buff_anti_icing": "game/assets/ui/buff_anti_icing.png"}
+          "buff_anti_icing": "game/assets/ui/buff_anti_icing.png",
+          "debuff_evil_bind": "game/assets/ui/debuff_evil_bind.png"}
 REVIEW = list(EXPORT)
 W, H = 320, 180
 
@@ -383,6 +385,26 @@ def buff_anti_icing():
     return cv
 
 
+def debuff_evil_bind():
+    """Evil Bind: a pickaxe locked in place by two crossed dark-violet chains."""
+    cv = _frame(False)
+    wood = ramp("bind_wood", "#8a5a34", dark=2, light=1)
+    iron = ramp("bind_iron", "#9aa8b8", dark=2, light=2)
+    ch = ramp("bind_chain", "#6a2a8a", dark=2, light=2)
+    for i in range(10):                                                      # handle, lower left to upper right
+        cv.set(5 + i, 15 - i, wood[2]); cv.set(5 + i, 16 - i, wood[0])
+    for x in range(7, 17):                                                   # the curved pick head
+        y = 4 + int(((x - 12) / 5.0) ** 2 * 3)
+        cv.set(x, y, iron[3]); cv.set(x, y + 1, iron[1])
+    cv.set(6, 8, iron[0]); cv.set(17, 8, iron[0])
+    links = [(3, 3), (5, 5), (7, 7), (9, 9), (11, 11), (13, 13), (15, 15),   # two chains crossing
+             (15, 3), (13, 5), (11, 7), (7, 11), (5, 13), (3, 15)]
+    for x, y in links:
+        cv.set(x, y, ch[3]); cv.set(x + 1, y, ch[1]); cv.set(x, y + 1, ch[1]); cv.set(x + 1, y + 1, ch[0])
+    cv.set(9, 8, (230, 60, 70)); cv.set(10, 9, (230, 60, 70))               # a red glint where they lock
+    return cv
+
+
 def build():
     write_manifest("assets/ui/hud_icons.json", [
         {"name": "buff_juiced", "category": "ui", "file": "assets/ui/buff_juiced.png",
@@ -416,5 +438,7 @@ def build():
         {"name": "debuff_sucked", "category": "ui", "file": "assets/ui/debuff_sucked.png",
          "desc": "Sucked debuff: a cookie cutter shark is stuck to you (10 s); you deal 20% less damage."},
         {"name": "buff_anti_icing", "category": "ui", "file": "assets/ui/buff_anti_icing.png",
-         "desc": "Anti-Icing buff (from Anti-Icing Juice, 8 min): immune to the Arctic's cold."}])
+         "desc": "Anti-Icing buff (from Anti-Icing Juice, 8 min): immune to the Arctic's cold."},
+        {"name": "debuff_evil_bind", "category": "ui", "file": "assets/ui/debuff_evil_bind.png",
+         "desc": "Evil Bind debuff: held while a boss fight is on; you can't place, mine or break any blocks."}])
     return {k: globals()[k]() for k in EXPORT}

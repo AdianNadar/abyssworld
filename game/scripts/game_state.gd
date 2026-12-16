@@ -33,6 +33,7 @@ const BUFFS := {
 	"glowing": {"name": "Glowing", "good": true, "desc": "Glow Juice: your light shines twice as far"},
 	"sucked": {"name": "Sucked", "good": false, "desc": "A cookie cutter shark is stuck to you: you deal 20% less damage"},
 	"anti_icing": {"name": "Anti-Icing", "good": true, "desc": "Anti-Icing Juice: immune to the Arctic's cold"},
+	"evil_bind": {"name": "Evil Bind", "good": false, "desc": "A boss is fighting you: you can't place, mine or break blocks"},
 }
 ## Creature weights (kg), for Octo's Arm pulls and the Fishapedia. Name first, then group.
 const CREATURE_KG := {
@@ -723,7 +724,7 @@ func stats() -> Dictionary:
 		s.regen *= 2.0
 	if buffs.has("finned"):
 		s.speed += 20.0
-	if buffs.has("glowing"):                           # Glow Juice: double light
+	if buffs.has("glowing"):                           # Glow Juice: light reaches twice as far
 		s.light_bonus += 100.0
 	if buffs.has("snacked"):
 		s.speed += 5.0
@@ -794,6 +795,12 @@ func boss_hp(hp: float) -> void:
 
 func end_boss() -> void:
 	boss = {}
+
+
+## Evil Bind: while a boss fight is on (King Crabnaut, the Dead Swarm) no block can be placed,
+## mined or broken. world._process keeps the HUD debuff in step with it.
+func bound() -> bool:
+	return not boss.is_empty()
 
 
 ## Ghostly Curse equipped: half max life, creatures notice you from half as far, you glow.

@@ -75,7 +75,7 @@ var _surge := 0.0
 var _spin := 0.0
 var _want_dir := 0.0   # sea star: surface normal it's stuck to
 var _latch_off := Vector2.ZERO  # cookie cutter: where it hangs on the player
-var _fade := 1.0                # cookie cutter: fading out as it falls off
+var _fade := 1.0                # fading out: cookie cutter falling off, dolphins leaving
 var _true := false              # sunfish: in its true (noon) form
 var _true_tex: Texture2D
 var _true_glow: Texture2D
@@ -322,9 +322,9 @@ func _special(delta: float, to_p: Vector2, dist: float, speed: float) -> bool:
 			var rng_x: Vector2 = world.dolphin_range()
 			if position.x < rng_x.x - 8.0 or position.x > rng_x.y + 8.0 or world.zone_at(position).begins_with("wrecks"):
 				_leaving = true                           # out of the open waters they roam (never the Wrecks): they move on
-			if _leaving:
-				sprite.modulate.a -= delta * 1.2
-				if sprite.modulate.a <= 0.05:
+			if _leaving:                                  # (through _fade: the sprite's colour is set each frame)
+				_fade -= delta * 1.2
+				if _fade <= 0.05:
 					queue_free()
 			return true
 		"latch":

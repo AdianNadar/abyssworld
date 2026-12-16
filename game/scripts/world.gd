@@ -228,6 +228,7 @@ var edited := {}                    # cells changed since the world was built (s
 var farm: Node2D                    # farm.gd: algae crust, kelp seed plots, bare mush, Algae Vats
 var deco_gone := {}                 # floor cells whose plants / coral / rubble were broken (saved)
 var _built := false                 # false while generating (and applying a save)
+var _loading := false                # building a saved world behind the curtain (yields per stage)
 
 
 func _ready() -> void:
@@ -293,7 +294,11 @@ func _ready() -> void:
 	if Saves.active():          # a saved world: the full world from its seed, then its changes
 		full = true
 		biome = "reef"
-		_build_world(int(Saves.world_save.get("seed", 1337)))
+		_loading = true         # yields a frame between stages so the curtain's bar moves
+		get_tree().paused = true                     # nothing ticks on a half-built world
+		await _build_world(int(Saves.world_save.get("seed", 1337)))
+		_loading = false
+		get_tree().paused = false
 		return
 	if Game.count_item("coral_pickaxe") == 0 and Game.equip["hook"] == null:
 		Game.give_test_kit()    # game.tscn run directly: the dev kit
@@ -684,8 +689,17 @@ func load_full(seed_ := 1337) -> void:
 var _seed0 := 0                     # the world's seed: shared noise (underground caves) across biomes
 
 
+## Loading progress (0..1) for the curtain's bar; on a saved-world load it also waits a frame
+## so the curtain redraws. Test worlds never wait, so their build stays synchronous.
+func _step(frac: float, label: String) -> void:
+	Saves.loading.set_progress(frac, label)
+	if _loading:
+		await get_tree().process_frame
+
+
 func _build_world(seed_: int) -> void:
 	_built = false
+	await _step(0.02, "Filling the ocean...")
 	edited.clear()
 	deco_gone.clear()
 	rng.seed = seed_
@@ -770,7 +784,7 @@ func _build_world(seed_: int) -> void:
 	structures.clear()
 	_weights.clear()
 	if full:
-		_build_full(seed_)
+		await _build_full(seed_)
 		biome = "reef"
 		_chunk = LAYOUT.find("reef")
 		B = BIOMES[biome]
@@ -782,15 +796,19 @@ func _build_world(seed_: int) -> void:
 		_log_structures(Vector2i.ZERO)
 		_cells_all = [_cells]
 		_chunk = 0
+	await _step(0.80, "Burying iron...")
 	_drop_buried()
 	_place_iron()
 	_shape_terrain()
 	_place_sponges()
 	var save: Dictionary = Saves.world_save if Saves.active() else {}
+	await _step(0.86, "Restoring your changes..." if save.has("cells") else "Planting sponges...")
 	if not save.is_empty() and not save.get("fresh", true):
 		_apply_save(save)
 	farm.setup(save)
+	await _step(0.90, "Painting the seabed...")
 	_paint()
+	await _step(0.94, "Waking the fish...")
 	respawn()
 	_ctx_end()
 	_place_beacon(W / 2 - 6)
@@ -810,6 +828,7 @@ func _build_world(seed_: int) -> void:
 	if save.has("map"):
 		explore.load_seen(save.map, int(save.get("map_size", 0)))
 	_built = true
+	_step(1.0, "Ready")
 	_load_spawns()
 	_director_start()
 	_pod_t = 10.0
@@ -3304,6 +3323,7 @@ func _build_full(seed_: int) -> void:
 		ceil_y.resize(0)
 		_wood_top.resize(0)
 		_lights = 0
+		await _step(0.04 + 0.74 * i / n, "Growing the %s..." % str(BIOMES[biome].title).trim_prefix("The "))
 		_gen_biome(seed_ + i * 7919)
 		var o := Vector2i(i * CHUNK, 0)
 		_log_structures(o)
@@ -3694,6 +3714,11 @@ func _tick_gfx(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_tick_gfx(delta)
+	if Game.bound() != Game.buffs.has("evil_bind"):   # Evil Bind lasts exactly as long as the boss fight
+		if Game.bound():
+			Game.add_buff("evil_bind", INF)
+		else:
+			Game.clear_buff("evil_bind")
 	_rope_t += delta
 	if not ropes.is_empty():
 		for k in _rope_cd.keys():
@@ -3772,7 +3797,7 @@ func _process(delta: float) -> void:
 	Game.cold_warmth = clampf(1.6 - player.global_position.distance_to(spawn_point + Vector2(0, -14)) / 40.0, 0.0, 1.0)
 	var held = Game.selected_def()
 	if held != null and held.type == "light":
-		_player_light.texture_scale = 0.85 * (1.0 + (float(held.light) - 1.0) * 0.5)
+		_player_light.texture_scale = 0.85 * float(held.light)      # a lantern (light 2.2) reaches ~15 tiles
 		_player_light.energy = 0.35 + depth * 1.2
 		_player_light.color = Color(0.7, 1.0, 0.95)
 	else:
@@ -3780,13 +3805,13 @@ func _process(delta: float) -> void:
 		_player_light.energy = 0.12 + depth * 1.0
 		_player_light.color = Color(0.75, 0.95, 1.0)
 	_player_light.energy += nk * (1.0 - depth) * 0.55   # at night your own glow is all there is
-	var lb := float(Game.stats().light_bonus) / 100.0   # Deadman's Mining Kit: +100% light
+	var lb := float(Game.stats().light_bonus) / 100.0   # Deadman's Mining Kit / Glow Juice: +100% light range
 	if lb > 0.0:
-		_player_light.energy *= 1.0 + lb
-		_player_light.texture_scale *= sqrt(1.0 + lb)     # twice the lit area
-	if Game.cursed():                                  # Ghostly Curse: translucent, glowing, double light
-		_player_light.energy *= 2.0
-		_player_light.texture_scale *= 1.4
+		_player_light.texture_scale *= 1.0 + lb           # range first: +100% = twice as far
+		_player_light.energy *= 1.0 + lb * 0.2            # and only a little brighter
+	if Game.cursed():                                  # Ghostly Curse: translucent and glowing, light reaching further
+		_player_light.energy *= 1.3
+		_player_light.texture_scale *= 1.5
 		_player_light.color = Color(0.7, 1.0, 1.0)
 		player.sprite.self_modulate = Color(0.8, 1.0, 1.0, 0.55 + 0.08 * sin(Time.get_ticks_msec() / 400.0))
 	else:
@@ -5594,6 +5619,8 @@ func _vent_clear(c: Vector2i) -> void:
 ## blocks > 0: also blows up every block it can (not the vent's) within that many tiles;
 ## they drop as items.
 func explode(pos: Vector2, r: float, dmg: float, smoke: bool, blocks := 0.0) -> void:
+	if Game.bound():
+		blocks = 0.0                                   # Evil Bind (boss fight): blasts still hurt, blocks stay
 	var fx := Node2D.new()
 	fx.set_script(preload("res://scripts/blast.gd"))
 	fx.position = pos

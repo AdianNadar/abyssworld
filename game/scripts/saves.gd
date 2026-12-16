@@ -204,7 +204,12 @@ func play(cid: String, wid: String) -> void:
 	world_save["fresh"] = bool(meta.get("fresh", false)) or not world_save.has("cells")
 	await _cover("Entering %s" % str(meta.name), "Generating the ocean...")
 	get_tree().paused = false
+	loading.set_progress(0.0, "Generating the ocean...")
 	get_tree().change_scene_to_file(GAME)
+	await _settle()
+	var t0 := Time.get_ticks_msec()
+	while (Game.world == null or not Game.world._built) and Time.get_ticks_msec() - t0 < 180000:
+		await get_tree().process_frame             # the build yields per stage; the bar fills meanwhile
 	await _settle()
 	if world_save.fresh:
 		save_world()                          # the new world's starting chest is saved at once
@@ -243,6 +248,7 @@ func start_dev() -> void:
 
 func _cover(title: String, sub: String) -> void:
 	loading.show_text(title, sub)
+	loading.progress = -1.0                       # no bar unless a world build reports progress
 	loading.visible = true
 	loading.modulate.a = 0.0
 	var tw := create_tween()

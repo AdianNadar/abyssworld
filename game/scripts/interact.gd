@@ -179,6 +179,9 @@ func _process(delta: float) -> void:
 		pass
 	elif def == null or (Game.riding and def.type in ["tool", "weapon", "throwable", "charge"]):
 		_reset()                       # no attacking (or mining) while riding a mount
+	elif Game.bound() and (def.has("seed") or def.type in ["block", "wall", "rope", "charge", "light", "furniture"]):
+		if lmb_click:
+			_bind_say()                    # Evil Bind (boss fight): nothing can be placed
 	elif def.has("summon"):
 		_use_summon(def, lmb, delta)
 	elif def.has("seed"):                              # kelp seed: plant on sand or plant mush
@@ -253,6 +256,17 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+var _bind_t := 0
+
+
+func _bind_say() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _bind_t > 1500:                          # once in a while, not every frame the button is held
+		_bind_t = now
+		Game.popup.emit(player.global_position + Vector2(0, -16), "Evil Bind: no building or mining in a boss fight",
+				Color(0.85, 0.5, 1.0))
+
+
 func _say(t: String) -> void:
 	Game.popup.emit(player.global_position + Vector2(0, -16), t, Color(1.0, 0.75, 0.55))
 
@@ -279,6 +293,12 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 	if _swing_t > SWING_TIME * 0.45 and not _swing_hit:
 		_swing_hit = true
 		world.attack(ppos, _aim, 16.0, float(def.get("damage", 3)), 60.0)
+	if Game.bound():                                  # Evil Bind (boss fight): no mining, digging or breaking
+		has_target = false
+		progress = 0.0
+		group = []
+		_bind_say()
+		return
 	if lmb and def.get("hammer", false):              # hammer: reshape the block under the cursor
 		has_target = cursor_ok and world.solid.has(cursor)
 		target = cursor
@@ -334,7 +354,12 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 			return
 		var cells := _smart_cells(def, hit)          # smart mining: the nearest block of the passage first
 		var keep: Array = group.filter(func(c): return world.solid.has(c))
-		if _mode == _group_mode and not keep.is_empty() and keep.any(func(c): return absi(c.x - hit.x) <= 2 and absi(c.y - hit.y) <= 2):
+		var reach_px: float = reach * world.TILE + 4.0
+		if _group_mode in ["down", "up"] and not keep.is_empty() \
+				and keep.all(func(c): return centre_of(c).distance_to(ppos) <= reach_px):
+			cells = keep                               # up / down: the row's last block is finished even after
+			_mode = _group_mode                        # the diver shifts or sinks a little
+		elif _mode == _group_mode and not keep.is_empty() and keep.any(func(c): return absi(c.x - hit.x) <= 2 and absi(c.y - hit.y) <= 2):
 			cells = keep                               # finish the passage already started before moving on
 		group = cells
 		_group_mode = _mode
@@ -342,6 +367,8 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 		var bd := INF
 		for c in cells:
 			var d := ppos.distance_squared_to(centre_of(c))
+			if _mode in ["down", "up"]:                # one by one, the block you're NOT over first: you stay
+				d = -absf(centre_of(c).x - ppos.x)      # standing on the other, then drop into a 2-wide hole
 			if d < bd:
 				bd = d
 				best = c
@@ -710,14 +737,17 @@ func _draw() -> void:
 		var c := _summon_at()
 		draw_arc(c, 11.0, -PI / 2.0, -PI / 2.0 + TAU * k, 32, Color(0.75, 0.68, 1.0, 0.85), 1.0)
 		draw_arc(c, 13.0, 0.0, TAU, 32, Color(0.6, 1.0, 0.9, 0.15 + 0.2 * k), 1.0)
-	if show_cursor:
-		_box(cursor, Color(1, 1, 1, 0.75) if cursor_ok else Color(1, 0.3, 0.3, 0.5))
+	if show_cursor:                                    # placing: the grid round the spot + a strong box
+		_grid(cursor)
+		_strong(cursor, Color(1, 1, 1, 0.95) if cursor_ok else Color(1, 0.3, 0.3, 0.8))
 	elif has_target and def != null and def.get("hammer", false):
-		_box(target, Color(1, 0.85, 0.4, 0.8))
+		_grid(target)
+		_strong(target, Color(1, 0.85, 0.4, 0.95))
 	elif has_target and def != null and def.type == "tool":
 		var bad: bool = world.protected.has(target) or (not mining_wall and world.solid.has(target) \
 				and int(world.TIER[int(world.solid[target])]) > int(def.tier))
-		_box(target, Color(1, 0.3, 0.3, 0.8) if bad else Color(1, 1, 1, 0.55))
+		_grid(target)                                  # mining: the same grid, the block being dug boxed
+		_strong(target, Color(1, 0.3, 0.3, 0.95) if bad else Color(1, 1, 1, 0.95))
 	if has_target and group.size() > 1 and def != null and def.type == "tool":
 		for c in group:
 			if c != target:
@@ -726,6 +756,45 @@ func _draw() -> void:
 		var fr := clampi(int(progress * 4.0), 0, 3)
 		draw_texture_rect_region(crack_tex, Rect2(Vector2(target) * world.TILE, Vector2(8, 8)),
 				Rect2(fr * 8, 0, 8, 8), Color(1, 1, 1, 0.5 if mining_wall else 0.9))
+
+
+## Building / mining grid: faint cell lines over a round patch 5 cells across centred on `c`
+## (a light line with a dark shadow so it reads on dark rock and bright water), fading out
+## toward the rim. It moves with the cursor, so a row of blocks can be measured as you go.
+const GRID_R := 2.5
+
+
+func _grid(c: Vector2i) -> void:
+	var T: float = world.TILE
+	var inside := func(dx: int, dy: int) -> bool: return Vector2(dx, dy).length() <= GRID_R
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			if not inside.call(dx, dy):
+				continue
+			var a := 0.34 * (1.0 - Vector2(dx, dy).length() / (GRID_R + 1.0))
+			var p := (Vector2(c) + Vector2(dx, dy)) * T
+			var lite := Color(1, 1, 1, a)
+			var dark := Color(0, 0, 0, a * 0.8)
+			draw_rect(Rect2(p, Vector2(T, 1)), lite)                       # top and left edges ...
+			draw_rect(Rect2(p, Vector2(1, T)), lite)
+			draw_rect(Rect2(p + Vector2(1, 1), Vector2(T - 1, 1)), dark)   # ... with a shadow inside
+			draw_rect(Rect2(p + Vector2(1, 1), Vector2(1, T - 1)), dark)
+			if not inside.call(dx + 1, dy):                               # the rim closes the patch
+				draw_rect(Rect2(p + Vector2(T, 0), Vector2(1, T + 1)), lite)
+			if not inside.call(dx, dy + 1):
+				draw_rect(Rect2(p + Vector2(0, T), Vector2(T + 1, 1)), lite)
+
+
+## The cell being placed / mined: a bright box with a dark outline round it.
+func _strong(c: Vector2i, col: Color) -> void:
+	var p: Vector2 = Vector2(c) * world.TILE
+	var T: float = world.TILE
+	var o := Color(0, 0, 0, 0.75 * col.a)
+	draw_rect(Rect2(p - Vector2(1, 1), Vector2(T + 2, 1)), o)
+	draw_rect(Rect2(p + Vector2(-1, T), Vector2(T + 2, 1)), o)
+	draw_rect(Rect2(p - Vector2(1, 0), Vector2(1, T)), o)
+	draw_rect(Rect2(p + Vector2(T, 0), Vector2(1, T)), o)
+	_box(c, col)
 
 
 func _box(c: Vector2i, col: Color) -> void:
