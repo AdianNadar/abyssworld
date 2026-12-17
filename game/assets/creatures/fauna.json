@@ -55,7 +55,14 @@
   "file": "assets/creatures/manta_ray.png",
   "frames": 8,
   "behaviour": "cruise",
-  "drops": [],
+  "drops": [
+   [
+    "ray_whistle",
+    0.07,
+    1,
+    1
+   ]
+  ],
   "biome": "reef",
   "when": "day",
   "ai": "cruise",

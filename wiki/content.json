@@ -471,6 +471,42 @@
     "Drops 10-20 Sea Leather, 80-150 Fish Guts and 1 or 2 Goliath Eyes. Two eyes + Rusty Goggles make Goliath Goggles; an eye + a Crystal Pulser + a Vengeful Ghost Pearl make the Soul Resonance.",
     "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either)."
    ]
+  },
+  "voltwing": {
+   "where": "Anywhere out in the open sea, over any biome (not underground or in the Dark Caverns).",
+   "summon": [
+    "Once the Dark Goliath has been beaten, manta rays glide through the upper water of every biome by day. Each one has a 7% chance to drop a Ray Whistle.",
+    "Hold the Ray Whistle up (keep the use button held for 3 seconds) in the open sea. Voltwing glides down out of the water above you, wings crackling.",
+    "It is built for players in full Julium armour with the Soul Resonance, a minion, decent accessories and about 150 life."
+   ],
+   "phases": [
+    {
+     "h": "Voltage beam",
+     "p": "It lies flat and spins a full turn until it faces you. Half a second later a voltage beam 2 blocks wide shoots from its head and sweeps a full circle round it: swim round ahead of the beam."
+    },
+    {
+     "h": "Ball lightning",
+     "p": "It holds still and calls a ball of lightning that hunts you for 5 seconds and explodes when it reaches you (or when its time runs out). Keep it chasing you; hit Voltwing while it hangs still."
+    },
+    {
+     "h": "Glide",
+     "p": "It locks onto the angle to you and glides straight through, back and forth, three times. It never steers once a run begins: dodge sideways."
+    },
+    {
+     "h": "Lightning bolts",
+     "p": "Every 5 seconds, all fight long, a bolt strikes straight down where you were half a second ago (if you are within 40 blocks of it). The bolt hurts most; its blast less. Keep moving."
+    },
+    {
+     "h": "Supercharged (below a third of its health)",
+     "p": "Bolts every 4 seconds, it swims and glides faster and its beam spins faster, so swim harder round it. No more ball lightning."
+    }
+   ],
+   "tips": [
+    "Nothing it does is stopped by rock and it swims through rock: hiding won't help.",
+    "Touching it hurts too.",
+    "Dying or going far away ends the fight, and the whistle is gone.",
+    "Evil Bind: no building or mining while the fight is on."
+   ]
   }
  },
  "system_groups": [

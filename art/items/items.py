@@ -1509,6 +1509,25 @@ def bloop_cannon(W=24, H=14):
     return _outline(cv, darken=3)
 
 
+def ray_whistle():
+    """Ray Whistle (16 px): a whistle carved from a manta's cephalic fin, dark blue-black with a
+    pale underside, a bone mouthpiece, a round hole, and a yellow spark of voltage crackling
+    from its end."""
+    b = ramp("whistle_ray", "#24365a", dark=2, light=2)
+    cv = Canvas(16, 16)
+    cv.ellipse(8.5, 9, 5.5, 3.6, b[2])                         # the body
+    cv.ellipse(8.5, 10.2, 4.6, 1.8, (210, 222, 232))           # pale underside
+    cv.ellipse(8, 7.6, 3.8, 1.4, b[3])
+    cv.ellipse(9.5, 8.2, 1.3, 1.1, (14, 18, 30))               # the hole
+    cv.rect(1, 8, 3, 10, bone[2])                              # bone mouthpiece
+    cv.set(1, 8, bone[3])
+    cv.poly([(13, 7), (15, 5), (15, 7), (14, 8)], b[2])        # the fin tip curling up
+    for (x, y) in ((14, 3), (15, 2), (13, 1), (12, 3)):        # a spark of voltage
+        cv.set(x, y, (250, 240, 90), emit=0.9)
+    cv.set(14, 2, (255, 255, 220), emit=1.0)
+    return _outline(cv, darken=3)
+
+
 JAW_FRAMES = 6
 
 
@@ -1635,6 +1654,7 @@ SOURCES = {
     "crabulet": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
     "jaws_of_death": "God mode only (the testing weapon).",
     "tentacle_hell": "God mode only (a testing weapon).",
+    "ray_whistle": "Dropped by manta rays (7%), which only appear once the Dark Goliath has been beaten.",
     "bloop_cannon": "God mode only (a testing weapon).",
     "crabarang": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
     "crab_relic": "Dropped by King Crabnaut.",
@@ -2120,6 +2140,7 @@ def build():
         "crab_lance_held": crab_lance(held_n("crab_lance")),
         "jaws_of_death": jaws_staff(),
         "tentacle_hell": tentacle_hell(),
+        "ray_whistle": ray_whistle(),
         "bloop_cannon": bloop_cannon(),
         "bloop_cannon_held": bloop_cannon(40, 22),
         "jaws_of_death_held": jaws_staff(held_n("jaws_of_death")),
@@ -2515,6 +2536,9 @@ def build():
              summon="dead_swarm", summon_time=5.0,
              desc="A hollow, faintly glowing pearl. Hold it up (keep the use button held for 5 seconds) at night "
                   "above The Wrecks and the drowned answer: it summons The Dead Swarm."),
+        dict(id="ray_whistle", name="Ray Whistle", type="material", glow=True, summon="voltwing", summon_time=3.0,
+             desc="A whistle carved from a manta ray's fin, humming with static. Blow it (keep the use button held for "
+                  "3 seconds) out in the open sea - anywhere but underground - and Voltwing answers."),
         dict(id="vengeful_ghost_pearl", name="Vengeful Ghost Pearl", type="material", glow=True,
              desc="The Empty Ghost Pearl, filled with the fury of the drowned. Dropped by The Dead Swarm."),
         dict(id="resonant_crystal", name="Resonant Crystal", type="furniture", w=2, h=3, light_col="f4dcea", light=0.8,

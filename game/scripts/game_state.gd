@@ -150,7 +150,7 @@ func _ready() -> void:
 			+ _json("res://assets/creatures/plankton.json") + _json("res://assets/creatures/kelp_under.json") \
 			+ _json("res://assets/creatures/arctic_under.json") + _json("res://assets/creatures/crab_boss.json") \
 			+ _json("res://assets/creatures/critters.json") + _json("res://assets/creatures/dead_swarm.json") + _json("res://assets/creatures/rare_visitors.json") \
-			+ _json("res://assets/creatures/npcs.json") + _json("res://assets/creatures/night.json") + _json("res://assets/creatures/dark.json"):
+			+ _json("res://assets/creatures/npcs.json") + _json("res://assets/creatures/night.json") + _json("res://assets/creatures/dark.json") + _json("res://assets/creatures/voltwing.json"):
 		d["tex"] = tex("res://" + d.file)
 		if d.category != "creature":
 			continue

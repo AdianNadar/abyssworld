@@ -665,7 +665,7 @@ SPECIES = {
                      "(12-1 PM) every sunfish becomes a true sunfish: a glowing golden sun that nothing can hurt. Touch "
                      "one and it pulses out a huge, fast wave in every direction (600 damage).")),
     "manta_ray": (manta_ray, MANTA_SWIM, dict(biome="reef", when="day", ai="cruise", disposition="friendly", hp=200, speed=14,
-                band="upper", swim_frames=MANTA_SWIM, fps=3, body=[30, 10],
+                band="upper", swim_frames=MANTA_SWIM, fps=3, body=[30, 10], drops=[["ray_whistle", 0.07, 1, 1]],
                 desc="Manta ray: a huge, gentle blue-black ray with a white underside, twice the size of a bat ray. By "
                      "day it glides slowly through the upper water over every biome, beating its great wings. Passive.")),
     "lumpsucker": (lumpsucker, 2, dict(biome="kelp", ai="nester", disposition="friendly", hp=8, speed=18,

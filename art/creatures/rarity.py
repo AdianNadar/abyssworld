@@ -49,7 +49,7 @@ RARITY = {
     # hidden: only appear in boss fights (King Crabnaut; The Dead Swarm)
     "crab_knight": "hidden", "damned_fish": "hidden", "wrecked_mini": "hidden", "vengeful_snapper": "hidden",
     # unique: bosses
-    "king_crabnaut": "unique", "dead_swarm": "unique", "dark_goliath": "unique",
+    "king_crabnaut": "unique", "dead_swarm": "unique", "dark_goliath": "unique", "voltwing": "unique",
     # unique: NPCs (one of each per world)
     "merfolk_boy": "unique",
 }

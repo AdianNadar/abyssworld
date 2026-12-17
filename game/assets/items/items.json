@@ -2246,6 +2246,24 @@
   "display": "Empty Ghost Pearl"
  },
  {
+  "id": "ray_whistle",
+  "name": "ray_whistle",
+  "type": "material",
+  "glow": true,
+  "summon": "voltwing",
+  "summon_time": 3.0,
+  "desc": "A whistle carved from a manta ray's fin, humming with static. Blow it (keep the use button held for 3 seconds) out in the open sea - anywhere but underground - and Voltwing answers.",
+  "icon": "assets/items/ray_whistle.png",
+  "stack": 999,
+  "class": "Material",
+  "source": "Dropped by manta rays (7%), which only appear once the Dark Goliath has been beaten.",
+  "raw": true,
+  "name_id": "ray_whistle",
+  "category": "item",
+  "file": "assets/items/ray_whistle.png",
+  "display": "Ray Whistle"
+ },
+ {
   "id": "vengeful_ghost_pearl",
   "name": "vengeful_ghost_pearl",
   "type": "material",

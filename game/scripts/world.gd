@@ -379,7 +379,7 @@ func _props_test() -> void:
 ## and you can't be hurt. Keys: [ / ] the previous / next creature (replaces the ones out), Enter
 ## another of it, Backspace clear them all, T they ignore you / hunt you, \ day / noon / night.
 ## --tankshot=<prefix> also hides the HUD and saves <prefix>_0..5.png as it swims about, then quits.
-const TANK_SKIP_AI := ["boss_crab", "dead_swarm", "dark_goliath", "dead_swarm_unit", "crab_knight", "npc", "school", "swarm"]
+const TANK_SKIP_AI := ["boss_crab", "voltwing", "dead_swarm", "dark_goliath", "dead_swarm_unit", "crab_knight", "npc", "school", "swarm"]
 
 
 func _tank_start() -> void:
@@ -788,6 +788,9 @@ func _build_world(seed_: int) -> void:
 	if is_instance_valid(goliath):
 		goliath.queue_free()
 	goliath = null
+	if is_instance_valid(voltwing):
+		voltwing.queue_free()
+	voltwing = null
 	_nest_sealed.clear()
 	for n in nests:
 		if is_instance_valid(n):
@@ -867,6 +870,21 @@ func _build_world(seed_: int) -> void:
 		_start_at_nest()
 		if not nests.is_empty():
 			nests[0].hurt(1.0, nests[0].global_position, 0.0)      # the clutch breaks: the fight starts
+	elif (_start == "voltwing" or _start == "voltwing_now") and not Saves.active():
+		_voltwing_kit()                              # voltwing_test.bat: the expected gear, the whistle in slot 1
+		if _start == "voltwing_now":
+			_summon_voltwing()
+	elif _start == "voltwing_strong" and not Saves.active():   # voltwing_test.bat strong: the god weapons too
+		_voltwing_kit()
+		var bar := [["ray_whistle", 20], ["jaws_of_death", 1], ["tentacle_hell", 1], ["bloop_cannon", 1], ["soul_resonance", 1],
+				["vital_pearl", 5], ["fish_juice", 10]]
+		for i in Game.INV_SIZE:
+			Game.inv[i] = {"id": bar[i][0], "n": bar[i][1]} if i < bar.size() else null
+		Game.equip["acc6"] = {"id": "goliath_goggles", "n": 1}
+		Game.equip["acc7"] = {"id": "crabulet", "n": 1}
+		Game.select(0)
+		Game.inventory_changed.emit()
+		Game.stats_changed.emit()
 	elif _start == "jaws_nest" and not Saves.active():   # jaws_test.bat nest: the Goliath nest kit + the Jaws of Death
 		_start_at_nest()
 		Game.inv[0] = {"id": "jaws_of_death", "n": 1}
@@ -1102,6 +1120,7 @@ func save_state() -> Dictionary:
 	if not boss_ev.is_empty():
 		end_boss()                                   # an unfinished fight is abandoned: the gate reopens
 	end_goliath(true)
+	end_voltwing()
 	var cells := PackedInt32Array()
 	for c in edited:
 		cells.append_array([c.x, c.y, int(solid.get(c, -1)), int(wall.get(c, -1))])
@@ -2854,6 +2873,8 @@ func boss_calm(p: Vector2) -> bool:
 		return true
 	if is_instance_valid(goliath) and p.distance_to(goliath.global_position) < BOSS_CALM * TILE:
 		return true
+	if is_instance_valid(voltwing) and p.distance_to(voltwing.global_position) < BOSS_CALM * TILE:
+		return true
 	return not boss_ev.is_empty() and is_instance_valid(boss_statue) and p.distance_to(boss_statue.position) < BOSS_CALM * TILE
 
 
@@ -2868,8 +2889,12 @@ var swarm: Node2D = null
 
 
 func summon_check(id: String) -> String:
-	if not Game.boss.is_empty() or is_instance_valid(swarm) or goliath_up():
+	if not Game.boss.is_empty() or is_instance_valid(swarm) or goliath_up() or is_instance_valid(voltwing):
 		return "Something already stirs..."
+	if id == "voltwing":
+		var z := zone_at(player.global_position)
+		if z.ends_with(".under") or z == "dark":
+			return "Only in the open sea above"
 	if id == "dead_swarm":
 		if zone_at(player.global_position) != "wrecks":
 			return "Only above The Wrecks"
@@ -2887,6 +2912,9 @@ func summon_charge(at: Vector2, k: float) -> void:
 
 
 func summon_boss(id: String, at: Vector2) -> void:
+	if id == "voltwing":
+		_summon_voltwing()
+		return
 	if id != "dead_swarm":
 		return
 	var d: Dictionary = Game.creatures.get("dead_swarm", {})
@@ -2899,6 +2927,67 @@ func summon_boss(id: String, at: Vector2) -> void:
 	_shake = 0.8
 	dust.puff(at, Vector2(0, -10), Color(0.8, 0.7, 1.0), 20)
 	Game.start_boss(str(d.get("title", "The Dead Swarm")), int(d.hp))
+
+
+# =================================================================== Voltwing (boss #4)
+## Summoned by the Ray Whistle on the surface: it glides down out of the water above you.
+var voltwing: Node2D = null
+
+
+## Voltwing test kit (test worlds): what a player should have by now - full Julium armour, the
+## Soul Resonance, a Grouper Egg minion, speed / defense accessories, 5 Vital Pearls (150 life),
+## a full tide bar, 20 Fish Juice - plus two Ray Whistles. Noon (no night spawns).
+func _voltwing_kit() -> void:
+	var bar := [["ray_whistle", 2], ["soul_resonance", 1], ["julium_spear", 1], ["crystal_saber", 1], ["fish_juice", 10]]
+	for i in Game.INV_SIZE:
+		Game.inv[i] = {"id": bar[i][0], "n": bar[i][1]} if i < bar.size() and Game.items.has(bar[i][0]) else null
+	for pair in [["julium_helmet", "head"], ["julium_chestplate", "body"], ["julium_tail", "legs"]]:
+		Game.equip[pair[1]] = {"id": pair[0], "n": 1}
+	var accs := ["iron_plate", "current_anklet", "fleeting_charm", "swifterfin_band", "grouper_egg"]
+	for i in accs.size():
+		Game.equip["acc%d" % (i + 1)] = {"id": accs[i], "n": 1}
+	Game.equip["potion"] = {"id": "fish_juice", "n": 20}
+	Game.vital = 5
+	Game._apply_curse()
+	Game.life = Game.max_life
+	Game.life_changed.emit()
+	Game.tide_max = Game.TIDE_CAP
+	Game.tide = float(Game.tide_max)
+	Game.world_minutes = 12.0 * 60.0
+	Game.select(0)
+	Game.inventory_changed.emit()
+	Game.stats_changed.emit()
+
+
+func _summon_voltwing() -> void:
+	var d: Dictionary = Game.creatures.get("voltwing", {})
+	if d.is_empty():
+		return
+	voltwing = Node2D.new()
+	voltwing.set_script(load("res://scripts/voltwing.gd"))
+	creature_root.add_child(voltwing)
+	voltwing.setup(self, d, player.global_position + Vector2(rng.randf_range(-60, 60), -150), rng.randi())
+	_shake = 0.6
+	Game.start_boss(str(d.get("title", "Voltwing")), int(d.hp))
+	Game.message("Voltwing has awoken!", Color(1.0, 0.95, 0.4))
+
+
+func voltwing_defeated(v: Node2D) -> void:
+	roll_drops(v.def.get("drops", []), v.global_position)
+	voltwing = null
+	Game.end_boss()
+	Game.message("Voltwing has been defeated!", Color(0.7, 0.95, 1.0))
+
+
+## The fight is abandoned (you died, swam off, or the world is saved).
+func end_voltwing() -> void:
+	if not is_instance_valid(voltwing):
+		voltwing = null
+		return
+	dust.puff(voltwing.global_position, Vector2(0, -10), Color(0.7, 0.95, 1.0), 12)
+	voltwing.leave()
+	voltwing = null
+	Game.end_boss()
 
 
 ## The swarm burst (the drop is already out): the bar goes.
@@ -3039,6 +3128,7 @@ func _tick_boss_clear(delta: float) -> void:
 		if b != null and b.global_position.distance_to(player.global_position) > BOSS_FAR * TILE:
 			end_swarm()
 			end_goliath()
+			end_voltwing()
 			end_boss()
 	for f in _fleeing:
 		var n: Node2D = f.n
@@ -3067,6 +3157,8 @@ func _boss_node() -> Node2D:
 		return swarm
 	if is_instance_valid(goliath):
 		return goliath
+	if is_instance_valid(voltwing):
+		return voltwing
 	if not boss_ev.is_empty() and is_instance_valid(boss_ev.get("boss")):
 		return boss_ev.boss
 	return null
@@ -4047,6 +4139,7 @@ func _process(delta: float) -> void:
 	if Game.life <= 0.0:
 		end_swarm()                                  # died: the swarm leaves
 		end_goliath()                                # and the Dark Goliath sinks back into the dark
+		end_voltwing()
 		Game.life = Game.max_life
 		Game.tide = float(Game.tide_max)
 		Game.life_changed.emit()
@@ -8467,7 +8560,7 @@ func goliath_up() -> bool:
 ## The clutch of nest n was broken: both tunnels are sealed with Evil Nest Block and the Dark
 ## Goliath's face fades in out of the dark (dark_goliath.gd "intro"). One boss at a time.
 func wake_goliath(n: Node2D) -> void:
-	if goliath_up() or not Game.boss.is_empty() or is_instance_valid(swarm):
+	if goliath_up() or not Game.boss.is_empty() or is_instance_valid(swarm) or is_instance_valid(voltwing):
 		return
 	var d: Dictionary = Game.creatures.get("dark_goliath", {})
 	if d.is_empty():
