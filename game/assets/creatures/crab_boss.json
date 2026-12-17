@@ -50,7 +50,8 @@
   "drop_one": [
    "crab_lance",
    "sand_launcher",
-   "crabulet"
+   "crabulet",
+   "crabarang"
   ],
   "only_drops": true,
   "parts": "assets/creatures/crab_boss/",

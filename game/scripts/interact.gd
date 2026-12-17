@@ -220,6 +220,7 @@ func _process(delta: float) -> void:
 					"harpoon": _use_harpoon(def, lmb_click, mpos)
 					"book": _use_book(def, lmb, delta)
 					"launcher": _use_launcher(def, lmb, mpos)
+					"boomerang": _use_boomerang(def, lmb, mpos)
 					"whip": _use_whip(def, lmb)
 					"icecaster": _use_icecaster(def, lmb_click)
 					"pulser": _use_pulser(def, lmb, mpos)
@@ -307,6 +308,9 @@ func _start_swing() -> void:
 		_swing_hit = false
 
 
+var _chest_say_ms := -100000
+
+
 func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector2, reach: float) -> void:
 	if not (lmb or rmb):
 		_reset()
@@ -356,7 +360,12 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 				_cool = 0.3 / Game.attack_speed()
 				_start_swing()
 			return
-		if cursor_ok and world.objects.has(cursor):
+		var chest_far: bool = cursor_ok and world.chest_storage(cursor) != null \
+				and (not world.chest_in_reach(cursor, player.global_position) or not world.chest_empty(cursor))
+		if chest_far and Time.get_ticks_msec() - _chest_say_ms > 1500:   # a chest it can't break: say why
+			_chest_say_ms = Time.get_ticks_msec()        # (now and then), but keep mining toward it
+			_say("Too far away" if not world.chest_in_reach(cursor, player.global_position) else "Empty the chest first")
+		if cursor_ok and world.objects.has(cursor) and not chest_far:
 			var reso: bool = Game.items[world.objects[cursor].id].get("resonant", false)
 			if _cool <= 0.0 and reso and int(def.get("tier", 0)) < RESONANT_TIER:
 				world.resonate(cursor)                  # too soft a tool: the crystal just rings
@@ -662,6 +671,29 @@ func _use_harpoon(def: Dictionary, click: bool, mpos: Vector2) -> void:
 
 
 ## Sand Launcher: each shot fires a blob of sand (sand_blob.gd) and uses 1 of its `ammo`.
+var _rang: Node2D = null                 # the Crabarang in the air
+
+
+## Crabarang: throw it toward the cursor; it comes back by itself (crabarang.gd). One at a time.
+func _use_boomerang(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
+	_reset()
+	if absf(_aim.x) > 0.05:
+		player.facing = signf(_aim.x)
+	if _rang != null and is_instance_valid(_rang):
+		return                                         # still in the air
+	if _rang != null:                                  # just caught: 0.5 s before the next throw
+		_rang = null
+		_cool = maxf(_cool, 0.5)
+	if not lmb or _cool > 0.0:
+		return
+	_cool = float(def.cooldown) / Game.attack_speed()
+	_rang = Sprite2D.new()
+	_rang.set_script(preload("res://scripts/crabarang.gd"))
+	world.add_child(_rang)
+	_rang.setup(world, def, player.global_position + Vector2(0, -2) + _aim * 8.0, mpos)
+	_start_swing()
+
+
 func _use_launcher(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
 	_reset()
 	if absf(_aim.x) > 0.05:
@@ -803,6 +835,9 @@ func _update_held(def, delta: float) -> void:
 	var f: float = player.facing
 	var ppos: Vector2 = player.global_position
 	var sz: Vector2 = (held.texture as Texture2D).get_size()
+	if def.type == "weapon" and def.get("style", "") == "boomerang" and _rang != null and is_instance_valid(_rang):
+		held.visible = false                           # the Crabarang is in the air
+		return
 	if def.type == "weapon" and def.get("style", "") == "harpoon" and _harpoon != null and is_instance_valid(_harpoon):
 		held.visible = false
 		return

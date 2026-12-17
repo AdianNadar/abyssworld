@@ -71,10 +71,7 @@ func _physics_process(delta: float) -> void:
 		_burst(false)
 		return
 	for c in world.targets():
-		var rr := 7.0
-		if c.has_method("hit_radius"):
-			rr = c.hit_radius()
-		if c.global_position.distance_to(global_position) < rr + 3.0 and world.hits_open(global_position, c):
+		if world.hit_body(c, global_position, global_position, 3.0) and world.hits_open(global_position, c):
 			c.hurt(dmg * Game.damage_mult(), global_position, 60.0)
 			_burst(true)
 			return

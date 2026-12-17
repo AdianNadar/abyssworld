@@ -585,12 +585,18 @@ func _build_crafting() -> void:
 	_chest_btns[0].pressed.connect(quick_stack)
 	_chest_btns[1].pressed.connect(dump_to_chest)
 	_chest_btns[2].pressed.connect(_name_chest)
+	for b in _chest_btns:                         # no padding: a Button's minimum size would push it onto the slots
+		for st in ["normal", "hover", "pressed"]:
+			(b.get_theme_stylebox(st) as StyleBoxFlat).set_content_margin_all(0)
+		b.custom_minimum_size = Vector2.ZERO
+		b.clip_text = true
+		b.size = Vector2(b.size.x, 12)
 	_chest_btns[0].tooltip_text = "Stack: items you carry that this chest already holds go into it (not the hotbar)"
 	_chest_btns[1].tooltip_text = "Dump: everything in your bag goes into the chest (not the hotbar)"
 	_chest_btns[2].tooltip_text = "Name this chest: the name shows when you swim by it"
 	_build_namer()
 	for i in 30:                                  # up to 30: the Iron Vault
-		chest_slots.append(_slot({"kind": "chest", "key": i}, Vector2(6 + (i % 10) * STEP, 14 + (i / 10) * STEP), chest_panel))
+		chest_slots.append(_slot({"kind": "chest", "key": i}, Vector2(6 + (i % 10) * STEP, CHEST_TOP + (i / 10) * STEP), chest_panel))
 	chest_panel.visible = false
 	craft_panel = _panel(Rect2(6, 124, 292 + CRAFT_BAR, 16 + CRAFT_ROWS * STEP + 18))
 	craft_panel.reparent(left_box, false)
@@ -1300,7 +1306,7 @@ func _set_inv(open: bool) -> void:
 	for i in chest_slots.size():
 		chest_slots[i].visible = chest_on and i < Game.chest.size()
 	if chest_on:
-		chest_panel.size.y = 14 + ceili(Game.chest.size() / 10.0) * STEP + 4
+		chest_panel.size.y = CHEST_TOP + ceili(Game.chest.size() / 10.0) * STEP + 4
 	_sync_side()
 	_layout_minimap()
 	item_name.visible = not open
@@ -1846,6 +1852,7 @@ func _chest_done(moved: int) -> void:
 
 # ------------------------------------------------------------------ naming chests
 var _chest_btns: Array = []
+const CHEST_TOP := 16                    # chest slots start under the title / Stack Dump Name strip
 var _namer: Panel
 var _namer_edit: LineEdit
 

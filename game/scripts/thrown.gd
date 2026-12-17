@@ -43,10 +43,7 @@ func _physics_process(delta: float) -> void:
 	var hit: bool = world.solid.has(Vector2i((nxt / 8.0).floor()))
 	if not hit:
 		for c in world.targets():
-			var rr := 7.0
-			if c.has_method("hit_radius"):
-				rr = c.hit_radius()
-			if c.global_position.distance_to(nxt) < rr + 2.0 and world.hits_open(position, c):
+			if world.hit_body(c, position, nxt, 2.0) and world.hits_open(position, c):
 				hit = true
 				break
 	if hit or fuse <= 0.0:
@@ -70,10 +67,7 @@ func _spear(delta: float) -> void:
 		_stuck = 0.0
 		return
 	for c in world.targets():
-		var rr := 7.0
-		if c.has_method("hit_radius"):
-			rr = c.hit_radius()
-		if c.global_position.distance_to(nxt) < rr + 2.0 and world.hits_open(position, c):
+		if world.hit_body(c, position, nxt, 2.0) and world.hits_open(position, c):
 			c.hurt(dmg * Game.damage_mult() * randf_range(0.9, 1.1), position, 110.0)
 			world.dust.puff(nxt, Vector2.ZERO, Color(0.9, 0.3, 0.3), 4)
 			queue_free()

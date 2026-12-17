@@ -866,6 +866,18 @@ func cursed() -> bool:
 	return false
 
 
+## The best mining tier among the tools you carry (hammers don't mine): explosions break nothing harder.
+func mine_tier() -> int:
+	var best := 0
+	for it in inv:
+		if it == null or not items.has(str(it.id)):
+			continue
+		var d: Dictionary = items[str(it.id)]
+		if d.get("type", "") == "tool" and not d.get("hammer", false):
+			best = maxi(best, int(d.get("tier", 0)))
+	return best
+
+
 ## Life without the Vital Pearls' layer: 100, or 50 under the Ghostly Curse.
 func base_life() -> float:
 	return 50.0 if cursed() else 100.0

@@ -386,6 +386,10 @@ func _tank_start() -> void:
 	Game.tank = true
 	Game.tank_calm = false
 	Game.world_minutes = 10 * 60
+	if Game.items.has("crabarang"):                   # the Crabarang in slot 1 to try on the tank
+		Game.inv[0] = {"id": "crabarang", "n": 1}
+		Game.select(0)
+		Game.inventory_changed.emit()
 	for c in creature_root.get_children():
 		c.queue_free()
 	for sc in fish_root.get_children():
@@ -3885,6 +3889,8 @@ func _tick_gfx(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_tick_gfx(delta)
+	if show_hitboxes and _hb_node:
+		_hb_node.queue_redraw()
 	if Game.bound() != Game.buffs.has("evil_bind"):   # Evil Bind lasts exactly as long as the boss fight
 		if Game.bound():
 			Game.add_buff("evil_bind", INF)
@@ -4067,6 +4073,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		end_boss()
 		load_biome("rocky")
 		_crab_test()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_F12:
+		toggle_hitboxes()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_F10:
 		end_swarm()
 		end_boss()
@@ -5817,10 +5825,11 @@ func attack_arc(origin: Vector2, dir: Vector2, reach: float, half: float, dmg: f
 		if c.has_method("hit_radius"):
 			rr = c.hit_radius()
 		var hit := d.length() < reach + rr and absf(d.angle_to(dir)) < half \
-				and clip_to_solid(origin, c.global_position).distance_to(c.global_position) < 2.0
-		if not hit and c.has_method("hit_test") and d.length() < reach + rr:
-			for e in rays:                                # big bodies (the Dead Swarm's shark): the blade
-				if c.hit_test(origin, e):                 # touches the body even with its centre off the arc
+				and clip_to_solid(origin, c.global_position).distance_to(c.global_position) < 2.0 \
+				and hit_body(c, origin, c.global_position, 3.0)   # small: the circle; big: its drawn body
+		if not hit:
+			for e in rays:                                # the blade's rays, stopped by walls, touch the body
+				if hit_body(c, origin, e):
 					hit = true
 					break
 		if hit:
@@ -5950,10 +5959,7 @@ func explode(pos: Vector2, r: float, dmg: float, smoke: bool, blocks := 0.0, lin
 	else:
 		dust.puff(pos, Vector2(0, -6), Color(0.1, 0.1, 0.12), 12)
 	for c in targets():
-		var rr := 7.0
-		if c.has_method("hit_radius"):
-			rr = c.hit_radius()
-		if c.global_position.distance_to(pos) < r + rr * 0.5:
+		if hit_body(c, pos, pos, r):                  # the blast reaches any part of the body
 			c.hurt(dmg, pos, 140.0)
 	for sc in fish_root.get_children():
 		if sc.has_method("hit_segment"):
@@ -5975,6 +5981,7 @@ func _blast_blocks(pos: Vector2, rad: float) -> void:
 	var c0 := Vector2i((pos / TILE).floor())
 	var R := int(ceil(rad))
 	var got := {}
+	var cap := Game.mine_tier()                         # no blasting through what your best pick can't mine
 	for dy in range(-R, R + 1):
 		for dx in range(-R, R + 1):
 			if dx * dx + dy * dy > rad * rad:
@@ -5982,7 +5989,8 @@ func _blast_blocks(pos: Vector2, rad: float) -> void:
 			var p := c0 + Vector2i(dx, dy)
 			if rubble.has(p):
 				break_rubble(p)
-			if not solid.has(p) or not in_world(p) or protected.has(p) or int(TIER[solid[p]]) >= 9:
+			if not solid.has(p) or not in_world(p) or protected.has(p) or int(TIER[solid[p]]) >= 9 \
+					or int(TIER[solid[p]]) > cap:
 				continue
 			var m: int = solid[p]
 			if farm.take_crust(p):
@@ -6414,6 +6422,158 @@ func line_open(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
+# =================================================================== hitboxes
+## One hit rule for every player attack: does the segment a-b (a == b for a point), widened by
+## `pad` px, touch target c?
+##   small (sprite frame <= SMALL_HIT px both ways): the old circle round its position
+##   larger: the drawn sprite itself, pixel by pixel (the frame showing now, flipped / turned /
+##     scaled as drawn), so long bodies are hit nose to tail and empty water over the back misses
+##   multi-part bodies (their own hit_test: arms, tentacles, chains, boss parts): that too
+## Swimmer's capsule hit_test is replaced by the sprite mask.
+const SMALL_HIT := 16.0
+const HIT_SLACK := 1.5                 # px of forgiveness round the drawn pixels
+var _masks := {}                       # texture RID -> Image (alpha read per pixel)
+var show_hitboxes := false             # debug: F12 draws every target's hit shape
+
+
+func hit_body(c, a: Vector2, b: Vector2, pad := 0.0) -> bool:
+	if not is_instance_valid(c):
+		return false
+	var spr: Sprite2D = _hit_sprite(c)
+	var custom: bool = c.has_method("hit_test") and not _capsule_only(c)
+	if custom and c.hit_test(a, b):
+		return true
+	if spr == null or not spr.visible or spr.texture == null:
+		return not custom and _hit_circle(c, a, b, pad)
+	var fs := _frame_size(spr) * spr.global_scale.abs()
+	if fs.x <= SMALL_HIT and fs.y <= SMALL_HIT:
+		return not custom and _hit_circle(c, a, b, pad)
+	var ctr := spr.global_transform * spr.get_rect().get_center()
+	var reach := fs.length() * 0.5 + pad + HIT_SLACK
+	if Geometry2D.get_closest_point_to_segment(ctr, a, b).distance_to(ctr) > reach:
+		return false                                   # broad phase: nowhere near the sprite
+	return _hit_mask(spr, a, b, pad)
+
+
+func _hit_circle(c, a: Vector2, b: Vector2, pad: float) -> bool:
+	var rr := 7.0
+	if c.has_method("hit_radius"):
+		rr = c.hit_radius()
+	var p: Vector2 = c.global_position
+	return Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < rr + pad
+
+
+func _hit_sprite(c) -> Sprite2D:
+	var s = c.get("sprite")
+	if s is Sprite2D and is_instance_valid(s):
+		return s
+	s = c.get("spr")
+	if s is Sprite2D and is_instance_valid(s):
+		return s
+	return c if c is Sprite2D else null
+
+
+## swimmer.gd / predator.gd use a capsule only; scripts that override hit_test keep theirs.
+func _capsule_only(c) -> bool:
+	var sc: Script = c.get_script()
+	return sc != null and sc.resource_path.get_file() in ["swimmer.gd", "predator.gd"]
+
+
+func _frame_size(spr: Sprite2D) -> Vector2:
+	if spr.region_enabled:
+		return spr.region_rect.size
+	return spr.texture.get_size() / Vector2(maxi(1, spr.hframes), maxi(1, spr.vframes))
+
+
+func _mask_of(tex: Texture2D) -> Image:
+	var k := tex.get_rid()
+	if not _masks.has(k):
+		var im: Image = tex.get_image()
+		if im != null and im.is_compressed():
+			im.decompress()
+		_masks[k] = im
+	return _masks[k]
+
+
+## Walk a-b in the sprite's own pixels (1 px steps), testing the disc of `pad` round each step.
+func _hit_mask(spr: Sprite2D, a: Vector2, b: Vector2, pad: float) -> bool:
+	var im := _mask_of(spr.texture)
+	if im == null:
+		return true                                    # can't read it: the broad phase decides
+	var inv := (spr.global_transform).affine_inverse()
+	var rect := spr.get_rect()
+	var fsz := _frame_size(spr)
+	var origin := spr.region_rect.position if spr.region_enabled else \
+			Vector2(spr.frame % maxi(1, spr.hframes), spr.frame / maxi(1, spr.hframes)) * fsz
+	var k := maxf(0.01, (absf(spr.global_scale.x) + absf(spr.global_scale.y)) * 0.5)
+	var r := (pad + HIT_SLACK) / k                     # in sprite pixels
+	var la: Vector2 = inv * a
+	var lb: Vector2 = inv * b
+	var n := maxi(1, int(ceil(la.distance_to(lb))))
+	var ring: Array = [Vector2.ZERO]
+	if r >= 0.5:
+		for i in 8:
+			ring.append(Vector2.RIGHT.rotated(i * TAU / 8.0) * r)
+			ring.append(Vector2.RIGHT.rotated(i * TAU / 8.0) * r * 0.5)
+	for i in n + 1:
+		var lp := la.lerp(lb, float(i) / n)
+		for o in ring:
+			var u: Vector2 = lp + o - rect.position
+			if u.x < 0.0 or u.y < 0.0 or u.x >= fsz.x or u.y >= fsz.y:
+				continue
+			if spr.flip_h:
+				u.x = fsz.x - 1.0 - u.x
+			if spr.flip_v:
+				u.y = fsz.y - 1.0 - u.y
+			var px := Vector2i(origin + u.floor())
+			if px.x >= 0 and px.y >= 0 and px.x < im.get_width() and px.y < im.get_height() \
+					and im.get_pixelv(px).a > 0.3:
+				return true
+	return false
+
+
+var _hb_node: Node2D = null
+
+
+## Debug (F12, test worlds): overlay every target's hit shape (yellow circle = small, red = sprite pixels).
+func toggle_hitboxes() -> void:
+	show_hitboxes = not show_hitboxes
+	if _hb_node == null:
+		_hb_node = Node2D.new()
+		_hb_node.z_index = 200
+		add_child(_hb_node)
+		_hb_node.draw.connect(func(): _draw_hitboxes(_hb_node))
+	_hb_node.visible = show_hitboxes
+
+
+func _draw_hitboxes(n: Node2D) -> void:
+	for c in targets():
+		if not is_instance_valid(c) or not c is Node2D:
+			continue
+		var spr := _hit_sprite(c)
+		if spr == null or spr.texture == null or (_frame_size(spr) * spr.global_scale.abs()).x <= SMALL_HIT \
+				and (_frame_size(spr) * spr.global_scale.abs()).y <= SMALL_HIT:
+			var rr: float = c.hit_radius() if c.has_method("hit_radius") else 7.0
+			n.draw_arc(n.to_local(c.global_position), rr, 0.0, TAU, 24, Color(1, 1, 0, 0.8), 1.0)
+			continue
+		var im := _mask_of(spr.texture)
+		if im == null:
+			continue
+		var fsz := _frame_size(spr)
+		var rect := spr.get_rect()
+		var origin := spr.region_rect.position if spr.region_enabled else \
+				Vector2(spr.frame % maxi(1, spr.hframes), spr.frame / maxi(1, spr.hframes)) * fsz
+		var xf := spr.global_transform
+		for y in range(0, int(fsz.y), 2):
+			for x in range(0, int(fsz.x), 2):
+				var u := Vector2(x, y)
+				var sx := fsz.x - 1.0 - u.x if spr.flip_h else u.x
+				var sy := fsz.y - 1.0 - u.y if spr.flip_v else u.y
+				var px := Vector2i(origin + Vector2(sx, sy))
+				if px.x < im.get_width() and px.y < im.get_height() and im.get_pixelv(px).a > 0.3:
+					n.draw_rect(Rect2(n.to_local(xf * (rect.position + u)), Vector2(2, 2)), Color(1, 0.2, 0.2, 0.45))
+
+
 ## A player hit from `a` (the weapon / shot) may reach creature `c` only with no block between
 ## them: samples the line every 2 px, stopping 4 px short of the creature's centre (it may sit
 ## against rock). Long bodies tested by their own hit_test are left to the clipped segment.
@@ -6477,15 +6637,8 @@ func attack(origin: Vector2, dir: Vector2, reach: float, dmg: float, knock: floa
 	for c in targets():
 		if c.has_method("brush"):
 			c.brush(a, b)                  # e.g. jellyfish tentacles swing aside (no damage)
-		if c.has_method("hit_test"):       # long bodies / weak points test the swing themselves
-			if c.hit_test(a, b):
-				c.hurt(dmg * randf_range(0.85, 1.15), origin, knock)
-			continue
 		var q := Geometry2D.get_closest_point_to_segment(c.global_position, a, b)
-		var rr := 7.0
-		if c.has_method("hit_radius"):
-			rr = c.hit_radius()
-		if q.distance_to(c.global_position) < rr and hits_open(q, c):
+		if hit_body(c, a, b) and (c.has_method("hit_test") or hits_open(q, c)):
 			c.hurt(dmg * randf_range(0.85, 1.15), origin, knock)
 	for sc in fish_root.get_children():
 		if sc.has_method("hit_segment"):

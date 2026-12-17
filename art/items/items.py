@@ -1380,6 +1380,32 @@ def sand_launcher():
     return _outline(cv, darken=3)
 
 
+def crabarang():
+    """Crabarang: a crab's arm bent at the elbow into a boomerang (16 px): a banded shell upper arm,
+    a knobbly elbow joint, a forearm ending in an open pincer; gold bands at the joints."""
+    b, g = crabr, goldr
+    cv = Canvas(16, 16)
+    for i in range(7):                                         # upper arm: elbow (3,12) -> shoulder stub (1,3)
+        x, y = 3 - i * 0.3, 12 - i * 1.3
+        cv.ellipse(x, y, 1.6, 1.6, b[2])
+        cv.set(round(x) - 1, round(y), b[3])
+    cv.ellipse(1.5, 3, 1.8, 1.4, b[1])                         # the torn-off shoulder end
+    cv.set(1, 2, (200, 120, 110))
+    for i in range(8):                                         # forearm: elbow -> right
+        x, y = 4 + i * 1.2, 12.5 - i * 0.35
+        cv.ellipse(x, y, 1.6, 1.7, b[2])
+        cv.set(round(x), round(y) - 1, b[3])
+    cv.ellipse(3.5, 12, 2.4, 2.4, b[3])                        # elbow joint
+    cv.set(3, 11, b[5]); cv.set(2, 13, b[1])
+    cv.line(2, 10, 5, 10, g[2]); cv.set(4, 10, g[4])           # gold band at the elbow
+    cv.ellipse(12, 9.5, 2.4, 2.4, b[3])                        # the claw's palm
+    cv.poly([(12, 8), (14, 5), (15, 4), (15, 6), (13, 9)], b[4])          # upper pincer
+    cv.poly([(13, 10), (15, 9), (15, 11), (13, 11)], b[3])                 # lower pincer
+    cv.set(15, 4, bone_w[2]); cv.set(15, 9, bone_w[2])
+    cv.line(8, 11, 8, 13, g[2])                                # gold band on the forearm
+    return _outline(cv, darken=3)
+
+
 def sand_blob():
     """The launcher's shot: a big lumpy ball of wet sand (14 px)."""
     cv = Canvas(14, 14)
@@ -1429,7 +1455,7 @@ def weapon_class(it):
         return "Tidal"
     if it["type"] == "throwable":
         return "Throwable"
-    if it.get("style") in ("launcher", "book"):
+    if it.get("style") in ("launcher", "book", "boomerang"):
         return "Ranged"
     return "Melee"
 
@@ -1454,9 +1480,10 @@ SOURCES = {
     "deadmans_mining_kit": "Given at the start (testing kit).",
     "supercrab_plate": "Dropped by King Crabnaut (5-10).",
     "crab_meat": "Dropped by King Crabnaut (9).",
-    "crab_lance": "Dropped by King Crabnaut (one of his three special drops, 1 in 3).",
-    "sand_launcher": "Dropped by King Crabnaut (one of his three special drops, 1 in 3).",
-    "crabulet": "Dropped by King Crabnaut (one of his three special drops, 1 in 3).",
+    "crab_lance": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
+    "sand_launcher": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
+    "crabulet": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
+    "crabarang": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
     "crab_relic": "Dropped by King Crabnaut.",
     "fish_scanner": "Given at the start (testing kit).",
     "dps_meter": "Surface loot chests (all biomes but The Wrecks).",
@@ -1939,6 +1966,7 @@ def build():
         "crab_lance": crab_lance(),
         "crab_lance_held": crab_lance(held_n("crab_lance")),
         "sand_launcher": sand_launcher(),
+        "crabarang": crabarang(),
         "crabulet": icon(CRABULET, {"a": goldr[2], "b": crabr[1], "c": crabr[3], "W": (230, 60, 80)}, glow={"W": 0.7}),
         "crabplate_helmet": icon(HELM, {"a": crabr[0], "b": crabr[2], "c": crabr[4]}),
         "crabplate_chestpiece": icon(MAIL, {"a": crabr[0], "b": crabr[2], "c": crabr[4]}),
@@ -2273,6 +2301,11 @@ def build():
         dict(id="sand_launcher", name="Sand Launcher", type="weapon", style="launcher", damage=20, cooldown=0.6,
              ammo="sand", blast=20, speed=240,
              desc="Fires a big blob of sand toward the cursor that bursts on whatever it hits: 20 damage to everything around it. Uses 1 Sand a shot."),
+        dict(id="crabarang", name="Crabarang", type="weapon", style="boomerang", damage=40, range=150, speed=300,
+             cooldown=0.3, knockback=90,
+             desc="One of King Crabnaut's arms, bent into a boomerang. Thrown toward the cursor, it spins out up to 19 tiles "
+                  "until it strikes an enemy or a wall, then whirls back to your hand. One hit per throw; 0.5 s after the "
+                  "catch before the next throw."),
         dict(id="crabulet", name="Crabulet", type="accessory", slot="acc", crab_resist=50, ally="crab_knight", ally_damage=15,
              desc="Take 50% less damage from crabs. A Crab Knight follows you and fights whatever attacks you."),
         dict(id="crab_relic", name="Shiny Gold Relic", type="furniture", w=3, h=3, relic="You slayed King Crabnaut!",

@@ -61,10 +61,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			tip = nxt
 			for c in world.targets():
-				var rr := 7.0
-				if c.has_method("hit_radius"):
-					rr = c.hit_radius()
-				if c.global_position.distance_to(tip) < rr + 3.0 and world.hits_open(tip, c):
+				if world.hit_body(c, tip, tip, 3.0) and world.hits_open(tip, c):
 					c.hurt(float(def.damage) * Game.damage_mult() * randf_range(0.9, 1.1), hand, float(def.knockback))
 					_reel_hits[c] = true             # the one it struck isn't hit again as it's drawn back
 					world.dust.puff(tip, Vector2.ZERO, Color(0.9, 0.3, 0.3), 4)
@@ -85,11 +82,8 @@ func _strike_on_reel(from: Vector2) -> void:
 	for c in world.targets():
 		if not is_instance_valid(c) or _reel_hits.has(c):
 			continue
-		var rr := 7.0
-		if c.has_method("hit_radius"):
-			rr = c.hit_radius()
 		var q := Geometry2D.get_closest_point_to_segment(c.global_position, from, tip)
-		if q.distance_to(c.global_position) < rr + 4.0 and world.hits_open(q, c):
+		if world.hit_body(c, from, tip, 4.0) and world.hits_open(q, c):
 			_reel_hits[c] = true
 			c.hurt(float(def.damage) * Game.damage_mult() * randf_range(0.9, 1.1), tip, float(def.knockback) * 0.6)
 			world.dust.puff(tip, Vector2.ZERO, Color(0.95, 0.7, 0.88), 4)

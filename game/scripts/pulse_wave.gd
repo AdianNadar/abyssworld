@@ -66,11 +66,7 @@ func _physics_process(delta: float) -> void:
 	for c in world.targets():
 		if not is_instance_valid(c) or _hits.has(c):
 			continue
-		var rr := 7.0
-		if c.has_method("hit_radius"):
-			rr = c.hit_radius()
-		var q := Geometry2D.get_closest_point_to_segment(c.global_position, a, b)
-		if q.distance_to(c.global_position) < rr + 2.0 and world.hits_open(position, c):
+		if world.hit_body(c, a, b, 2.0) and world.hits_open(position, c):
 			_hits[c] = true
 			c.hurt(dmg * randf_range(0.9, 1.1), position - dir * 8.0, knock)
 			if _hits.size() >= pierce:

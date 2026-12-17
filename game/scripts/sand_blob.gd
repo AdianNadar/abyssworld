@@ -42,16 +42,10 @@ func _physics_process(delta: float) -> void:
 ## floating debris, the merfolk boy too (he is a creature like any other to your attacks).
 const R := 7.0
 func _touching(a: Vector2, b: Vector2) -> bool:
-	var side := (b - a).orthogonal().normalized() * R if b != a else Vector2(0, R)
 	for c in world.targets():
 		if not is_instance_valid(c) or not c.visible or c.get("dead") == true:
 			continue
-		var r := 7.0
-		if c.has_method("hit_radius"):
-			r = c.hit_radius()
-		if Geometry2D.get_closest_point_to_segment((c as Node2D).global_position, a, b).distance_to((c as Node2D).global_position) < r + R:
-			return true
-		if c.has_method("hit_test") and (c.hit_test(a, b) or c.hit_test(a + side, b + side) or c.hit_test(a - side, b - side)):
+		if world.hit_body(c, a, b, R):
 			return true
 	for sc in world.fish_root.get_children():
 		if sc.has_method("touches") and sc.touches(b, R):
@@ -64,10 +58,7 @@ func _touching(a: Vector2, b: Vector2) -> bool:
 
 func _burst() -> void:
 	for c in world.targets():
-		var r := 7.0
-		if c.has_method("hit_radius"):
-			r = c.hit_radius()
-		if (c as Node2D).global_position.distance_to(position) < blast + r * 0.5 and world.hits_open(position, c):
+		if world.hit_body(c, position, position, blast) and world.hits_open(position, c):
 			c.hurt(dmg * randf_range(0.9, 1.1), position, 90.0)
 	for sc in world.fish_root.get_children():                 # school fish and plankton all round
 		if sc.has_method("hit_circle"):
