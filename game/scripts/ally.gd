@@ -18,6 +18,9 @@ const KINDS := {
 	"dark_grouper": {"file": "res://assets/creatures/dark_grouper_ally.png", "frames": 4, "ghost": false,
 			"speed": 130.0, "reach": 16.0, "fps": 5.0, "puff": Color(0.35, 0.3, 0.45)},
 }
+var _roam := Vector2(-12, -10)
+var _roam_t := 0.0
+var _seed := randf() * TAU
 var speed := 150.0
 var reach := 9.0
 var fps := 8.0
@@ -62,6 +65,9 @@ func _physics_process(delta: float) -> void:
 	_bite -= delta
 	frame = int(t * fps) % maxi(1, frames)
 	var p: Vector2 = world.player.global_position
+	var focus: Node2D = world.player_focus(GUARD * 2.0)
+	if focus and focus != target:
+		target = focus                                       # whatever you're hitting, it goes for too
 	if target == null or not is_instance_valid(target) or not target.is_in_group("creatures") \
 			or target.global_position.distance_to(p) > GUARD * 1.6:
 		target = null
@@ -75,10 +81,16 @@ func _physics_process(delta: float) -> void:
 				if c.has_method("is_dummy") and c.global_position.distance_to(p) < bd:
 					bd = c.global_position.distance_to(p)
 					target = c
-	var goal := p + Vector2(cos(t * 1.4) * 16.0, -10.0 + sin(t * 2.1) * 6.0)
+	_roam_t -= delta
+	if _roam_t <= 0.0:                                       # idle: pick a new spot round you now and then
+		_roam_t = randf_range(1.2, 3.0)
+		_roam = Vector2.from_angle(randf_range(-PI, 0.2) if randf() < 0.75 else randf() * TAU) * randf_range(14.0, 34.0)
+	var goal := p + _roam + Vector2(cos(t * 1.7 + _seed) * 5.0, sin(t * 2.3 + _seed) * 4.0)
 	if target:
 		goal = target.global_position
-	var want := (goal - position).limit_length(speed)
+	var want: Vector2 = (goal - position).limit_length(speed)
+	if target == null:
+		want += world.ally_push(self, 16.0) * 6.0          # idle only: keep apart (attacking, they may bunch up)
 	vel = vel.lerp(want * (3.0 if target else 2.0), 1.0 - exp(-4.0 * delta)).limit_length(speed)
 	position += vel * delta
 	if absf(vel.x) > 4.0:

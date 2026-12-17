@@ -864,6 +864,15 @@ func _build_world(seed_: int) -> void:
 		_start_at_nest()
 		if not nests.is_empty():
 			nests[0].hurt(1.0, nests[0].global_position, 0.0)      # the clutch breaks: the fight starts
+	elif _start == "minions":                    # minion_test.bat: the Goliath nest kit + every minion worn
+		_start_at_nest()
+		if not Saves.active():
+			for pair in [["ghost_charmer", "acc5"], ["crabulet", "acc6"], ["grouper_egg", "acc7"]]:
+				Game.remove_item(pair[0], 1)
+				Game.equip[pair[1]] = {"id": pair[0], "n": 1}
+			Game.equip["potion"] = {"id": "fish_juice", "n": 20}
+			Game.stats_changed.emit()
+			Game.inventory_changed.emit()
 	elif _start == "gold":
 		_gold_kit()
 	elif _start == "clam":
@@ -6437,6 +6446,39 @@ var show_hitboxes := false             # debug: F12 draws every target's hit sha
 
 
 func hit_body(c, a: Vector2, b: Vector2, pad := 0.0) -> bool:
+	if _hit_body(c, a, b, pad):
+		if c.is_in_group("creatures") and not c.is_in_group("npcs"):
+			struck = c                                 # minions go for what you hit
+			struck_ms = Time.get_ticks_msec()
+		return true
+	return false
+
+
+var struck: Node2D = null              # the last creature a player attack touched (minions focus it)
+var struck_ms := -100000
+const STRUCK_KEEP := 6000              # ms
+
+
+## What the player is fighting, if anything recent and still alive within `far` px of them.
+func player_focus(far: float) -> Node2D:
+	if struck == null or not is_instance_valid(struck) or Time.get_ticks_msec() - struck_ms > STRUCK_KEEP \
+			or struck.get("dead") == true or struck.global_position.distance_to(player.global_position) > far:
+		return null
+	return struck
+
+
+## Minions keep apart: a push away from every other minion within `r` px.
+func ally_push(me: Node2D, r: float) -> Vector2:
+	var push := Vector2.ZERO
+	for a in _allies.values():
+		if a != me and is_instance_valid(a):
+			var d: Vector2 = me.global_position - a.global_position
+			if d.length() < r:
+				push += (d.normalized() if d.length() > 0.1 else Vector2.from_angle(randf() * TAU)) * (r - d.length())
+	return push
+
+
+func _hit_body(c, a: Vector2, b: Vector2, pad: float) -> bool:
 	if not is_instance_valid(c):
 		return false
 	var spr: Sprite2D = _hit_sprite(c)

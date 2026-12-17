@@ -12,6 +12,8 @@ var dmg := 15.0
 var vel := Vector2.ZERO
 var state := "air"
 var target: Node2D = null
+var _roam_t := 0.0
+var _roam_x := -20.0
 var t := 0.0
 var _bite := 0.0
 var _hop := 0.0
@@ -75,6 +77,9 @@ func _physics_process(delta: float) -> void:
 	_bite -= delta
 	_hop -= delta
 	var p: Vector2 = world.player.global_position
+	var focus: Node2D = world.player_focus(GUARD * 2.0)
+	if focus and focus != target:
+		target = focus                                       # whatever you're hitting, it goes for too
 	if target == null or not is_instance_valid(target) or not target.is_in_group("creatures") \
 			or target.global_position.distance_to(p) > GUARD * 1.6:
 		target = null
@@ -88,7 +93,13 @@ func _physics_process(delta: float) -> void:
 				if c.has_method("is_dummy") and c.global_position.distance_to(p) < bd:
 					bd = c.global_position.distance_to(p)
 					target = c
-	var goal: Vector2 = target.global_position if target else p + Vector2(-world.player.facing * 20.0, 0)
+	_roam_t -= delta
+	if _roam_t <= 0.0:                                       # idle: wanders about near you, poking around
+		_roam_t = randf_range(1.5, 3.5)
+		_roam_x = randf_range(-40.0, 40.0)
+	var goal: Vector2 = target.global_position if target else p + Vector2(_roam_x, 0)
+	if target == null:
+		goal.x += world.ally_push(self, 18.0).x * 2.0         # idle only: not on top of another minion
 	var player_floor := _floor_below(p.x, p.y, 14)
 	if position.distance_to(p) > 300.0:                      # left far behind: back beside you
 		var fy := _floor_below(p.x - world.player.facing * 20.0, p.y, 14)

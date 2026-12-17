@@ -1476,6 +1476,10 @@ func short(id: String) -> String:
 		bits.append("+%d%% dash recharge" % int(d.dash_recharge))
 	if d.has("knockback_resist"):
 		bits.append("-%d%% knockback" % int(d.knockback_resist))
+	if d.has("ally"):
+		bits.append("minion %d dmg" % int(d.get("ally_damage", 10)))
+	if d.has("minion_damage"):
+		bits.append("+%d minion dmg" % int(d.minion_damage))
 	if d.has("mining_speed"):
 		bits.append("+%d%% mining speed" % int(d.mining_speed))
 	if d.has("mining_range"):
@@ -1540,6 +1544,10 @@ func describe(id: String) -> String:
 		lines.append("+%d%% dash distance" % int(d.dash_range))
 	if d.has("dash_recharge"):
 		lines.append("Dash recharges %d%% faster" % int(d.dash_recharge))
+	if d.has("ally"):
+		lines.append("Minion: %d damage a hit" % int(d.get("ally_damage", 10)))
+	if d.has("minion_damage"):
+		lines.append("+%d minion damage" % int(d.minion_damage))
 	if d.type == "consumable" and d.has("sick_time") and not d.has("buff"):
 		lines.append("Seasick for %ds" % int(d.sick_time))
 	lines.append(d.desc)
