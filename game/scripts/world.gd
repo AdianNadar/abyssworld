@@ -389,6 +389,9 @@ func _tank_start() -> void:
 	if Game.items.has("crabarang"):                   # the Crabarang in slot 1 to try on the tank
 		Game.inv[0] = {"id": "crabarang", "n": 1}
 		Game.select(0)
+	if Game.items.has("jaws_of_death"):               # the Jaws of Death in slot 2
+		Game.inv[1] = {"id": "jaws_of_death", "n": 1}
+		Game.select(1)
 		Game.inventory_changed.emit()
 	for c in creature_root.get_children():
 		c.queue_free()
@@ -864,6 +867,22 @@ func _build_world(seed_: int) -> void:
 		_start_at_nest()
 		if not nests.is_empty():
 			nests[0].hurt(1.0, nests[0].global_position, 0.0)      # the clutch breaks: the fight starts
+	elif _start == "jaws_nest" and not Saves.active():   # jaws_test.bat nest: the Goliath nest kit + the Jaws of Death
+		_start_at_nest()
+		Game.inv[0] = {"id": "jaws_of_death", "n": 1}
+		Game.inv[1] = {"id": "tentacle_hell", "n": 1}
+		Game.inv[2] = {"id": "bloop_cannon", "n": 1}
+		Game.select(0)
+		Game.inventory_changed.emit()
+	elif _start == "jaws" and not Saves.active():   # jaws_test.bat: the Jaws of Death + Crabarang
+		Game.inv[0] = {"id": "jaws_of_death", "n": 1}
+		Game.inv[1] = {"id": "crabarang", "n": 1}
+		Game.inv[2] = {"id": "tentacle_hell", "n": 1}
+		Game.inv[3] = {"id": "bloop_cannon", "n": 1}
+		Game.tide_max = Game.TIDE_CAP                # a full tide bar: one Bloop Cannon shot
+		Game.tide = float(Game.tide_max)
+		Game.select(0)
+		Game.inventory_changed.emit()
 	elif _start == "minions":                    # minion_test.bat: the Goliath nest kit + every minion worn
 		_start_at_nest()
 		if not Saves.active():
@@ -3094,7 +3113,7 @@ func _director_tick(delta: float) -> void:
 	_dir_t -= delta
 	if _dir_t > 0.0:
 		return
-	_dir_t = _cfg("interval")
+	_dir_t = _cfg("interval") / (Game.spawn_rate if Game.god() else 1.0)
 	var pp := player.global_position
 	var far := _cfg("despawn") * TILE
 	_grid.clear()
@@ -3125,13 +3144,13 @@ func _director_tick(delta: float) -> void:
 				break
 			_grid[g] = int(_grid[g]) - _pts(c)
 			_release(c)
-	for i in int(_cfg("per_check")):
+	for i in int(_cfg("per_check") * (Game.spawn_rate if Game.god() else 1.0)):
 		_try_spawn(false)
 
 
 ## Frenzy (Frenzying Potion, a debuff): +50% spawn caps, line maximums and crowding allowance.
 func _frenzy() -> float:
-	return FRENZY_K if Game.buffs.has("frenzy") else 1.0
+	return (FRENZY_K if Game.buffs.has("frenzy") else 1.0) * (Game.spawn_rate if Game.god() else 1.0)
 
 
 const FRENZY_K := 1.5
@@ -10792,9 +10811,9 @@ func _resonant_crystals() -> void:
 ## caves and the Dark Caverns; scaled by W/1600 in a test world). All of them appear at once on that
 ## first win; each one popped for its Vital Pearl is replaced after CLAM_REFILL s, somewhere out of
 ## view, so the count stays at CLAMS. Their 3x2 cells are no_build while they live.
-const CLAMS := 20
+const CLAMS := 40
 const CLAM_REFILL := 30.0
-const CLAM_GAP := 24.0                 # tiles between clams
+const CLAM_GAP := 16.0                 # tiles between clams
 var clams_on := false
 var clams: Array = []                  # live clam.gd nodes
 var _clam_t := 0.0

@@ -454,6 +454,7 @@ func set_look(m: ShaderMaterial, lk: Dictionary) -> void:
 ## Minutes since midnight in the world; one in-game minute per real second (a 24-minute day).
 var world_minutes := 480.0
 var clock_speed := 1.0       # god mode: the HUD time button runs the clock x1 / x2 / x5 / x20
+var spawn_rate := 1.0              # god mode (World tab): spawn caps, crowding and checks x1 / x2 / x5
 var clock_frozen := false          # boss test world: time stands still (set at night)
 
 

@@ -111,6 +111,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_cool -= delta
+	_jaw_cool -= delta
 	var def = Game.selected_def()
 	if _ice != null and is_instance_valid(_ice) and _ice.state != "fly" \
 			and (def == null or str(def.get("style", "")) != "icecaster"):
@@ -221,6 +222,9 @@ func _process(delta: float) -> void:
 					"book": _use_book(def, lmb, delta)
 					"launcher": _use_launcher(def, lmb, mpos)
 					"boomerang": _use_boomerang(def, lmb, mpos)
+					"jaws": _use_jaws(def, lmb, mpos)
+					"tentacles": _use_tentacles(def, lmb)
+					"bloop": _use_bloop(def, lmb)
 					"whip": _use_whip(def, lmb)
 					"icecaster": _use_icecaster(def, lmb_click)
 					"pulser": _use_pulser(def, lmb, mpos)
@@ -672,6 +676,69 @@ func _use_harpoon(def: Dictionary, click: bool, mpos: Vector2) -> void:
 
 ## Sand Launcher: each shot fires a blob of sand (sand_blob.gd) and uses 1 of its `ammo`.
 var _rang: Node2D = null                 # the Crabarang in the air
+var _jaw_cool := 0.0                     # Jaws of Death: the bite's own cooldown
+var _tentacles: Node2D = null            # Tentacle Hell's writhing mass (tentacle_hell.gd)
+var _bloop: Node2D = null                # the Bloop Cannon shot while it charges (bloop_cannon.gd)
+
+
+## Bloop Cannon: a click starts the charge (only with the tide for it); the shot follows the aim
+## and the muzzle until it fires. cooldown counts from the shot.
+func _use_bloop(def: Dictionary, lmb: bool) -> void:
+	_reset()
+	if absf(_aim.x) > 0.05:
+		player.facing = signf(_aim.x)
+	var charging: bool = _bloop != null and is_instance_valid(_bloop) and _bloop.state == "charge"
+	if charging:
+		_bloop.aim = _aim
+		_bloop.muzzle = player.global_position + Vector2(0, 1) + _aim * 22.0
+		_thrust = 0.35 + 0.15 * sin(Time.get_ticks_msec() * 0.06)   # the cannon shudders
+		_thrust_len = 0.2
+		return
+	if not lmb or _cool > 0.0:
+		return
+	var cost := float(def.get("tide_cost", 50))
+	if not Game.god() and Game.tide + 0.001 < cost:
+		Game.tide_short = 0.5                          # the tide orbs flash: not enough
+		return
+	_cool = (float(def.get("charge", 0.9)) + float(def.cooldown)) / Game.attack_speed()
+	_bloop = Node2D.new()
+	_bloop.set_script(preload("res://scripts/bloop_cannon.gd"))
+	world.add_child(_bloop)
+	_bloop.setup(world, def)
+	_bloop.aim = _aim
+	_bloop.muzzle = player.global_position + Vector2(0, 1) + _aim * 22.0
+
+
+## Tentacle Hell: held = the tentacles lash toward the cursor; let go and they pull back in.
+func _use_tentacles(def: Dictionary, lmb: bool) -> void:
+	_reset()
+	if absf(_aim.x) > 0.05 and lmb:
+		player.facing = signf(_aim.x)
+	if lmb and (_tentacles == null or not is_instance_valid(_tentacles)):
+		_tentacles = Node2D.new()
+		_tentacles.set_script(preload("res://scripts/tentacle_hell.gd"))
+		world.add_child(_tentacles)
+		_tentacles.setup(world, def)
+	if _tentacles != null and is_instance_valid(_tentacles):
+		_tentacles.active = lmb
+		_tentacles.aim = _aim
+
+
+## Jaws of Death: the staff jabs like a spear (its own cooldown) and, when the cursor is between
+## bite_min and bite_max px away, a megalodon's jaws snap there (jaws_bite.gd, bite_cooldown).
+## No knockback from either.
+func _use_jaws(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
+	_use_weapon(def, lmb)
+	if not lmb or _jaw_cool > 0.0:
+		return
+	var d := mpos.distance_to(player.global_position)
+	if d < float(def.get("bite_min", 40)) or d > float(def.get("bite_max", 400)):
+		return
+	_jaw_cool = float(def.get("bite_cooldown", 1.0)) / Game.attack_speed()
+	var j := Sprite2D.new()
+	j.set_script(preload("res://scripts/jaws_bite.gd"))
+	world.add_child(j)
+	j.setup(world, mpos, float(def.get("bite_damage", 1500)), float(def.get("bite_size", 40)))
 
 
 ## Crabarang: throw it toward the cursor; it comes back by itself (crabarang.gd). One at a time.
@@ -805,6 +872,12 @@ func _tick_shine(def, using: bool, delta: float) -> void:
 
 
 func _update_held(def, delta: float) -> void:
+	if _tentacles != null and is_instance_valid(_tentacles) and (def == null or def.get("style", "") != "tentacles" or Game.riding):
+		_tentacles.active = false                      # switched away: the tentacles pull back in
+	if _bloop != null and is_instance_valid(_bloop) and _bloop.state == "charge" \
+			and (def == null or def.get("style", "") != "bloop" or Game.riding):
+		_bloop.cancel = true                           # switched away mid-charge: no shot, nothing spent
+		_cool = 0.0
 	if _swing_t >= 0.0:
 		_swing_t += delta * Game.attack_speed()
 		if _swing_t >= SWING_TIME:
@@ -835,6 +908,9 @@ func _update_held(def, delta: float) -> void:
 	var f: float = player.facing
 	var ppos: Vector2 = player.global_position
 	var sz: Vector2 = (held.texture as Texture2D).get_size()
+	if def.type == "weapon" and def.get("style", "") == "tentacles":
+		held.visible = false                           # the tentacles come straight out of the hand
+		return
 	if def.type == "weapon" and def.get("style", "") == "boomerang" and _rang != null and is_instance_valid(_rang):
 		held.visible = false                           # the Crabarang is in the air
 		return
@@ -848,7 +924,7 @@ func _update_held(def, delta: float) -> void:
 		held.position = ppos + Vector2(0, 1) + _aim * (8.0 - 3.0 * _thrust)
 		held.rotation = _aim.angle() + PI / 2.0
 		return
-	if def.type == "weapon" and def.get("style", "") == "launcher":
+	if def.type == "weapon" and def.get("style", "") in ["launcher", "bloop"]:
 		var kick := -5.0 * _thrust                         # held out toward the cursor, kicks back on a shot
 		held.offset = Vector2.ZERO
 		held.flip_h = false

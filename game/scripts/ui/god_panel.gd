@@ -23,6 +23,8 @@ var _scroll := 0.0
 var _hover := -1
 var _press := {}                      # {pos, scroll, drag, bar} while a press is held
 var _last := ""                       # footer: the last item taken
+var _chips: Array = []                # World tab: [{rect, act}] of the drawn option buttons
+static var tab := "items"             # "items" | "world" (kept while the game runs)
 
 
 func _init(h: Control) -> void:
@@ -77,6 +79,7 @@ func _ready() -> void:
 	_ids = Game.items.keys().filter(func(id): return Game.items[id].get("tex") != null and Game.items[id].type != "group")
 	_ids.sort_custom(func(a, b): return str(Game.items[a].name) < str(Game.items[b].name))
 	_fill("")
+	_set_tab(tab)
 
 
 func _fill(q: String) -> void:
@@ -197,10 +200,39 @@ func _close_rect() -> Rect2:
 func _panel_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
 		queue_redraw()
-	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _close_rect().has_point(e.position):
-		search.release_focus()
-		accept_event()
-		hud.toggle_god(false)
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if _close_rect().has_point(e.position):
+			search.release_focus()
+			accept_event()
+			hud.toggle_god(false)
+			return
+		for t in ["items", "world"]:
+			if _tab_rect(t).has_point(e.position):
+				_set_tab(t)
+				accept_event()
+				return
+		if tab == "world":
+			for c in _chips:
+				if c.rect.has_point(e.position):
+					Touch.buzz()
+					c.act.call()
+					queue_redraw()
+					accept_event()
+					return
+
+
+func _set_tab(t: String) -> void:
+	tab = t
+	search.release_focus()
+	search.visible = t == "items"
+	grid.visible = t == "items"
+	hud.tip_text("")
+	queue_redraw()
+
+
+## The two tabs, in the header after the title.
+func _tab_rect(t: String) -> Rect2:
+	return Rect2(62 + (0 if t == "items" else 46), 4, 42, 13)
 
 
 # ------------------------------------------------------------------ drawing
@@ -210,13 +242,18 @@ func _draw() -> void:
 	draw_rect(r, GOLD, false, 1.0)
 	draw_rect(Rect2(1, 1, size.x - 2, 1), Color(1, 1, 1, 0.08))
 	var f := Game.font
-	var hint := "tap to take 1, drag to scroll" if Touch.active() else "click to take 1"
+	var mp := get_local_mouse_position()
 	draw_string(f, Vector2(PAD, 13), "God Mode", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, GOLD)
-	var tx := PAD + f.get_string_size("God Mode", HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 8.0
-	draw_string(f, Vector2(roundf(tx), 13), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.7, 0.85, 1.0, 0.7))
-	var sr := _search_rect()
-	draw_rect(sr, Color(0.02, 0.05, 0.11))
-	draw_rect(sr, GOLD if search.has_focus() else hud.PANEL_BORDER, false, 1.0)
+	for t in ["items", "world"]:
+		var on: bool = tab == t
+		_button(_tab_rect(t), "Items" if t == "items" else "World", on, _tab_rect(t).has_point(mp))
+	draw_rect(Rect2(PAD, 19, size.x - PAD * 2, 1), Color(1.0, 0.84, 0.4, 0.25))
+	if tab == "world":
+		_draw_world(mp)
+	else:
+		var sr := _search_rect()
+		draw_rect(sr, Color(0.02, 0.05, 0.11))
+		draw_rect(sr, GOLD if search.has_focus() else hud.PANEL_BORDER, false, 1.0)
 	var cr := _close_rect()
 	var hov := cr.has_point(get_local_mouse_position()) and not Touch.active()
 	draw_rect(cr, Color(0.1, 0.28, 0.42) if hov else Color(0.05, 0.14, 0.26))
@@ -224,11 +261,90 @@ func _draw() -> void:
 	var cw := f.get_string_size("Close", HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 	draw_string(f, Vector2(roundf(cr.get_center().x - cw / 2.0), cr.position.y + 10), "Close", HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
 			Color(0.85, 1.0, 1.0) if hov else Color(0.85, 0.9, 1.0))
-	var foot := "%d items" % _shown.size()
+	if tab == "world":
+		return
+	var hint := "tap to take 1, drag to scroll" if Touch.active() else "click to take 1, right-click too"
+	var foot := "%d items  -  %s" % [_shown.size(), hint]
 	if _last != "":
 		foot = "Took: %s" % Game.items[_last].name
 	draw_string(f, Vector2(PAD, size.y - 6), foot, HORIZONTAL_ALIGNMENT_LEFT, size.x - PAD * 2, 8,
 			GOLD if _last != "" else Color(0.7, 0.85, 1.0, 0.7))
+
+
+## A drawn button: gold when on, lit when hovered (never on touch).
+func _button(r: Rect2, text: String, on: bool, hov: bool) -> void:
+	hov = hov and not Touch.active()
+	draw_rect(r, Color(0.32, 0.24, 0.06) if on else (Color(0.1, 0.28, 0.42) if hov else Color(0.05, 0.14, 0.26)))
+	draw_rect(r, GOLD if on else (Color(0.6, 0.95, 1.0) if hov else hud.PANEL_BORDER), false, 1.0)
+	var w := Game.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	draw_string(Game.font, Vector2(roundf(r.get_center().x - w / 2.0), r.position.y + roundf(r.size.y / 2.0) + 3.0), text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.95, 0.75) if on else Color(0.85, 0.92, 1.0))
+
+
+const CLOCK_SPEEDS := [1.0, 2.0, 5.0, 20.0]
+const SPAWN_RATES := [1.0, 2.0, 5.0]
+
+
+## The World tab: framed sections of option buttons (Clock, Spawns). Rebuilds _chips each draw.
+func _draw_world(mp: Vector2) -> void:
+	_chips.clear()
+	var f := Game.font
+	var y := 28.0
+	var dim := Color(0.7, 0.85, 1.0, 0.7)
+	# -- Clock
+	y = _section(y, 64.0, "Clock", "%s  %s" % [_clock_text(), "stopped" if Game.clock_frozen else "running"])
+	_label_at(Vector2(PAD + 8, y + 9), "Time")
+	_chip(Rect2(PAD + 60, y, 60, 13), "Stop" if not Game.clock_frozen else "Start", Game.clock_frozen, mp, func():
+		Game.clock_frozen = not Game.clock_frozen
+		hud._god_froze = Game.clock_frozen)
+	y += 19.0
+	_label_at(Vector2(PAD + 8, y + 9), "Speed")
+	for i in CLOCK_SPEEDS.size():
+		var sp: float = CLOCK_SPEEDS[i]
+		_chip(Rect2(PAD + 60 + i * 44, y, 40, 13), "x%d" % int(sp), Game.clock_speed == sp, mp, func(): Game.clock_speed = sp)
+	y += 30.0
+	# -- Spawns
+	y = _section(y, 48.0, "Spawns", "more creatures, faster")
+	_label_at(Vector2(PAD + 8, y + 9), "Rate")
+	for i in SPAWN_RATES.size():
+		var r: float = SPAWN_RATES[i]
+		_chip(Rect2(PAD + 60 + i * 44, y, 40, 13), "x%d" % int(r), Game.spawn_rate == r, mp, func(): Game.spawn_rate = r)
+	y += 19.0
+	draw_string(f, Vector2(PAD + 8, y + 8), "Caps, crowding and spawn checks all scale.", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, dim)
+	draw_string(f, Vector2(PAD, size.y - 6), "God mode settings reset when god mode is turned off.",
+			HORIZONTAL_ALIGNMENT_LEFT, size.x - PAD * 2, 8, dim)
+
+
+## A framed section with a gold title and a dim note on the right; returns the y of its first row.
+func _section(y: float, h: float, title: String, note: String) -> float:
+	var r := Rect2(PAD, y, size.x - PAD * 2, h)
+	draw_rect(r, Color(0.02, 0.05, 0.11, 0.8))
+	draw_rect(r, hud.PANEL_BORDER, false, 1.0)
+	draw_string(Game.font, Vector2(PAD + 6, y + 11), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, GOLD)
+	var w := Game.font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	draw_string(Game.font, Vector2(roundf(r.end.x - 6 - w), y + 11), note, HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
+			Color(0.7, 0.85, 1.0, 0.7))
+	return y + 18.0
+
+
+func _label_at(p: Vector2, text: String) -> void:
+	draw_string(Game.font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.85, 0.92, 1.0))
+
+
+func _chip(r: Rect2, text: String, on: bool, mp: Vector2, act: Callable) -> void:
+	_button(r, text, on, r.has_point(mp))
+	_chips.append({"rect": r, "act": act})
+
+
+func _clock_text() -> String:
+	var m := int(Game.world_minutes)
+	var h := m / 60
+	return "%d:%02d %s" % [12 if h % 12 == 0 else h % 12, m % 60, "AM" if h < 12 else "PM"]
+
+
+func _process(_d: float) -> void:
+	if tab == "world":
+		queue_redraw()                             # the clock readout ticks
 
 
 func _draw_grid() -> void:

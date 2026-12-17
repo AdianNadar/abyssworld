@@ -153,7 +153,8 @@ def rope_seg():
 # sprite is made long enough for its tip to reach the weapon's range. id -> (range, grip).
 HAND, JAB = 3, 8
 THRUST = {"gold_trident": (40, 6), "iron_spike": (36, 5), "mini_trident": (31, 5),
-          "coral_spear": (46, 5), "crab_lance": (73, 8), "julium_spear": (64, 5)}
+          "coral_spear": (46, 5), "crab_lance": (73, 8), "julium_spear": (64, 5),
+          "jaws_of_death": (40, 7)}
 
 
 def held_n(wid):
@@ -1406,6 +1407,155 @@ def crabarang():
     return _outline(cv, darken=3)
 
 
+megr = ramp("megalodon", "#4a5868", dark=3, light=2)     # the staff's shaft
+gumr = ramp("megalodon_gum", "#b03848", dark=3, light=2)
+
+
+def jaws_staff(size=24):
+    """Jaws of Death: a long dark staff (diagonal, head top-right) of shark-grey cartilage bound
+    with bone rings, crowned with a fan of serrated megalodon teeth set in a red gum."""
+    e = size - 24
+    cv = Canvas(size, size)
+    for i in range(13 + e):                                    # the shaft
+        x, y = 2 + i, 21 + e - i
+        cv.set(x, y, megr[1]); cv.set(x + 1, y, megr[2]); cv.set(x, y - 1, megr[2] if i % 4 else bone[2])
+    cv.line(0, 23 + e, 2, 21 + e, megr[0])                     # butt
+    cv.set(0, 23 + e, bone[3])
+    for k in (4, 8):                                           # bone rings
+        cv.set(2 + k, 20 + e - k, bone[3]); cv.set(3 + k, 21 + e - k, bone[2])
+    hx, hy = 16 + e, 8                                         # the head: a gum crescent
+    cv.ellipse(hx, hy, 3.6, 3.6, gumr[2])
+    cv.ellipse(hx - 0.5, hy + 0.5, 2.2, 2.2, gumr[1])
+    for ang, ln in ((-1.9, 6), (-1.35, 7.5), (-0.8, 8), (-0.25, 7.5), (0.3, 6)):   # the fan of teeth
+        import math as _m
+        bx, by = hx + _m.cos(ang) * 3.0, hy + _m.sin(ang) * 3.0
+        tx, ty = hx + _m.cos(ang) * ln, hy + _m.sin(ang) * ln
+        px, py = _m.cos(ang + 1.57) * 1.4, _m.sin(ang + 1.57) * 1.4
+        cv.poly([(bx + px, by + py), (tx, ty), (bx - px, by - py)], bone[3])
+        cv.set(round((bx + tx) / 2), round((by + ty) / 2), bone[1])          # serration shadow
+        cv.set(round(tx), round(ty), bone_w[2])
+    return _outline(cv, darken=3)
+
+
+fleshr = ramp("kraken_flesh", "#d88a7c", dark=3, light=2)
+
+
+def tentacle_hell():
+    """Tentacle Hell (24 px): a dark iron grip ring with five pale-flesh kraken tentacles bursting
+    out of it to the top-right, curling and fanned, sucker rows on their undersides."""
+    import math as _m
+    cv = Canvas(24, 24)
+    for k, (ang, ln, curl) in enumerate(((-1.5, 15, 1.4), (-1.05, 19, -1.0), (-0.7, 21, 1.1),
+                                          (-0.3, 18, -1.3), (0.15, 14, 1.2))):
+        px, py = 5.0, 19.0
+        a = ang
+        for i in range(ln):
+            t = i / ln
+            a += curl * 0.06 * (1 + t * 2)
+            px += _m.cos(a)
+            py += _m.sin(a)
+            r = 1.3 * (1 - t) + 0.4
+            cv.ellipse(px, py, r, r, fleshr[2] if k % 2 else fleshr[3])
+            if i % 3 == 1 and r > 1.0:
+                cv.set(round(px - _m.sin(a) * r * 0.6), round(py + _m.cos(a) * r * 0.6), fleshr[4])   # sucker
+        cv.set(round(px), round(py), fleshr[1])
+    cv.ellipse(4.5, 19.5, 3.2, 3.2, (54, 58, 66))              # the grip ring
+    cv.ellipse(4.5, 19.5, 1.6, 1.6, (24, 26, 30))
+    cv.set(3, 18, (110, 116, 126))
+    return _outline(cv, darken=3)
+
+
+bloopr = ramp("bloop_hide", "#8a86a8", dark=3, light=2)
+bloopg = ramp("bloop_glow", "#5ff0ff", dark=2, light=2)
+
+
+def bloop_cannon(W=24, H=14):
+    """Bloop Cannon: a colossal deep-sea creature made into a cannon (barrel right): a bulbous
+    pale-violet skull chamber at the back, a ribbed, tapering body with glowing cyan veins, two
+    small dim eyes, a gaping round lamprey maw for a muzzle (rings of teeth round a glowing
+    throat) and limp fin-tentacles hanging under it for a grip. W x H canvas, scaled to fit."""
+    import math as _m
+    cv = Canvas(W, H)
+    k = W / 24.0
+    cy = H * 0.45
+    cv.ellipse(5 * k, cy, 5 * k, H * 0.42, bloopr[2])                       # the skull chamber
+    cv.ellipse(4.5 * k, cy - H * 0.12, 3.4 * k, H * 0.22, bloopr[3])
+    for i in range(int(14 * k)):                                            # ribbed body, tapering to the maw
+        x = 8 * k + i
+        t = i / (14 * k)
+        r = H * (0.36 - 0.08 * t)
+        cv.line(round(x), round(cy - r), round(x), round(cy + r), bloopr[2] if (i // max(1, round(2 * k))) % 2 else bloopr[1])
+        cv.set(round(x), round(cy - r), bloopr[3])
+    for j in range(3):                                                      # glowing veins
+        y0 = cy - H * 0.18 + j * H * 0.18
+        for i in range(int(16 * k)):
+            x = 3 * k + i
+            cv.set(round(x), round(y0 + _m.sin(i * 0.7 + j) * 0.8 * k), bloopg[2] if i % 3 else bloopg[3])
+    mx = W - 3 * k                                                          # the maw
+    cv.ellipse(mx, cy, 3.2 * k, H * 0.42, bloopr[1])
+    cv.ellipse(mx + 0.4 * k, cy, 2.4 * k, H * 0.32, (230, 230, 220))         # ring of teeth
+    cv.ellipse(mx + 0.6 * k, cy, 1.7 * k, H * 0.24, bloopg[1])
+    cv.ellipse(mx + 0.8 * k, cy, 1.0 * k, H * 0.14, bloopg[4])              # the glowing throat
+    for a in range(8):
+        ang = a / 8 * _m.tau
+        cv.set(round(mx + _m.cos(ang) * 2.4 * k), round(cy + _m.sin(ang) * H * 0.32), (200, 196, 186))
+    for ex in (9 * k, 12 * k):                                              # small dim eyes
+        cv.set(round(ex), round(cy - H * 0.22), (20, 18, 30))
+        cv.set(round(ex), round(cy - H * 0.22) - 1, bloopg[3])
+    for f in range(3):                                                      # limp fin-tentacles (the grip)
+        x0 = 6 * k + f * 3 * k
+        for s in range(int(4 * k) + 1):
+            cv.set(round(x0 - s * 0.4), round(cy + H * 0.36 + s), bloopr[1] if s % 2 else bloopr[2])
+    return _outline(cv, darken=3)
+
+
+JAW_FRAMES = 6
+
+
+def jaws_fx():
+    """The Jaws of Death bite (48 x 48 frames): a bare megalodon jaw skeleton seen head-on, two
+    pale bone arches (upper and lower jaw) ringed with rows of serrated teeth pointing into the
+    gape, open water showing through; it stretches wide open, then snaps.
+    0 nearly shut; 1-3 opening wide; 4 half shut; 5 shut."""
+    gapes = [4, 16, 28, 36, 14, 1]
+    sh = Canvas(48 * JAW_FRAMES, 48)
+    for f, g in enumerate(gapes):
+        cv = Canvas(48, 48)
+        cx, cy = 24, 24
+        for side in (-1, 1):                                  # -1 upper jaw, 1 lower jaw
+            yb = cy + side * (g / 2.0)                        # the jaw's inner edge at the middle
+            pts = []
+            for i in range(25):                               # the arch: a band curving back at the ends
+                t = i / 24.0
+                x = cx + (t - 0.5) * 44
+                bend = (2 * t - 1) ** 2                       # 0 middle, 1 ends
+                y = yb + side * 2.0 - side * bend * (g * 0.42 + 2)
+                pts.append((x, y))
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):      # the bone band, 3 px thick
+                for k in range(3):
+                    col = bone[2] if k == 1 else bone[1]
+                    if k == (0 if side < 0 else 2):
+                        col = bone[3]
+                    cv.line(round(x0), round(y0 + side * k), round(x1), round(y1 + side * k), col)
+            n = 11
+            for i in range(n):                                # teeth along the inner edge, into the gape
+                t = (i + 0.5) / n
+                x = cx + (t - 0.5) * 42
+                bend = (2 * t - 1) ** 2
+                y = yb - side * bend * (g * 0.42 + 2)
+                ln = (6.5 - 3.0 * bend) if g > 8 else 3.0
+                w = 2.4 - 0.9 * bend
+                tip = (x, y - side * ln)
+                cv.poly([(x - w, y), (x + w, y), tip], bone_w[2] if i % 2 else bone[3])
+                cv.set(round(x - w * 0.5), round(y - side * ln * 0.4), bone[1])   # serration nick
+                cv.set(round(tip[0]), round(tip[1]), bone_w[3])
+        for sx in (-1, 1):                                    # the hinges where the jaws meet
+            cv.ellipse(cx + sx * 22, cy, 2.4, 3.0 + g * 0.12, bone[1])
+            cv.set(cx + sx * 22, cy, bone[0])
+        sh.paste(shade.outline(cv, darken=3), f * 48, 0)
+    return sh
+
+
 def sand_blob():
     """The launcher's shot: a big lumpy ball of wet sand (14 px)."""
     cv = Canvas(14, 14)
@@ -1483,6 +1633,9 @@ SOURCES = {
     "crab_lance": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
     "sand_launcher": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
     "crabulet": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
+    "jaws_of_death": "God mode only (the testing weapon).",
+    "tentacle_hell": "God mode only (a testing weapon).",
+    "bloop_cannon": "God mode only (a testing weapon).",
     "crabarang": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
     "crab_relic": "Dropped by King Crabnaut.",
     "fish_scanner": "Given at the start (testing kit).",
@@ -1965,6 +2118,11 @@ def build():
         "crab_axe": icon(CRAB_AXE, {"a": crabr[0], "b": crabr[2], "c": crabr[3], "W": crabr[5], "w": wood[2], "g": goldr[2]}),
         "crab_lance": crab_lance(),
         "crab_lance_held": crab_lance(held_n("crab_lance")),
+        "jaws_of_death": jaws_staff(),
+        "tentacle_hell": tentacle_hell(),
+        "bloop_cannon": bloop_cannon(),
+        "bloop_cannon_held": bloop_cannon(40, 22),
+        "jaws_of_death_held": jaws_staff(held_n("jaws_of_death")),
         "sand_launcher": sand_launcher(),
         "crabarang": crabarang(),
         "crabulet": icon(CRABULET, {"a": goldr[2], "b": crabr[1], "c": crabr[3], "W": (230, 60, 80)}, glow={"W": 0.7}),
@@ -2085,6 +2243,8 @@ def build():
     EXPORT["resonant_crystal_glow"] = "game/assets/decor/resonant_crystal_glow.png"
     out["sand_blob"] = sand_blob()
     EXPORT["sand_blob"] = "game/assets/fx/sand_blob.png"
+    out["jaws_bite"] = jaws_fx()
+    EXPORT["jaws_bite"] = "game/assets/fx/jaws_bite.png"
     out["beam"] = beam()
     EXPORT["beam"] = "game/assets/fx/beam.png"
 
@@ -2301,6 +2461,23 @@ def build():
         dict(id="sand_launcher", name="Sand Launcher", type="weapon", style="launcher", damage=20, cooldown=0.6,
              ammo="sand", blast=20, speed=240,
              desc="Fires a big blob of sand toward the cursor that bursts on whatever it hits: 20 damage to everything around it. Uses 1 Sand a shot."),
+        dict(id="jaws_of_death", name="Jaws of Death", type="weapon", style="jaws", damage=600, range=40, cooldown=1.5,
+             knockback=0, bite_damage=1500, bite_cooldown=1.0, bite_size=40, bite_min=40, bite_max=400,
+             desc="A staff crowned with megalodon teeth. Jabs like a spear (600 damage, 5 tiles). Click anywhere 5-50 tiles "
+                  "away and a megalodon's jaws rise there, gape and snap shut on everything inside (1500 damage, 5 x 5 tiles, "
+                  "once a second). No knockback at all. God mode only (testing)."),
+        dict(id="tentacle_hell", name="Tentacle Hell", type="weapon", style="tentacles", damage=700, cooldown=0.35,
+             knockback=40, reach_min=40, reach_max=100, tentacles=5,
+             desc="Hold to unleash a writhing mass of huge kraken tentacles toward the cursor: they fan out, cross, "
+                  "lash and reach 5-12 tiles, never still. 700 damage to anything they touch, at most once every "
+                  "0.35 s however many tentacles hit it. God mode only (testing)."),
+        dict(id="bloop_cannon", name="Bloop Cannon", type="weapon", style="bloop", damage=7770, cooldown=3.0,
+             knockback=600, tide_cost=50, charge=0.9, wave_range=1600, wave_speed=720, wave_arc=270, wave_thick=26,
+             held="assets/items/bloop_cannon_held.png",
+             desc="A colossal deep-sea beast made into a cannon. Click to charge it, then it lets out a world-shaking "
+                  "BLOOP: a thick wave of sound sweeping 270 degrees round you and rolling out 200 tiles, through rock and "
+                  "through everything in its path. 7770 damage to each thing it reaches, huge knockback. 50 Tidal Charge a "
+                  "shot, 3 s to recover. God mode only (testing)."),
         dict(id="crabarang", name="Crabarang", type="weapon", style="boomerang", damage=40, range=150, speed=300,
              cooldown=0.3, knockback=90,
              desc="One of King Crabnaut's arms, bent into a boomerang. Thrown toward the cursor, it spins out up to 19 tiles "

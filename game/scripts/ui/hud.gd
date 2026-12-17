@@ -702,7 +702,6 @@ func _build_settings() -> void:
 	settings_btn.mouse_entered.connect(settings_btn.queue_redraw)
 	add_child(settings_btn)
 	_build_god_btn()
-	_build_time_btns()
 	settings = _panel(Rect2(220, 14, 200, 332))
 	settings.visible = false
 	settings.z_index = 25
@@ -798,6 +797,7 @@ func _sync_god() -> void:
 	if not Game.god():
 		toggle_god(false)
 		Game.clock_speed = 1.0
+		Game.spawn_rate = 1.0
 		if _god_froze:
 			Game.clock_frozen = false
 			_god_froze = false
