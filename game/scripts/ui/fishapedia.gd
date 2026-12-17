@@ -4,11 +4,11 @@ extends Control
 ## (Game.bestiary_key). Top: % encountered. Left: the grid, grouped by biome, unseen ones as dark
 ## silhouettes. Right: the selected creature's details: biome, weight, life, damage, temper, drops.
 
-const BIOME_ORDER := ["bosses", "npcs", "reef", "kelp", "rocky", "arctic", "wrecks", "night"]   # bosses first, in the order you meet them (`boss_n`)
+const BIOME_ORDER := ["bosses", "npcs", "reef", "kelp", "rocky", "arctic", "wrecks", "dark", "night"]   # bosses first, in the order you meet them (`boss_n`)
 const RARITY_COL := {"common": Color(0.85, 0.88, 0.9), "uncommon": Color(0.5, 0.95, 0.5), "rare": Color(0.45, 0.7, 1.0),
 	"super_rare": Color(0.8, 0.5, 1.0), "hidden": Color(0.4, 0.9, 0.85), "unique": Color(1.0, 0.8, 0.3)}
 const BIOME_NAME := {"bosses": "Bosses", "npcs": "NPCs", "reef": "Beginner Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef",
-	"arctic": "Arctic Waters", "wrecks": "The Wrecks", "night": "Night (every biome)"}
+	"arctic": "Arctic Waters", "wrecks": "The Wrecks", "dark": "Dark Caverns", "night": "Night (every biome)"}
 const PANEL := Rect2(36, 22, 568, 316)
 const CELL := 30
 const COLS := 10

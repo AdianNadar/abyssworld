@@ -286,7 +286,7 @@ def build():
     entries = [
         dict(name="dead_swarm", category="creature", file="assets/creatures/dead_swarm.png", frames=1,
              behaviour="dead_swarm", ai="dead_swarm", biome="wrecks", disposition="hostile", boss=True, boss_n=2,
-             title="The Dead Swarm", hp=4200, contact_damage=8, volley_damage=30, blob_damage=26, blob_hp=320,
+             title="The Dead Swarm", hp=2850, contact_damage=8, volley_damage=30, blob_damage=26, blob_hp=200,
              shark_damage=46, shark_contact=16, units={"damned_fish": 14, "wrecked_mini": 24, "vengeful_snapper": 6},
              parts=P, drops=[["vengeful_ghost_pearl", 1.0, 1, 1]], only_drops=True,
              desc="The Dead Swarm: a huge school of drowned ghosts circling a pulsing ghost-pearl core. Summoned by "

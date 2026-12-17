@@ -33,7 +33,7 @@ RARITY = {
     "drowned_cutlass": "uncommon", "drowned_musket": "uncommon", "seahorse": "uncommon", "moray": "uncommon",
     "ghost_eel": "uncommon", "bonefish": "uncommon", "grouper_young": "uncommon", "moss_monster": "uncommon",
     "wolffish": "uncommon", "walrus_calf": "uncommon", "octopus": "uncommon",
-    "gulper_eel": "uncommon", "strawberry_squid": "uncommon",
+    "gulper_eel": "uncommon", "strawberry_squid": "uncommon", "manta_ray": "uncommon",
     # rare
     "sunfish": "rare", "dolphin": "rare", "narwhal": "rare", "sea_spider": "rare", "walrus": "rare",
     "bull_shark": "rare", "whitetip": "rare", "grouper": "rare", "ghost_louse_large": "rare",

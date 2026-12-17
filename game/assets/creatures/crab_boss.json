@@ -11,7 +11,7 @@
   "boss": true,
   "boss_n": 1,
   "title": "King Crabnaut",
-  "hp": 2500,
+  "hp": 1900,
   "contact_damage": 10,
   "pincer_damage": 25,
   "slam_damage": 20,

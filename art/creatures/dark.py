@@ -17,10 +17,11 @@ provoked) and most of it glows: in the dark only the glow shows.
   alfonsino         (predator.gd shoal)     small red big-eyed fish in schools of 3-5; harmless until
                     you hit one, then the school bites.
   dark_goliath      (dark_goliath.gd)       boss #3: a giant grouper guarding its eggs in the grouper nests
-                    (world.gd _dark_nests, grouper_nest.gd); rises out of the background when a clutch
-                    is broken. Every hit leaves you Inked 1 s.
+                    (world.gd _dark_nests, grouper_nest.gd); fades in face-on (dark_goliath_front.png)
+                    when a clutch is broken. Every hit leaves you Inked 1 s.
   dark_grouper_baby (creature.gd hover)     little dark groupers circling a nest's eggs (roam); scatter
-                    when hit, and hurting one wakes the Goliath.
+                    when hit. Only breaking the eggs wakes the Goliath.
+  dark_grouper_ally (not a creature entry)  the medium dark grouper of the Grouper Egg minion (ally.gd).
 Frilled sharks (night.py) and ghost lice (wrecks_under.py) also live down here (spawns.txt [dark]).
 No drops beyond the usual: every fish 1 fish guts, everything that glows biog (game_state.gd).
 """
@@ -355,6 +356,64 @@ def dark_grouper(f, k=1.0, boss=True):
     return cv
 
 
+def goliath_front(f):
+    """The Dark Goliath head-on, staring at you (it appears like this, then turns): a huge round
+    face, the spiny dorsal fanned over it, pectoral fins out either side, two pale glowing eyes
+    and a wide grim mouth. 0 mouth shut, 1 mouth gaping (throat glowing)."""
+    top = ramp("dgr_top", "#1c1826", dark=2, light=1)
+    side = ramp("dgr_side", "#322a42", dark=2, light=2)
+    bel = ramp("dgr_belly", "#5c5270", dark=1, light=1)
+    cv = Canvas(70, 62)
+    cx, cy = 35, 33
+    for i in range(9):                                                                        # the spiny dorsal, fanned
+        a = math.pi * (0.22 + 0.56 * i / 8)
+        cv.line(cx, cy - 14, round(cx - math.cos(a) * 26), round(cy - 14 - math.sin(a) * 16), top[0])
+    cv.poly([(cx - 20, cy - 16), (cx - 8, cy - 27), (cx + 8, cy - 27), (cx + 20, cy - 16)], top[1])
+    for s in (-1, 1):                                                                         # pectoral fins
+        cv.poly([(cx + s * 20, cy + 2), (cx + s * 33, cy + 4), (cx + s * 34, cy + 12), (cx + s * 21, cy + 12)], side[1])
+    cv.poly([(cx - 8, cy + 20), (cx, cy + 28), (cx + 8, cy + 20)], side[1])                  # anal fin below
+    cv.ellipse(cx, cy, 24, 22, side[2])                                                      # the great face
+    cv.ellipse(cx, cy - 8, 20, 12, top[2])
+    cv.ellipse(cx, cy + 12, 16, 9, bel[1])
+    import random
+    rnd = random.Random(12)
+    blot = [(22, 18, 32), (46, 38, 60), (58, 50, 74)]
+    for i in range(150):                                                                      # blotches
+        x, y = round(rnd.uniform(cx - 23, cx + 23)), round(rnd.uniform(cy - 20, cy + 20))
+        if cv.get(x, y)[3]:
+            cv.set(x, y, blot[rnd.randrange(3)])
+    for (sx, sy, dx, dy, L) in ((-14, -12, 1, 0.5, 6), (9, -3, 1, -0.4, 5)):                 # pale scars
+        for j in range(L):
+            cv.set(round(cx + sx + j * dx), round(cy + sy + j * dy), (96, 88, 112))
+    gape = f == 1
+    if gape:                                                                                  # the maw, wide open
+        cv.ellipse(cx, cy + 9, 15, 8, bel[1])
+        cv.ellipse(cx, cy + 9, 13, 6, (36, 10, 22))
+        cv.ellipse(cx, cy + 11, 4, 3, (120, 60, 170), emit=0.55)
+    else:                                                                                     # grim shut lips
+        for x in range(cx - 15, cx + 16):
+            t = (x - cx) / 15
+            y = round(cy + 7 + 2.5 * t * t)
+            cv.set(x, y - 1, side[1])
+            cv.set(x, y, (30, 12, 24))
+            cv.set(x, y + 1, (30, 12, 24) if abs(t) < 0.85 else bel[1])
+            cv.set(x, y + 2, bel[2])
+    cv = finish(cv)
+    if gape:
+        for j in range(7):                                                                    # small pale teeth
+            x = cx - 11 + j * 3.6
+            cv.set(round(x), cy + 4 + round(abs(x - cx) * 0.12), (210, 206, 190))
+            cv.set(round(x + 1.5), cy + 14 - round(abs(x - cx) * 0.12), (210, 206, 190))
+    for s in (-1, 1):                                                                         # the eyes, staring
+        ex, ey = cx + s * 13, cy - 7
+        cv.ellipse(ex, ey, 3.6, 3.2, GOL_EYE, emit=1.0)
+        cv.set(ex, ey - 1, (20, 26, 10)); cv.set(ex, ey, (20, 26, 10)); cv.set(ex, ey + 1, (20, 26, 10))
+    for (x, y) in ((-19, 2), (-16, 6), (-20, 9), (19, 2), (16, 6), (20, 9), (-6, -14), (6, -14)):   # glowing spots
+        if cv.get(cx + x, cy + y)[3]:
+            cv.set(cx + x, cy + y, GLOW_SPOT, 0.9)
+    return cv
+
+
 # ---------------------------------------------------------------- species table
 SPECIES = {
     "gulper_eel": (gulper_eel, GULP_SWIM + 1, dict(D, ai="eel", disposition="hostile", hp=80, speed=20, burst=72,
@@ -396,21 +455,25 @@ SPECIES = {
                     desc="Deep angler: a big-headed black anglerfish, its wide jaw full of needle teeth. The bright "
                          "lure on its rod lights up the caverns all around it - follow the light and it lunges.")),
     "dark_goliath": ((lambda f: dark_grouper(f, 2.0)), GOL_SWIM + 3, dict(
-        D, ai="dark_goliath", disposition="hostile", boss=True, boss_n=3, title="The Dark Goliath", hp=6500,
+        D, ai="dark_goliath", disposition="hostile", boss=True, boss_n=3, title="The Dark Goliath", hp=4900,
         speed=20, lunge=250, contact_damage=30, gulp_damage=55, chomp_damage=75, rock_damage=32, suction=300,
-        inked_time=1.0, phase2=0.5, found="Grouper nests (Dark Caverns)", body=[40, 17], mouth=44, swim_frames=GOL_SWIM, fps=2.5, drops=[], only_drops=True,
+        inked_time=1.0, phase2=0.5, found="Grouper nests (Dark Caverns)", body=[40, 17], mouth=44, swim_frames=GOL_SWIM, fps=2.5, front="assets/creatures/dark_goliath_front.png",
+        drops=[["sea_leather", 1.0, 10, 20], ["fish_guts", 1.0, 80, 150], ["goliath_eye", 1.0, 1, 2],
+               ["tasty_egg", 1.0, 4, 8], ["grouper_egg", 0.1, 1, 1]], only_drops=True,
         desc="The Dark Goliath: a giant grouper as big as King Crabnaut - the biggest thing in the sea - near-black, "
              "scarred, a row of glowing blue spots down each flank. It guards its eggs in the grouper nests of the "
-             "Dark Caverns: break a clutch and it rises out of the dark behind the nest. It is slow, but every hit "
-             "is huge and leaves you Inked for 1 s. Its jaw slowly gapes before it lunges to gulp you; it opens wide "
-             "and sucks you (and everything else) in; it sinks back into the dark - only its eyes show, drifting "
-             "behind the rock - then bursts out where you are; it rams the cave and brings the roof down; it belches "
-             "ink. Below half health it gets faster, chains its attacks and coughs up its young.")),
+             "Dark Caverns: break a clutch and its face fades out of the dark, staring at you, before it turns on "
+             "you. It is slow, but every hit is huge and leaves you Inked for 1 s. Its jaw slowly gapes before it "
+             "lunges to gulp you; it opens wide and sucks you in; it melts into the dark and fades back in, face "
+             "on, right beside you before it lunges; it rams the cave and brings the roof down; it belches ink. "
+             "Below half health it gets faster, chains its attacks and coughs up loosejaws. Drops 10-20 Sea "
+             "Leather, 80-150 Fish Guts and 1 or 2 Goliath Eyes.")),
     "dark_grouper_baby": ((lambda f: dark_grouper(f, 0.55, boss=False)), GOL_SWIM + 1, dict(
         D, ai="hover", disposition="friendly", hp=40, speed=10, roam=[80, 26], body=[9, 5], swim_frames=GOL_SWIM,
-        fps=4.0, group="dark_grouper_baby", found="Grouper nests (Dark Caverns)", drops=[],
+        fps=4.0, group="dark_grouper_baby", found="Grouper nests (Dark Caverns)", drops=[], only_drops=True,
         desc="Dark grouper baby: a little near-black grouper with glowing spots, circling the eggs in a grouper "
-             "nest. Harmless - it scatters when you come at it - but hurt one and the Dark Goliath comes for you.")),
+             "nest. Harmless - it scatters when you come at it. "
+             "Drops nothing.")),
     "alfonsino": (alfonsino, ALF_SWIM + 1, dict(D, ai="shoal", disposition="passive", hp=16, speed=18, burst=82,
                   accel=170, turn=5.0, damage=8, attack_range=7, attack_cooldown=1.1, anger_time=10.0, alert_range=120,
                   swim_frames=ALF_SWIM, bite_frame=ALF_SWIM, fps=6.0, body=[5, 3], body_off=0, mouth=8, climb=1.0,
@@ -429,6 +492,10 @@ def build():
         entries.append(dict(name=name, category="creature", file=f"assets/creatures/{name}.png", frames=n,
                             behaviour=extra["ai"], **extra))
     write_manifest("assets/creatures/dark.json", tag(entries))
+    out["dark_goliath_front"] = sheet([goliath_front(i) for i in range(2)])   # its face-on stare (dark_goliath.gd)
+    EXPORT["dark_goliath_front"] = "game/assets/creatures/dark_goliath_front.png"
+    out["dark_grouper_ally"] = sheet([dark_grouper(i, 1.0, boss=False) for i in range(GOL_SWIM)])   # Grouper Egg minion (ally.gd)
+    EXPORT["dark_grouper_ally"] = "game/assets/creatures/dark_grouper_ally.png"
     lin = Canvas(4 + sum(out[k].w + 6 for k in SPECIES), max(out[k].h for k in SPECIES) + 4)
     x = 2
     for k in SPECIES:

@@ -58,6 +58,7 @@ night_wrecks_notice 1.2     # ... and its hostiles notice you from this much fur
 # ---------------------------------------------------------------------------
 # name                 max  habitat        chance  points  class    when
 [reef]
+manta_ray              1    upper          0.3     4       passive  day   # big, gentle, high in the water like the sunfish
 puffer                 4    reef           1.0     1       passive
 spikefin               2    open           1.0     2       hostile
 sunfish                1    upper          0.25    4       passive  day
@@ -75,6 +76,7 @@ reef_snail             6    under          1.0     1       passive
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [rocky]
+manta_ray              1    upper          0.3     4       passive  day   # big, gentle, high in the water like the sunfish
 rock_crab              9    rock           1.0     1       passive
 rock_crab_red          5    floor          1.0     1       passive
 rock_crab_pebble       6    pebble         1.0     1       passive
@@ -104,6 +106,7 @@ urchin                 6    under          1.0     1       passive
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [kelp]
+manta_ray              1    upper          0.3     4       passive  day   # big, gentle, high in the water like the sunfish
 lumpsucker             6    kelp           1.0     1       passive
 dogfish                4    seabed         1.0     2       passive
 rockfish               5    rock           1.0     2       hostile
@@ -124,6 +127,7 @@ sea_cucumber           8    under          1.0     1       passive
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [arctic]
+manta_ray              1    upper          0.3     4       passive  day   # big, gentle, high in the water like the sunfish
 penguin                8    under_ice      0.8     1       passive  day
 lions_mane             5    water          1.0     2       hostile
 sea_spider             3    floor          1.0     3       hostile
@@ -145,6 +149,7 @@ arctic_anemone         14   under          1.0     1       passive
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [wrecks]
+manta_ray              1    open_wreck     0.3     4       passive  day   # big, gentle, high in the water like the sunfish
 red_snapper            16   wreck_near     1.0     1       passive  day
 ghostfish              9    wreck_near     0.8     2       hostile
 barracuda              4    open_wreck     1.0     2       hostile

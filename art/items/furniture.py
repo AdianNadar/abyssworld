@@ -1,7 +1,7 @@
 """Furniture sets, building extras and the Workshop / Kiln stations (imported by items.py, which
 owns the item manifest: run `py draw.py art/items/items.py`).
 
-Eight sets share one recipe structure but not one sprite: every set has its own material
+Nine sets share one recipe structure but not one sprite: every set has its own material
 painter (surface texture, edge light, translucency), its own trim on top (`crown`), its own
 drips underneath (`under`) and its own way of standing (`base`: legs, block, trunk, crystal...).
 Pieces per set: chair 1x2, table 3x2, door 1x3 (+ open), chest 2x2 (closed / half / open frames
@@ -34,6 +34,8 @@ SETS = [
          b=ramp("fur_wood", "#8a5a3a", dark=3, light=2, hue_shift=0.02), a=ramp("fur_rope", "#c4b088", dark=2, light=2)),
     dict(key="glass", name="Glass", mat="glass_block", light="dcecff", alpha=60,
          b=ramp("fur_glass", "#a8d4e8", dark=2, light=3, hue_shift=0.01), a=ramp("fur_glass_hi", "#dcf2fc", dark=2, light=2)),
+    dict(key="gold", name="Gold", mat="gold_plated", light="ffe08a", bar="gold_bar",
+         b=ramp("fur_gold", "#d8a838", dark=3, light=2, hue_shift=0.03), a=ramp("fur_gold_gem", "#d83848", dark=2, light=2)),
 ]
 BY = {s["key"]: s for s in SETS}
 PIECES = ["chair", "table", "door", "chest", "sofa", "lamp", "chandelier", "lantern"]
@@ -133,6 +135,11 @@ class Paint:
                     col = b[2] if seam else (b[3] if (x + y * 5) % 7 else b[2])   # planks + grain
                 if lef and not vertical:
                     col = b[4]
+        elif k == "gold":                                     # polished plates: a sheen band and rivets
+            if not (top or bot or lef or rig):
+                col = b[4] if (x - y) % 9 in (0, 1) else (b[3] if (x + y) % 5 else b[2])
+                if (x - x0) % 6 == 2 and (y - y0) % 6 == 2:
+                    col = b[1]
         elif k == "glass":
             if top or lef or bot or rig:
                 col, alpha = (a[2] if (top or lef) else b[2]), 205       # a visible frame
@@ -212,6 +219,15 @@ class Paint:
         elif k == "glass":                                      # little bead finials
             for fx in (x0, x1):
                 self.px(fx, y, a[3], 220)
+        elif k == "gold":                                       # knob finials and a red gem in the middle
+            for fx in (x0, x1):
+                self.px(fx, y, b[4])
+                if tall > 1:
+                    self.px(fx, y - 1, b[3])
+            if x1 - x0 >= 4:
+                mid = (x0 + x1) // 2
+                self.px(mid, y, a[2])
+                self.px(mid, y - 1, a[3])
 
     # drips under an edge (row y)
     def under(self, x0, x1, y):
@@ -283,6 +299,16 @@ class Paint:
                 for x in range(cx - half, cx + half + (1 if (x1 - x0) % 2 else 0) + 1):
                     if x0 < x < x1:
                         self.px(x, y, self.b[0])
+        elif k == "gold":                                       # curved legs on ball feet
+            for (lx, dx) in ((x0, 1), (x1, -1)):
+                self.post(lx, y0, lx + (1 if dx > 0 else -1) * 0, y1 - 1)
+                self.px(lx + dx, y0, self.b[3])
+                self.px(lx, y1, self.b[4])
+                self.px(lx + dx, y1, self.b[3])
+            if wide:
+                by = (y0 + y1) // 2
+                for x in range(x0 + 1, x1):
+                    self.px(x, by, self.b[2])
         elif k == "sandstone":                                  # stepped pedestal
             cx0, cx1 = (x0 + x1) // 2 - 1, (x0 + x1 + 1) // 2 + 1
             if wide:
@@ -995,7 +1021,7 @@ def recipes():
             "chair": ([[m, 4]], bench),
             "table": ([[m, 8]], bench),
             "door": ([[m, 6]], bench),
-            "chest": ([[m, 8], ["iron_bar", 2]], shelf if k in ("wood", "coral", "glass") else bench),
+            "chest": ([[m, 8], [st.get("bar", "iron_bar"), 2]], shelf if k in ("wood", "coral", "glass") else bench),
             "sofa": ([[m, 8], ["kelp_cushion", 2]], bench),
             "lamp": ([[m, 4], ["biog", 1]], bench),
             "chandelier": ([[m, 1], ["biog", 5], ["glass_block", 5], ["chain", 1]], bench),

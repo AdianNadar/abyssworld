@@ -7,6 +7,13 @@ extends Node
 ## A world is rebuilt from its seed and then its changes are applied. The player always
 ## starts at the Tide Beacon (spawn) when joining.
 ## Also owns the loading curtain (logo + bubbles, ui/loading.gd) that covers scene changes.
+## Crash safety: every file is written to .tmp then renamed over the old one, and the old one is
+## kept as .bak first; a save that won't read falls back to its .bak.
+## Autosave (saved worlds only, quiet: a small "Saving..." in the corner): every AUTOSAVE s, a few
+## seconds after a boss fight ends, and when the app goes to the background (phone tab switch).
+## Never mid boss fight (a save abandons the fight), so it waits until the fight is over.
+## Save & Quit / Save & Leave: the save is written, then the saving screen (ui/saving_screen.gd)
+## shows for 5 s.
 
 const MAX_WORLDS := 3
 const MAX_CHARS := 5
@@ -15,6 +22,9 @@ const WDIR := "user://worlds/"
 const MENU := "res://scenes/menu.tscn"
 const GAME := "res://scenes/game.tscn"
 const Loading = preload("res://scripts/ui/loading.gd")
+const SavingScreen = preload("res://scripts/ui/saving_screen.gd")
+const AUTOSAVE := 180.0
+const AFTER_BOSS := 3.0
 
 var char_id := ""
 var world_id := ""
@@ -22,6 +32,12 @@ var world_save := {}          # the .dat of the world being joined (read by worl
 var curtain: CanvasLayer
 var loading: Control
 var _busy := false
+var _auto_t := 0.0
+var _boss_was := false
+var _after_boss := -1.0
+var _note: Label
+var _note_t := 0.0
+var _saving: Control = null
 
 
 func _ready() -> void:
@@ -35,6 +51,62 @@ func _ready() -> void:
 	loading = Loading.new()
 	loading.visible = false
 	curtain.add_child(loading)
+	_note = Label.new()
+	_note.text = "Saving..."
+	_note.add_theme_font_override("font", Game.font)
+	_note.add_theme_font_size_override("font_size", 8)
+	_note.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0))
+	_note.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.1))
+	_note.add_theme_constant_override("outline_size", 2)
+	_note.visible = false
+	var nl := CanvasLayer.new()
+	nl.layer = 110
+	add_child(nl)
+	nl.add_child(_note)
+
+
+func _process(delta: float) -> void:
+	if _note.visible:
+		_note_t -= delta
+		_note.modulate.a = clampf(_note_t / 0.4, 0.0, 1.0)
+		var vr := get_viewport().get_visible_rect()
+		_note.position = vr.end - Vector2(54, 16)
+		if _note_t <= 0.0:
+			_note.visible = false
+	if not active() or _busy or Game.world == null or not is_instance_valid(Game.world) or not Game.world._built:
+		_auto_t = 0.0
+		return
+	var boss := _fighting()
+	if _boss_was and not boss:
+		_after_boss = AFTER_BOSS                    # a fight just ended (won or not): save soon
+	_boss_was = boss
+	if _after_boss >= 0.0:
+		_after_boss -= delta
+		if _after_boss < 0.0:
+			autosave()
+	_auto_t += delta
+	if _auto_t >= AUTOSAVE:
+		autosave()
+
+
+## A boss fight (or the crab statue's repair) is going on: a save would abandon it.
+func _fighting() -> bool:
+	var w = Game.world
+	return not Game.boss.is_empty() or (w != null and is_instance_valid(w) and not w.boss_ev.is_empty()) \
+			or (w != null and is_instance_valid(w) and (w.goliath_up() or is_instance_valid(w.swarm)))
+
+
+## A quiet save in the background; skipped (retried soon) while a boss fight is on.
+func autosave() -> void:
+	if not active() or _busy or Game.world == null or not is_instance_valid(Game.world):
+		return
+	if _fighting():
+		_auto_t = AUTOSAVE - 10.0                   # try again in 10 s
+		return
+	_auto_t = 0.0
+	save_all()
+	_note.visible = true
+	_note_t = 1.6
 
 
 ## True while playing a saved character in a saved world (not a test world).
@@ -45,12 +117,37 @@ func active() -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		quit_game()
+	elif what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("mobile")):
+		autosave()                                  # the app went to the background: it may never come back
 
 
 func quit_game() -> void:
+	if _busy:
+		return
 	if active() and Game.world != null and is_instance_valid(Game.world):
+		_busy = true
 		save_all()
+		await _saving_screen()
 	get_tree().quit()
+
+
+## The saving screen: the save is already written; it shows for its 5 s over everything, the
+## world running underneath (so the boy moves) but the player can't do or suffer anything.
+func _saving_screen() -> void:
+	var sc := SavingScreen.new()
+	curtain.add_child(sc)
+	sc.setup(Game.world)
+	sc.modulate.a = 0.0
+	get_tree().paused = false
+	Game.input_locked = true
+	var was_tank := Game.tank
+	Game.tank = true
+	var tw := create_tween()
+	tw.tween_property(sc, "modulate:a", 1.0, 0.25)
+	await get_tree().create_timer(SavingScreen.TIME, true, false, true).timeout
+	Game.tank = was_tank
+	Game.input_locked = false
+	_saving = sc
 
 
 # ------------------------------------------------------------------ files
@@ -59,10 +156,14 @@ func _new_id() -> String:
 
 
 func _read_json(path: String):
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		return null
-	return JSON.parse_string(f.get_as_text())
+	for p in [path, path + ".bak"]:            # damaged (a crash mid-write)? the backup
+		var f := FileAccess.open(p, FileAccess.READ)
+		if f == null:
+			continue
+		var d = JSON.parse_string(f.get_as_text())
+		if d is Dictionary:
+			return d
+	return null
 
 
 func _write_json(path: String, d: Dictionary) -> void:
@@ -73,17 +174,32 @@ func _write_json(path: String, d: Dictionary) -> void:
 		return
 	f.store_string(JSON.stringify(d, " "))
 	f.close()
+	_swap(tmp, path)
+
+
+## Put a fully written .tmp in place: the current file becomes the .bak first, so there is
+## always one whole copy on disk whatever moment the game dies.
+func _swap(tmp: String, path: String) -> void:
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(path + ".bak"):
+			DirAccess.remove_absolute(path + ".bak")
+		DirAccess.rename_absolute(path, path + ".bak")
 	DirAccess.rename_absolute(tmp, path)       # never leave a half-written save
 
 
 func _list(dir: String) -> Array:
 	var out: Array = []
+	var names := {}
 	for fn in DirAccess.get_files_at(dir):
 		if fn.ends_with(".json"):
-			var d = _read_json(dir + fn)
-			if d is Dictionary:
-				d["id"] = fn.get_basename()
-				out.append(d)
+			names[fn] = true
+		elif fn.ends_with(".json.bak") and not FileAccess.file_exists(dir + fn.trim_suffix(".bak")):
+			names[fn.trim_suffix(".bak")] = true  # only the backup survived: list it (read falls back)
+	for fn in names:
+		var d = _read_json(dir + fn)
+		if d is Dictionary:
+			d["id"] = fn.get_basename()
+			out.append(d)
 	out.sort_custom(func(a, b): return float(a.get("played", 0)) > float(b.get("played", 0)))
 	return out
 
@@ -108,6 +224,7 @@ func create_char(name_: String, lk: Dictionary) -> String:
 
 func delete_char(id: String) -> void:
 	DirAccess.remove_absolute(CDIR + id + ".json")
+	DirAccess.remove_absolute(CDIR + id + ".json.bak")
 
 
 func save_char() -> void:
@@ -143,8 +260,8 @@ func create_world(name_: String, seed_text := "") -> String:
 
 
 func delete_world(id: String) -> void:
-	DirAccess.remove_absolute(WDIR + id + ".json")
-	DirAccess.remove_absolute(WDIR + id + ".dat")
+	for ext in [".json", ".dat", ".json.bak", ".dat.bak"]:
+		DirAccess.remove_absolute(WDIR + id + ext)
 
 
 func world_meta(id: String) -> Dictionary:
@@ -153,11 +270,14 @@ func world_meta(id: String) -> Dictionary:
 
 
 func _read_dat(id: String) -> Dictionary:
-	var f := FileAccess.open(WDIR + id + ".dat", FileAccess.READ)
-	if f == null:
-		return {}
-	var d = f.get_var()
-	return d if d is Dictionary else {}
+	for p in [WDIR + id + ".dat", WDIR + id + ".dat.bak"]:
+		var f := FileAccess.open(p, FileAccess.READ)
+		if f == null:
+			continue
+		var d = f.get_var()
+		if d is Dictionary and d.has("cells"):
+			return d
+	return {}
 
 
 func save_world() -> void:
@@ -172,7 +292,7 @@ func save_world() -> void:
 		return
 	f.store_var(data)
 	f.close()
-	DirAccess.rename_absolute(tmp, WDIR + world_id + ".dat")
+	_swap(tmp, WDIR + world_id + ".dat")
 	var meta := world_meta(world_id)
 	meta.erase("fresh")
 	meta["played"] = Time.get_unix_time_from_system()
@@ -223,8 +343,11 @@ func leave() -> void:
 	if _busy:
 		return
 	_busy = true
-	await _cover("Saving", "Your world is safe...")
 	save_all()
+	await _saving_screen()
+	await _cover("Leaving", "Back to the surface...")
+	if is_instance_valid(_saving):
+		_saving.queue_free()
 	char_id = ""
 	world_id = ""
 	get_tree().paused = false

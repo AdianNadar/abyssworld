@@ -20,7 +20,10 @@ import farming as _farm     # noqa: E402  (art/items/farming.py: plant mush farm
 import night_items as _night   # noqa: E402  (art/items/night_items.py: Sundial, Dragon Kelp, Antifreeze, Spiky Mace)
 import sponge_items as _sponge   # noqa: E402  (art/items/sponge_items.py: sea sponges, training dummies)
 import julium as _jul       # noqa: E402  (art/items/julium.py: julium, crystal weapons, ink)
+import goliath as _gol      # noqa: E402  (art/items/goliath.py: the Dark Goliath's spoils)
+import gold as _gold        # noqa: E402  (art/items/gold.py: gold ore, bars, gear, throne, Burst Statue)
 import tidal as _tidal     # noqa: E402  (art/items/tidal.py: Shining Pearl, Tidal Charm, HUD tide orbs)
+import vital as _vital     # noqa: E402  (art/items/vital.py: Vital Pearl, giant clams, deep red heart)
 from pixelkit.catalog import write_manifest
 
 EXPORT = {}
@@ -122,6 +125,7 @@ boatr = ramp("row_boat", "#8a5a34", dark=2, light=2)
 vaultr = ramp("iron_vault", "#6a7480", dark=2, light=2)
 gpearl = ramp("ghost_pearl", "#b8a8f0", dark=2, light=2)
 glowj = ramp("glow_juice", "#5ce8e0", dark=2, light=2)
+frenzyj = ramp("frenzy_juice", "#e8503c", dark=2, light=2, hue_shift=0.03)
 faer = ramp("tiny_glow", "#b070f0", dark=2, light=2)
 faew = ramp("tiny_glow_wing", "#e0d4ff", dark=1, light=1)
 rubber = ramp("rubber_glove", "#e8c040", dark=2, light=2)
@@ -148,7 +152,7 @@ def rope_seg():
 # shaft from the butt sits HAND px out from the diver and jabs at most JAB px, so the held
 # sprite is made long enough for its tip to reach the weapon's range. id -> (range, grip).
 HAND, JAB = 3, 8
-THRUST = {"gold_trident": (22, 5), "iron_spike": (36, 5), "mini_trident": (31, 5),
+THRUST = {"gold_trident": (40, 6), "iron_spike": (36, 5), "mini_trident": (31, 5),
           "coral_spear": (46, 5), "crab_lance": (73, 8), "julium_spear": (64, 5)}
 
 
@@ -182,10 +186,11 @@ def lengthen(cv, n, cut):
     return out
 
 
-def trident(barbed=False, n=12):
-    """Diagonal trident, butt bottom-left, prongs top-right (n > 12: the long held sprite)."""
+def trident(barbed=False, n=12, gold=False):
+    """Diagonal trident, butt bottom-left, prongs top-right (n > 12: the long held sprite).
+    gold: the Gold Trident - an all-gold shaft, longer prongs and a red gem at the crossbar."""
     cv = Canvas(12, 12)
-    sh = bone if barbed else wood
+    sh = goldr if gold else (bone if barbed else wood)
     for x in range(1, 8):
         cv.set(x, 11 - x, sh[2] if x % 2 else sh[3])
     cv.set(0, 11, goldr[1])
@@ -198,6 +203,11 @@ def trident(barbed=False, n=12):
     if barbed:
         for (x, y) in [(4, 1), (11, 6), (9, 0), (11, 2)]:
             cv.set(x, y, bone[3])
+    if gold:
+        for (x, y) in [(5, 0), (6, 0), (11, 5), (11, 6), (4, 1), (10, 6)]:     # longer, flared side prongs
+            cv.set(x, y, goldr[4] if y == 0 or x == 11 else goldr[3])
+        cv.set(7, 4, (216, 56, 72))                                         # the gem
+        cv.set(6, 5, (150, 30, 44))
     return _outline(lengthen(cv, n, 0), darken=3)
 
 
@@ -1462,7 +1472,7 @@ SOURCES = {
     "reefrock": "Mine the blue rock under the Beginner Reef.",
     "caverock": "Mine deep cave stone (needs a tier 2 tool, e.g. the Coral Pickaxe).",
     "hardsand": "Dig below the loose sand anywhere.",
-    "golden_sand": "Dig the seabed of the Kelp Forest (east of the reef).",
+    "golden_sand": "God mode only: digging the Kelp Forest seabed gives plain Sand.",
     "mossy_rock": "Mine the mossy rocks of the Kelp Forest.",
     "sediment_rock": "Mine the boulders and pillars of the Rocky Reef (west of the reef).",
     "pebbles": "Dig the pebble beds of the Rocky Reef.",
@@ -1470,7 +1480,7 @@ SOURCES = {
     "blue_ice": "Mine the deep-blue cores of Arctic icebergs.",
     "silt": "Dig the seabed of Arctic Waters.",
     "frost_rock": "Mine the frosty stone of the Arctic seabed.",
-    "wreck_sand": "Dig the seabed of The Wrecks (far east).",
+    "wreck_sand": "God mode only: digging The Wrecks seabed gives plain Sand.",
     "grave_rock": "Mine the grey stone of The Wrecks.",
     "darkstone": "Mine the Dark Caverns at the bottom of the world (needs a tier 4 tool, e.g. the Crab Axe).",
     "coral": "Break coral on the Beginner Reef (any tool or weapon).",
@@ -1494,7 +1504,6 @@ SOURCES = {
     "neptune_wings": "Test kit only (not found in the world yet).",
     "loom": "Starting gear (also craftable by hand).",
     "kelp_fiber": "Break giant kelp (several hits) or cut small kelp in the Kelp Forest.",
-    "gold_trident": "An heirloom: not craftable (yet).",
     "shell_shovel": "Starting gear.",
     "home_pearl": "Starting gear.",
     "pocket_watch": "Found in the starting chest beside the Tide Beacon.",
@@ -1645,6 +1654,20 @@ SWIFTFIN_BAND = """
 ..aaaaaaa...
 .abbbbbbba..
 ab.......ba.
+ab.......ba.
+.abbbbbbba..
+..aaaaaaa...
+........s.s.
+.......s.s..
+......s.s...
+"""
+SWIFTERFIN_BAND = """
+...f..f.....
+..ff.ff.....
+.fffffff....
+..aaaaaaa...
+.abbbbbbba..
+ab..o.o..ba.
 ab.......ba.
 .abbbbbbba..
 ..aaaaaaa...
@@ -1817,8 +1840,8 @@ def build():
         "current_anklet": icon(ANKLET, {"a": R.gold[3], "b": R.crystal[4]}, glow={"b": 0.6}),
     }
     tool_icons |= {
-        "gold_trident": trident(False),
-        "gold_trident_held": trident(False, held_n("gold_trident")),
+        "gold_trident": trident(False, gold=True),
+        "gold_trident_held": trident(False, held_n("gold_trident"), gold=True),
         "kelp_fiber": icon(FIBER, {"a": kelpr[1], "b": kelpr[3]}),
         "coral": icon(CORAL, {"a": coralp[3], "b": coralp[2], "c": coralp[1]}),
         "biog": icon(BIOG, {"g": glandr[1], "G": glandr[3], "Y": glandr[4]}, glow={"g": 0.4, "G": 0.8, "Y": 1.0}),
@@ -1845,12 +1868,16 @@ def build():
         "fin_potion": icon(FIN_POTION, {"c": wood[1], "k": pearl[2], "g": glassr[2], "R": finpot[2], "r": finpot[1],
                                         "W": finpot[4], "F": finr[1]}),
         "fish_juice": icon(JUICE, {"c": wood[1], "k": pearl[2], "g": glassr[2], "R": juicer[2], "r": juicer[1], "W": juicer[4]}),
+        "swifterfin_band": icon(SWIFTERFIN_BAND, {"a": teal[1], "b": teal[3], "f": silver[3], "o": R.gold[3], "s": pearl[-1]},
+                                glow={"o": 0.5}),
         "swiftfin_band": icon(SWIFTFIN_BAND, {"a": teal[1], "b": teal[3], "f": silver[3], "s": pearl[-1]}),
         "tiny_glow": icon(TINY_GLOW, {"w": faew[1], "a": faer[1], "b": faer[3], "W": faer[4]}, glow={"b": 0.7, "W": 1.0, "w": 0.3}),
         "rubber_glove": icon(RUBBER_GLOVE, {"a": rubber[0], "b": rubber[2], "c": rubber[1]}),
         "rusty_goggles": icon(RUSTY_GOGGLES, {"a": rust[1], "b": rust[0], "c": lens[2], "W": lens[4], "s": wood[1]}),
         "glow_juice": icon(JUICE, {"c": wood[1], "k": pearl[2], "g": glassr[2], "R": glowj[2], "r": glowj[1], "W": glowj[4]},
                            glow={"R": 0.7, "r": 0.5, "W": 1.0}),
+        "frenzying_potion": icon(JUICE, {"c": wood[1], "k": pearl[2], "g": glassr[2], "R": frenzyj[2], "r": frenzyj[1],
+                                         "W": frenzyj[4]}, glow={"R": 0.5, "W": 0.8}),
         "dolphin_mount": icon(DOLPHIN_ICON, {"b": dolr[1], "B": dolr[2], "W": dolr[4], "e": (20, 20, 30), "r": cord[2]}),
         "octo_arm": icon(OCTO_ARM, {"a": octor[0], "b": octor[2], "s": octor[4]}),
         "urchin_flesh": icon(URCHIN_FLESH, {"a": roe[0], "b": roe[2], "c": roe[1], "W": roe[4]}),
@@ -1963,8 +1990,18 @@ def build():
     for k, cv in _jul.art(icon, shapes, _outline, coral_spear, held_n).items():
         EXPORT[k] = f"game/assets/items/{k}.png"
         out[k] = cv
+    for k, cv in _gol.art(icon, {"goggles": RUSTY_GOGGLES, "helm": HELM, "mail": MAIL, "greaves": GREAVES,
+                                    "juice": JUICE, "wood": wood, "pearl": pearl, "glass": glassr}, _outline).items():
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
+    for k, cv in _gold.art(icon, shapes, _outline, spear).items():
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
     for k, cv in _tidal.art(icon).items():
         EXPORT[k] = f"game/assets/ui/{k}.png" if k.startswith("tide_") else f"game/assets/items/{k}.png"
+        out[k] = cv
+    for k, cv in _vital.art(icon, heart).items():
+        EXPORT[k] = _vital.export_path(k)
         out[k] = cv
     sponge_decor = []                                      # world sea sponges (decor kinds sponge / sponge_small)
     for k, (cv, kind, desc) in _sponge.decor().items():
@@ -2059,8 +2096,9 @@ def build():
         dict(id="current_anklet", name="Current Anklet", type="accessory", slot="acc", speed=15,
              desc="+15% swim speed."),
         # weapons: range = thrust reach in px, cooldown in s, knockback in px/s
-        dict(id="gold_trident", name="Gold Trident", type="weapon", damage=9, range=22, cooldown=0.38,
-             knockback=90, desc="A small gilded trident. Click to thrust toward the cursor."),
+        dict(id="gold_trident", name="Gold Trident", type="weapon", damage=22, range=40, cooldown=0.36,
+             knockback=100, desc="A big gold trident: the Mini Trident made larger and stronger. Click to thrust "
+                                 "toward the cursor; reaches further than the Iron Spike."),
         # creature drops
         dict(id="wood", name="Wood", type="material", desc="Waterlogged timber from the wrecks."),
         dict(id="iron_ore", name="Iron Ore", type="block", tile=21, desc="Rusty iron ore. Smelt 4 into an iron bar at the furnace."),
@@ -2100,7 +2138,7 @@ def build():
              desc="+3 defense, and enemies knock you back half as far."),
         dict(id="cutlass", name="Cutlass", type="weapon", style="sword", damage=30, range=22, cooldown=0.42, knockback=120,
              desc="A pirate's sword. Slashes in an arc in front of you: mid range, good damage."),
-        dict(id="harpoon", name="Harpoon", type="weapon", style="harpoon", damage=34, range=96, cooldown=0.8, knockback=60,
+        dict(id="harpoon", name="Harpoon", type="weapon", style="harpoon", damage=34, range=96, cooldown=1.1, knockback=60,
              desc="Thrown on a line toward the cursor (12 tiles), spears what it hits, then reels back in."),
         dict(id="fish_soul", name="Fish Soul", type="material", glow=True, desc="A pale, flickering soul. Dropped by ghostfish."),
         dict(id="ghost_charmer", name="Ghost Charmer", type="accessory", slot="acc", ally="ghost_fish", ally_damage=10,
@@ -2135,6 +2173,9 @@ def build():
              desc="A shark's dorsal fin. Mix it with Fish Juice in the Blender for a Fin Potion."),
         dict(id="swiftfin_band", name="Swiftfin Band", type="accessory", slot="acc", speed=10, dash_range=10,
              desc="A band with a little silver fin. +10% swim speed and +10% dash distance."),
+        dict(id="swifterfin_band", name="Swifterfin Band", type="accessory", slot="acc", speed=20, dash_range=20,
+             dash_recharge=5,
+             desc="Two Swiftfin Bands bound into one. +20% swim speed, +20% dash distance and 5% faster dash recharge."),
         dict(id="tiny_glow", name="Tiny Glow", type="accessory", slot="pet", pet="tiny_glow",
              desc="A little purple glow, like a sea fae, follows you about: it drifts round you curiously, pokes at "
                   "things and lights up the water wherever it goes."),
@@ -2144,6 +2185,9 @@ def build():
              desc="Old diving goggles, rusty but clear. Lets you zoom out further (=/- or Ctrl+wheel)."),
         dict(id="glow_juice", name="Glow Juice", type="consumable", heal=0, buff="glowing", buff_time=300, glow=True,
              desc="Fish juice thick with biog. Glowing for 5 min: your light shines twice as far."),
+        dict(id="frenzying_potion", name="Frenzying Potion", type="consumable", heal=0, buff="frenzy", buff_time=300,
+             glow=True, desc="A churning red brew that drives every creature around you wild. Frenzy for 5 min (a "
+                             "debuff): creatures spawn about 50% more."),
         dict(id="fin_potion", name="Fin Potion", type="consumable", heal=0, buff="finned", buff_time=180,
              desc="Finned for 3 min: you swim 20% faster, but creatures notice you from 10% further away."),
         dict(id="mussel", name="Mussel", type="material",
@@ -2268,7 +2312,7 @@ def build():
              desc="A player-sized cluster of white quartz with a pink blush. It glows with a soft pulse, and when struck it "
                   "rings out an expanding wave of light (every 3s). Only the Julium Pickaxe mines it (it rings as it comes "
                   "loose); place it anywhere."),
-    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items() + _tidal.items() + _jul.items()
+    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items() + _tidal.items() + _vital.items() + _jul.items() + _gol.items() + _gold.items()
     for it in items:                                       # thrust weapons: the long held sprite + grip
         if it["id"] in THRUST:
             assert it["range"] == THRUST[it["id"]][0], f"THRUST range out of date for {it['id']}"
@@ -2279,9 +2323,9 @@ def build():
         it["stack"] = it.get("stack") or {"block": 999, "wall": 999, "material": 999, "light": 99, "furniture": 99,
                        "consumable": 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
         it["class"] = item_class(it)
-        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES or it["id"] in _jul.SOURCES:
+        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES or it["id"] in _vital.SOURCES or it["id"] in _jul.SOURCES or it["id"] in _gol.SOURCES or it["id"] in _gold.SOURCES:
             SOURCES.setdefault(it["id"], _night.SOURCES.get(it["id"]) or _sponge.SOURCES.get(it["id"])
-                               or _tidal.SOURCES.get(it["id"]) or _jul.SOURCES.get(it["id"]))
+                               or _tidal.SOURCES.get(it["id"]) or _vital.SOURCES.get(it["id"]) or _jul.SOURCES.get(it["id"]) or _gol.SOURCES.get(it["id"]) or _gold.SOURCES.get(it["id"]))
         if it["class"] == "Weapon" and it["type"] != "charge":
             it["wclass"] = weapon_class(it)
         if it["id"] in SOURCES:
@@ -2302,6 +2346,7 @@ def build():
         dict(output="darkstone_wall", count=4, inputs=[["darkstone", 1]], station=S),
         dict(output="hull_wall", count=4, inputs=[["wood", 1]], station=S),
         dict(output="coral_pickaxe", count=1, inputs=[["coral", 8]], station=S),
+        dict(output="swifterfin_band", count=1, inputs=[["swiftfin_band", 2]], station=S),
         dict(output="coral_helmet", count=1, inputs=[["coral", 10]], station=S),
         dict(output="coral_tail", count=1, inputs=[["coral", 15]], station=S),
         dict(output="coral_chestplate", count=1, inputs=[["coral", 20]], station=S),
@@ -2311,7 +2356,7 @@ def build():
         dict(output="iron_hammer", count=1, inputs=[["iron_bar", 6]], station="anvil"),
         dict(output="coral_spear", count=1, inputs=[["coral", 20]], station=S),
         dict(output="blender", count=1, inputs=[["coral", 10], ["coralstone", 10], ["urchin_spike", 5]], station=S),
-        dict(output="fish_juice", count=1, inputs=[["fish_guts", 10], ["coral", 5]], station="blender"),
+        dict(output="fish_juice", count=1, inputs=[["fish_guts", 10], ["coral", 5], ["glass_bottle", 1]], station="blender"),
         dict(output="glow_patch", count=1, inputs=[["biog", 1], ["coral", 1]], station=""),
         dict(output="coral_shelf", count=1, inputs=[["coral", 8]], station=""),
         dict(output="loom", count=1, inputs=[["urchin_spike", 5], ["coral", 10], ["kelp_fiber", 20]], station=S),
@@ -2341,6 +2386,8 @@ def build():
         dict(output="isopod_chestplate", count=1, inputs=[["isopod_husk", 10], ["iron_chestplate", 1]], station="anvil"),
         dict(output="isopod_tail", count=1, inputs=[["isopod_husk", 10], ["iron_tail", 1]], station="anvil"),
         dict(output="glow_juice", count=1, inputs=[["biog", 20], ["fish_juice", 1]], station="blender"),
+        dict(output="frenzying_potion", count=1, inputs=[["fish_juice", 1], ["fish_soul", 1], ["glow_juice", 1]],
+             station="blender"),
         dict(output="fin_potion", count=1, inputs=[["sharkfin", 1], ["fish_juice", 1]], station="blender"),
         dict(output="cooked_mussel", count=1, inputs=[["mussel", 1]], station="furnace"),
         dict(output="crab_delight", count=1, inputs=[["crab_meat", 3]], station="furnace"),
@@ -2352,7 +2399,7 @@ def build():
         dict(output="chain", count=5, inputs=[["iron_bar", 1]], station=S),
         dict(output="empty_ghost_pearl", count=1, inputs=[["ghost_pearl_fragment", 5]], station=S),
         dict(output="dynamite", count=1, inputs=[["charged_crystal", 1], ["sulphur", 3], ["biog", 10], ["wood", 3]], station=S),
-    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes() + _tidal.recipes() + _jul.recipes()
+    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes() + _tidal.recipes() + _vital.recipes() + _jul.recipes() + _gol.recipes() + _gold.recipes()
     names = {it["id"]: it["name"] for it in items}
     write_manifest("assets/items/recipes.json", [
         dict(r, name=f"craft_{r['output']}", category="recipe", file=f"assets/items/{r['output']}.png",
@@ -2362,6 +2409,13 @@ def build():
     write_manifest("assets/ui/ui.json", [
         {"name": "hearts", "category": "ui", "file": "assets/ui/heart_full.png",
          "desc": "Life hearts (full/empty), 10 hearts = 100 life, top-right HUD. Each heart refills smoothly (fades/fills in) while regenerating."},
+        {"name": "heart_deep", "category": "ui", "file": "assets/ui/heart_deep.png",
+         "desc": "Vital heart: life above the base 100 (from Vital Pearls) shows as deep red hearts from the right end "
+                 "of the life bar; that extra life is lost first, then the hearts turn back to normal red."},
+        {"name": "giant_clam", "category": "decor", "kind": "clam", "file": "assets/decor/clam/clam_0.png", "frames": 3,
+         "desc": "Giant clam (clam_0 closed, clam_1 half open, clam_2 open; clam.gd): 3 blocks wide, 2 tall, 500 health. "
+                 "Underground only, 20 across the world once the Dark Goliath is beaten. Broken open it shows a glowing "
+                 "red pearl; hit that for a Vital Pearl and the clam bursts in blood."},
         {"name": "tide_orbs", "category": "ui", "file": "assets/ui/tide_5.png", "frames": 6,
          "desc": "Tidal Charge orbs under the hearts (tide_0..tide_5): one orb per 5 points, white when empty, "
                  "four shades to deep blue when full, each with a swirl; they pulse blue while the tide refills."},

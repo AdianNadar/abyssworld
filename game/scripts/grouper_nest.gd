@@ -1,12 +1,14 @@
 extends Node2D
 ## A Dark Goliath grouper nest (world._dark_nests): the egg clutch in the bowl at the middle of
 ## the nest chamber, and the babies circling it. The clutch is a prop (group "props"), so any
-## attack (sword, spear, thrown, blast, ink...) breaks it; breaking it, or hurting a baby while
-## the clutch is whole, wakes the Dark Goliath (world.wake_goliath). A broken clutch fills out
+## attack (sword, spear, thrown, blast, ink...) breaks it; breaking it (and only that) wakes the
+## Dark Goliath (world.wake_goliath), which seals the nest's `gates`. A broken clutch fills out
 ## again after REGROW s (one game day = 24 min), saved by world.save_state as `nests`.
+## Babies drop nothing and are only out while the clutch is whole: at most BABIES per clutch, and
+## a killed one only comes back with the next clutch (no farming).
 
 const REGROW := 1440.0
-const BABIES := 5
+const BABIES := 3
 const NEAR := 70.0 * 8.0          # px: the babies are out while you are this close
 const FAR := 95.0 * 8.0
 
@@ -14,10 +16,12 @@ var world: Node2D
 var centre := Vector2.ZERO        # the middle of the nest chamber: where the Goliath rises
 var regrow_t := 0.0               # > 0: broken, seconds until a new clutch
 var babies: Array = []
+var gates: Array = []             # the tunnel cells world._seal_nest closes for the fight
 var _eggs: Texture2D
 var _shells: Texture2D
 var _light: PointLight2D
 var _baby_t := 0.0
+var _budget := BABIES            # babies this clutch can still hatch (refilled when it regrows)
 var _rng := RandomNumberGenerator.new()
 
 
@@ -59,13 +63,17 @@ func hit_test(a: Vector2, b: Vector2) -> bool:
 func hurt(_amount: float, _from: Vector2, _knock: float) -> bool:
 	if not eggs():
 		return false
+	_break()
+	world.wake_goliath(self)
+	return false
+
+
+func _break() -> void:
 	regrow_t = REGROW
 	for i in 16:
 		world.dust.puff(global_position + Vector2(_rng.randf_range(-18, 18), _rng.randf_range(-8, 6)),
 				Vector2(_rng.randf_range(-30, 30), _rng.randf_range(-40, -5)), Color(0.95, 0.62, 0.45), 2)
 	_refresh()
-	world.wake_goliath(self)
-	return false
 
 
 # ------------------------------------------------------------------ the clutch regrows, the babies circle
@@ -74,23 +82,20 @@ func _process(delta: float) -> void:
 		regrow_t -= delta
 		if regrow_t <= 0.0:
 			regrow_t = 0.0
+			_budget = BABIES
 			_refresh()
 	babies = babies.filter(func(b): return is_instance_valid(b))
 	var d: float = world.player.global_position.distance_to(global_position)
 	if d > FAR:
+		_budget = mini(BABIES, _budget + babies.size())   # swum off: they weren't killed
 		for b in babies:
 			b.queue_free()
 		babies.clear()
 		return
 	_baby_t -= delta
-	if d < NEAR and babies.size() < BABIES and _baby_t <= 0.0 and not world.goliath_up():
-		_baby_t = 1.0
+	if d < NEAR and eggs() and _budget > 0 and babies.size() < BABIES and _baby_t <= 0.0 and not world.goliath_up():
+		_baby_t = 1.5
 		_add_baby()
-	for b in babies:                                  # hurt one and the Goliath comes for you
-		if float(b.hp) < float(b.def.hp) and not b.has_meta("woke"):
-			b.set_meta("woke", true)
-			if eggs():
-				world.wake_goliath(self)
 
 
 func _add_baby() -> void:
@@ -103,6 +108,7 @@ func _add_baby() -> void:
 			var b: Node2D = world.spawn_creature(d, p)
 			b.home = global_position + Vector2(0, -22)
 			babies.append(b)
+			_budget -= 1
 			return
 
 
@@ -118,4 +124,5 @@ func save() -> float:
 
 func load_state(t: float) -> void:
 	regrow_t = maxf(0.0, t)
+	_budget = BABIES if eggs() else 0
 	_refresh()

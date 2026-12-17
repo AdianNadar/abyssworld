@@ -113,6 +113,14 @@
      "Dig walls, open/close doors, open chests, light dynamite"
     ],
     [
+     "Right-click (or click) a Gold Throne / Burst Statue",
+     "Sit on the throne (any move stands you up); make the statue burst you away from it (within 5 blocks)"
+    ],
+    [
+     "Chest buttons",
+     "Stack (bag items the chest already holds go in), Dump (the whole bag goes in), Name (shown above the chest). The hotbar is never touched"
+    ],
+    [
      "Right-click (or click) on an NPC",
      "Talk. A click right on him always talks, even with a weapon in hand; attacks aimed past him can still hit him. Chat = another line, Close / Esc / swimming away ends it"
     ],
@@ -254,7 +262,8 @@
   "kelp",
   "rocky",
   "arctic",
-  "wrecks"
+  "wrecks",
+  "dark"
  ],
  "biomes": {
   "reef": {
@@ -340,6 +349,19 @@
     "The Dead Swarm",
     "Night spawns"
    ]
+  },
+  "dark": {
+   "summary": "The pitch-black bottom layer under every biome: twisting darkstone tunnels and chambers that only tier-4 picks can break. Light is dimmed here, so bring your own. Lanternsharks, loosejaws, deep anglers, gulper eels and strawberry squid (whose ink leaves you Inked, with no light at all) hunt in the dark. Julium ore grows on the darkstone, and sealed grouper nests hold the egg clutches that wake the Dark Goliath.",
+   "systems": [
+    "Dark Caverns",
+    "Dark Caverns creatures",
+    "Ink & Inked",
+    "Julium",
+    "Grouper nests",
+    "The Dark Goliath",
+    "Resonant crystals",
+    "Sand worms"
+   ]
   }
  },
  "bosses": {
@@ -410,9 +432,9 @@
    "where": "The Dark Caverns, in the grouper nests: three per world (one in a test world), spread far apart along the caverns. Each nest is an enclosed chamber of Evil Nest Blocks with a tunnel in from each side.",
    "summon": [
     "Find a grouper nest: a dark maroon chamber full of bones and fish skeletons, with a glowing mound of amber eggs in a bowl in the middle of its floor and little dark groupers circling it.",
-    "Break the eggs with any attack (explosions count). Hurting one of the babies while the eggs are whole wakes it too.",
-    "Two pale eyes open in the dark behind the nest, the silhouette of a giant grouper gathers round them, and the Dark Goliath swims out of the wall.",
-    "A broken clutch grows back after a full game day (24 minutes); then you can break it again to fight it again."
+    "Break the eggs with any attack (explosions count): both tunnels into the nest seal shut with Evil Nest Block, so there is no running. They open again when the fight ends. The babies are harmless and hurting them does nothing.",
+    "Two pale eyes open in the dark, then the Dark Goliath's huge face fades into view, staring straight at you. Its mouth gapes, the cave rumbles, and it turns on you.",
+    "A broken clutch grows back after a full game day (24 minutes); then you can break it again to fight it again. Only three babies hatch per clutch and they drop nothing, so there is nothing to farm."
    ],
    "phases": [
     {
@@ -421,11 +443,11 @@
     },
     {
      "h": "Suction",
-     "p": "It opens its mouth wide (the throat glows) and sucks you, and the water around you, toward it. Swim or dash away, or get behind rock. Reach its mouth and it chomps down hard."
+     "p": "It opens its mouth wide (the throat glows) and sucks you toward it: streaks of water rush into its mouth and rings close in on it. Swim or dash away, or get behind rock. Reach its mouth and it chomps down hard."
     },
     {
      "h": "From the dark",
-     "p": "It sinks back into the background: only its glowing eyes and spots show, drifting behind the rock after you, and it can't be hit. When the eyes flare, it bursts out right where it is and lunges."
+     "p": "It melts into the dark and is gone (it can't be hit). Moments later its face fades in beside you, staring, eyes flaring: then it turns and lunges. It also does this whenever the caves get too tight for it."
     },
     {
      "h": "Cave shake",
@@ -437,14 +459,16 @@
     },
     {
      "h": "Enraged",
-     "p": "At half health it sinks into the dark and comes back faster, with quicker wind-ups: suction is followed straight by a gulp, a burst from the dark by a wall charge, and it coughs up loosejaws."
+     "p": "At half health it melts into the dark and comes back faster, with quicker wind-ups: suction is followed straight by a gulp, a burst from the dark by a wall charge, and it coughs up loosejaws."
     }
    ],
    "tips": [
     "Every hit it lands also leaves you Inked for 1 second: your light goes out.",
     "It is slow, but its hits are the hardest in the game so far. Bring your best armour (Julium) and healing potions.",
     "Nothing can be built inside a nest and none of its blocks can be broken, so you fight in the nest as it is.",
-    "Dying, or going 110 tiles from the nest, ends the fight: it sinks back into the dark. The eggs stay broken until they grow back.",
+    "Dying, or going 110 tiles from the nest, ends the fight: it fades back into the dark. The eggs stay broken until they grow back.",
+    "Hiding in a tunnel too small for it doesn't help: it keeps sucking, belching ink and bringing the roof down on you.",
+    "Drops 10-20 Sea Leather, 80-150 Fish Guts and 1 or 2 Goliath Eyes. Two eyes + Rusty Goggles make Goliath Goggles; an eye + a Crystal Pulser + a Vengeful Ghost Pearl make the Soul Resonance.",
     "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either)."
    ]
   }
@@ -473,7 +497,8 @@
     "Dark Caverns",
     "Dark Caverns creatures",
     "Julium",
-    "Grouper nests"
+    "Grouper nests",
+    "Autosave and the saving screen"
    ]
   },
   {
@@ -521,7 +546,9 @@
     "Lamps & lights",
     "Fences & poles",
     "Glass",
-    "Sea sponges"
+    "Sea sponges",
+    "Gold",
+    "Chest tools"
    ]
   },
   {
@@ -557,7 +584,8 @@
     "Plankton",
     "Rare visitors",
     "Merfolk boy (NPC)",
-    "Message log"
+    "Message log",
+    "Frenzy"
    ]
   },
   {
@@ -578,7 +606,8 @@
     "Boss event",
     "King Crabnaut",
     "The Dead Swarm",
-    "Boss test worlds"
+    "Boss test worlds",
+    "Boss fights clear the stage"
    ]
   },
   {
@@ -607,7 +636,9 @@
     "Chest accessories",
     "DPS Meter",
     "Kelp cushions (thrown)",
-    "Training dummies"
+    "Training dummies",
+    "Gold Throne",
+    "Burst Statue"
    ]
   },
   {
@@ -637,7 +668,8 @@
     "Bubble vents",
     "Marine snow",
     "Sediment puffs",
-    "Parallax"
+    "Parallax",
+    "Auto frame rate"
    ]
   }
  ],
@@ -728,6 +760,14 @@
   "crab_resist": [
    "Crab damage taken",
    "% less"
+  ],
+  "minion_damage": [
+   "Minion damage",
+   ""
+  ],
+  "vital": [
+   "Vital Pearls (+10 max life each)",
+   ""
   ],
   "scanner": [
    "Scanner range",
@@ -823,6 +863,10 @@
   ],
   "zoom_out": [
    "Zoom out",
+   "%"
+  ],
+  "ink_resist": [
+   "Inked resistance",
    "%"
   ],
   "pet": [

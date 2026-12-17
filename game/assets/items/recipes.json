@@ -135,6 +135,21 @@
   "desc": "1x Coral Pickaxe <- 8 Coral (at Coral Shelf)"
  },
  {
+  "output": "swifterfin_band",
+  "count": 1,
+  "inputs": [
+   [
+    "swiftfin_band",
+    2
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_swifterfin_band",
+  "category": "recipe",
+  "file": "assets/items/swifterfin_band.png",
+  "desc": "1x Swifterfin Band <- 2 Swiftfin Band (at Coral Shelf)"
+ },
+ {
   "output": "coral_helmet",
   "count": 1,
   "inputs": [
@@ -288,13 +303,17 @@
    [
     "coral",
     5
+   ],
+   [
+    "glass_bottle",
+    1
    ]
   ],
   "station": "blender",
   "name": "craft_fish_juice",
   "category": "recipe",
   "file": "assets/items/fish_juice.png",
-  "desc": "1x Fish Juice <- 10 Fish Guts + 5 Coral (at Blender)"
+  "desc": "1x Fish Juice <- 10 Fish Guts + 5 Coral + 1 Glass Bottle (at Blender)"
  },
  {
   "output": "glow_patch",
@@ -778,6 +797,29 @@
   "category": "recipe",
   "file": "assets/items/glow_juice.png",
   "desc": "1x Glow Juice <- 20 Biog + 1 Fish Juice (at Blender)"
+ },
+ {
+  "output": "frenzying_potion",
+  "count": 1,
+  "inputs": [
+   [
+    "fish_juice",
+    1
+   ],
+   [
+    "fish_soul",
+    1
+   ],
+   [
+    "glow_juice",
+    1
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_frenzying_potion",
+  "category": "recipe",
+  "file": "assets/items/frenzying_potion.png",
+  "desc": "1x Frenzying Potion <- 1 Fish Juice + 1 Fish Soul + 1 Glow Juice (at Blender)"
  },
  {
   "output": "fin_potion",
@@ -2157,6 +2199,154 @@
   "desc": "1x Glass Lantern <- 3 Biog + 3 Glass (at Kiln)"
  },
  {
+  "output": "gold_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_plated",
+    4
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_gold_chair",
+  "category": "recipe",
+  "file": "assets/items/gold_chair.png",
+  "desc": "1x Gold Chair <- 4 Gold Plated Block (at Workshop)"
+ },
+ {
+  "output": "gold_table",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_plated",
+    8
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_gold_table",
+  "category": "recipe",
+  "file": "assets/items/gold_table.png",
+  "desc": "1x Gold Table <- 8 Gold Plated Block (at Workshop)"
+ },
+ {
+  "output": "gold_door",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_plated",
+    6
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_gold_door",
+  "category": "recipe",
+  "file": "assets/items/gold_door.png",
+  "desc": "1x Gold Door <- 6 Gold Plated Block (at Workshop)"
+ },
+ {
+  "output": "gold_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_plated",
+    8
+   ],
+   [
+    "gold_bar",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_gold_chest",
+  "category": "recipe",
+  "file": "assets/items/gold_chest.png",
+  "desc": "1x Gold Chest <- 8 Gold Plated Block + 2 Gold Bar (at Workshop)"
+ },
+ {
+  "output": "gold_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_plated",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_gold_sofa",
+  "category": "recipe",
+  "file": "assets/items/gold_sofa.png",
+  "desc": "1x Gold Sofa <- 8 Gold Plated Block + 2 Kelp Cushion (at Workshop)"
+ },
+ {
+  "output": "gold_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_plated",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_gold_lamp",
+  "category": "recipe",
+  "file": "assets/items/gold_lamp.png",
+  "desc": "1x Gold Lamp <- 4 Gold Plated Block + 1 Biog (at Workshop)"
+ },
+ {
+  "output": "gold_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_plated",
+    1
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "glass_block",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_gold_chandelier",
+  "category": "recipe",
+  "file": "assets/items/gold_chandelier.png",
+  "desc": "1x Gold Chandelier <- 1 Gold Plated Block + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+ },
+ {
+  "output": "gold_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "gold_plated",
+    3
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_gold_lantern",
+  "category": "recipe",
+  "file": "assets/items/gold_lantern.png",
+  "desc": "1x Gold Lantern <- 3 Biog + 3 Gold Plated Block (at Workshop)"
+ },
+ {
   "output": "frost_brick",
   "count": 5,
   "inputs": [
@@ -2774,5 +2964,372 @@
   "category": "recipe",
   "file": "assets/items/inkscreen.png",
   "desc": "1x Inkscreen <- 1 Ink Sack + 1 Sulphur Screen (by hand)"
+ },
+ {
+  "output": "sea_leather_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "sea_leather",
+    4
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_sea_leather_helmet",
+  "category": "recipe",
+  "file": "assets/items/sea_leather_helmet.png",
+  "desc": "1x Sea Leather Helmet <- 4 Sea Leather (at Loom)"
+ },
+ {
+  "output": "sea_leather_chestplate",
+  "count": 1,
+  "inputs": [
+   [
+    "sea_leather",
+    8
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_sea_leather_chestplate",
+  "category": "recipe",
+  "file": "assets/items/sea_leather_chestplate.png",
+  "desc": "1x Sea Leather Chestplate <- 8 Sea Leather (at Loom)"
+ },
+ {
+  "output": "sea_leather_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "sea_leather",
+    6
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_sea_leather_tail",
+  "category": "recipe",
+  "file": "assets/items/sea_leather_tail.png",
+  "desc": "1x Sea Leather Tail Guard <- 6 Sea Leather (at Loom)"
+ },
+ {
+  "output": "glass_bottle",
+  "count": 3,
+  "inputs": [
+   [
+    "glass_block",
+    1
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_glass_bottle",
+  "category": "recipe",
+  "file": "assets/items/glass_bottle.png",
+  "desc": "3x Glass Bottle <- 1 Glass (at Kiln)"
+ },
+ {
+  "output": "green_juice",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_fiber",
+    15
+   ],
+   [
+    "glass_bottle",
+    1
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_green_juice",
+  "category": "recipe",
+  "file": "assets/items/green_juice.png",
+  "desc": "1x Green Juice <- 15 Kelp + 1 Glass Bottle (at Blender)"
+ },
+ {
+  "output": "super_fish_juice",
+  "count": 1,
+  "inputs": [
+   [
+    "tasty_egg",
+    1
+   ],
+   [
+    "fish_juice",
+    1
+   ],
+   [
+    "sharkfin",
+    1
+   ],
+   [
+    "green_juice",
+    1
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_super_fish_juice",
+  "category": "recipe",
+  "file": "assets/items/super_fish_juice.png",
+  "desc": "1x Super Fish Juice <- 1 Tasty Egg + 1 Fish Juice + 1 Shark Fin + 1 Green Juice (at Blender)"
+ },
+ {
+  "output": "goliath_goggles",
+  "count": 1,
+  "inputs": [
+   [
+    "goliath_eye",
+    2
+   ],
+   [
+    "rusty_goggles",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_goliath_goggles",
+  "category": "recipe",
+  "file": "assets/items/goliath_goggles.png",
+  "desc": "1x Goliath Goggles <- 2 Goliath Eye + 1 Rusty Goggles (at Anvil)"
+ },
+ {
+  "output": "soul_resonance",
+  "count": 1,
+  "inputs": [
+   [
+    "crystal_pulser",
+    1
+   ],
+   [
+    "vengeful_ghost_pearl",
+    1
+   ],
+   [
+    "goliath_eye",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_soul_resonance",
+  "category": "recipe",
+  "file": "assets/items/soul_resonance.png",
+  "desc": "1x Soul Resonance <- 1 Crystal Pulser + 1 Vengeful Ghost Pearl + 1 Goliath Eye (at Anvil)"
+ },
+ {
+  "output": "gold_bar",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_ore",
+    4
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_gold_bar",
+  "category": "recipe",
+  "file": "assets/items/gold_bar.png",
+  "desc": "1x Gold Bar <- 4 Gold Ore (at Furnace)"
+ },
+ {
+  "output": "gold_pickaxe",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_bar",
+    8
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_gold_pickaxe",
+  "category": "recipe",
+  "file": "assets/items/gold_pickaxe.png",
+  "desc": "1x Gold Pickaxe <- 8 Gold Bar (at Anvil)"
+ },
+ {
+  "output": "gold_shovel",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_bar",
+    6
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_gold_shovel",
+  "category": "recipe",
+  "file": "assets/items/gold_shovel.png",
+  "desc": "1x Gold Shovel <- 6 Gold Bar (at Anvil)"
+ },
+ {
+  "output": "gold_hammer",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_bar",
+    6
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_gold_hammer",
+  "category": "recipe",
+  "file": "assets/items/gold_hammer.png",
+  "desc": "1x Gold Hammer <- 6 Gold Bar (at Anvil)"
+ },
+ {
+  "output": "gold_trident",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_bar",
+    6
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_gold_trident",
+  "category": "recipe",
+  "file": "assets/items/gold_trident.png",
+  "desc": "1x Gold Trident <- 6 Gold Bar (at Anvil)"
+ },
+ {
+  "output": "gold_spear",
+  "count": 10,
+  "inputs": [
+   [
+    "gold_bar",
+    1
+   ],
+   [
+    "wood",
+    5
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_gold_spear",
+  "category": "recipe",
+  "file": "assets/items/gold_spear.png",
+  "desc": "10x Gold Spear <- 1 Gold Bar + 5 Wood (at Anvil)"
+ },
+ {
+  "output": "gold_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_bar",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_gold_helmet",
+  "category": "recipe",
+  "file": "assets/items/gold_helmet.png",
+  "desc": "1x Gold Helmet <- 10 Gold Bar (at Anvil)"
+ },
+ {
+  "output": "gold_chestplate",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_bar",
+    25
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_gold_chestplate",
+  "category": "recipe",
+  "file": "assets/items/gold_chestplate.png",
+  "desc": "1x Gold Chestplate <- 25 Gold Bar (at Anvil)"
+ },
+ {
+  "output": "gold_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_bar",
+    15
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_gold_tail",
+  "category": "recipe",
+  "file": "assets/items/gold_tail.png",
+  "desc": "1x Gold Tail Guard <- 15 Gold Bar (at Anvil)"
+ },
+ {
+  "output": "gold_plated",
+  "count": 20,
+  "inputs": [
+   [
+    "gold_bar",
+    1
+   ],
+   [
+    "any_rock",
+    20
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_gold_plated",
+  "category": "recipe",
+  "file": "assets/items/gold_plated.png",
+  "desc": "20x Gold Plated Block <- 1 Gold Bar + 20 Any Rock (at Furnace)"
+ },
+ {
+  "output": "gold_plated_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "gold_plated",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_gold_plated_wall",
+  "category": "recipe",
+  "file": "assets/items/gold_plated_wall.png",
+  "desc": "4x Gold Plated Wall <- 1 Gold Plated Block (at Coral Shelf)"
+ },
+ {
+  "output": "gold_throne",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_cushion",
+    1
+   ],
+   [
+    "gold_bar",
+    15
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_gold_throne",
+  "category": "recipe",
+  "file": "assets/items/gold_throne.png",
+  "desc": "1x Gold Throne <- 1 Kelp Cushion + 15 Gold Bar (at Workshop)"
+ },
+ {
+  "output": "burst_statue",
+  "count": 1,
+  "inputs": [
+   [
+    "resonant_crystal",
+    1
+   ],
+   [
+    "sulphur",
+    15
+   ],
+   [
+    "gold_bar",
+    8
+   ],
+   [
+    "wood",
+    20
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_burst_statue",
+  "category": "recipe",
+  "file": "assets/items/burst_statue.png",
+  "desc": "1x Burst Statue <- 1 Resonant Crystal + 15 Sulphur + 8 Gold Bar + 20 Wood (at Anvil)"
  }
 ]

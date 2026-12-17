@@ -46,6 +46,8 @@ var hook := {}                  # {} = idle; state fly / block / grab / back
 var _hook_cd := 0.0
 var _arm: Node2D
 var _drink_t := 0.0
+var seat := Vector2.INF            # sitting on a Gold Throne here (world.sit); any move stands you up
+var seat_face := 1.0
 const HOOK_SPEED := 300.0
 const HOOK_COL := Color("#a4483a")
 const HOOK_RIM := Color("#3c1416")
@@ -59,6 +61,7 @@ func _ready() -> void:
 	_add_anim(frames, "ride", Game.tex("res://assets/characters/mer_ride.png"), 6, 7.0)
 	_add_anim(frames, "cast", Game.tex("res://assets/characters/mer_cast.png"), 3, 1.0)
 	_add_anim(frames, "drink", Game.tex("res://assets/characters/mer_drink.png"), 4, 7.0)
+	_add_anim(frames, "sit", Game.tex("res://assets/characters/mer_sit.png"), 4, 2.0)
 	sprite.sprite_frames = frames
 	sprite.material = Game.look_material()          # the character's chosen colours
 	Game.look_changed.connect(func(): Game.set_look(sprite.material, Game.look))
@@ -154,6 +157,19 @@ func _physics_process(delta: float) -> void:
 	var dir := (Input.get_vector("move_left", "move_right", "swim_up", "swim_down") + Touch.move).limit_length(1.0)
 	if Game.input_locked:
 		dir = Vector2.ZERO                       # world map open: hold still
+	if seat != Vector2.INF:                      # sitting: still on the throne until you move
+		if dir.length() > 0.3 or _pressed("dash") or _pressed("ride") or Game.riding or held_by != null:
+			stand_up()
+		else:
+			global_position = seat
+			velocity = Vector2.ZERO
+			_animate(delta)
+			return
+	if Game.buffs.has("burst"):                  # launched by a Burst Statue: no control for the second
+		velocity = velocity.move_toward(Vector2.ZERO, BURST_DRAG * delta)
+		move_and_slide()
+		_animate(delta)
+		return
 	_dash_cd -= delta
 	_hook_cd -= delta
 	_drink_t -= delta
@@ -274,6 +290,14 @@ func _animate(delta: float) -> void:
 					Color(0.95, 0.98, 1.0), 1)
 		return
 	sprite.position.y = 0.0
+	if seat != Vector2.INF:
+		sprite.play("sit")
+		sprite.speed_scale = 1.0
+		facing = seat_face
+		sprite.flip_h = facing < 0.0
+		sprite.rotation = 0.0
+		bubbles.emitting = false
+		return
 	if Game.riding:
 		sprite.play("ride")
 		sprite.speed_scale = clampf(0.6 + speed / ride_speed, 0.6, 1.8)
@@ -337,6 +361,32 @@ func _row(delta: float, dir: Vector2) -> void:
 # ------------------------------------------------------------------ drink
 func drink() -> void:
 	_drink_t = 0.6
+
+
+# ------------------------------------------------------------------ throne / burst statue
+const BURST_DRAG := 200.0               # px/s^2: a 300 px/s launch carries ~25 blocks in its second
+
+
+func sit(at: Vector2, face: float) -> void:
+	seat = at
+	seat_face = face
+	global_position = at
+	velocity = Vector2.ZERO
+
+
+func stand_up() -> void:
+	if seat == Vector2.INF:
+		return
+	seat = Vector2.INF
+	global_position.y -= 2.0
+
+
+## Burst Statue: flung along v (px/s), Burst! for its time (no swimming, attacking or items).
+func burst(v: Vector2) -> void:
+	stand_up()
+	velocity = v
+	_dash_t = 0.0
+	bubbles.restart()
 
 
 # ------------------------------------------------------------------ dolphin mount

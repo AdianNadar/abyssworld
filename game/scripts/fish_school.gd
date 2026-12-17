@@ -41,7 +41,10 @@ func setup(d: Dictionary, count: int, rect: Rect2, p: Node2D, seed_: int, w: Nod
 
 
 ## Day / night schools (def `when`): out of their hours they fade away (world._cull hides them).
+## Every school fades during a boss fight.
 func on_shift() -> bool:
+	if not Game.boss.is_empty():
+		return false                              # a boss fight: every school scatters out of sight
 	var w := str(def.get("when", "any"))
 	return w == "any" or (w == "night") == Game.is_night()
 
@@ -100,7 +103,7 @@ func _random_point() -> Vector2:
 
 
 func _process(delta: float) -> void:
-	modulate.a = move_toward(modulate.a, 1.0 if on_shift() else 0.0, delta * 0.4)
+	modulate.a = move_toward(modulate.a, 1.0 if on_shift() else 0.0, delta * (1.5 if not Game.boss.is_empty() else 0.4))
 	_panic -= delta
 	var threat := player.global_position.distance_to(_leader) < (110.0 if _panic > 0.0 else 48.0)
 	if threat:

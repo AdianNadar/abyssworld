@@ -219,6 +219,19 @@ def ride_cycle(n=6):
     return out
 
 
+def sit_cycle(n=4):
+    """Sitting on a throne, facing right: leaning back, the tail laid forward and down over the
+    seat's edge, hands resting in the lap; a slow breath and a lazy fluke sway."""
+    out = []
+    for i in range(n):
+        t = i / n
+        th = 2 * math.pi * t
+        out.append(MerPose(neck=(13.5, 8 + round(0.4 * math.sin(th))), axis=(0.55, 1.0), phase=t, amp=0.5,
+                           hands=((3.5, 6.5), (5.0, 6.5 + 0.3 * math.sin(th))), hair_dir=(-0.6, 1.0),
+                           head_anchor=(3, 6), flap=0.2, hair_amp=0.5))
+    return out
+
+
 def cast_cycle():
     """Throwing Octo's Arm: 0 wind-up (hand drawn back), 1 throw (arm flung forward),
     2 hold (arm out, braced, holding on)."""

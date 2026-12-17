@@ -6,6 +6,20 @@
   "desc": "Life hearts (full/empty), 10 hearts = 100 life, top-right HUD. Each heart refills smoothly (fades/fills in) while regenerating."
  },
  {
+  "name": "heart_deep",
+  "category": "ui",
+  "file": "assets/ui/heart_deep.png",
+  "desc": "Vital heart: life above the base 100 (from Vital Pearls) shows as deep red hearts from the right end of the life bar; that extra life is lost first, then the hearts turn back to normal red."
+ },
+ {
+  "name": "giant_clam",
+  "category": "decor",
+  "kind": "clam",
+  "file": "assets/decor/clam/clam_0.png",
+  "frames": 3,
+  "desc": "Giant clam (clam_0 closed, clam_1 half open, clam_2 open; clam.gd): 3 blocks wide, 2 tall, 500 health. Underground only, 20 across the world once the Dark Goliath is beaten. Broken open it shows a glowing red pearl; hit that for a Vital Pearl and the clam bursts in blood."
+ },
+ {
   "name": "tide_orbs",
   "category": "ui",
   "file": "assets/ui/tide_5.png",

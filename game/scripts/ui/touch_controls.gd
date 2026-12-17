@@ -375,6 +375,33 @@ func _pinch_moved() -> void:
 		_pinch_d = d
 
 
+## Mining with the use stick: a stiffer stick. A bigger dead zone, and the aim locks to one of 8
+## directions, only moving to the next once the thumb is well past the boundary (hysteresis), so
+## small wobbles never send the pick all over the place.
+const TOOL_DZ := 0.35
+const TOOL_STICK := 0.21              # radians past a sector edge before the aim moves on
+var _tool_sector := -1
+
+
+func _tool_aim(v: Vector2, out: Vector2) -> Vector2:
+	var d = Game.selected_def()
+	if d == null or d.type != "tool":
+		_tool_sector = -1
+		return out
+	if v.length() < TOOL_DZ:
+		return Vector2.ZERO
+	var a := v.angle()
+	var sec := int(round(a / (PI / 4.0))) % 8
+	if sec < 0:
+		sec += 8
+	if _tool_sector >= 0 and sec != _tool_sector:
+		var off := absf(angle_difference(a, _tool_sector * PI / 4.0))
+		if off < PI / 8.0 + TOOL_STICK:
+			sec = _tool_sector                # not far enough over: keep the aim where it was
+	_tool_sector = sec
+	return Vector2.from_angle(sec * PI / 4.0) * ((v.length() - TOOL_DZ) / (1.0 - TOOL_DZ))
+
+
 func _moved(i: int, p: Vector2) -> void:
 	var f: Dictionary = fingers[i]
 	f["p"] = p
@@ -394,6 +421,7 @@ func _moved(i: int, p: Vector2) -> void:
 				Touch.move = out
 				_flick(out)
 			else:
+				out = _tool_aim(v, out)
 				Touch.use_vec = out
 				if out != Vector2.ZERO:
 					Touch.last_aim = out
@@ -422,6 +450,7 @@ func _up(i: int) -> void:
 		"use":
 			Touch.use_vec = Vector2.ZERO
 			Touch.use_stick = false
+			_tool_sector = -1
 			knob["use"] = Vector2.ZERO
 		"tap":
 			Touch.tap = false

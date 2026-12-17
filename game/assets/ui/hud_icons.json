@@ -106,5 +106,17 @@
   "category": "ui",
   "file": "assets/ui/debuff_inked.png",
   "desc": "Inked debuff: caught in a strawberry squid's ink; all your glow is snuffed out for 3 s."
+ },
+ {
+  "name": "debuff_frenzy",
+  "category": "ui",
+  "file": "assets/ui/debuff_frenzy.png",
+  "desc": "Frenzy debuff (Frenzying Potion, 5 min): creatures spawn about 50% more (higher caps, looser crowding)."
+ },
+ {
+  "name": "debuff_burst",
+  "category": "ui",
+  "file": "assets/ui/debuff_burst.png",
+  "desc": "Burst! debuff (Burst Statue, 1 s): launched by resonance; you can't swim, attack or use items."
  }
 ]

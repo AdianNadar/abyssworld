@@ -4,6 +4,8 @@
   debuff_seasick  : 20x20 debuff icon (red rim): a queasy green spiral.
   debuff_dark_lure: 20x20 debuff icon (red rim): the violet evil pearl with a slit eye.
   debuff_evil_bind: 20x20 debuff icon (red rim): a pickaxe bound by crossed dark-violet chains.
+  debuff_frenzy   : 20x20 debuff icon (red rim): three fish circling with angry red eyes.
+  debuff_burst    : 20x20 debuff icon (red rim): a crystal-pink burst star with a launch arrow.
   fishapedia_icon : 24x24 HUD button: a teal-bound book with a fish on its cover.
 All drawn 1:1 in UI pixels (the HUD is 640x360). Buffs use a gold rim, debuffs a red one;
 the HUD prints the time left under each icon.
@@ -28,7 +30,9 @@ EXPORT = {"buff_juiced": "game/assets/ui/buff_juiced.png",
           "debuff_sucked": "game/assets/ui/debuff_sucked.png",
           "buff_anti_icing": "game/assets/ui/buff_anti_icing.png",
           "debuff_evil_bind": "game/assets/ui/debuff_evil_bind.png",
-          "debuff_inked": "game/assets/ui/debuff_inked.png"}
+          "debuff_inked": "game/assets/ui/debuff_inked.png",
+          "debuff_frenzy": "game/assets/ui/debuff_frenzy.png",
+          "debuff_burst": "game/assets/ui/debuff_burst.png"}
 REVIEW = list(EXPORT)
 W, H = 320, 180
 
@@ -431,6 +435,52 @@ def debuff_inked():
     return cv
 
 
+FRENZY_FISH = [
+    "..ff...",
+    ".ffff.f",
+    "fefffff",
+    ".ffff.f",
+    "..ff...",
+]
+
+
+def debuff_frenzy():
+    """Frenzy: three fish chasing round in a ring, eyes red, with swirl lines."""
+    cv = _frame(False)
+    f = ramp("frenzy_fish", "#e8a05c", dark=2, light=2)
+    sw = ramp("frenzy_swirl", "#e05048", dark=2, light=1)
+    import math
+    for i in range(16):                                   # the swirl the school chases round
+        a = i / 16 * math.tau
+        cv.set(int(round(10 + math.cos(a) * 6)), int(round(10 + math.sin(a) * 6)), sw[1] if i % 2 else sw[2])
+    for (x, y, flip) in [(3, 3, False), (10, 13, True), (12, 6, True)]:
+        for yy, row in enumerate(FRENZY_FISH):
+            for xx, ch in enumerate(row):
+                px = x + (6 - xx if flip else xx)
+                if ch == "f":
+                    cv.set(px, y + yy, f[3] if yy < 2 else f[2])
+                elif ch == "e":
+                    cv.set(px, y + yy, (255, 60, 50))
+    return cv
+
+
+def debuff_burst():
+    """Burst!: a pink-white resonance star with an arrow shooting out of it."""
+    cv = _frame(False)
+    c = ramp("burst_icon", "#f088d8", dark=2, light=2)
+    for i in range(-5, 6):                                # the star: long cross + short diagonals
+        cv.set(8 + i, 11, c[3] if abs(i) > 2 else c[4]); cv.set(8, 11 + i, c[3] if abs(i) > 2 else c[4])
+    for i in range(-3, 4):
+        cv.set(8 + i, 11 + i, c[2]); cv.set(8 + i, 11 - i, c[2])
+    cv.set(8, 11, (255, 255, 255)); cv.set(7, 11, c[4]); cv.set(9, 11, c[4]); cv.set(8, 10, c[4]); cv.set(8, 12, c[4])
+    w = (255, 245, 250)
+    for i in range(6):                                    # the arrow, up and to the right
+        cv.set(11 + i, 8 - i, w)
+    for (x, y) in [(16, 3), (15, 3), (14, 3), (16, 4), (16, 5)]:
+        cv.set(x, y, w)
+    return cv
+
+
 def build():
     write_manifest("assets/ui/hud_icons.json", [
         {"name": "buff_juiced", "category": "ui", "file": "assets/ui/buff_juiced.png",
@@ -468,5 +518,9 @@ def build():
         {"name": "debuff_evil_bind", "category": "ui", "file": "assets/ui/debuff_evil_bind.png",
          "desc": "Evil Bind debuff: held while a boss fight is on; you can't place, mine or break any blocks."},
         {"name": "debuff_inked", "category": "ui", "file": "assets/ui/debuff_inked.png",
-         "desc": "Inked debuff: caught in a strawberry squid's ink; all your glow is snuffed out for 3 s."}])
+         "desc": "Inked debuff: caught in a strawberry squid's ink; all your glow is snuffed out for 3 s."},
+        {"name": "debuff_frenzy", "category": "ui", "file": "assets/ui/debuff_frenzy.png",
+         "desc": "Frenzy debuff (Frenzying Potion, 5 min): creatures spawn about 50% more (higher caps, looser crowding)."},
+        {"name": "debuff_burst", "category": "ui", "file": "assets/ui/debuff_burst.png",
+         "desc": "Burst! debuff (Burst Statue, 1 s): launched by resonance; you can't swim, attack or use items."}])
     return {k: globals()[k]() for k in EXPORT}

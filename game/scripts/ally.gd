@@ -1,6 +1,9 @@
 extends Sprite2D
-## Ghost Charmer ally: a translucent ghost fish that circles you and darts at hostile
-## creatures near you, biting them (once a second each).
+## A swimming ally (minion) from an accessory's `ally`: it circles you and darts at hostile
+## creatures near you, biting them (once a second each). Kinds (KINDS):
+##   ghost_fish    Ghost Charmer: a translucent, additive ghost fish.
+##   dark_grouper  Grouper Egg: a medium dark grouper (art/creatures/dark.py dark_grouper_ally.png),
+##                 solid, a little slower, with a longer reach for its big mouth.
 
 var world: Node2D
 var dmg := 10.0
@@ -10,22 +13,41 @@ var frames := 1
 var target: Node2D = null
 var _bite := 0.0
 const GUARD := 90.0          # attacks enemies this close to the player
-const SPEED := 150.0
+const KINDS := {
+	"ghost_fish": {"creature": "ghostfish", "ghost": true, "speed": 150.0, "reach": 9.0, "fps": 8.0},
+	"dark_grouper": {"file": "res://assets/creatures/dark_grouper_ally.png", "frames": 4, "ghost": false,
+			"speed": 130.0, "reach": 16.0, "fps": 5.0, "puff": Color(0.35, 0.3, 0.45)},
+}
+var speed := 150.0
+var reach := 9.0
+var fps := 8.0
+var puff := Color(0.85, 1.0, 1.0)
 
 
-func setup(w: Node2D, damage: float) -> void:
+func setup(w: Node2D, damage: float, kind := "ghost_fish") -> void:
 	world = w
 	dmg = damage
-	var d: Dictionary = Game.creatures.get("ghostfish", {})
-	if d.has("tex"):
-		texture = d.tex
-		frames = int(d.get("frames", 1))
+	var k: Dictionary = KINDS.get(kind, KINDS.ghost_fish)
+	speed = float(k.speed)
+	reach = float(k.reach)
+	fps = float(k.fps)
+	puff = k.get("puff", puff)
+	if k.has("file"):
+		texture = load(str(k.file))
+		frames = int(k.frames)
 		hframes = frames
+	else:
+		var d: Dictionary = Game.creatures.get(str(k.creature), {})
+		if d.has("tex"):
+			texture = d.tex
+			frames = int(d.get("frames", 1))
+			hframes = frames
 	position = w.player.global_position + Vector2(-12, -10)
-	modulate = Color(0.8, 1.0, 1.0, 0.7)
-	var m := CanvasItemMaterial.new()
-	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	material = m
+	if k.ghost:
+		modulate = Color(0.8, 1.0, 1.0, 0.7)
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = m
 	z_index = 2
 
 
@@ -38,7 +60,7 @@ func _hostile(c: Node) -> bool:
 func _physics_process(delta: float) -> void:
 	t += delta
 	_bite -= delta
-	frame = int(t * 8.0) % maxi(1, frames)
+	frame = int(t * fps) % maxi(1, frames)
 	var p: Vector2 = world.player.global_position
 	if target == null or not is_instance_valid(target) or not target.is_in_group("creatures") \
 			or target.global_position.distance_to(p) > GUARD * 1.6:
@@ -56,12 +78,12 @@ func _physics_process(delta: float) -> void:
 	var goal := p + Vector2(cos(t * 1.4) * 16.0, -10.0 + sin(t * 2.1) * 6.0)
 	if target:
 		goal = target.global_position
-	var want := (goal - position).limit_length(SPEED)
-	vel = vel.lerp(want * (3.0 if target else 2.0), 1.0 - exp(-4.0 * delta)).limit_length(SPEED)
+	var want := (goal - position).limit_length(speed)
+	vel = vel.lerp(want * (3.0 if target else 2.0), 1.0 - exp(-4.0 * delta)).limit_length(speed)
 	position += vel * delta
 	if absf(vel.x) > 4.0:
 		flip_h = vel.x < 0.0
-	if target and _bite <= 0.0 and target.global_position.distance_to(position) < 9.0:
+	if target and _bite <= 0.0 and target.global_position.distance_to(position) < reach:
 		_bite = 1.0
 		target.hurt(dmg, position, 50.0)
-		world.dust.puff(position, Vector2.ZERO, Color(0.85, 1.0, 1.0), 4)
+		world.dust.puff(position, Vector2.ZERO, puff, 4)

@@ -4,13 +4,14 @@ import os
 
 from pixelkit import ramp, R, hd
 from pixelkit.catalog import write_manifest, GAME
-from pixelkit.merfolk import Mermaid, MerLook, idle_cycle, swim_cycle, ride_cycle, cast_cycle, drink_cycle
+from pixelkit.merfolk import Mermaid, MerLook, idle_cycle, swim_cycle, ride_cycle, cast_cycle, drink_cycle, sit_cycle
 
 EXPORT = {"mer_idle": "game/assets/characters/mer_idle.png",
           "mer_swim": "game/assets/characters/mer_swim.png",
           "mer_ride": "game/assets/characters/mer_ride.png",
           "mer_cast": "game/assets/characters/mer_cast.png",
-          "mer_drink": "game/assets/characters/mer_drink.png"}
+          "mer_drink": "game/assets/characters/mer_drink.png",
+          "mer_sit": "game/assets/characters/mer_sit.png"}
 
 # 7x7 head, facing right. H hair, S skin, w/p eye, f ear-fin
 HEAD = """
@@ -95,7 +96,9 @@ def build():
         {"name": "mer_cast", "category": "character", "file": "assets/characters/mer_cast.png", "frames": 3, "frame_size": [32, 32],
          "desc": "Player merfolk throwing Octo's Arm: wind-up, throw, hold (arm out, braced). The tentacle is drawn in game from the front hand."},
         {"name": "mer_drink", "category": "character", "file": "assets/characters/mer_drink.png", "frames": 4, "frame_size": [32, 32],
-         "desc": "Player merfolk drinking fish juice: lifts the bottle, tips it, lowers it."}])
+         "desc": "Player merfolk drinking fish juice: lifts the bottle, tips it, lowers it."},
+        {"name": "mer_sit", "category": "character", "file": "assets/characters/mer_sit.png", "frames": 4, "frame_size": [32, 32],
+         "desc": "Player merfolk sitting on the Gold Throne: leaning back, tail laid forward over the seat, hands in the lap; a slow breath."}])
     lk = look()
     m = Mermaid(lk, HEAD)
 
@@ -112,4 +115,5 @@ def build():
             "mer_swim": [detail(m.frame(p)) for p in swim_cycle(8)],
             "mer_ride": [detail(m.frame(p)) for p in ride_cycle(6)],
             "mer_cast": [detail(m.frame(p)) for p in cast_cycle()],
-            "mer_drink": [detail(m.frame(p)) for p in drink_cycle(4)]}
+            "mer_drink": [detail(m.frame(p)) for p in drink_cycle(4)],
+            "mer_sit": [detail(m.frame(p)) for p in sit_cycle(4)]}

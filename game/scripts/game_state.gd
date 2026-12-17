@@ -35,6 +35,8 @@ const BUFFS := {
 	"anti_icing": {"name": "Anti-Icing", "good": true, "desc": "Anti-Icing Juice: immune to the Arctic's cold"},
 	"inked": {"name": "Inked", "good": false, "desc": "Strawberry squid ink: your glow is snuffed out"},
 	"evil_bind": {"name": "Evil Bind", "good": false, "desc": "A boss is fighting you: you can't place, mine or break blocks"},
+	"frenzy": {"name": "Frenzy", "good": false, "desc": "Frenzying Potion: creatures spawn about 50% more"},
+	"burst": {"name": "Burst!", "good": false, "desc": "Launched by a Burst Statue: you can't swim, attack or use items"},
 }
 ## Creature weights (kg), for Octo's Arm pulls and the Fishapedia. Name first, then group.
 const CREATURE_KG := {
@@ -61,9 +63,9 @@ const CREATURE_KG := {
 ## Not fish (no fish guts): mammals, birds, crustaceans, echinoderms, cnidarians, ghosts.
 const NOT_FISH := ["dolphin", "penguin", "walrus", "walrus_calf", "narwhal", "lions_mane", "sea_spider",
 	"sea_spider_young", "octopus", "drowned_cutlass", "drowned_musket", "bonefish", "moon_jelly"]
-const BASE_STATS := {"defense": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0,
+const BASE_STATS := {"defense": 0.0, "ink_resist": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0,
 	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "dps_meter": 0.0, "crab_resist": 0.0,
-	"knockback": 0.0, "zoom_out": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
+	"knockback": 0.0, "zoom_out": 0.0, "minion_damage": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
 
 ## Cold (Arctic Waters). `cold` 0 = warm .. 1 = frozen. The world sets `cold_exposure` from
 ## the biome (0 elsewhere) and `cold_warmth` (0..1) near heat sources (the Tide Beacon).
@@ -85,6 +87,12 @@ var equip := {}            # slot -> stack or null
 var selected := 0
 var max_life := 100.0
 var life := 100.0
+# Vital Pearls (art/items/vital.py, from giant clams): each one eaten adds VITAL_HP max life for good,
+# up to VITAL_MAX. The extra life sits on top of the base 100 and shows as deep red hearts from the
+# right end of the bar (hud _draw_hearts); it is lost first. Saved with the character.
+const VITAL_HP := 10.0
+const VITAL_MAX := 10
+var vital := 0
 # Tidal Charge (the "mana" of tidal weapons, e.g. the Icecaster): starts at TIDE_BASE, each Tidal Charm
 # adds TIDE_STEP for good (up to TIDE_CAP). It refills all the time at tide_rate() points/s, which grows
 # with the max but slower than it (bigger pools take a little longer to fill); TIDE_LOCK s after a
@@ -182,6 +190,7 @@ func reset_player() -> void:
 	selected = 0
 	max_life = 100.0
 	life = 100.0
+	vital = 0
 	tide_max = TIDE_BASE
 	tide = float(TIDE_BASE)
 	tide_lock = 0.0
@@ -339,7 +348,12 @@ var looks := {}
 signal look_changed
 
 
+const RENAMED := {"soul_resonation": "soul_resonance"}   # old item id -> new, for saves made before a rename
+
+
 func _stack_ok(st) -> bool:
+	if st is Dictionary and RENAMED.has(str(st.get("id", ""))):
+		st.id = RENAMED[str(st.id)]
 	return st is Dictionary and items.has(str(st.get("id", ""))) and int(st.get("n", 0)) > 0
 
 
@@ -348,7 +362,7 @@ func char_data() -> Dictionary:
 	for sl in EQUIP_SLOTS:
 		eq[sl] = equip[sl]
 	return {"name": char_name, "look": look.duplicate(), "inv": inv.duplicate(true), "equip": eq.duplicate(true),
-		"life": life, "seen": seen.keys(), "selected": selected, "trash": trash, "tide_max": tide_max}
+		"life": life, "seen": seen.keys(), "selected": selected, "trash": trash, "tide_max": tide_max, "vital": vital}
 
 
 func apply_char(d: Dictionary) -> void:
@@ -362,6 +376,8 @@ func apply_char(d: Dictionary) -> void:
 		inv[i] = {"id": str(src[i].id), "n": int(src[i].n)} if _stack_ok(src[i]) else null
 	var eq: Dictionary = d.get("equip", {})
 	var stray: Array = []
+	for sl in EQUIP_SLOTS:
+		equip[sl] = null                             # so the one-of-each check never sees the last character's gear
 	for sl in EQUIP_SLOTS:
 		var st = eq.get(sl)
 		var ok := _stack_ok(st)
@@ -378,6 +394,7 @@ func apply_char(d: Dictionary) -> void:
 	selected = clampi(int(d.get("selected", 0)), 0, INV_SIZE - 1)
 	var tr = d.get("trash")
 	trash = {"id": str(tr.id), "n": int(tr.n)} if _stack_ok(tr) else null
+	vital = clampi(int(d.get("vital", 0)), 0, VITAL_MAX)
 	_apply_curse()
 	life = clampf(float(d.get("life", max_life)), 1.0, max_life)
 	tide_max = clampi(int(d.get("tide_max", TIDE_BASE)), TIDE_BASE, TIDE_CAP)
@@ -436,6 +453,7 @@ func set_look(m: ShaderMaterial, lk: Dictionary) -> void:
 # ------------------------------------------------------------------ world clock (Pocket Watch)
 ## Minutes since midnight in the world; one in-game minute per real second (a 24-minute day).
 var world_minutes := 480.0
+var clock_speed := 1.0       # god mode: the HUD time button runs the clock x1 / x2 / x5 / x20
 var clock_frozen := false          # boss test world: time stands still (set at night)
 
 
@@ -677,7 +695,13 @@ func accepts(ref: Dictionary, stack) -> bool:
 	if key == "pet":
 		return d.has("pet")                          # pets (Tiny Glow) only go in the Pet slot
 	if key.begins_with("acc"):
-		return d.type == "accessory" and not d.has("pet")
+		if d.type != "accessory" or d.has("pet"):
+			return false
+		for k in equip:                              # one of each accessory at a time
+			var o = equip[k]
+			if k != key and str(k).begins_with("acc") and o != null and not is_same(o, stack) and o.id == stack.id:
+				return false
+		return true
 	if key == "mount":
 		return d.type == "mount"
 	if key == "hook":
@@ -738,7 +762,7 @@ func stats() -> Dictionary:
 		var d: Dictionary = items[st.id]
 		if d.type in ["mount", "hook"]:
 			continue
-		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out"]:
+		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out", "ink_resist", "minion_damage"]:
 			if d.has(stat):
 				s[stat] += float(d[stat])
 	if wearing_set("crabplate"):                       # Crabplate set: +5 defense, 5% slower
@@ -746,6 +770,9 @@ func stats() -> Dictionary:
 		s.speed -= 5.0
 	if wearing_set("julium"):                          # Julium set: +10% mining speed (and +10% damage)
 		s.mining_speed += 10.0
+	if wearing_set("sea_leather"):                     # Sea Leather set: +5 minion damage, +0.5 life/s
+		s.minion_damage += 5.0                         # (and +10% damage, +5% attack speed)
+		s.regen += 0.5
 	if buffs.has("juiced"):
 		s.speed += 15.0
 		s.regen *= 2.0
@@ -778,7 +805,7 @@ func mining_speed() -> float:
 
 
 func attack_speed() -> float:
-	return 1.1 if buffs.has("snacked") else 1.0
+	return 1.0 + (0.1 if buffs.has("snacked") else 0.0) + (0.05 if wearing_set("sea_leather") else 0.0)
 
 
 ## Zone effects (vent heat): shown while `on`, gone the moment you leave. dps 0 = keep the table's.
@@ -839,8 +866,13 @@ func cursed() -> bool:
 	return false
 
 
+## Life without the Vital Pearls' layer: 100, or 50 under the Ghostly Curse.
+func base_life() -> float:
+	return 50.0 if cursed() else 100.0
+
+
 func _apply_curse() -> void:
-	var m := 50.0 if cursed() else 100.0
+	var m := base_life() * (1.0 + vital * VITAL_HP / 100.0)      # the curse halves the Vital layer too
 	if m != max_life:
 		max_life = m
 		life = minf(life, max_life)
@@ -908,10 +940,14 @@ func dps() -> float:
 
 func damage_mult() -> float:
 	return (1.05 if buffs.has("juiced") else 1.0) * (1.1 if buffs.has("snacked") else 1.0) * (0.8 if buffs.has("sucked") else 1.0) \
-			* (1.1 if wearing_set("julium") else 1.0)
+			* (1.1 if wearing_set("julium") else 1.0) * (1.1 if wearing_set("sea_leather") else 1.0)
 
 
 func add_buff(id: String, t: float) -> void:
+	if id == "inked":                                  # Goliath Goggles: Inked wears off faster
+		t *= 1.0 - clampf(float(stats().get("ink_resist", 0.0)) / 100.0, 0.0, 1.0)
+		if t <= 0.0:
+			return
 	buffs[id] = {"t": t, "max": t}
 	buffs_changed.emit()
 	stats_changed.emit()
@@ -929,7 +965,16 @@ func use_item(d: Dictionary, from := {}) -> bool:
 	if d.type == "consumable" and d.has("tide_max") and tide_max >= TIDE_CAP:     # Tidal Charm: at the cap
 		popup.emit(world.player.global_position + Vector2(0, -14), "Tide is at its fullest", Color(0.55, 0.8, 1.0))
 		return false
+	if d.type == "consumable" and d.has("vital") and vital >= VITAL_MAX:          # Vital Pearl: at the cap
+		popup.emit(world.player.global_position + Vector2(0, -14), "Your heart can hold no more", Color(1.0, 0.45, 0.5))
+		return false
 	if d.type == "consumable":
+		if d.has("vital"):                         # Vital Pearl: +10 max life for good, and that 10 now
+			var was := max_life
+			vital = mini(VITAL_MAX, vital + int(d.vital))
+			_apply_curse()
+			life = minf(max_life, life + max_life - was)     # the new deep red heart comes full
+			popup.emit(world.player.global_position + Vector2(0, -14), "+%d max life" % int(VITAL_HP * int(d.vital)), Color(1.0, 0.3, 0.4))
 		if d.has("tide_max"):                      # Tidal Charm: +5 max Tidal Charge for good (not food)
 			tide_max = mini(TIDE_CAP, tide_max + int(d.tide_max))
 			tide = minf(float(tide_max), tide + float(d.tide_max))
@@ -1102,7 +1147,7 @@ func _process(delta: float) -> void:
 	if world == null or not is_instance_valid(world):
 		return
 	if not clock_frozen:
-		world_minutes = fmod(world_minutes + delta, 1440.0)
+		world_minutes = fmod(world_minutes + delta * (clock_speed if god() else 1.0), 1440.0)
 	_tick_cold(delta)
 	var held = selected_def()
 	var lure: bool = held != null and held.get("use", "") == "lure"

@@ -13,7 +13,8 @@ const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const ControlsPanel = preload("res://scripts/ui/controls_panel.gd")
 const BUFF_TEX := {"sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
 	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting",
-	"venom": "debuff_venom", "glowing": "buff_glowing", "evil_bind": "debuff_evil_bind", "inked": "debuff_inked"}
+	"venom": "debuff_venom", "glowing": "buff_glowing", "evil_bind": "debuff_evil_bind", "inked": "debuff_inked",
+	"frenzy": "debuff_frenzy", "burst": "debuff_burst"}
 const STEP := 28
 const PANEL_BG := Color(0.03, 0.08, 0.16, 0.86)
 const PANEL_BORDER := Color(0.32, 0.64, 0.86, 0.75)
@@ -51,6 +52,7 @@ var _heart_tex := {}
 var _shown_life := 100.0     # eased toward Game.life: hearts drain / refill smoothly
 var _heart_pop: Array = []   # per-heart pop timer when it becomes full again
 var _full_prev := 10
+var _deep_prev := 0          # whole deep red (Vital) hearts last frame
 var view: SubViewportContainer
 var _chill_tex: Texture2D
 var scanner_ui: Control       # Fish Scanner readout (under the minimap)
@@ -108,7 +110,7 @@ func _ready() -> void:
 	theme = Theme.new()
 	theme.default_font = Game.font
 	theme.default_font_size = 8
-	for k in ["full", "empty"]:
+	for k in ["full", "empty", "deep"]:
 		_heart_tex[k] = load("res://assets/ui/heart_%s.png" % k)
 	for k in 6:
 		_tide_tex.append(load("res://assets/ui/tide_%d.png" % k))
@@ -356,6 +358,13 @@ func _tick_hearts(delta: float) -> void:
 		for i in range(_full_prev, mini(full, 10)):
 			_heart_pop[i] = 1.0
 	_full_prev = full
+	var hb := int(Game.base_life() / 10.0)
+	var deep := int(floor(maxf(0.0, _shown_life - Game.base_life()) / 10.0 + 0.001))
+	if deep > _deep_prev:                             # a Vital heart filled up again: it pops too
+		for j in range(_deep_prev, deep):
+			if hb - 1 - j >= 0:
+				_heart_pop[hb - 1 - j] = 1.0
+	_deep_prev = deep
 	var popping := false
 	for i in 10:
 		_heart_pop[i] = maxf(0.0, _heart_pop[i] - delta * 3.0)
@@ -369,8 +378,14 @@ func _tick_hearts(delta: float) -> void:
 
 ## Each heart = 10 life. A partly filled heart fills from the bottom up and fades in,
 ## glowing softly while it refills; it pops when it becomes whole. Low life = heartbeat.
+## Vital Pearls: life above Game.base_life() is a second, deep red layer over the base hearts,
+## from the right end of the bar leftward (heart hb-1 first): 2 pearls = the last 2 hearts deep red.
+## Damage takes it first (the leftmost deep heart turns back to red first), then the normal hearts.
 func _draw_hearts() -> void:
 	var full_t: Texture2D = _heart_tex.full
+	var deep_t: Texture2D = _heart_tex.deep
+	var hb := int(Game.base_life() / 10.0)
+	var bonus := maxf(0.0, _shown_life - Game.base_life())
 	var sz := full_t.get_size()
 	var t := Time.get_ticks_msec() / 1000.0
 	var beat := 0.0
@@ -394,8 +409,16 @@ func _draw_hearts() -> void:
 				var glow := 1.0 + 0.35 * (0.5 + 0.5 * sin(t * 5.0))
 				hearts.draw_texture_rect_region(full_t, Rect2(r.position + Vector2(0, top), Vector2(sz.x, sz.y - top)),
 						Rect2(0, top, sz.x, sz.y - top), Color(glow, glow, glow, a))
+		var j := hb - 1 - i                              # its place in the Vital layer (0 = rightmost)
+		var fd := clampf((bonus - j * 10.0) / 10.0, 0.0, 1.0) if j >= 0 else 0.0
+		if fd >= 1.0:
+			hearts.draw_texture_rect(deep_t, r, false)
+		elif fd > 0.0:                                   # part deep: the deep red sinks as it drains
+			var top := floorf(sz.y * (1.0 - fd))
+			hearts.draw_texture_rect_region(deep_t, Rect2(r.position + Vector2(0, top), Vector2(sz.x, sz.y - top)),
+					Rect2(0, top, sz.x, sz.y - top))
 		if float(_heart_pop[i]) > 0.0:
-			hearts.draw_texture_rect(full_t, r, false, Color(2, 2, 2, _heart_pop[i] * 0.6))
+			hearts.draw_texture_rect(deep_t if fd >= 1.0 else full_t, r, false, Color(2, 2, 2, _heart_pop[i] * 0.6))
 	hearts.draw_set_transform(Vector2.ZERO)
 
 
@@ -557,6 +580,15 @@ func _build_crafting() -> void:
 	chest_panel = _panel(Rect2(6, 124, 292, 76))       # replaces the crafting panel while a chest is open
 	chest_panel.reparent(left_box, false)
 	chest_title = _label("Chest", Vector2(6, 2), 8, chest_panel)
+	_chest_btns = [_menu_button("Stack", Rect2(176, 1, 38, 11), chest_panel), _menu_button("Dump", Rect2(216, 1, 34, 11), chest_panel),
+			_menu_button("Name", Rect2(252, 1, 34, 11), chest_panel)]
+	_chest_btns[0].pressed.connect(quick_stack)
+	_chest_btns[1].pressed.connect(dump_to_chest)
+	_chest_btns[2].pressed.connect(_name_chest)
+	_chest_btns[0].tooltip_text = "Stack: items you carry that this chest already holds go into it (not the hotbar)"
+	_chest_btns[1].tooltip_text = "Dump: everything in your bag goes into the chest (not the hotbar)"
+	_chest_btns[2].tooltip_text = "Name this chest: the name shows when you swim by it"
+	_build_namer()
 	for i in 30:                                  # up to 30: the Iron Vault
 		chest_slots.append(_slot({"kind": "chest", "key": i}, Vector2(6 + (i % 10) * STEP, 14 + (i / 10) * STEP), chest_panel))
 	chest_panel.visible = false
@@ -664,6 +696,7 @@ func _build_settings() -> void:
 	settings_btn.mouse_entered.connect(settings_btn.queue_redraw)
 	add_child(settings_btn)
 	_build_god_btn()
+	_build_time_btns()
 	settings = _panel(Rect2(220, 14, 200, 332))
 	settings.visible = false
 	settings.z_index = 25
@@ -683,7 +716,7 @@ func _build_settings() -> void:
 		rows.append(["Save & Leave", _leave])
 	else:
 		rows.append(["Main Menu", _to_menu])
-	rows.append(["Frame Rate", _cycle_gfx.bind("fps", ["max", "60", "30"])])
+	rows.append(["Frame Rate", _cycle_gfx.bind("fps", ["auto", "max", "60", "30"])])
 	rows.append(["Effects", _cycle_gfx.bind("effects", ["high", "low"])])
 	rows.append(["Glow Lights", _cycle_gfx.bind("lights", ["all", "fewer"])])
 	rows.append(["HD Art", _toggle_hd])
@@ -709,7 +742,7 @@ func _build_settings() -> void:
 ## (Touch.apply_gfx), Effects high / low (low: no light rays or parallax; world.gd) and Glow
 ## Lights all / fewer (fewer: creatures don't glow; world.gd). HD Art off also helps phones.
 var _gfx_rows := {}
-const GFX_NAMES := {"max": "Max", "60": "60", "30": "30", "high": "High", "low": "Low", "all": "All", "fewer": "Fewer"}
+const GFX_NAMES := {"auto": "Auto", "max": "Max", "60": "60", "30": "30", "high": "High", "low": "Low", "all": "All", "fewer": "Fewer"}
 
 
 func _cycle_gfx(key: String, opts: Array) -> void:
@@ -758,6 +791,42 @@ func _sync_god() -> void:
 	god_btn.visible = Game.god()
 	if not Game.god():
 		toggle_god(false)
+		Game.clock_speed = 1.0
+		if _god_froze:
+			Game.clock_frozen = false
+			_god_froze = false
+	_sync_time_btns()
+
+
+## God mode time buttons (beside the star): the clock speed (x1 -> x2 -> x5 -> x20 -> x1) and
+## stop / start the clock.
+const CLOCK_SPEEDS := [1.0, 2.0, 5.0, 20.0]
+var _time_btns: Array = []
+var _god_froze := false
+
+
+func _build_time_btns() -> void:
+	_time_btns = [_menu_button("x1", Rect2(0, 0, 26, 12), self), _menu_button("Stop", Rect2(0, 0, 26, 12), self)]
+	_time_btns[0].pressed.connect(func():
+		var i := CLOCK_SPEEDS.find(Game.clock_speed)
+		Game.clock_speed = CLOCK_SPEEDS[(i + 1) % CLOCK_SPEEDS.size()]
+		_sync_time_btns())
+	_time_btns[1].pressed.connect(func():
+		Game.clock_frozen = not Game.clock_frozen
+		_god_froze = Game.clock_frozen
+		_sync_time_btns())
+	_time_btns[0].tooltip_text = "God mode: clock speed"
+	_time_btns[1].tooltip_text = "God mode: stop / start the clock"
+	_sync_time_btns()
+
+
+func _sync_time_btns() -> void:
+	if _time_btns.is_empty():
+		return
+	_time_btns[0].text = "x%d" % int(Game.clock_speed)
+	_time_btns[1].text = "Go" if Game.clock_frozen else "Stop"
+	for b in _time_btns:
+		b.visible = god_btn.visible
 
 
 func _build_god_btn() -> void:
@@ -1028,6 +1097,7 @@ func _build_dialogue() -> void:
 
 
 const DLG_W := 300.0
+const DLG_TOUCH_K := 1.5
 const DLG_BTN := 40.0
 const DLG_BOTTOM := 328.0                          # the box grows upwards from here
 var _dlg_bar: Control
@@ -1055,7 +1125,9 @@ func _layout_dialogue() -> void:
 	var bar_y := roundf(16.0 + th + 3.0)
 	_dlg_bar.position = Vector2(DLG_W - 6.0 - _dlg_bar.size.x, bar_y)
 	dialogue.size = Vector2(DLG_W, bar_y + 13.0 + 5.0)
-	dialogue.position = Vector2(170, DLG_BOTTOM - dialogue.size.y)
+	var k := DLG_TOUCH_K if Touch.active() else 1.0  # touch: 50% bigger so it reads on a phone
+	dialogue.scale = Vector2(k, k)
+	dialogue.position = Vector2(roundf(320.0 - DLG_W * k / 2.0), roundf(DLG_BOTTOM - dialogue.size.y * k))
 
 
 ## Talk to an NPC (merfolk_boy.gd): his name and a random line; Chat = another line.
@@ -1666,13 +1738,17 @@ func craft_selected() -> void:
 func open_chest(storage: Array, cell: Vector2i, title: String) -> void:
 	Game.chest = storage
 	Game.chest_cell = cell
-	chest_title.text = ("%s  (%d slots)   tap to take, drag to store" if Touch.active() else "%s  (%d slots)   click takes, shift-click moves items") % [title, storage.size()]
+	var nm: String = Game.world.chest_name(cell) if Game.world else ""
+	chest_title.text = "%s  (%d slots)" % [nm if nm != "" else title, storage.size()]
+	for b in _chest_btns:
+		b.visible = storage.size() > 1
 	if storage.size() == 1:                        # the Crumpler
 		chest_title.text = "%s: put anything in, close to crush it into Reef Rock" % title
 	_set_inv(true)
 
 
 func close_chest() -> void:
+	_namer.visible = false
 	Game.chest = null
 	Game.chest_cell = Vector2i(-1, -1)
 	if inv_open:
@@ -1721,6 +1797,100 @@ func take_from_chest(ref: Dictionary) -> void:
 		Game.popup.emit(Game.world.player.global_position + Vector2(0, -16), "Inventory full", Color(1.0, 0.6, 0.5))
 	unpin_tip()
 	_refresh()
+
+
+## Chest Stack: every bag item (never the hotbar) that the open chest already holds goes into it,
+## topping up its stacks first. Weapons, tools and anything else that doesn't stack stay put.
+func quick_stack() -> void:
+	if Game.chest == null:
+		return
+	var held := {}
+	for s in Game.chest:
+		if s != null:
+			held[s.id] = true
+	var moved := 0
+	for i in range(Game.HOTBAR, Game.INV_SIZE):
+		var s = Game.inv[i]
+		if s == null or not held.has(s.id) or int(Game.items[s.id].stack) <= 1:
+			continue
+		var before: int = s.n
+		_move_into({"kind": "inv", "key": i}, "chest", range(Game.chest.size()))
+		var after = Game.inv[i]
+		moved += before - (0 if after == null else int(after.n))
+	_chest_done(moved)
+
+
+## Chest Dump: everything in the bag (never the hotbar) goes into the chest, as far as it fits.
+func dump_to_chest() -> void:
+	if Game.chest == null:
+		return
+	var moved := 0
+	for i in range(Game.HOTBAR, Game.INV_SIZE):
+		var s = Game.inv[i]
+		if s == null:
+			continue
+		var before: int = s.n
+		_move_into({"kind": "inv", "key": i}, "chest", range(Game.chest.size()))
+		var after = Game.inv[i]
+		moved += before - (0 if after == null else int(after.n))
+	_chest_done(moved)
+
+
+func _chest_done(moved: int) -> void:
+	if Game.world:
+		var t := "Stored %d" % moved if moved > 0 else "Nothing to store"
+		Game.popup.emit(Game.world.player.global_position + Vector2(0, -16), t, Color(0.7, 1, 0.8) if moved > 0 else Color(1.0, 0.8, 0.6))
+	unpin_tip()
+	_refresh()
+
+
+# ------------------------------------------------------------------ naming chests
+var _chest_btns: Array = []
+var _namer: Panel
+var _namer_edit: LineEdit
+
+
+func _build_namer() -> void:
+	_namer = _panel(Rect2(190, 120, 260, 54))
+	_namer.z_index = 15
+	_namer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_namer.visible = false
+	_label("Name this chest", Vector2(10, 6), 8, _namer)
+	_namer_edit = LineEdit.new()
+	_namer_edit.max_length = 20
+	_namer_edit.position = Vector2(10, 18)
+	_namer_edit.size = Vector2(176, 16)
+	_namer_edit.add_theme_font_override("font", Game.font)
+	_namer_edit.add_theme_font_size_override("font_size", 8)
+	_namer_edit.placeholder_text = "e.g. Ores"
+	_namer_edit.text_submitted.connect(func(_t): _namer_ok())
+	_namer_edit.focus_entered.connect(func(): Game.input_locked = true)
+	_namer_edit.focus_exited.connect(func(): Game.input_locked = false)
+	_namer.add_child(_namer_edit)
+	var ok := _menu_button("OK", Rect2(192, 19, 28, 14), _namer)
+	ok.pressed.connect(_namer_ok)
+	var no := _menu_button("X", Rect2(224, 19, 24, 14), _namer)
+	no.pressed.connect(func():
+		_namer_edit.release_focus()
+		_namer.visible = false)
+
+
+func _name_chest() -> void:
+	if Game.chest == null or not Game.world:
+		return
+	_namer.visible = true
+	_namer_edit.text = Game.world.chest_name(Game.chest_cell)
+	_namer_edit.grab_focus()
+	_namer_edit.select_all()
+
+
+func _namer_ok() -> void:
+	if Game.world and Game.chest != null:
+		Game.world.set_chest_name(Game.chest_cell, _namer_edit.text.strip_edges())
+		var o: Dictionary = Game.world.objects.get(Game.chest_cell, {})
+		open_chest(Game.chest, Game.chest_cell, Game.items[o.id].display if o.has("id") else "Chest")
+	_namer_edit.release_focus()
+	_namer.visible = false
 
 
 func quick_move(ref: Dictionary) -> void:
@@ -1824,6 +1994,8 @@ func _input(e: InputEvent) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		get_viewport().set_input_as_handled()
 		return
+	if e is InputEventKey and get_viewport().gui_get_focus_owner() is LineEdit:
+		return                                       # typing (a chest name, a search): no hotkeys
 	if settings_open:
 		if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 			open_settings(false)
@@ -2065,6 +2237,18 @@ func _process(delta: float) -> void:
 		if ct != _clock_txt:
 			_clock_txt = ct
 			clock_ui.get_meta("view").queue_redraw()
+	if god_btn.visible and not _time_btns.is_empty():  # the time buttons: on the bottom row after the star
+		var tp: Vector2                                 # and the clock, side by side (touch: beside the star)
+		if Touch.active():
+			tp = god_btn.position + Vector2(28, 0)
+			_time_btns[1].position = tp + Vector2(0, 14)
+		else:
+			var gr := screen_rect()
+			var x0 := (clock_ui.position.x + clock_ui.size.x * clock_ui.scale.x + 4.0) if clock_ui.visible \
+					else god_btn.position.x + god_btn.size.x + 4.0
+			tp = Vector2(x0, gr.end.y - 6.0 - 14.0).round()
+			_time_btns[1].position = tp + Vector2(_time_btns[0].size.x + 2.0, 0)
+		_time_btns[0].position = tp
 	var goal := 0.0 if Touch.cfg.get("map_rolled", false) else 1.0
 	if _roll != goal or (map_rod.visible == inv_open):
 		_roll = move_toward(_roll, goal, delta * 5.0)

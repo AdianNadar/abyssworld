@@ -95,6 +95,7 @@ func _touch_target(def, ppos: Vector2, reach: float) -> Vector2:
 func _object_at(c: Vector2i) -> bool:
 	return world.chest_storage(c) != null or (world.objects.has(c) and (Game.items[world.objects[c].id].get("door", false) \
 			or Game.items[world.objects[c].id].has("relic") \
+			or Game.items[world.objects[c].id].get("seat", false) or Game.items[world.objects[c].id].get("burst", false) \
 			or Game.items[world.objects[c].id].get("lamp", false) \
 			or Game.items[world.objects[c].id].get("vat", false))) or world.charges.any(func(ch): return is_instance_valid(ch) \
 			and Vector2i((ch.global_position / world.TILE).floor()) == c)
@@ -142,6 +143,9 @@ func _process(delta: float) -> void:
 			_tap_obj = false
 		lmb = u and not Touch.alt and not _tap_obj
 		rmb = (u and Touch.alt and not _tap_obj) or (_tap_obj and fresh)
+	if Game.buffs.has("burst"):                # Burst! (Burst Statue): no attacking or items for the second
+		lmb = false
+		rmb = false
 	var lmb_click := lmb and not _lmb_was
 	var rmb_click := rmb and not _rmb_was
 	_lmb_was = lmb
@@ -183,7 +187,8 @@ func _process(delta: float) -> void:
 		elif hud:
 			var o: Dictionary = world.objects[cursor]
 			hud.open_chest(o.storage, o.origin, Game.items[o.id].display)
-	elif door_click and (world.toggle_door(cursor) or world.toggle_lamp(cursor) or world.tap_relic(cursor)):
+	elif door_click and (world.toggle_door(cursor) or world.toggle_lamp(cursor) or world.tap_relic(cursor)
+			or world.tap_seat(cursor) or world.tap_burst(cursor)):
 		pass
 	elif def == null or (Game.riding and def.type in ["tool", "weapon", "throwable", "charge"]):
 		_reset()                       # no attacking (or mining) while riding a mount
@@ -271,6 +276,7 @@ func _process(delta: float) -> void:
 					_cool = 0.25
 					_start_swing()
 	_update_held(def, delta)
+	_tick_shine(def, lmb, delta)
 	queue_redraw()
 
 
@@ -374,7 +380,7 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 				_cool = 0.25
 			return
 		var limit: Vector2 = ppos + (mpos - ppos).limit_length(reach * world.TILE + 4.0)
-		var hit = world.ray_first_solid(ppos, limit)
+		var hit = _near_first(def, ppos, mpos, world.ray_first_solid(ppos, limit))
 		if hit == null:
 			if cursor_ok and world.cut_plant(cursor):
 				return
@@ -448,6 +454,42 @@ func _mine(def: Dictionary, cell: Vector2i, wall_mode: bool, delta: float) -> vo
 ## a passage the diver fits through - sideways the three cells of their height in that column,
 ## up / down two cells wide. Only blocks this tool can break (and not protected ones) join.
 ## The blocks are mined one at a time, nearest first.
+## Mining prefers the blocks touching you: of the solid blocks round the diver's body, the one
+## best in line with the aim (within NEAR_CONE) beats a block further along the aim ray.
+const NEAR_CONE := 0.77               # cos 40 degrees
+
+
+func _near_first(def: Dictionary, ppos: Vector2, mpos: Vector2, hit):
+	var dir := mpos - ppos
+	if dir.length() < 1.0:
+		return hit
+	dir = dir.normalized()
+	var T: float = world.TILE
+	var top := floori((ppos.y - 9.9) / T)
+	var bottom := floori((ppos.y + 9.9) / T)
+	var pcx := floori(ppos.x / T)
+	var best = null
+	var bs := -INF
+	for y in range(top - 1, bottom + 2):
+		for x in range(pcx - 1, pcx + 2):
+			var c := Vector2i(x, y)
+			if not world.solid.has(c) or world.protected.has(c) or int(world.TIER[int(world.solid[c])]) > int(def.get("tier", 0)):
+				continue
+			var to := centre_of(c) - ppos
+			var dot := dir.dot(to.normalized())
+			if dot < NEAR_CONE:
+				continue
+			var sc := dot - to.length() / (T * 3.0)
+			if sc > bs:
+				bs = sc
+				best = c
+	if best == null:
+		return hit
+	if hit == null or centre_of(best).distance_to(ppos) < centre_of(hit).distance_to(ppos):
+		return best
+	return hit
+
+
 func _smart_cells(def: Dictionary, cell: Vector2i) -> Array:
 	var out: Array = [cell]
 	_mode = ""
@@ -704,6 +746,32 @@ func centre_of(p: Vector2i) -> Vector2:
 
 ## Held item. Icons are drawn as diagonals pointing up-right with the handle bottom-left,
 ## so the sprite is offset to put the handle in the mermaid's hand and rotated about it.
+## Gold set bonus Shiny: a melee weapon or tool in use lights up round the held item.
+const SHINE_HOLD := 0.35
+var _shine: PointLight2D
+var _shine_t := 0.0
+
+
+func _tick_shine(def, using: bool, delta: float) -> void:
+	if _shine == null:
+		_shine = PointLight2D.new()
+		_shine.texture = world._light_tex
+		_shine.color = Color(1.0, 0.88, 0.55)
+		_shine.texture_scale = 0.75
+		_shine.energy = 0.0
+		_shine.top_level = true
+		add_child(_shine)
+	var melee: bool = def != null and (def.type == "tool" or str(def.get("wclass", "")) == "Melee")
+	if using and melee and Game.wearing_set("gold"):
+		_shine_t = SHINE_HOLD
+	_shine_t -= delta
+	var want := 1.1 if _shine_t > 0.0 else 0.0
+	_shine.energy = move_toward(_shine.energy, want, delta * 6.0)
+	_shine.visible = _shine.energy > 0.01
+	if _shine.visible:
+		_shine.global_position = held.global_position if held.visible else player.global_position
+
+
 func _update_held(def, delta: float) -> void:
 	if _swing_t >= 0.0:
 		_swing_t += delta * Game.attack_speed()

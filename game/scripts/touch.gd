@@ -29,10 +29,10 @@ const DEFAULTS := {
 	"haptics": true,           # short vibration on button presses
 	"god_mode": false,         # Settings > God Mode: no damage, star button = item browser (testing)
 	"layout": {},              # control id -> [anchor, x, y] (moved in Edit Layout)
-	"fps": "max",              # frame rate cap: 30 | 60 | max (the screen's refresh rate)
+	"fps": "auto",             # frame rate cap: auto | 30 | 60 | max (the screen's refresh rate)
 	"effects": "high",         # high | low (low: no light rays or parallax layers)
 	"lights": "all",           # all | fewer (fewer: creatures don't glow)
-	"v": 2,                    # settings version (2: fixed move stick by default)
+	"v": 3,                    # settings version (2: fixed move stick by default; 3: auto frame rate)
 }
 
 var cfg := DEFAULTS.duplicate(true)
@@ -66,7 +66,9 @@ func _ready() -> void:
 					cfg[k] = d.touch[k]
 			if int(d.touch.get("v", 1)) < 2:          # older settings: the move stick is now fixed
 				cfg.floating = false
-				cfg.v = 2
+			if int(d.touch.get("v", 1)) < 3:          # older settings: the frame rate starts on Auto
+				cfg.fps = "auto"
+			cfg.v = 3
 	apply_gfx()
 
 
@@ -74,7 +76,10 @@ func _ready() -> void:
 ## refresh rate (a 90 Hz phone moving the diver 60 times a second looks juddery).
 func apply_gfx() -> void:
 	var rate := DisplayServer.screen_get_refresh_rate()
-	match str(cfg.fps):
+	var mode := str(cfg.fps)
+	if mode == "auto":
+		mode = AUTO_STEPS[_auto_i]
+	match mode:
 		"30":
 			Engine.max_fps = 30
 			Engine.physics_ticks_per_second = 60
@@ -85,6 +90,47 @@ func apply_gfx() -> void:
 			Engine.max_fps = 0
 			Engine.physics_ticks_per_second = clampi(roundi(rate), 60, 144) if rate > 0.0 else 60
 	Engine.max_physics_steps_per_frame = maxi(8, Engine.physics_ticks_per_second / 8)
+
+
+## Auto frame rate: aims for the screen's refresh rate; if the game can't keep up (the average
+## over AUTO_WINDOW s stays under AUTO_LOW of the cap) it drops to 60, then 30; once it has been
+## running at its cap for AUTO_UP s it tries the next step up again. Quiet: no message.
+const AUTO_STEPS := ["max", "60", "30"]
+const AUTO_WINDOW := 3.0
+const AUTO_LOW := 0.85
+const AUTO_UP := 20.0
+var _auto_i := 0
+var _auto_t := 0.0
+var _auto_frames := 0
+var _auto_good := 0.0
+var _auto_need := AUTO_UP                # doubles each time a step up fails (no flip-flopping)
+
+
+func _process(delta: float) -> void:
+	if str(cfg.fps) != "auto":
+		return
+	_auto_t += delta
+	_auto_frames += 1
+	if _auto_t < AUTO_WINDOW:
+		return
+	var fps := _auto_frames / _auto_t
+	_auto_t = 0.0
+	_auto_frames = 0
+	var rate := DisplayServer.screen_get_refresh_rate()
+	var cap := float(Engine.max_fps) if Engine.max_fps > 0 else (rate if rate > 0.0 else 60.0)
+	if fps < cap * AUTO_LOW and _auto_i < AUTO_STEPS.size() - 1:
+		_auto_i += 1                          # can't keep up: one step down
+		_auto_good = 0.0
+		_auto_need = minf(_auto_need * 2.0, 300.0)
+		apply_gfx()
+	elif _auto_i > 0 and fps >= cap * 0.97:
+		_auto_good += AUTO_WINDOW             # holding the cap with ease: try one step up later
+		if _auto_good >= _auto_need:
+			_auto_i -= 1
+			_auto_good = 0.0
+			apply_gfx()
+	else:
+		_auto_good = 0.0
 
 
 ## Auto: always on phones / tablets; on a PC with a touch screen the controls appear when you

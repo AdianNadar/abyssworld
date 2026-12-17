@@ -11,11 +11,11 @@
   "boss": true,
   "boss_n": 2,
   "title": "The Dead Swarm",
-  "hp": 4200,
+  "hp": 2850,
   "contact_damage": 8,
   "volley_damage": 30,
   "blob_damage": 26,
-  "blob_hp": 320,
+  "blob_hp": 200,
   "shark_damage": 46,
   "shark_contact": 16,
   "units": {

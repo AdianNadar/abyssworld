@@ -181,6 +181,52 @@ def sunfish(f, true=False):
     return cv
 
 
+MANTA_SWIM = 8
+
+
+def manta_ray(f):
+    """Manta ray, twice the bat ray's size (night.py), seen side-on from a little above: a huge
+    blue-black disc with a white underside, wings beating slowly up and down (far wing behind,
+    near wing in front, its tip lagging the beat), the two rolled-forward cephalic fins at the
+    head, white shoulder patches on the back and a short thin tail with no stinger."""
+    b = ramp("manta", "#1e2c44", dark=2, light=2)
+    bel = ramp("manta_b", "#dfe8ee", dark=2, light=1)
+    cv = Canvas(136, 70)
+    cx, cy = 66, 35
+    ph = f / MANTA_SWIM * math.tau
+    beat = math.sin(ph)
+    lag = math.sin(ph - 0.9)                                      # the wing tips trail the beat
+    cv.line(cx - 26, cy + 2, cx - 54, cy + 5 + round(math.sin(ph + 1.5) * 2), b[1])    # short whip tail
+    cv.line(cx - 26, cy + 3, cx - 50, cy + 6 + round(math.sin(ph + 1.5) * 2), b[0])
+    span = 30
+    far_tip = (cx - 6 + beat * 6, cy - 6 - span * (0.55 + 0.45 * lag))
+    far_mid = (cx + 4 + beat * 3, cy - 6 - span * (0.35 + 0.35 * beat))
+    cv.poly([(cx + 22, cy - 4), far_mid, far_tip, (cx - 26, cy)], b[1])          # far wing (behind)
+    cv.ellipse(cx, cy, 30, 9, b[2])                                                # the body
+    cv.ellipse(cx + 4, cy + 3, 24, 4.6, bel[1])                                    # white underside
+    cv.ellipse(cx + 6, cy + 4, 18, 2.6, bel[2])
+    for sx in (-6, 6):                                                             # white shoulder patches
+        cv.ellipse(cx + sx, cy - 5, 5, 2, bel[0])
+    near_tip = (cx - 6 - beat * 6, cy + 8 + span * (0.55 - 0.45 * lag))
+    near_mid = (cx + 4 - beat * 3, cy + 8 + span * (0.35 - 0.35 * beat))
+    cv.poly([(cx + 23, cy + 2), near_mid, near_tip, (cx - 26, cy + 4)], b[3])     # near wing (in front)
+    cv.line(cx + 20, cy + 4, round(near_mid[0]), round(near_mid[1]), b[4])       # leading edge catches light
+    cv.line(round(near_mid[0]), round(near_mid[1]), round(near_tip[0]), round(near_tip[1]), b[4])
+    cv.poly([(cx + 2, cy + 6), near_mid, (cx - 10, cy + 6)], bel[0])             # pale wing underside showing
+    cv.ellipse(cx + 28, cy - 1, 7, 6, b[2])                                        # broad head
+    cv.ellipse(cx + 30, cy + 2, 5, 2.4, bel[1])
+    for dy, col in ((-5, b[2]), (4, b[3])):                                        # cephalic fins, rolled forward
+        cv.poly([(cx + 31, cy + dy - 2), (cx + 42, cy + dy - 1), (cx + 43, cy + dy + 1), (cx + 32, cy + dy + 2)], col)
+        cv.set(cx + 42, cy + dy, bel[1])
+    cv.line(cx + 34, cy + 1, cx + 37, cy + 1, b[0])                               # the wide mouth between them
+    for i in range(5):                                                             # gill slits on the underside
+        cv.line(cx + 20 - i * 2, cy + 4, cx + 20 - i * 2, cy + 6, bel[3] if i % 2 else b[1])
+    hd.soft_light(cv)
+    cv = finish(cv, light=False)
+    eye(cv, cx + 31, cy - 3)
+    return cv
+
+
 # ------------------------------------------------------------------ kelp forest residents
 def lumpsucker(f):
     b = ramp("lump", "#7e9a4a", dark=2, light=2)
@@ -618,6 +664,10 @@ SPECIES = {
                 desc="Ocean sunfish: rare, enormous and slow, sculling its tall fins high in the water column. At noon "
                      "(12-1 PM) every sunfish becomes a true sunfish: a glowing golden sun that nothing can hurt. Touch "
                      "one and it pulses out a huge, fast wave in every direction (600 damage).")),
+    "manta_ray": (manta_ray, MANTA_SWIM, dict(biome="reef", when="day", ai="cruise", disposition="friendly", hp=200, speed=14,
+                band="upper", swim_frames=MANTA_SWIM, fps=3, body=[30, 10],
+                desc="Manta ray: a huge, gentle blue-black ray with a white underside, twice the size of a bat ray. By "
+                     "day it glides slowly through the upper water over every biome, beating its great wings. Passive.")),
     "lumpsucker": (lumpsucker, 2, dict(biome="kelp", ai="nester", disposition="friendly", hp=8, speed=18,
                    desc="Lumpsucker: lumpy little fish that builds an egg nest on a kelp frond, roams, then returns to it.")),
     "wrasse": (wrasse, 2, dict(biome="kelp", ai="school", disposition="friendly", hp=5,

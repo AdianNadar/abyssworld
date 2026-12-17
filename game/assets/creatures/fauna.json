@@ -50,6 +50,30 @@
   "rarity_name": "Rare"
  },
  {
+  "name": "manta_ray",
+  "category": "creature",
+  "file": "assets/creatures/manta_ray.png",
+  "frames": 8,
+  "behaviour": "cruise",
+  "drops": [],
+  "biome": "reef",
+  "when": "day",
+  "ai": "cruise",
+  "disposition": "friendly",
+  "hp": 200,
+  "speed": 14,
+  "band": "upper",
+  "swim_frames": 8,
+  "fps": 3,
+  "body": [
+   30,
+   10
+  ],
+  "desc": "Manta ray: a huge, gentle blue-black ray with a white underside, twice the size of a bat ray. By day it glides slowly through the upper water over every biome, beating its great wings. Passive.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon"
+ },
+ {
   "name": "lumpsucker",
   "category": "creature",
   "file": "assets/creatures/lumpsucker.png",

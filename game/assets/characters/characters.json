@@ -53,5 +53,16 @@
    32
   ],
   "desc": "Player merfolk drinking fish juice: lifts the bottle, tips it, lowers it."
+ },
+ {
+  "name": "mer_sit",
+  "category": "character",
+  "file": "assets/characters/mer_sit.png",
+  "frames": 4,
+  "frame_size": [
+   32,
+   32
+  ],
+  "desc": "Player merfolk sitting on the Gold Throne: leaning back, tail laid forward over the seat, hands in the lap; a slow breath."
  }
 ]

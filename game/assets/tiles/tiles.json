@@ -440,5 +440,18 @@
   "variants": 3,
   "edge_masks": 16,
   "has_wall": true
+ },
+ {
+  "name": "gold",
+  "category": "tile",
+  "desc": "Gold ore: dark stone with bright gold nuggets; small veins of 4-5 deep underground in every biome but the Arctic, half as common as iron.",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   102,
+   104
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
  }
 ]

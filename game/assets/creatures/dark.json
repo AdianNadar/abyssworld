@@ -215,7 +215,7 @@
   "boss": true,
   "boss_n": 3,
   "title": "The Dark Goliath",
-  "hp": 6500,
+  "hp": 4900,
   "speed": 20,
   "lunge": 250,
   "contact_damage": 30,
@@ -233,9 +233,41 @@
   "mouth": 44,
   "swim_frames": 4,
   "fps": 2.5,
-  "drops": [],
+  "front": "assets/creatures/dark_goliath_front.png",
+  "drops": [
+   [
+    "sea_leather",
+    1.0,
+    10,
+    20
+   ],
+   [
+    "fish_guts",
+    1.0,
+    80,
+    150
+   ],
+   [
+    "goliath_eye",
+    1.0,
+    1,
+    2
+   ],
+   [
+    "tasty_egg",
+    1.0,
+    4,
+    8
+   ],
+   [
+    "grouper_egg",
+    0.1,
+    1,
+    1
+   ]
+  ],
   "only_drops": true,
-  "desc": "The Dark Goliath: a giant grouper as big as King Crabnaut - the biggest thing in the sea - near-black, scarred, a row of glowing blue spots down each flank. It guards its eggs in the grouper nests of the Dark Caverns: break a clutch and it rises out of the dark behind the nest. It is slow, but every hit is huge and leaves you Inked for 1 s. Its jaw slowly gapes before it lunges to gulp you; it opens wide and sucks you (and everything else) in; it sinks back into the dark - only its eyes show, drifting behind the rock - then bursts out where you are; it rams the cave and brings the roof down; it belches ink. Below half health it gets faster, chains its attacks and coughs up its young.",
+  "desc": "The Dark Goliath: a giant grouper as big as King Crabnaut - the biggest thing in the sea - near-black, scarred, a row of glowing blue spots down each flank. It guards its eggs in the grouper nests of the Dark Caverns: break a clutch and its face fades out of the dark, staring at you, before it turns on you. It is slow, but every hit is huge and leaves you Inked for 1 s. Its jaw slowly gapes before it lunges to gulp you; it opens wide and sucks you in; it melts into the dark and fades back in, face on, right beside you before it lunges; it rams the cave and brings the roof down; it belches ink. Below half health it gets faster, chains its attacks and coughs up loosejaws. Drops 10-20 Sea Leather, 80-150 Fish Guts and 1 or 2 Goliath Eyes.",
   "rarity": "unique",
   "rarity_name": "Unique"
  },
@@ -263,7 +295,8 @@
   "group": "dark_grouper_baby",
   "found": "Grouper nests (Dark Caverns)",
   "drops": [],
-  "desc": "Dark grouper baby: a little near-black grouper with glowing spots, circling the eggs in a grouper nest. Harmless - it scatters when you come at it - but hurt one and the Dark Goliath comes for you.",
+  "only_drops": true,
+  "desc": "Dark grouper baby: a little near-black grouper with glowing spots, circling the eggs in a grouper nest. Harmless - it scatters when you come at it. Drops nothing.",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"
  },
