@@ -520,14 +520,18 @@ GUTS = """
 ...aaa......
 """
 GLOW_PATCH = """
-............
-....G.......
-...GYG..G...
-....G..GYG..
-..g.....G...
-.gGg.g....g.
-gaaaaGaaaGag
-aabaabaabaab
+....gGg.
+...gGYGg
+...GYWYG
+...gGYGg
+....gGg.
+....aba.
+....ab..
+...cab..
+....ab..
+....aba.
+....ab..
+...aabb.
 """
 POCKET_WATCH = """
 .....cc.....
@@ -780,21 +784,21 @@ ab..aba..ba
 .........a.
 """
 CORAL_SHELF = """
-.c............c.
-cbc..c....c..cbc
-.bbccbc..cbccbb.
-.abbbbbccbbbbba.
-.ab.p.s..oo..ba.
-.ab.pp.s.ooo.ba.
-.abccccccccccba.
-.abbbbobbbbpbba.
-.ab..s...pp..ba.
-.ab.ss.o..p.sba.
-.abccccccccccba.
-.abbbpbbbbobbba.
-.ab..........ba.
-.abb........bba.
-.aaa........aaa.
+..o.........p...
+.cbc..o....cbc..
+cccccccccccccccc
+cbbbbbbbbbbbbbbc
+abbpbbbbbbbbobba
+aaaaaaaaaaaaaaaa
+.abba......abba.
+..bb........bb..
+..bbc......cbb..
+..bb........bb..
+.cbb........bbc.
+..bba......abb..
+..bb........bb..
+.abba......abba.
+aaaaaa....aaaaaa
 """
 ANVIL = """
 aaaaaaaaaaaaaa..
@@ -1668,7 +1672,7 @@ SOURCES = {
     "cucumber": "Dropped by sea cucumbers in the Kelp Forest underground.",
     "gloop": "Dropped by blobfish (2-3), rare in the Arctic underground.",
     "sand": "Dig the seabed almost anywhere (Beginner Reef, Rocky Reef).",
-    "coralstone": "Mine the violet coral rock of the Beginner Reef, or make 1 from 1 coral.",
+    "coralstone": "Only made at the Crumpler: crumple coral into Coral Blocks.",
     "reefrock": "Mine the blue rock under the Beginner Reef.",
     "caverock": "Mine deep cave stone (needs a tier 2 tool, e.g. the Coral Pickaxe).",
     "hardsand": "Dig below the loose sand anywhere.",
@@ -2046,8 +2050,9 @@ def build():
         "coral": icon(CORAL, {"a": coralp[3], "b": coralp[2], "c": coralp[1]}),
         "biog": icon(BIOG, {"g": glandr[1], "G": glandr[3], "Y": glandr[4]}, glow={"g": 0.4, "G": 0.8, "Y": 1.0}),
         "fish_guts": icon(GUTS, {"a": gutr[1], "b": gutr[3]}),
-        "glow_patch": icon(GLOW_PATCH, {"a": stone[1], "b": stone[2], "g": glandr[2], "G": glandr[3], "Y": glandr[4]},
-                           glow={"g": 0.5, "G": 0.9, "Y": 1.0}),
+        "glow_patch": icon(GLOW_PATCH, {"a": coralp[1], "b": coralp[3], "c": coralp[2], "g": glandr[2], "G": glandr[3],
+                                         "Y": glandr[4], "W": (235, 255, 245)},
+                           glow={"g": 0.5, "G": 0.9, "Y": 1.0, "W": 1.0}),
         "pocket_watch": icon(POCKET_WATCH, {"a": R.gold[1], "b": R.gold[3], "c": R.gold[2], "d": R.gold[4],
                                             "W": pearl[-1], "k": (40, 34, 52)}),
         "home_pearl": icon(HOME_PEARL, {"a": pearl[1], "b": pearl[3], "W": pearl[-1], "G": R.crystal[3], "Y": R.crystal[5]},
@@ -2272,7 +2277,7 @@ def build():
     items = [
         # blocks: "tile" = Mat index in world.gd; hardness in seconds at tool power 1
         dict(id="sand", name="Sand", type="block", tile=0, is_ammo=True, desc="Loose seabed sand. Also ammo for the Sand Launcher (fits the ammo slots)."),
-        dict(id="coralstone", name="Coral Block", type="block", tile=1, desc="Porous violet coral stone. Mined on the reef, or made from coral."),
+        dict(id="coralstone", name="Coral Block", type="block", tile=1, desc="Porous coral stone, crumpled from coral at the Crumpler. Breaks back into coral; mainly for Coral Bricks."),
         dict(id="reefrock", name="Reef Rock", type="block", tile=2, desc="Dense blue rock."),
         dict(id="caverock", name="Cave Rock", type="block", tile=3, desc="Hard dark stone from the depths."),
         dict(id="hardsand", name="Hardened Sand", type="block", tile=4, desc="Compacted sand from under the seabed."),
@@ -2289,7 +2294,7 @@ def build():
         dict(id="darkstone", name="Darkstone", type="block", tile=32,
              desc="Near-black glassy stone from the Dark Caverns at the bottom of the world. Needs a tier 4 tool (Crab Axe)."),
         dict(id="sand_wall", name="Sand Wall", type="wall", wall=0, desc="Background wall. Place behind builds."),
-        dict(id="coral_wall", name="Coralstone Wall", type="wall", wall=1, desc="Background wall."),
+        dict(id="coral_wall", name="Coral Wall", type="wall", wall=1, desc="Background wall of coral."),
         dict(id="reef_wall", name="Reef Rock Wall", type="wall", wall=2, desc="Background wall."),
         dict(id="cave_wall", name="Cave Rock Wall", type="wall", wall=3, desc="Background wall."),
         dict(id="darkstone_wall", name="Darkstone Wall", type="wall", wall=32, desc="Background wall of near-black darkstone."),
@@ -2413,8 +2418,9 @@ def build():
         dict(id="neptune_wings", name="Neptune's Wings", type="accessory", slot="acc", speed=250, dash_recharge=70,
              desc="Golden-trimmed sea wings. +250% swim speed, dash recharges 70% faster."),
         dict(id="kelp_fiber", name="Kelp", type="material", desc="Rains down from broken giant kelp (several hits) and drops from cut small kelp."),
-        dict(id="coral", name="Coral", type="material",
-             desc="A branch of living coral. Snaps off the coral growing on the Beginner Reef."),
+        dict(id="coral", name="Coral", type="material", tile=1,
+             desc="A branch of living coral: the reef's main crafting material. Snaps off reef coral when you hit it "
+                  "and drops from mined coral blocks. Place it to build coral blocks."),
         dict(id="biog", name="Biog", type="material", glow=True,
              desc="Bioluminescent goo. Drops from anything that glows: glowing coral and plants, and glowing creatures."),
         dict(id="fish_guts", name="Fish Guts", type="material", desc="Slimy innards. Every fish drops one."),
@@ -2449,13 +2455,13 @@ def build():
              desc="Calls a dolphin to ride. Put it in the mount slot and press R (or click it) to ride and dismount."),
         dict(id="octo_arm", name="Octo's Arm", type="hook", range=10, hold=5.0, cooldown=2.0,
              desc="A grappling tentacle (10 tiles). Fires toward the cursor and curls as it flies. Grabs blocks (holds you for 5s, swim to let go) or creatures: lighter ones are dragged to you, heavier ones drag you. Put it in the hook slot and press Q, or click it."),
-        dict(id="glow_patch", name="Glow Patch", type="light", light=1.6, place=True, flicker=True,
-             desc="A smear of living biog. Place it on a surface or wall: it glows with a slow, uneven, living pulse. Dig to pick back up."),
+        dict(id="glow_patch", name="Glow Patch", type="light", light=2.4, place=True, flicker=True,
+             desc="A coral stick tipped with living biog, like a torch. Place it on a surface or wall: it glows with a slow, uneven, living pulse. Dig to pick back up."),
         # furniture: w x h in cells, placed bottom-left on the cursor, needs floor
         dict(id="blender", name="Blender", type="furniture", w=2, h=2, station=True,
              desc="Crafting station. Stand near it to blend fish juice."),
-        dict(id="coral_shelf", name="Coral Shelf", type="furniture", w=2, h=2, station=True,
-             desc="The basic crafting place. Stand near it to craft walls."),
+        dict(id="coral_shelf", name="Coral Platform", type="furniture", w=2, h=2, station=True,
+             desc="The basic crafting table. Stand near it to craft walls, coral gear and coral furniture."),
         dict(id="furnace", name="Furnace", type="furniture", w=2, h=2, station=True, light_col="ff8a30",
              desc="Crafting station that glows like fire. Smelts sand into glass, sulphur into gunpowder, and cooks fish snacks."),
         dict(id="anvil", name="Anvil", type="furniture", w=2, h=2, station=True,
@@ -2555,7 +2561,7 @@ def build():
     for it in items:
         it["icon"] = f"assets/items/{it['id']}.png"
         it["stack"] = it.get("stack") or {"block": 999, "wall": 999, "material": 999, "light": 99, "furniture": 99,
-                       "consumable": 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
+                       "consumable": 99 if (it.get("buff") == "snacked" or it["id"] in ("cooked_mussel", "urchin_flesh")) else 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
         it["class"] = item_class(it)
         if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES or it["id"] in _vital.SOURCES or it["id"] in _jul.SOURCES or it["id"] in _gol.SOURCES or it["id"] in _gold.SOURCES:
             SOURCES.setdefault(it["id"], _night.SOURCES.get(it["id"]) or _sponge.SOURCES.get(it["id"])
@@ -2571,10 +2577,9 @@ def build():
              **{"desc": it["desc"]}) | {"name": it["id"], "display": it["name"]} for it in items])
     S = "coral_shelf"
     recipes = [
-        dict(output="coralstone", count=1, inputs=[["coral", 1]], station=""),
         dict(output="sand_wall", count=4, inputs=[["sand", 1]], station=S),
         dict(output="hardsand_wall", count=4, inputs=[["hardsand", 1]], station=S),
-        dict(output="coral_wall", count=4, inputs=[["coralstone", 1]], station=S),
+        dict(output="coral_wall", count=4, inputs=[["coral", 1]], station=S),
         dict(output="reef_wall", count=4, inputs=[["reefrock", 1]], station=S),
         dict(output="cave_wall", count=4, inputs=[["caverock", 1]], station=S),
         dict(output="darkstone_wall", count=4, inputs=[["darkstone", 1]], station=S),
@@ -2589,14 +2594,14 @@ def build():
         dict(output="wooden_hammer", count=1, inputs=[["wood", 10]], station=S),
         dict(output="iron_hammer", count=1, inputs=[["iron_bar", 6]], station="anvil"),
         dict(output="coral_spear", count=1, inputs=[["coral", 20]], station=S),
-        dict(output="blender", count=1, inputs=[["coral", 10], ["coralstone", 10], ["urchin_spike", 5]], station=S),
+        dict(output="blender", count=1, inputs=[["coral", 10], ["urchin_spike", 5]], station=S),
         dict(output="fish_juice", count=1, inputs=[["fish_guts", 10], ["coral", 5], ["glass_bottle", 1]], station="blender"),
         dict(output="glow_patch", count=1, inputs=[["biog", 1], ["coral", 1]], station=""),
         dict(output="coral_shelf", count=1, inputs=[["coral", 8]], station=""),
         dict(output="loom", count=1, inputs=[["urchin_spike", 5], ["coral", 10], ["kelp_fiber", 20]], station=S),
         dict(output="kelp_rope", count=5, inputs=[["kelp_fiber", 10]], station="loom"),
         dict(output="kelp_fiber", count=5, inputs=[["kelp_rope", 10]], station=""),
-        dict(output="furnace", count=1, inputs=[["charged_crystal", 3], ["coralstone", 15], ["biog", 5]], station=S),
+        dict(output="furnace", count=1, inputs=[["charged_crystal", 3], ["reefrock", 15], ["biog", 5]], station=S),
         dict(output="fish_snack", count=1, inputs=[["fish_guts", 20]], station="furnace"),
         dict(output="glass_block", count=2, inputs=[["sand", 1]], station="furnace"),
         dict(output="glass_wall", count=4, inputs=[["glass_block", 1]], station=S),

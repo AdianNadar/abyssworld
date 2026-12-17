@@ -136,6 +136,12 @@ func _ready() -> void:
 	boss_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	boss_ui.draw.connect(_draw_boss)
 	add_child(boss_ui)
+	new_ui = Control.new()                         # "New! X": first time an item is picked up
+	new_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	new_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	new_ui.draw.connect(_draw_new)
+	add_child(new_ui)
+	Game.new_item.connect(_on_new_item)
 	Game.boss_started.connect(func(): _boss_t = 0.0)
 	vignette = ColorRect.new()
 	vignette.color = Color(0.8, 0.05, 0.1, 0.0)
@@ -580,8 +586,9 @@ func _build_crafting() -> void:
 	chest_panel = _panel(Rect2(6, 124, 292, 76))       # replaces the crafting panel while a chest is open
 	chest_panel.reparent(left_box, false)
 	chest_title = _label("Chest", Vector2(6, 2), 8, chest_panel)
-	_chest_btns = [_menu_button("Stack", Rect2(176, 1, 38, 11), chest_panel), _menu_button("Dump", Rect2(216, 1, 34, 11), chest_panel),
-			_menu_button("Name", Rect2(252, 1, 34, 11), chest_panel)]
+	var btn_r := [Rect2(168, 1, 38, 11), Rect2(211, 1, 36, 11), Rect2(252, 1, 36, 11)]   # 5 px apart
+	_chest_btns = [_menu_button("Stack", btn_r[0], chest_panel), _menu_button("Dump", btn_r[1], chest_panel),
+			_menu_button("Name", btn_r[2], chest_panel)]
 	_chest_btns[0].pressed.connect(quick_stack)
 	_chest_btns[1].pressed.connect(dump_to_chest)
 	_chest_btns[2].pressed.connect(_name_chest)
@@ -590,7 +597,9 @@ func _build_crafting() -> void:
 			(b.get_theme_stylebox(st) as StyleBoxFlat).set_content_margin_all(0)
 		b.custom_minimum_size = Vector2.ZERO
 		b.clip_text = true
-		b.size = Vector2(b.size.x, 12)
+	for i in _chest_btns.size():                  # set again once the padding is gone: the first size
+		_chest_btns[i].position = btn_r[i].position   # grew to fit the padded text, so they overlapped
+		_chest_btns[i].size = Vector2(btn_r[i].size.x, 12)
 	_chest_btns[0].tooltip_text = "Stack: items you carry that this chest already holds go into it (not the hotbar)"
 	_chest_btns[1].tooltip_text = "Dump: everything in your bag goes into the chest (not the hotbar)"
 	_chest_btns[2].tooltip_text = "Name this chest: the name shows when you swim by it"
@@ -1520,6 +1529,7 @@ func describe(id: String) -> String:
 		"armor": lines.append("Armour (%s)" % d.slot)
 		"accessory": lines.append("Accessory")
 		"block": lines.append("Block - can be placed")
+		"material" when d.has("tile"): lines.append("Material - can be placed as a block")
 		"wall": lines.append("Wall - can be placed")
 		"furniture": lines.append("Monument - can be placed" if d.get("monument", false) else ("Station - can be placed" if d.get("station", false) else "Furniture - can be placed"))
 		"rope": lines.append("Rope - can be placed and climbed")
@@ -1754,10 +1764,12 @@ func open_chest(storage: Array, cell: Vector2i, title: String) -> void:
 	Game.chest_cell = cell
 	var nm: String = Game.world.chest_name(cell) if Game.world else ""
 	chest_title.text = "%s  (%d slots)" % [nm if nm != "" else title, storage.size()]
+	chest_title.clip_text = storage.size() > 1            # a long name never runs under the buttons
+	chest_title.size = Vector2(158 if storage.size() > 1 else 280, chest_title.size.y)
 	for b in _chest_btns:
 		b.visible = storage.size() > 1
 	if storage.size() == 1:                        # the Crumpler
-		chest_title.text = "%s: put anything in, close to crush it into Reef Rock" % title
+		chest_title.text = "%s: put anything in, close to crush it into Reef Rock (coral: Coral Blocks)" % title
 	_set_inv(true)
 
 
@@ -2087,6 +2099,10 @@ func _input(e: InputEvent) -> void:
 			and craft_panel.get_global_rect().has_point(get_global_mouse_position()):
 		scroll_recipes(1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)   # the recipe list
 		get_viewport().set_input_as_handled()
+	elif e is InputEventMouseButton and e.pressed and inv_open and guide_panel.is_visible_in_tree() \
+			and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] \
+			and guide_panel.get_global_rect().has_point(get_global_mouse_position()):
+		pass                                       # the Crafting Guide scrolls itself (no hotbar change)
 	elif e is InputEventMouseButton and e.pressed and not map_open and not fishapedia.visible:
 		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			Game.select(Game.selected + 1)
@@ -2107,6 +2123,8 @@ func _busy() -> bool:
 func toggle_map(open: bool) -> void:
 	if open and _busy():
 		return
+	_map_over = 0
+	_map_pinch = 1.0
 	if open:                                       # one big panel at a time (bag / map / god browser)
 		if inv_open:
 			_set_inv(false)
@@ -2163,16 +2181,34 @@ func _bigmap_input(e: InputEvent) -> void:
 		_map_c -= e.relative / _map_k
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP:
+			if _map_k >= 3.0:
+				_map_over += 1                     # zoomed right in and still zooming: close the map
+				if _map_over >= MAP_OVER:
+					toggle_map(false)
+					return
 			_map_k = minf(_map_k * 1.25, 3.0)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_map_over = 0
 			_map_k = maxf(_map_k / 1.25, _map_min())
 	_clamp_map()
 
 
 ## Pinch on the world map (touch): scale the map zoom by k.
+const MAP_OVER := 3                    # wheel notches past full zoom that close the map
+var _map_over := 0
+var _map_pinch := 1.0
+
+
 func pinch_map(k: float) -> void:
 	var w = Game.world
 	if w:
+		if _map_k >= 3.0 and k > 1.0:
+			_map_pinch *= k                        # pinching on past full zoom closes the map
+			if _map_pinch > 1.6:
+				toggle_map(false)
+				return
+		else:
+			_map_pinch = 1.0
 		_map_k = clampf(_map_k * k, _map_min(), 3.0)
 		_clamp_map()
 
@@ -2295,6 +2331,12 @@ func _process(delta: float) -> void:
 	if dialogue.visible and (_dlg_npc == null or not is_instance_valid(_dlg_npc) or _dlg_npc.dead or Game.world == null \
 			or _dlg_npc.global_position.distance_to(Game.world.player.global_position) > 14.0 * 8.0):
 		close_dialogue()                             # swam off, or he died
+	if not _new_q.is_empty():
+		_new_t += delta
+		if _new_t >= NEW_TIME:
+			_new_q.pop_front()
+			_new_t = 0.0
+		new_ui.queue_redraw()
 	_boss_t += delta
 	if not Game.boss.is_empty() or _boss_was:
 		boss_ui.queue_redraw()
@@ -2509,6 +2551,35 @@ func _draw_boss() -> void:
 	boss_ui.draw_rect(Rect2(r.position, Vector2(r.size.x * k, 1)), Color(1.0, 0.45, 0.4))
 	var nw := f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 	boss_ui.draw_string(f, Vector2(320 - nw / 2, 45), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.55, 0.5))
+
+
+# ------------------------------------------------------------------ new items
+## The first time a character gets an item: "New! <name>" in small outlined white letters
+## above the middle of the screen. Several queue up (at most NEW_MAX) and show one by one.
+var new_ui: Control
+var _new_q: Array = []
+var _new_t := 0.0
+const NEW_TIME := 2.0
+const NEW_MAX := 10
+
+
+func _on_new_item(id: String) -> void:
+	if _new_q.size() < NEW_MAX and Game.items.has(id):
+		_new_q.append(str(Game.items[id].display))
+		new_ui.queue_redraw()
+
+
+func _draw_new() -> void:
+	if _new_q.is_empty():
+		return
+	var f := Game.font
+	var text := "New! " + str(_new_q[0])
+	var a := clampf(_new_t * 6.0, 0.0, 1.0) * clampf((NEW_TIME - _new_t) * 4.0, 0.0, 1.0)
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var p := Vector2(320 - w / 2, 96 - 4.0 * (1.0 - clampf(_new_t * 6.0, 0.0, 1.0)))
+	for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1)]:
+		new_ui.draw_string(f, p + o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.02, 0.04, 0.1, a))
+	new_ui.draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, a))
 
 
 # ------------------------------------------------------------------ drawing

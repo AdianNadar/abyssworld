@@ -35,6 +35,7 @@ func _init(h: Control) -> void:
 	hud = h
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
+	Game.inventory_changed.connect(queue_redraw)    # have / need counts follow the bag
 
 
 func show_item(id: String, _push := true) -> void:

@@ -34,7 +34,7 @@ const MAT_DUST := [Color8(214, 200, 160), Color8(128, 108, 160), Color8(66, 92, 
 # mining: seconds with a power-1 tool, tool tier needed, item dropped
 const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6, 2.2, 2.0, 1.5, 2.2, 1.6, 3.5, 9.0, 3.2]
 const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1, 1, 1, 1, 1, 1, 4, 9, 3]   # 9: no tool can mine it yet
-const DROP := ["sand", "coralstone", "reefrock", "caverock", "hardsand", "sand", "mossy_rock", "sediment_rock", "pebbles",
+const DROP := ["sand", "coral", "reefrock", "caverock", "hardsand", "sand", "mossy_rock", "sediment_rock", "pebbles",
 	"ice", "blue_ice", "silt", "frost_rock", "sand", "grave_rock", "wood", "wood", "wood", "", "", "glass_block", "iron_ore", "", "plant_mush", "frost_rock", "gold_plated", "",
 	"frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone", "", "gold_ore"]
 const WALL_DROP := ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", "hardsand_wall", "reef_wall", "reef_wall", "hardsand_wall",
@@ -57,7 +57,7 @@ const BIOMES := {
 		"rays": Color(0.55, 0.85, 1.0), "snow": Color(0.85, 0.95, 1.0, 0.45),
 		"bg": [["bg_far", 0.1, 0.2, -78.0, Color8(14, 44, 76)], ["bg_mid", 0.25, 0.35, -76.0, Color8(9, 30, 56)],
 			["bg_near", 0.45, 0.55, -96.0, Color8(7, 21, 40)]],
-		"spawns": [["puffer", 4, "reef", 1.0], ["spikefin", 2, "open", 1.0], ["sunfish", 1, "upper", 0.25],
+		"spawns": [["puffer", 4, "reef", 1.0], ["spikefin", 1, "open", 1.0], ["sunfish", 1, "upper", 0.25],
 			["lanternjaw", 3, "cave", 1.0]]},
 	"rocky": {"title": "Rocky Reef",
 		"shallow": Color(0.86, 0.94, 1.0), "tone": Color(0.8, 0.86, 0.94), "abyss": Color(0.04, 0.05, 0.08),
@@ -234,6 +234,7 @@ var _visitor_node: Node2D
 var edited := {}                    # cells changed since the world was built (saved; see save_state)
 var farm: Node2D                    # farm.gd: algae crust, kelp seed plots, bare mush, Algae Vats
 var deco_gone := {}                 # floor cells whose plants / coral / rubble were broken (saved)
+var built_frame := 0                 # process frame the world finished building ("New!" notices wait)
 var _built := false                 # false while generating (and applying a save)
 var _loading := false                # building a saved world behind the curtain (yields per stage)
 
@@ -840,6 +841,7 @@ func _build_world(seed_: int) -> void:
 	_place_gold()
 	_shape_terrain()
 	_place_sponges()
+	_unbury_objects()
 	var save: Dictionary = Saves.world_save if Saves.active() else {}
 	await _step(0.86, "Restoring your changes..." if save.has("cells") else "Planting sponges...")
 	if not save.is_empty() and not save.get("fresh", true):
@@ -925,6 +927,7 @@ func _build_world(seed_: int) -> void:
 	if save.has("map"):
 		explore.load_seen(save.map, int(save.get("map_size", 0)))
 	_built = true
+	built_frame = Engine.get_process_frames()
 	_step(1.0, "Ready")
 	_load_spawns()
 	_director_start()
@@ -3900,7 +3903,7 @@ func _tick_patches(delta: float) -> void:
 		var n1 := _pn.get_noise_1d(t * 18.0 + P.ph)             # slow breathing + uneven twitches
 		var n2 := _pn.get_noise_1d(t * 70.0 + P.ph * 3.0)
 		var k := 0.75 + 0.25 * sin(t * 1.3 + P.ph) + n1 * 0.35 + n2 * 0.12
-		P.l.energy = clampf(0.55 + k * 0.6, 0.2, 1.6)
+		P.l.energy = clampf(0.55 + k * 0.6, 0.2, 1.6) * 1.3   # glow torch: 30% brighter
 		P.l.texture_scale = P.base * (0.85 + 0.2 * k)
 		if P.g and is_instance_valid(P.g):
 			P.g.modulate.a = clampf(0.45 + k * 0.5, 0.15, 1.0)
@@ -4107,7 +4110,7 @@ func _process(delta: float) -> void:
 	Game.cold_warmth = clampf(1.6 - player.global_position.distance_to(spawn_point + Vector2(0, -14)) / 40.0, 0.0, 1.0)
 	var held = Game.selected_def()
 	if held != null and held.type == "light":
-		_player_light.texture_scale = 0.85 * float(held.light)      # a lantern (light 2.2) reaches ~15 tiles
+		_player_light.texture_scale = maxf(0.85, 0.5 * float(held.light))   # same reach as when placed
 		_player_light.energy = 0.35 + depth * 1.2
 		_player_light.color = Color(0.7, 1.0, 0.95)
 	else:
@@ -5583,6 +5586,7 @@ func _tick_crumplers() -> void:
 		if o.press.crushing() or o.storage[0] == null or (Game.chest != null and Game.chest == o.storage):
 			continue
 		o["crush_n"] = int(o.storage[0].n)
+		o["crush_id"] = "coralstone" if str(o.storage[0].id) == "coral" else "reefrock"   # coral -> Coral Blocks
 		o.storage[0] = null
 		o.press.crush()
 
@@ -5593,10 +5597,11 @@ func _crumpled(o: Dictionary) -> void:
 	if n <= 0 or not objects.has(o.origin) or objects[o.origin] != o:
 		return
 	var at := Vector2(o.origin) * TILE + Vector2(17, -4)
-	var stack: int = int(Game.items["reefrock"].get("stack", 999))
+	var out: String = str(o.get("crush_id", "reefrock"))
+	var stack: int = int(Game.items[out].get("stack", 999))
 	while n > 0:
 		var k := mini(n, stack)
-		spawn_drop(at, "reefrock", k)
+		spawn_drop(at, out, k)
 		n -= k
 
 
@@ -5748,7 +5753,7 @@ func _place_wreck_chests() -> void:
 		var tmp = cells[i]
 		cells[i] = cells[j]
 		cells[j] = tmp
-	var want := maxi(2, wrecks.size())
+	var want := maxi(1, int(wrecks.size() / 2.0))           # about one chest per two wrecks
 	var placed: Array = []
 	for c in cells:
 		if placed.size() >= want:
@@ -6331,8 +6336,7 @@ func remove_object(p: Vector2i) -> String:
 	return o.id
 
 
-## Click a door to toggle it. Clicked open = stays open; otherwise doors also open by
-## themselves when you swim up to them and close once you are clear.
+## Click a door to open or close it (doors never open by themselves).
 ## Shiny Gold Relic (item `relic`): tapping it shows its message.
 func tap_relic(p: Vector2i) -> bool:
 	if not objects.has(p) or not Game.items[objects[p].id].has("relic"):
@@ -6437,6 +6441,11 @@ func toggle_door(p: Vector2i) -> bool:
 	if not objects.has(p) or not Game.items[objects[p].id].get("door", false):
 		return false
 	var o: Dictionary = objects[p]
+	if o.open:                                        # never shut a door on the diver standing in it
+		var centre := Vector2(o.origin.x * TILE + 4, (o.origin.y - 1) * TILE + 4)
+		var d := (player.global_position - centre).abs()
+		if d.x < 9.0 and d.y < 18.0:
+			return true
 	_set_door(o, not o.open)
 	o["held"] = o.open
 	return true
@@ -6453,20 +6462,7 @@ func _set_door(o: Dictionary, open_: bool) -> void:
 
 
 func _update_doors() -> void:
-	var seen := {}
-	for c in objects:
-		var o: Dictionary = objects[c]
-		if seen.has(o.origin) or not o.has("body"):
-			continue
-		seen[o.origin] = true
-		var centre := Vector2(o.origin.x * TILE + 4, (o.origin.y - 1) * TILE + 4)
-		var d := (player.global_position - centre).abs()
-		var near := d.x < 14.0 and d.y < 22.0
-		var inside := d.x < 9.0 and d.y < 26.0
-		if near:
-			_set_door(o, true)
-		elif o.open and not o.get("held", false) and not inside:
-			_set_door(o, false)
+	pass                                              # doors only open / close when clicked (toggle_door)
 
 
 ## Is a box (centre, half-size in px) clear of solid blocks? Checks corners and edge
@@ -6755,7 +6751,7 @@ func clip_to_solid(a: Vector2, b: Vector2) -> Vector2:
 	return b
 
 
-## The Workshop does everything the Coral Shelf does (so the shelf is redundant once you have one).
+## The Workshop does everything the Coral Platform does (so the platform is redundant once you have one).
 const STATION_ALSO := {"coral_shelf": ["workshop"]}
 
 
@@ -7216,6 +7212,8 @@ func _place_rubble(p: Vector2i, used: Dictionary) -> void:
 
 ## Breaks rubble occupying `cell` (any tool or weapon). Drops nothing, just a puff.
 func break_rubble(cell: Vector2i) -> bool:
+	if _hit_coral(cell):
+		return true
 	if not rubble.has(cell):
 		return false
 	var s = rubble[cell]                          # untyped: it may already have been freed
@@ -7232,6 +7230,22 @@ func break_rubble(cell: Vector2i) -> bool:
 	else:
 		rubble.erase(cell)
 	return true
+
+
+## Coral snaps off when any attack hits it (not only tools): looks down up to 3 cells for the
+## floor cell the coral stands on.
+func _hit_coral(cell: Vector2i) -> bool:
+	for k in range(1, 4):
+		var f := cell + Vector2i(0, k)
+		if deco.has(f):
+			for n in deco[f]:
+				if is_instance_valid(n) and str(n.get_meta("drop", "")) == "coral":
+					_clear_deco(f)
+					return true
+			return false
+		if solid.has(f):
+			return false
+	return false
 
 
 func _load_decor() -> void:
@@ -10564,6 +10578,17 @@ func _build_lair(z: Dictionary) -> void:
 const SPONGE_CLUMPS := Vector2i(7, 11)
 const SPONGE_GAP := 24
 const SPONGE_SURFACE := 0.2              # share of the trials made on the seabed (the rest in caves)
+
+
+## Later passes (seams, cave smoothing, ore veins, the dark carve) can fill an object's cells with
+## rock: the chest then hid behind the terrain while it still showed on the map and could be
+## clicked. Clear the rock out of every object's cells.
+func _unbury_objects() -> void:
+	for c in objects:
+		if solid.has(c):
+			solid.erase(c)
+			shape.erase(c)
+			_clear_deco(c)
 
 
 func _place_sponges() -> void:

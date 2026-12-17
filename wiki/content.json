@@ -53,7 +53,7 @@
      "h": "Your first dive",
      "p": [
       "You start at the Tide Beacon on the Beginner Reef, in the middle of the world. The reef is the gentlest biome: open sand, coral and only a few hostile fish.",
-      "Break coral for Coral and mine sand and rock with your excavator. Turn coral into Coral Blocks by hand, then build a Coral Shelf: it is the basic crafting place and unlocks walls, furniture and coral tools.",
+      "Break coral for Coral and mine sand and rock with your excavator. Then build a Coral Platform from coral: it is the basic crafting table and unlocks walls, coral furniture and coral tools. Coral itself can be placed as coral blocks.",
       "You won't be alone at the beacon: a cursed merfolk boy lives there. He comes over when you're near, follows you a little and pokes at anything dangerous with his tiny trident. Right-click him to talk; he has tips and odd thoughts. If he dies he pulls himself back together at the beacon a few seconds later."
      ]
     },
@@ -399,7 +399,7 @@
   "dead_swarm": {
    "where": "The Wrecks, in open water above the seabed (not underground), at night.",
    "summon": [
-    "Craft an Empty Ghost Pearl from 5 Ghost Pearl Fragments at the Coral Shelf. Fragments come from wreck chests and from Wrecks creatures (1 in 20).",
+    "Craft an Empty Ghost Pearl from 5 Ghost Pearl Fragments at the Coral Platform. Fragments come from wreck chests and from Wrecks creatures (1 in 20).",
     "Go to The Wrecks at night (7 PM to 5 AM; a Pocket Watch tells the time). Select the pearl and hold the use button for 5 seconds. The pearl rises over your head and souls stream into it.",
     "The pearl is used up and The Dead Swarm pours out of it."
    ],
@@ -604,7 +604,7 @@
     "Crumpler",
     "Plant mush farming",
     "Algae Vat",
-    "Workshop replaces the Coral Shelf"
+    "Workshop replaces the Coral Platform"
    ]
   },
   {

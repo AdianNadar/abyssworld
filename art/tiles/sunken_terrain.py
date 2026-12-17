@@ -56,9 +56,9 @@ magma = ramp("magma", "#c84a18", dark=2, light=3, hue_shift=-0.02)          # ve
 magmalip = ramp("magmalip", "#ffb040", dark=2, light=2)
 glass = ramp("glass", "#9cc8dc", dark=2, light=3, hue_shift=0.01)           # furnace: glass blocks
 glasslip = ramp("glasslip", "#e0f4fc", dark=1, light=1)
-iron_ore = ramp("iron_ore", "#d0905c", dark=3, light=3, hue_shift=-0.01)    # bright rusty iron chunks
+iron_ore = ramp("iron_ore", "#b4604c", dark=3, light=3, hue_shift=-0.02)    # deep rust-red iron chunks (never gold-like)
 ironrock = ramp("ironrock", "#3a4250", dark=3, light=2, hue_shift=0.01)    # plain grey host stone
-gold_ore = ramp("gold_ore", "#e8b830", dark=3, light=3, hue_shift=0.03)     # bright gold nuggets
+gold_ore = ramp("gold_ore", "#f4cc2c", dark=3, light=3, hue_shift=0.04)     # bright gold nuggets
 goldrock = ramp("goldrock", "#3c3a48", dark=3, light=2, hue_shift=0.01)     # gold ore's host stone
 marble = ramp("marble", "#d6d2c8", dark=4, light=1, hue_shift=0.01)        # rocky arena: ancient whitish marble
 plantmush = ramp("plantmush", "#4e8a34", dark=3, light=2, hue_shift=0.02)  # kelp underground: packed green plant mush
@@ -622,6 +622,24 @@ def build():
                 for (x, y) in ((k, 0), (k, 7), (0, k), (7, k)):
                     w.set(x, y, tuple(int(v * 0.6) for v in w.get(x, y)[:3]))
             out_icons[wall_ids[i]] = w
+    # Coral Block icon: the block with no top fringe (interior texture), recoloured to the coral
+    # item's pink so the two read as one material (the placed tile keeps its look)
+    cr = ramp("coral_icon", "#b4609a", dark=3, light=2)
+    ci = rows[1 * VARIANTS][15].copy()
+    pores = {(2, 2), (5, 1), (4, 4), (1, 5), (6, 5), (3, 6)}
+    for y in range(8):
+        for x in range(8):
+            c = cr[3]
+            if x in (0, 7) or y in (0, 7):
+                c = cr[1] if (x == 7 or y == 7) else cr[4]        # lit top-left rim, shaded bottom-right
+            elif (x, y) in pores:
+                c = cr[1]                                           # porous holes
+            elif (x - 1, y) in pores or (x, y - 1) in pores:
+                c = cr[2]
+            elif (x + y) % 5 == 0:
+                c = cr[4]
+            ci.set(x, y, c)
+    out_icons["coralstone"] = ci
     for k, v in out_icons.items():
         EXPORT["icon_" + k] = f"game/assets/items/{k}.png"
     test = [

@@ -62,7 +62,7 @@ night_wrecks_notice 1.2     # ... and its hostiles notice you from this much fur
 [reef]
 manta_ray              1    upper          0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
 puffer                 4    reef           1.0     1       passive
-spikefin               2    open           1.0     2       hostile
+spikefin               1    open           1.0     2       hostile   # halved: a friendlier surface reef
 sunfish                1    upper          0.25    4       passive  day
 sea_turtle             1    open           0.08    3       passive  day   # rare: hides in its shell when hit
 lanternjaw             3    cave           1.0     2       hostile

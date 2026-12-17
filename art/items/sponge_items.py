@@ -3,9 +3,9 @@
 
   sponge         Material: broken off the bright yellow sea sponges that grow (rarely) on any
                  floor, surface or underground. They grow back.
-  dummy          Furniture (2 x 3): 10 sponges at the Coral Shelf. A yellow sponge mermaid (big
+  dummy          Furniture (2 x 3): 10 sponges at the Coral Platform. A yellow sponge mermaid (big
                  head, body, tail) on a wooden stand. Hit it to read your damage (dummy.gd).
-  large_dummy    Furniture (3 x 5): 100 sponges at the Coral Shelf. The same, bigger.
+  large_dummy    Furniture (3 x 5): 100 sponges at the Coral Platform. The same, bigger.
 World decor (kinds `sponge` 2 x 2 and `sponge_small` 1 x 1, assets/decor/sponge/) is drawn here too
 and written to its own decor manifest by `decor()`."""
 import math

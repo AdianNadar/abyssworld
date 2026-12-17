@@ -2,7 +2,8 @@ extends Control
 ## Saving screen (Saves.leave / Saves.quit_game): shown for TIME s after the save is written. A
 ## framed window in the middle looks in on the Cursed Merfolk Boy: a live, zoomed-in view of him
 ## (a SubViewport sharing the world's World2D, its camera on him) when he is alive and loaded
-## near you, otherwise a little made-up scene of him swimming about. A progress bar fills along
+## near you, otherwise a live view of the spawn with him idling there
+## (a Sprite2D added to the world, freed on exit); the made-up scene only if there is no world. A progress bar fills along
 ## the bottom. Drawn at 640x360 (the UI size).
 
 const TIME := 5.0
@@ -21,6 +22,8 @@ var _boy: Texture2D
 var _frames := 1
 var _bubbles: Array = []
 var _name := "Finn"
+var _stand: Sprite2D = null              # the boy idling at spawn (only when he isn't loaded)
+var _stand_y := 0.0
 
 
 func setup(world: Node2D) -> void:
@@ -37,6 +40,21 @@ func setup(world: Node2D) -> void:
 			if not n.dead and n.visible and n.is_in_group("creatures"):
 				npc = n
 	live = npc != null
+	var at := Vector2.ZERO
+	if live:
+		at = npc.global_position
+	elif world and is_instance_valid(world) and world.get("spawn_point") != null and _boy:
+		var n = world.get("npc")                       # not loaded / dead: he chills at spawn
+		at = n.home if n and is_instance_valid(n) and n.home != Vector2.ZERO else world.spawn_point + Vector2(20, -6)
+		_stand = Sprite2D.new()
+		_stand.texture = _boy
+		_stand.hframes = maxi(1, _frames)
+		_stand.top_level = true
+		_stand.z_index = 50
+		_stand.global_position = at
+		world.add_child(_stand)
+		_stand_y = at.y
+		live = true
 	if live:
 		_box = SubViewportContainer.new()
 		_box.stretch = true
@@ -52,7 +70,7 @@ func setup(world: Node2D) -> void:
 		_cam = Camera2D.new()
 		_vp.add_child(_cam)
 		_cam.make_current()
-		_cam.global_position = npc.global_position
+		_cam.global_position = at.round()
 	for i in 14:
 		_bubbles.append([Vector2(randf_range(0, WIN.x / 2.0), randf_range(0, WIN.y / 2.0)), randf_range(8, 20)])
 
@@ -65,8 +83,11 @@ func _win() -> Rect2:
 func _process(delta: float) -> void:
 	t += delta
 	var w := _win()
+	if _stand and is_instance_valid(_stand):
+		_stand.position.y = roundf(_stand_y + sin(t * 1.6) * 2.0)    # a slow, lazy bob
+		_stand.frame = int(t * 3.0) % mini(4, _stand.hframes)
 	if live:
-		if is_instance_valid(npc) and not npc.dead:
+		if npc and is_instance_valid(npc) and not npc.dead:
 			_cam.global_position = _cam.global_position.lerp(npc.global_position, minf(1.0, delta * 6.0)).round()
 		_box.position = w.position
 		_box.size = w.size
@@ -134,3 +155,8 @@ func _draw_scene(w: Rect2) -> void:
 		if dir < 0.0:
 			dst = Rect2(dst.position + Vector2(dst.size.x, 0), Vector2(-dst.size.x, dst.size.y))
 		draw_texture_rect_region(_boy, dst.abs() if dir > 0.0 else dst, Rect2(fr * fw, 0, fw, fh))
+
+
+func _exit_tree() -> void:
+	if _stand and is_instance_valid(_stand):
+		_stand.queue_free()

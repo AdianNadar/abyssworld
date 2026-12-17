@@ -87,7 +87,7 @@ func _touch_target(def, ppos: Vector2, reach: float) -> Vector2:
 		if Touch.move.length() > 0.3:
 			dir = Touch.move.normalized()
 		return ppos + dir * r_px
-	if def != null and def.type in ["block", "wall", "light", "furniture", "rope", "charge"]:
+	if def != null and (def.type in ["block", "wall", "light", "furniture", "rope", "charge"] or def.has("tile")):
 		return ppos + v * r_px                 # placing: push the stick further to place further
 	return ppos + v.normalized() * r_px
 
@@ -171,7 +171,7 @@ func _process(delta: float) -> void:
 			_talk_hold = false
 	_aim = (mpos - ppos).normalized() if mpos != ppos else Vector2(player.facing, 0)
 	cursor_ok = centre_of(cursor).distance_to(ppos) <= reach * world.TILE + 4.0
-	show_cursor = def != null and (def.type in ["block", "wall", "light", "furniture", "rope", "charge"] or def.has("seed") or def.has("grow")) \
+	show_cursor = def != null and (def.type in ["block", "wall", "light", "furniture", "rope", "charge"] or def.has("tile") or def.has("seed") or def.has("grow")) \
 			and (not touch or Touch.using())
 	has_target = false
 
@@ -193,7 +193,7 @@ func _process(delta: float) -> void:
 		pass
 	elif def == null or (Game.riding and def.type in ["tool", "weapon", "throwable", "charge"]):
 		_reset()                       # no attacking (or mining) while riding a mount
-	elif Game.bound() and (def.has("seed") or def.type in ["block", "wall", "rope", "charge", "light", "furniture"]):
+	elif Game.bound() and (def.has("seed") or def.has("tile") or def.type in ["block", "wall", "rope", "charge", "light", "furniture"]):
 		if lmb_click:
 			_bind_say()                    # Evil Bind (boss fight): nothing can be placed
 	elif def.has("summon"):
@@ -229,7 +229,7 @@ func _process(delta: float) -> void:
 					"icecaster": _use_icecaster(def, lmb_click)
 					"pulser": _use_pulser(def, lmb, mpos)
 					_: _use_weapon(def, lmb)
-			"block":
+			"block", "material" when def.has("tile"):
 				if lmb and cursor_ok and _cool <= 0.0 and world.place_tile(cursor, int(def.tile)):
 					Game.consume_selected()
 					_cool = 0.1
@@ -969,7 +969,7 @@ func _update_held(def, delta: float) -> void:
 	if _swing_t >= 0.0:
 		var p := _swing_t / SWING_TIME
 		a = lerpf(-1.7, 1.3, ease(p, 0.6))              # overhead arc to the front
-	if def.type in ["block", "wall", "furniture", "rope", "charge"]:
+	if def.type in ["block", "wall", "furniture", "rope", "charge"] or def.has("tile"):
 		held.scale = Vector2.ONE * 0.75
 		a = 0.0 if _swing_t < 0.0 else a * 0.5
 	held.flip_h = f < 0.0

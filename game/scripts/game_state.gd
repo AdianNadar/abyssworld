@@ -115,9 +115,11 @@ var cold := 0.0
 var cold_exposure := 0.0
 var cold_warmth := 0.0
 var buffs := {}            # id -> {"t": seconds left (INF = while a condition holds), "max": seconds}
+var got := {}              # item id -> true once the character has ever held it ("New! X" notice)
 var seen := {}             # Fishapedia: bestiary key -> true once encountered
 var riding := false        # on the dolphin mount
 signal buffs_changed
+signal new_item(id: String)   # first time this character gets an item (HUD "New! X")
 signal encountered(key: String)
 signal boss_started                 # a boss fight began: the HUD shows its title + health bar
 signal chat(text: String, color: Color)   # a game message for the HUD message log (bottom left), e.g. "Finn was slain..."
@@ -187,6 +189,7 @@ func reset_player() -> void:
 	near_sundial = false
 	buffs.clear()
 	seen.clear()
+	got.clear()
 	selected = 0
 	max_life = 100.0
 	life = 100.0
@@ -362,7 +365,7 @@ func char_data() -> Dictionary:
 	for sl in EQUIP_SLOTS:
 		eq[sl] = equip[sl]
 	return {"name": char_name, "look": look.duplicate(), "inv": inv.duplicate(true), "equip": eq.duplicate(true),
-		"life": life, "seen": seen.keys(), "selected": selected, "trash": trash, "tide_max": tide_max, "vital": vital}
+		"life": life, "seen": seen.keys(), "got": got.keys(), "selected": selected, "trash": trash, "tide_max": tide_max, "vital": vital}
 
 
 func apply_char(d: Dictionary) -> void:
@@ -391,6 +394,9 @@ func apply_char(d: Dictionary) -> void:
 			add_item(st.id, st.n)
 	for k in d.get("seen", []):
 		seen[str(k)] = true
+	for k in d.get("got", []):
+		got[str(k)] = true
+	mark_got()                                       # older saves: what you carry is not new
 	selected = clampi(int(d.get("selected", 0)), 0, INV_SIZE - 1)
 	var tr = d.get("trash")
 	trash = {"id": str(tr.id), "n": int(tr.n)} if _stack_ok(tr) else null
@@ -472,15 +478,15 @@ func is_night() -> bool:
 
 
 ## How dark the sea is from the night: 0 by day, 1 from 8 PM to 6 AM; it fades in over
-## 7-8 PM and back out over 6-7 AM (one real minute each).
+## 6-8 PM and back out over 6-8 AM (two in-game hours each).
 func night_k() -> float:
 	var m := fmod(world_minutes, 1440.0)
 	if m >= 20 * 60 or m < 6 * 60:
 		return 1.0
-	if m >= 19 * 60:
-		return smoothstep(0.0, 1.0, (m - 19 * 60) / 60.0)
-	if m < 7 * 60:
-		return 1.0 - smoothstep(0.0, 1.0, (m - 6 * 60) / 60.0)
+	if m >= 18 * 60:
+		return smoothstep(0.0, 1.0, (m - 18 * 60) / 120.0)
+	if m < 8 * 60:
+		return 1.0 - smoothstep(0.0, 1.0, (m - 6 * 60) / 120.0)
 	return 0.0
 
 
@@ -541,8 +547,20 @@ func add_item(id: String, n: int) -> int:
 			var k := mini(n, stack)
 			inv[i] = {"id": id, "n": k}
 			n -= k
+	if not got.has(id):
+		got[id] = true
+		if world != null and is_instance_valid(world) and world._built \
+				and Engine.get_process_frames() > world.built_frame + 30:   # kits given at build time: quiet
+			new_item.emit(id)
 	inventory_changed.emit()
 	return n
+
+
+## Everything carried, worn or trashed counts as already had (no "New!" for it).
+func mark_got() -> void:
+	for st in inv + equip.values() + [trash]:
+		if st is Dictionary and st.has("id"):
+			got[str(st.id)] = true
 
 
 ## Group ingredients (item type "group", e.g. any_sand): any of `group` counts.
@@ -1160,7 +1178,10 @@ func _process(delta: float) -> void:
 	if world == null or not is_instance_valid(world):
 		return
 	if not clock_frozen:
+		var was_night := is_night()
 		world_minutes = fmod(world_minutes + delta * (clock_speed if god() else 1.0), 1440.0)
+		if is_night() and not was_night and world._built:
+			message("The waters darken...", Color(0.55, 0.65, 1.0))   # nightfall
 	_tick_cold(delta)
 	var held = selected_def()
 	var lure: bool = held != null and held.get("use", "") == "lure"

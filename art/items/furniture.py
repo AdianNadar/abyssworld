@@ -24,7 +24,7 @@ SETS = [
          b=ramp("fur_glacial", "#4e9ad8", dark=2, light=3, hue_shift=0.01), a=ramp("fur_glacial_hi", "#a8ecff", dark=2, light=2)),
     dict(key="mossy", name="Mossy Rock", mat="mossy_rock", light="8ee070",
          b=ramp("fur_mossy", "#5a6458", dark=3, light=2, hue_shift=0.01), a=ramp("fur_moss", "#5ca830", dark=2, light=2)),
-    dict(key="coral", name="Coral", mat="coralstone", light="ff8aa8",
+    dict(key="coral", name="Coral", mat="coral", light="ff8aa8",
          b=ramp("fur_coral", "#b4609a", dark=3, light=2), a=ramp("fur_polyp", "#f6a0b8", dark=2, light=2)),
     dict(key="grave", name="Grave Rock", mat="grave_rock", light="9cf0d8",
          b=ramp("fur_grave", "#565a66", dark=3, light=2, hue_shift=0.01), a=ramp("fur_ghost", "#7ee0c8", dark=2, light=2)),
@@ -975,13 +975,13 @@ def items():
         dict(id="workshop", name="Workshop", type="furniture", w=4, h=3, heights=[2, 2, 2, 3], station=True,
              light_col="ffd75e", light=0.8, light_at=[23, 6],
              desc="Crafting station (4 x 2, its pipe stands 3 tall): a worktable with a saw. Stand near it to make "
-                  "furniture of rock, ice, coral, sandstone and wood. It also does everything a Coral Shelf does, so the shelf is no longer needed."),
+                  "furniture of rock, ice, coral, sandstone and wood. It also does everything a Coral Platform does, so the platform is no longer needed."),
         dict(id="kiln", name="Kiln", type="furniture", w=2, h=3, station=True, light_col="ff8a30",
              desc="Crafting station: a brick kiln with a roaring mouth. Stand near it to make glass furniture."),
         dict(id="crumpler", name="Crumpler", type="furniture", w=2, h=3, station=True, chest=1, crumpler=True,
              sprite="assets/items/crumpler_frame.png", ram="assets/items/crumpler_ram.png",
              desc="A steam press with two slow-pumping rams (2 wide, 3 tall). Right-click it, put anything in its "
-                  "one slot and close your bag: the rams crush it into the same number of Reef Rock in 2 seconds."),
+                  "one slot and close your bag: the rams crush it into the same number of Reef Rock in 2 seconds (coral becomes Coral Blocks: the only way to make them)."),
         dict(id="wood_fence", name="Wooden Fence", type="furniture", w=1, h=2, fence="tall",
              desc="Decor (2 tall) you can swim through, like a background wall. Fences join up when placed side by "
                   "side, and join onto wood poles."),
@@ -1018,9 +1018,9 @@ def recipes():
         bench = "kiln" if glass else "workshop"
         shelf = "kiln" if glass else "coral_shelf"
         r = {
-            "chair": ([[m, 4]], bench),
-            "table": ([[m, 8]], bench),
-            "door": ([[m, 6]], bench),
+            "chair": ([[m, 4]], shelf if k == "coral" else bench),
+            "table": ([[m, 8]], shelf if k == "coral" else bench),
+            "door": ([[m, 6]], shelf if k == "coral" else bench),
             "chest": ([[m, 8], [st.get("bar", "iron_bar"), 2]], shelf if k in ("wood", "coral", "glass") else bench),
             "sofa": ([[m, 8], ["kelp_cushion", 2]], bench),
             "lamp": ([[m, 4], ["biog", 1]], bench),

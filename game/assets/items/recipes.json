@@ -1,20 +1,5 @@
 [
  {
-  "output": "coralstone",
-  "count": 1,
-  "inputs": [
-   [
-    "coral",
-    1
-   ]
-  ],
-  "station": "",
-  "name": "craft_coralstone",
-  "category": "recipe",
-  "file": "assets/items/coralstone.png",
-  "desc": "1x Coral Block <- 1 Coral (by hand)"
- },
- {
   "output": "sand_wall",
   "count": 4,
   "inputs": [
@@ -27,7 +12,7 @@
   "name": "craft_sand_wall",
   "category": "recipe",
   "file": "assets/items/sand_wall.png",
-  "desc": "4x Sand Wall <- 1 Sand (at Coral Shelf)"
+  "desc": "4x Sand Wall <- 1 Sand (at Coral Platform)"
  },
  {
   "output": "hardsand_wall",
@@ -42,14 +27,14 @@
   "name": "craft_hardsand_wall",
   "category": "recipe",
   "file": "assets/items/hardsand_wall.png",
-  "desc": "4x Hardened Sand Wall <- 1 Hardened Sand (at Coral Shelf)"
+  "desc": "4x Hardened Sand Wall <- 1 Hardened Sand (at Coral Platform)"
  },
  {
   "output": "coral_wall",
   "count": 4,
   "inputs": [
    [
-    "coralstone",
+    "coral",
     1
    ]
   ],
@@ -57,7 +42,7 @@
   "name": "craft_coral_wall",
   "category": "recipe",
   "file": "assets/items/coral_wall.png",
-  "desc": "4x Coralstone Wall <- 1 Coral Block (at Coral Shelf)"
+  "desc": "4x Coral Wall <- 1 Coral (at Coral Platform)"
  },
  {
   "output": "reef_wall",
@@ -72,7 +57,7 @@
   "name": "craft_reef_wall",
   "category": "recipe",
   "file": "assets/items/reef_wall.png",
-  "desc": "4x Reef Rock Wall <- 1 Reef Rock (at Coral Shelf)"
+  "desc": "4x Reef Rock Wall <- 1 Reef Rock (at Coral Platform)"
  },
  {
   "output": "cave_wall",
@@ -87,7 +72,7 @@
   "name": "craft_cave_wall",
   "category": "recipe",
   "file": "assets/items/cave_wall.png",
-  "desc": "4x Cave Rock Wall <- 1 Cave Rock (at Coral Shelf)"
+  "desc": "4x Cave Rock Wall <- 1 Cave Rock (at Coral Platform)"
  },
  {
   "output": "darkstone_wall",
@@ -102,7 +87,7 @@
   "name": "craft_darkstone_wall",
   "category": "recipe",
   "file": "assets/items/darkstone_wall.png",
-  "desc": "4x Darkstone Wall <- 1 Darkstone (at Coral Shelf)"
+  "desc": "4x Darkstone Wall <- 1 Darkstone (at Coral Platform)"
  },
  {
   "output": "hull_wall",
@@ -117,7 +102,7 @@
   "name": "craft_hull_wall",
   "category": "recipe",
   "file": "assets/items/hull_wall.png",
-  "desc": "4x Hull Wall <- 1 Wood (at Coral Shelf)"
+  "desc": "4x Hull Wall <- 1 Wood (at Coral Platform)"
  },
  {
   "output": "coral_pickaxe",
@@ -132,7 +117,7 @@
   "name": "craft_coral_pickaxe",
   "category": "recipe",
   "file": "assets/items/coral_pickaxe.png",
-  "desc": "1x Coral Pickaxe <- 8 Coral (at Coral Shelf)"
+  "desc": "1x Coral Pickaxe <- 8 Coral (at Coral Platform)"
  },
  {
   "output": "swifterfin_band",
@@ -147,7 +132,7 @@
   "name": "craft_swifterfin_band",
   "category": "recipe",
   "file": "assets/items/swifterfin_band.png",
-  "desc": "1x Swifterfin Band <- 2 Swiftfin Band (at Coral Shelf)"
+  "desc": "1x Swifterfin Band <- 2 Swiftfin Band (at Coral Platform)"
  },
  {
   "output": "coral_helmet",
@@ -162,7 +147,7 @@
   "name": "craft_coral_helmet",
   "category": "recipe",
   "file": "assets/items/coral_helmet.png",
-  "desc": "1x Coral Helmet <- 10 Coral (at Coral Shelf)"
+  "desc": "1x Coral Helmet <- 10 Coral (at Coral Platform)"
  },
  {
   "output": "coral_tail",
@@ -177,7 +162,7 @@
   "name": "craft_coral_tail",
   "category": "recipe",
   "file": "assets/items/coral_tail.png",
-  "desc": "1x Coral Tail Guard <- 15 Coral (at Coral Shelf)"
+  "desc": "1x Coral Tail Guard <- 15 Coral (at Coral Platform)"
  },
  {
   "output": "coral_chestplate",
@@ -192,7 +177,7 @@
   "name": "craft_coral_chestplate",
   "category": "recipe",
   "file": "assets/items/coral_chestplate.png",
-  "desc": "1x Coral Chestplate <- 20 Coral (at Coral Shelf)"
+  "desc": "1x Coral Chestplate <- 20 Coral (at Coral Platform)"
  },
  {
   "output": "coral_shovel",
@@ -207,7 +192,7 @@
   "name": "craft_coral_shovel",
   "category": "recipe",
   "file": "assets/items/coral_shovel.png",
-  "desc": "1x Coral Shovel <- 6 Coral (at Coral Shelf)"
+  "desc": "1x Coral Shovel <- 6 Coral (at Coral Platform)"
  },
  {
   "output": "coral_hammer",
@@ -222,7 +207,7 @@
   "name": "craft_coral_hammer",
   "category": "recipe",
   "file": "assets/items/coral_hammer.png",
-  "desc": "1x Coral Hammer <- 12 Coral (at Coral Shelf)"
+  "desc": "1x Coral Hammer <- 12 Coral (at Coral Platform)"
  },
  {
   "output": "wooden_hammer",
@@ -237,7 +222,7 @@
   "name": "craft_wooden_hammer",
   "category": "recipe",
   "file": "assets/items/wooden_hammer.png",
-  "desc": "1x Wooden Hammer <- 10 Wood (at Coral Shelf)"
+  "desc": "1x Wooden Hammer <- 10 Wood (at Coral Platform)"
  },
  {
   "output": "iron_hammer",
@@ -267,7 +252,7 @@
   "name": "craft_coral_spear",
   "category": "recipe",
   "file": "assets/items/coral_spear.png",
-  "desc": "1x Coral Spear <- 20 Coral (at Coral Shelf)"
+  "desc": "1x Coral Spear <- 20 Coral (at Coral Platform)"
  },
  {
   "output": "blender",
@@ -275,10 +260,6 @@
   "inputs": [
    [
     "coral",
-    10
-   ],
-   [
-    "coralstone",
     10
    ],
    [
@@ -290,7 +271,7 @@
   "name": "craft_blender",
   "category": "recipe",
   "file": "assets/items/blender.png",
-  "desc": "1x Blender <- 10 Coral + 10 Coral Block + 5 Urchin Spike (at Coral Shelf)"
+  "desc": "1x Blender <- 10 Coral + 5 Urchin Spike (at Coral Platform)"
  },
  {
   "output": "fish_juice",
@@ -347,7 +328,7 @@
   "name": "craft_coral_shelf",
   "category": "recipe",
   "file": "assets/items/coral_shelf.png",
-  "desc": "1x Coral Shelf <- 8 Coral (by hand)"
+  "desc": "1x Coral Platform <- 8 Coral (by hand)"
  },
  {
   "output": "loom",
@@ -370,7 +351,7 @@
   "name": "craft_loom",
   "category": "recipe",
   "file": "assets/items/loom.png",
-  "desc": "1x Loom <- 5 Urchin Spike + 10 Coral + 20 Kelp (at Coral Shelf)"
+  "desc": "1x Loom <- 5 Urchin Spike + 10 Coral + 20 Kelp (at Coral Platform)"
  },
  {
   "output": "kelp_rope",
@@ -411,7 +392,7 @@
     3
    ],
    [
-    "coralstone",
+    "reefrock",
     15
    ],
    [
@@ -423,7 +404,7 @@
   "name": "craft_furnace",
   "category": "recipe",
   "file": "assets/items/furnace.png",
-  "desc": "1x Furnace <- 3 Charged Crystal + 15 Coral Block + 5 Biog (at Coral Shelf)"
+  "desc": "1x Furnace <- 3 Charged Crystal + 15 Reef Rock + 5 Biog (at Coral Platform)"
  },
  {
   "output": "fish_snack",
@@ -468,7 +449,7 @@
   "name": "craft_glass_wall",
   "category": "recipe",
   "file": "assets/items/glass_wall.png",
-  "desc": "4x Glass Wall <- 1 Glass (at Coral Shelf)"
+  "desc": "4x Glass Wall <- 1 Glass (at Coral Platform)"
  },
  {
   "output": "gunpowder",
@@ -513,7 +494,7 @@
   "name": "craft_anvil",
   "category": "recipe",
   "file": "assets/items/anvil.png",
-  "desc": "1x Anvil <- 8 Iron Bar (at Coral Shelf)"
+  "desc": "1x Anvil <- 8 Iron Bar (at Coral Platform)"
  },
  {
   "output": "iron_pickaxe",
@@ -652,7 +633,7 @@
   "name": "craft_wood_helmet",
   "category": "recipe",
   "file": "assets/items/wood_helmet.png",
-  "desc": "1x Wood Helmet <- 10 Wood (at Coral Shelf)"
+  "desc": "1x Wood Helmet <- 10 Wood (at Coral Platform)"
  },
  {
   "output": "wood_tail",
@@ -667,7 +648,7 @@
   "name": "craft_wood_tail",
   "category": "recipe",
   "file": "assets/items/wood_tail.png",
-  "desc": "1x Wood Tail Guard <- 15 Wood (at Coral Shelf)"
+  "desc": "1x Wood Tail Guard <- 15 Wood (at Coral Platform)"
  },
  {
   "output": "wood_chestplate",
@@ -682,7 +663,7 @@
   "name": "craft_wood_chestplate",
   "category": "recipe",
   "file": "assets/items/wood_chestplate.png",
-  "desc": "1x Wood Chestplate <- 25 Wood (at Coral Shelf)"
+  "desc": "1x Wood Chestplate <- 25 Wood (at Coral Platform)"
  },
  {
   "output": "ghost_charmer",
@@ -720,7 +701,7 @@
   "name": "craft_sulphur_screen",
   "category": "recipe",
   "file": "assets/items/sulphur_screen.png",
-  "desc": "1x Sulphur Screen <- 1 Sulphur + 10 Kelp Rope (at Coral Shelf)"
+  "desc": "1x Sulphur Screen <- 1 Sulphur + 10 Kelp Rope (at Coral Platform)"
  },
  {
   "output": "isopod_helmet",
@@ -974,7 +955,7 @@
   "name": "craft_chain",
   "category": "recipe",
   "file": "assets/items/chain.png",
-  "desc": "5x Chain <- 1 Iron Bar (at Coral Shelf)"
+  "desc": "5x Chain <- 1 Iron Bar (at Coral Platform)"
  },
  {
   "output": "empty_ghost_pearl",
@@ -989,7 +970,7 @@
   "name": "craft_empty_ghost_pearl",
   "category": "recipe",
   "file": "assets/items/empty_ghost_pearl.png",
-  "desc": "1x Empty Ghost Pearl <- 5 Ghost Pearl Fragment (at Coral Shelf)"
+  "desc": "1x Empty Ghost Pearl <- 5 Ghost Pearl Fragment (at Coral Platform)"
  },
  {
   "output": "dynamite",
@@ -1016,7 +997,7 @@
   "name": "craft_dynamite",
   "category": "recipe",
   "file": "assets/items/dynamite.png",
-  "desc": "1x Dynamite <- 1 Charged Crystal + 3 Sulphur + 10 Biog + 3 Wood (at Coral Shelf)"
+  "desc": "1x Dynamite <- 1 Charged Crystal + 3 Sulphur + 10 Biog + 3 Wood (at Coral Platform)"
  },
  {
   "output": "frost_chair",
@@ -1467,52 +1448,52 @@
   "count": 1,
   "inputs": [
    [
-    "coralstone",
+    "coral",
     4
    ]
   ],
-  "station": "workshop",
+  "station": "coral_shelf",
   "name": "craft_coral_chair",
   "category": "recipe",
   "file": "assets/items/coral_chair.png",
-  "desc": "1x Coral Chair <- 4 Coral Block (at Workshop)"
+  "desc": "1x Coral Chair <- 4 Coral (at Coral Platform)"
  },
  {
   "output": "coral_table",
   "count": 1,
   "inputs": [
    [
-    "coralstone",
+    "coral",
     8
    ]
   ],
-  "station": "workshop",
+  "station": "coral_shelf",
   "name": "craft_coral_table",
   "category": "recipe",
   "file": "assets/items/coral_table.png",
-  "desc": "1x Coral Table <- 8 Coral Block (at Workshop)"
+  "desc": "1x Coral Table <- 8 Coral (at Coral Platform)"
  },
  {
   "output": "coral_door",
   "count": 1,
   "inputs": [
    [
-    "coralstone",
+    "coral",
     6
    ]
   ],
-  "station": "workshop",
+  "station": "coral_shelf",
   "name": "craft_coral_door",
   "category": "recipe",
   "file": "assets/items/coral_door.png",
-  "desc": "1x Coral Door <- 6 Coral Block (at Workshop)"
+  "desc": "1x Coral Door <- 6 Coral (at Coral Platform)"
  },
  {
   "output": "coral_chest",
   "count": 1,
   "inputs": [
    [
-    "coralstone",
+    "coral",
     8
    ],
    [
@@ -1524,14 +1505,14 @@
   "name": "craft_coral_chest",
   "category": "recipe",
   "file": "assets/items/coral_chest.png",
-  "desc": "1x Coral Chest <- 8 Coral Block + 2 Iron Bar (at Coral Shelf)"
+  "desc": "1x Coral Chest <- 8 Coral + 2 Iron Bar (at Coral Platform)"
  },
  {
   "output": "coral_sofa",
   "count": 1,
   "inputs": [
    [
-    "coralstone",
+    "coral",
     8
    ],
    [
@@ -1543,14 +1524,14 @@
   "name": "craft_coral_sofa",
   "category": "recipe",
   "file": "assets/items/coral_sofa.png",
-  "desc": "1x Coral Sofa <- 8 Coral Block + 2 Kelp Cushion (at Workshop)"
+  "desc": "1x Coral Sofa <- 8 Coral + 2 Kelp Cushion (at Workshop)"
  },
  {
   "output": "coral_lamp",
   "count": 1,
   "inputs": [
    [
-    "coralstone",
+    "coral",
     4
    ],
    [
@@ -1562,14 +1543,14 @@
   "name": "craft_coral_lamp",
   "category": "recipe",
   "file": "assets/items/coral_lamp.png",
-  "desc": "1x Coral Lamp <- 4 Coral Block + 1 Biog (at Workshop)"
+  "desc": "1x Coral Lamp <- 4 Coral + 1 Biog (at Workshop)"
  },
  {
   "output": "coral_chandelier",
   "count": 1,
   "inputs": [
    [
-    "coralstone",
+    "coral",
     1
    ],
    [
@@ -1589,7 +1570,7 @@
   "name": "craft_coral_chandelier",
   "category": "recipe",
   "file": "assets/items/coral_chandelier.png",
-  "desc": "1x Coral Chandelier <- 1 Coral Block + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+  "desc": "1x Coral Chandelier <- 1 Coral + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
  },
  {
   "output": "coral_lantern",
@@ -1600,7 +1581,7 @@
     3
    ],
    [
-    "coralstone",
+    "coral",
     3
    ]
   ],
@@ -1608,7 +1589,7 @@
   "name": "craft_coral_lantern",
   "category": "recipe",
   "file": "assets/items/coral_lantern.png",
-  "desc": "1x Coral Lantern <- 3 Biog + 3 Coral Block (at Coral Shelf)"
+  "desc": "1x Coral Lantern <- 3 Biog + 3 Coral (at Coral Platform)"
  },
  {
   "output": "grave_chair",
@@ -1968,7 +1949,7 @@
   "name": "craft_wood_chest",
   "category": "recipe",
   "file": "assets/items/wood_chest.png",
-  "desc": "1x Wooden Chest <- 8 Wood + 2 Iron Bar (at Coral Shelf)"
+  "desc": "1x Wooden Chest <- 8 Wood + 2 Iron Bar (at Coral Platform)"
  },
  {
   "output": "wood_sofa",
@@ -2052,7 +2033,7 @@
   "name": "craft_glow_lantern",
   "category": "recipe",
   "file": "assets/items/glow_lantern.png",
-  "desc": "1x Wooden Lantern <- 3 Biog + 3 Wood (at Coral Shelf)"
+  "desc": "1x Wooden Lantern <- 3 Biog + 3 Wood (at Coral Platform)"
  },
  {
   "output": "glass_chair",
@@ -2363,7 +2344,7 @@
   "name": "craft_frost_brick",
   "category": "recipe",
   "file": "assets/items/frost_brick.png",
-  "desc": "5x Frost Rock Bricks <- 4 Frost Rock + 1 Pebbles (at Coral Shelf)"
+  "desc": "5x Frost Rock Bricks <- 4 Frost Rock + 1 Pebbles (at Coral Platform)"
  },
  {
   "output": "frost_brick_wall",
@@ -2378,7 +2359,7 @@
   "name": "craft_frost_brick_wall",
   "category": "recipe",
   "file": "assets/items/frost_brick_wall.png",
-  "desc": "4x Frost Rock Brick Wall <- 1 Frost Rock Bricks (at Coral Shelf)"
+  "desc": "4x Frost Rock Brick Wall <- 1 Frost Rock Bricks (at Coral Platform)"
  },
  {
   "output": "mossy_brick",
@@ -2397,7 +2378,7 @@
   "name": "craft_mossy_brick",
   "category": "recipe",
   "file": "assets/items/mossy_brick.png",
-  "desc": "5x Mossy Rock Bricks <- 4 Mossy Rock + 1 Pebbles (at Coral Shelf)"
+  "desc": "5x Mossy Rock Bricks <- 4 Mossy Rock + 1 Pebbles (at Coral Platform)"
  },
  {
   "output": "mossy_brick_wall",
@@ -2412,7 +2393,7 @@
   "name": "craft_mossy_brick_wall",
   "category": "recipe",
   "file": "assets/items/mossy_brick_wall.png",
-  "desc": "4x Mossy Rock Brick Wall <- 1 Mossy Rock Bricks (at Coral Shelf)"
+  "desc": "4x Mossy Rock Brick Wall <- 1 Mossy Rock Bricks (at Coral Platform)"
  },
  {
   "output": "coral_brick",
@@ -2431,7 +2412,7 @@
   "name": "craft_coral_brick",
   "category": "recipe",
   "file": "assets/items/coral_brick.png",
-  "desc": "5x Coral Bricks <- 4 Coral Block + 1 Pebbles (at Coral Shelf)"
+  "desc": "5x Coral Bricks <- 4 Coral Block + 1 Pebbles (at Coral Platform)"
  },
  {
   "output": "coral_brick_wall",
@@ -2446,7 +2427,7 @@
   "name": "craft_coral_brick_wall",
   "category": "recipe",
   "file": "assets/items/coral_brick_wall.png",
-  "desc": "4x Coral Brick Wall <- 1 Coral Bricks (at Coral Shelf)"
+  "desc": "4x Coral Brick Wall <- 1 Coral Bricks (at Coral Platform)"
  },
  {
   "output": "grave_brick",
@@ -2465,7 +2446,7 @@
   "name": "craft_grave_brick",
   "category": "recipe",
   "file": "assets/items/grave_brick.png",
-  "desc": "5x Grave Rock Bricks <- 4 Grave Rock + 1 Pebbles (at Coral Shelf)"
+  "desc": "5x Grave Rock Bricks <- 4 Grave Rock + 1 Pebbles (at Coral Platform)"
  },
  {
   "output": "grave_brick_wall",
@@ -2480,7 +2461,7 @@
   "name": "craft_grave_brick_wall",
   "category": "recipe",
   "file": "assets/items/grave_brick_wall.png",
-  "desc": "4x Grave Rock Brick Wall <- 1 Grave Rock Bricks (at Coral Shelf)"
+  "desc": "4x Grave Rock Brick Wall <- 1 Grave Rock Bricks (at Coral Platform)"
  },
  {
   "output": "sandstone",
@@ -2499,7 +2480,7 @@
   "name": "craft_sandstone",
   "category": "recipe",
   "file": "assets/items/sandstone.png",
-  "desc": "1x Sandstone <- 1 Any Sand + 1 Reef Rock (at Coral Shelf)"
+  "desc": "1x Sandstone <- 1 Any Sand + 1 Reef Rock (at Coral Platform)"
  },
  {
   "output": "kelp_cushion",
@@ -2537,7 +2518,7 @@
   "name": "craft_workshop",
   "category": "recipe",
   "file": "assets/items/workshop.png",
-  "desc": "1x Workshop <- 20 Chain + 30 Wood + 3 Iron Bar (at Coral Shelf)"
+  "desc": "1x Workshop <- 20 Chain + 30 Wood + 3 Iron Bar (at Coral Platform)"
  },
  {
   "output": "kiln",
@@ -2560,7 +2541,7 @@
   "name": "craft_kiln",
   "category": "recipe",
   "file": "assets/items/kiln.png",
-  "desc": "1x Kiln <- 10 Glass + 4 Iron Bar + 5 Charged Crystal (at Coral Shelf)"
+  "desc": "1x Kiln <- 10 Glass + 4 Iron Bar + 5 Charged Crystal (at Coral Platform)"
  },
  {
   "output": "crumpler",
@@ -2594,7 +2575,7 @@
   "name": "craft_wood_fence",
   "category": "recipe",
   "file": "assets/items/wood_fence.png",
-  "desc": "2x Wooden Fence <- 1 Wood (at Coral Shelf)"
+  "desc": "2x Wooden Fence <- 1 Wood (at Coral Platform)"
  },
  {
   "output": "short_fence",
@@ -2609,7 +2590,7 @@
   "name": "craft_short_fence",
   "category": "recipe",
   "file": "assets/items/short_fence.png",
-  "desc": "4x Short Wooden Fence <- 1 Wood (at Coral Shelf)"
+  "desc": "4x Short Wooden Fence <- 1 Wood (at Coral Platform)"
  },
  {
   "output": "wood_pole",
@@ -2624,7 +2605,7 @@
   "name": "craft_wood_pole",
   "category": "recipe",
   "file": "assets/items/wood_pole.png",
-  "desc": "4x Wood Pole <- 1 Wood (at Coral Shelf)"
+  "desc": "4x Wood Pole <- 1 Wood (at Coral Platform)"
  },
  {
   "output": "green_cracker",
@@ -2722,7 +2703,7 @@
   "name": "craft_dummy",
   "category": "recipe",
   "file": "assets/items/dummy.png",
-  "desc": "1x Training Dummy <- 10 Sponge (at Coral Shelf)"
+  "desc": "1x Training Dummy <- 10 Sponge (at Coral Platform)"
  },
  {
   "output": "large_dummy",
@@ -2737,7 +2718,7 @@
   "name": "craft_large_dummy",
   "category": "recipe",
   "file": "assets/items/large_dummy.png",
-  "desc": "1x Large Training Dummy <- 100 Sponge (at Coral Shelf)"
+  "desc": "1x Large Training Dummy <- 100 Sponge (at Coral Platform)"
  },
  {
   "output": "tidal_charm",
@@ -3284,7 +3265,7 @@
   "name": "craft_gold_plated_wall",
   "category": "recipe",
   "file": "assets/items/gold_plated_wall.png",
-  "desc": "4x Gold Plated Wall <- 1 Gold Plated Block (at Coral Shelf)"
+  "desc": "4x Gold Plated Wall <- 1 Gold Plated Block (at Coral Platform)"
  },
  {
   "output": "gold_throne",
