@@ -116,6 +116,40 @@ def barracuda(f):
     return cv
 
 
+# ---------------------------------------------------------------- swordfish
+def swordfish(f):
+    """Swordfish (a stronger barracuda, same frames): a heavy torpedo body, dark blue-black back
+    over a silver belly, a long flat sword of a bill, a tall stiff crescent dorsal and a deep
+    crescent tail. 0-5: swim; 6: dash (rigid, fins tucked); 7: bite (bill swipe, mouth open)."""
+    b = ramp("sword", "#3a4a6a", dark=3, light=2)
+    bel = ramp("sword_belly", "#c8d0d8", dark=1, light=1)
+    cv = Canvas(62, 18)
+    cy = 9
+    dash = f == BARR_SWIM
+    bite = f == BARR_SWIM + 1
+    ph = (f if f < BARR_SWIM else 0) / BARR_SWIM * math.tau
+    body_fill(cv, 8, 44, cy, lambda t: 1.0 + 3.4 * math.sin(min(1.0, t * 1.1) * math.pi * 0.6) ** 0.7,
+              b[1], b[2], bel[1])
+    cv.poly([(40, cy - 2.5), (46, cy - 0.5), (46, cy + 1.5), (40, cy + 3)], b[2])      # head
+    tilt = -1 if bite else 0
+    cv.line(45, cy, 61, cy + tilt, b[3])                     # the sword
+    cv.line(45, cy + 1, 57, cy + 1 + tilt, b[2])
+    tl = 5 + (0 if dash else 1.8 * abs(math.cos(ph)))
+    cv.poly([(9, cy), (9 - tl, cy - 6), (9 - tl * 0.3, cy), (9 - tl, cy + 6)], b[1])   # deep crescent tail
+    dh = 4.5 if dash else 7
+    cv.poly([(28, cy - 3), (31, cy - 3 - dh), (35, cy - 3.5)], b[0])                  # tall crescent dorsal
+    cv.poly([(13, cy - 2), (14, cy - 3.5), (15, cy - 2)], b[1])                       # small 2nd dorsal
+    if not dash:
+        pf = math.sin(ph + 1)
+        cv.poly([(37, cy + 2), (31, cy + 5 + pf), (34, cy + 5.5 + pf)], b[1])          # long pectoral
+        bend(cv, ph, 1.2, 40, k=0.18)
+    cv = finish(cv)
+    if bite:
+        cv.line(41, cy + 2, 45, cy + 3, (40, 20, 26))
+    cv.set(42, cy - 1, (180, 200, 230)); cv.set(43, cy - 1, EYE)                      # big eye
+    return cv
+
+
 # ---------------------------------------------------------------- ghostfish
 GHOST_SWIM = 6
 
@@ -435,6 +469,14 @@ SPECIES = {
                 desc="Barracuda: long, narrow and silver with a jutting jaw of fangs. Hangs almost still near the wrecks, "
                      "watching. The moment it has a clear line to you it rockets in, snaps once and carries on straight "
                      "past, then swims off and lines up again. It never simply chases.")),
+    "swordfish": (swordfish, BARR_SWIM + 2, dict(B, ai="ambusher", disposition="hostile", hp=130, speed=16, burst=260,
+                accel=440, turn=3.0, damage=34, sight=170, attack_range=14, attack_cooldown=2.0, swim_frames=BARR_SWIM,
+                dash_frame=BARR_SWIM, bite_frame=BARR_SWIM + 1, fps=5.0, body=[22, 4], body_off=0, mouth=30, climb=0.9,
+                tilt=0.9, flip_cd=0.3, behind=0.25, turn_keep=0.5, drops=[],
+                desc="Swordfish: a heavy blue-black torpedo with a silver belly, a tall crescent fin and a long flat "
+                     "sword of a bill. Hunts like a barracuda but harder and faster: it hangs and watches, then with a "
+                     "clear line rockets in, slashes once and tears on past before lining up again. Only seen on the "
+                     "Wrecks surface after the Dark Goliath has fallen.")),
     "ghostfish": (ghostfish, GHOST_SWIM, dict(B, ai="ghost", disposition="hostile", hp=24, speed=20, burst=125, accel=240,
                 turn=6.0, damage=11, notice=120, attack_range=8, attack_cooldown=1.3, swim_frames=GHOST_SWIM, fps=6.0,
                 body=[6, 3], body_off=1, mouth=11, climb=1.3, tilt=1.3, flip_cd=0.15, behind=0.1, turn_keep=0.85,
@@ -507,7 +549,7 @@ def build():
         lin.paste(fr, x, LH - 1 - c.h)
         x += fw + 3
     out["wrecks_lineup"] = lin
-    big = ["bull_shark", "barracuda", "ghostfish", "red_snapper", "octopus"]
+    big = ["bull_shark", "barracuda", "swordfish", "ghostfish", "red_snapper", "octopus"]
     bf = Canvas(max(out[k].w for k in big) + 4, sum(out[k].h + 3 for k in big) + 2)
     y = 2
     for k in big:

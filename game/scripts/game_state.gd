@@ -46,7 +46,7 @@ const CREATURE_KG := {
 	"stonefish": 2.0, "blenny": 0.1, "crab": 0.8, "rock_crab": 1.0, "rock_crab_large": 3.0, "seastar": 0.4,
 	"urchin": 0.3, "urchin_float": 0.3, "penguin": 25.0, "greenland_shark": 700.0, "walrus": 1200.0,
 	"walrus_calf": 150.0, "narwhal": 1000.0, "lions_mane": 50.0, "sea_spider": 40.0, "sea_spider_young": 8.0,
-	"arctic_char": 2.0, "cod": 5.0, "bull_shark": 230.0, "barracuda": 20.0, "ghostfish": 4.0, "red_snapper": 5.0,
+	"arctic_char": 2.0, "cod": 5.0, "bull_shark": 230.0, "barracuda": 20.0, "swordfish": 60.0, "ghostfish": 4.0, "red_snapper": 5.0,
 	"octopus": 15.0, "gulper_eel": 8.0, "lanternshark": 3.0, "loosejaw": 2.0, "strawberry_squid": 1.5,
 	"deep_angler": 12.0, "alfonsino": 1.5, "drowned_cutlass": 60.0, "drowned_musket": 60.0,
 	"whitetip": 20.0, "moray": 12.0, "sand_worm": 0.1, "tang": 0.6, "cardinalfish": 0.05, "chromis": 0.05, "fairy_basslet": 0.05,

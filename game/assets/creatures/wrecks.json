@@ -105,6 +105,51 @@
   "rarity_name": "Uncommon"
  },
  {
+  "name": "swordfish",
+  "category": "creature",
+  "file": "assets/creatures/swordfish.png",
+  "frames": 8,
+  "behaviour": "ambusher",
+  "biome": "wrecks",
+  "ai": "ambusher",
+  "disposition": "hostile",
+  "hp": 130,
+  "speed": 16,
+  "burst": 260,
+  "accel": 440,
+  "turn": 3.0,
+  "damage": 34,
+  "sight": 170,
+  "attack_range": 14,
+  "attack_cooldown": 2.0,
+  "swim_frames": 6,
+  "dash_frame": 6,
+  "bite_frame": 7,
+  "fps": 5.0,
+  "body": [
+   22,
+   4
+  ],
+  "body_off": 0,
+  "mouth": 30,
+  "climb": 0.9,
+  "tilt": 0.9,
+  "flip_cd": 0.3,
+  "behind": 0.25,
+  "turn_keep": 0.5,
+  "drops": [
+   [
+    "ghost_pearl_fragment",
+    0.05,
+    1,
+    1
+   ]
+  ],
+  "desc": "Swordfish: a heavy blue-black torpedo with a silver belly, a tall crescent fin and a long flat sword of a bill. Hunts like a barracuda but harder and faster: it hangs and watches, then with a clear line rockets in, slashes once and tears on past before lining up again. Only seen on the Wrecks surface after the Dark Goliath has fallen.",
+  "rarity": "rare",
+  "rarity_name": "Rare"
+ },
+ {
   "name": "ghostfish",
   "category": "creature",
   "file": "assets/creatures/ghostfish.png",

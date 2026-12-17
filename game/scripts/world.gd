@@ -866,6 +866,8 @@ func _build_world(seed_: int) -> void:
 		_start_at_clam()
 	elif _start == "showcase":
 		_showcase()
+	elif _start == "julium":
+		_julium_kit()
 	elif _start != "":
 		_start_at_structure(_start)
 	_setup_parallax()
@@ -2950,7 +2952,8 @@ func _load_spawns() -> void:
 			var when := parts[6].to_lower() if parts.size() >= 7 else "any"
 			spawn_lists[sec].append({"name": parts[0], "max": int(parts[1]), "hab": parts[2], "chance": float(parts[3]),
 				"pts": clampi(int(parts[4]), 0, 4), "cls": "hostile" if parts[5].to_lower() == "hostile" else "passive",
-				"when": when if when in ["day", "night"] else "any"})
+				"when": when if when in ["day", "night"] else "any",
+				"after": parts[7].to_lower() if parts.size() >= 8 else ""})
 
 
 func _cfg(k: String) -> float:
@@ -3153,6 +3156,8 @@ func _try_spawn(initial: bool) -> void:
 	var night := Game.is_night()
 	var list: Array = []
 	for ln in spawn_lists.get(zone, []) + (spawn_lists.get("night", []) if not zone.ends_with(".under") and zone != "dark" else []):
+		if ln.get("after", "") == "goliath" and not clams_on:   # 8th column: only once the Dark Goliath has fallen
+			continue
 		if ln.when == "any" or (ln.when == "night") == night:
 			list.append(ln)
 	if list.is_empty():
@@ -8354,11 +8359,12 @@ func _goliath_kit() -> void:
 	for pair in [["julium_helmet", "head"], ["julium_chestplate", "body"], ["julium_tail", "legs"]]:
 		Game.remove_item(pair[0], 1)
 		Game.equip[pair[1]] = {"id": pair[0], "n": 1}
-	var accs := ["iron_plate", "current_anklet", "fleeting_charm", "swiftfin_band"]   # defense, speed and dash
+	var accs := ["iron_plate", "current_anklet", "fleeting_charm", "swifterfin_band"]   # defense, speed and dash
 	for i in accs.size():
 		Game.remove_item(accs[i], 1)
 		Game.equip["acc%d" % (i + 1)] = {"id": accs[i], "n": 1}
-	Game.equip["potion"] = {"id": "fish_juice", "n": 30}
+	Game.add_item("soul_resonance", 1)
+	Game.equip["potion"] = {"id": "fish_juice", "n": 20}
 	Game.equip["ammo1"] = {"id": "sand", "n": 999}
 	Game.select(0)
 	Game.inventory_changed.emit()
@@ -10744,6 +10750,31 @@ func _start_at_clam() -> void:
 ## batch. 9 AM; Sea Leather set worn and a Grouper Egg minion out; Vital Pearls, the juices and their
 ## ingredients, a Loom / Kiln / Blender to craft with, two training dummies to watch the minion; two
 ## manta rays swimming by; clams on (underground) plus one on the seabed beside spawn to break open.
+## --start=julium (julium_test.bat, test worlds only): full Julium armour worn, the Soul Resonance
+## selected, 10 Vital Pearls used (200 life, full), a full tide bar, 10 PM; the Goliath counts as beaten so
+## the post-Goliath spawns (mantas, day sharks, swordfish) are on.
+func _julium_kit() -> void:
+	if Saves.active():
+		return
+	for i in Game.INV_SIZE:
+		Game.inv[i] = null
+	Game.inv[0] = {"id": "soul_resonance", "n": 1}
+	Game.inv[1] = {"id": "julium_pickaxe", "n": 1}
+	for pair in [["julium_helmet", "head"], ["julium_chestplate", "body"], ["julium_tail", "legs"]]:
+		Game.equip[pair[1]] = {"id": pair[0], "n": 1}
+	Game.vital = Game.VITAL_MAX
+	Game._apply_curse()                              # max life 200
+	Game.life = Game.max_life
+	Game.life_changed.emit()
+	Game.world_minutes = 22.0 * 60.0                 # 10 PM: night
+	Game.tide_max = Game.TIDE_CAP
+	Game.tide = float(Game.tide_max)
+	clams_on = true
+	Game.select(0)
+	Game.inventory_changed.emit()
+	Game.stats_changed.emit()
+
+
 func _showcase() -> void:
 	if Saves.active():
 		return

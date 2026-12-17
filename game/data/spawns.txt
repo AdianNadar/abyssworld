@@ -55,16 +55,19 @@ night_wrecks_notice 1.2     # ... and its hostiles notice you from this much fur
 #  class    hostile | passive
 #  when     (optional) day | night | any (default). Night is 8 PM - 6 AM on the world clock.
 #           At night day-only creatures slip away once out of sight, and night ones do at dawn.
+#  after    (optional, needs a `when` before it) goliath = only spawns once the Dark Goliath has been
+#           defeated in this world.
 # ---------------------------------------------------------------------------
 # name                 max  habitat        chance  points  class    when
 [reef]
-manta_ray              1    upper          0.3     4       passive  day   # big, gentle, high in the water like the sunfish
+manta_ray              1    upper          0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
 puffer                 4    reef           1.0     1       passive
 spikefin               2    open           1.0     2       hostile
 sunfish                1    upper          0.25    4       passive  day
 sea_turtle             1    open           0.08    3       passive  day   # rare: hides in its shell when hit
 lanternjaw             3    cave           1.0     2       hostile
 whitetip               2    open           0.7     3       passive  night # reef sharks come up out of the caves after dark
+whitetip               2    open           0.5     3       passive  day    goliath
 
 [reef.under]
 whitetip               2    under_open     1.0     3       passive
@@ -76,7 +79,7 @@ reef_snail             6    under          1.0     1       passive
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [rocky]
-manta_ray              1    upper          0.3     4       passive  day   # big, gentle, high in the water like the sunfish
+manta_ray              1    upper          0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
 rock_crab              9    rock           1.0     1       passive
 rock_crab_red          5    floor          1.0     1       passive
 rock_crab_pebble       6    pebble         1.0     1       passive
@@ -98,6 +101,7 @@ urchin_glow            2    boulder        0.2     1       passive  night # rare
 seastar_glow           1    drift          0.12    1       passive  night # rare: the only sea stars out at night
 scorpionfish           3    open           1.0     2       hostile  night # black scorpionfish replace the lionfish
 port_jackson           2    floor          0.5     3       hostile  night # bites if you come too close
+port_jackson           2    floor          0.4     3       hostile  any    goliath
 sand_worm              6    floor          0.6     0       hostile  night # in the stone: swim out at you
 
 [rocky.under]
@@ -106,7 +110,7 @@ urchin                 6    under          1.0     1       passive
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [kelp]
-manta_ray              1    upper          0.3     4       passive  day   # big, gentle, high in the water like the sunfish
+manta_ray              1    upper          0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
 lumpsucker             6    kelp           1.0     1       passive
 dogfish                4    seabed         1.0     2       passive
 rockfish               5    rock           1.0     2       hostile
@@ -117,6 +121,7 @@ lanternjaw             2    cave           1.0     2       hostile
 moss_monster           4    kelp           1.0     3       hostile  night # up out of the caves after dark
 sculpin                3    seabed         1.0     2       hostile  night # solo; bites hard
 lemon_shark            2    open           0.6     4       hostile  night
+lemon_shark            2    open           0.4     4       hostile  day    goliath
 leafy_seadragon        1    kelp           0.02    1       passive  night # super rare: hides in the kelp (Dragon Kelp 30%)
 
 [kelp.under]
@@ -127,7 +132,7 @@ sea_cucumber           8    under          1.0     1       passive
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [arctic]
-manta_ray              1    upper          0.3     4       passive  day   # big, gentle, high in the water like the sunfish
+manta_ray              1    upper          0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
 penguin                8    under_ice      0.8     1       passive  day
 lions_mane             5    water          1.0     2       hostile
 sea_spider             3    floor          1.0     3       hostile
@@ -149,10 +154,11 @@ arctic_anemone         14   under          1.0     1       passive
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
 
 [wrecks]
-manta_ray              1    open_wreck     0.3     4       passive  day   # big, gentle, high in the water like the sunfish
+manta_ray              1    open_wreck     0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
 red_snapper            16   wreck_near     1.0     1       passive  day
 ghostfish              9    wreck_near     0.8     2       hostile
 barracuda              4    open_wreck     1.0     2       hostile
+swordfish              2    open_wreck     0.5     3       hostile  any    goliath   # a stronger barracuda
 bull_shark             2    hull_open      0.7     4       hostile
 octopus                5    wreck_surface  1.0     3       hostile  day
 drowned_cutlass        5    wreck_in       1.0     3       hostile

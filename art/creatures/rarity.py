@@ -29,7 +29,7 @@ RARITY = {
     # uncommon
     "spikefin": "uncommon", "lanternjaw": "uncommon", "dogfish": "uncommon", "rockfish": "uncommon",
     "seabass": "uncommon", "lionfish": "uncommon", "stonefish": "uncommon", "rock_crab_large": "uncommon",
-    "lions_mane": "uncommon", "sea_spider_young": "uncommon", "ghostfish": "uncommon", "barracuda": "uncommon",
+    "lions_mane": "uncommon", "sea_spider_young": "uncommon", "ghostfish": "uncommon", "barracuda": "uncommon", "swordfish": "rare",
     "drowned_cutlass": "uncommon", "drowned_musket": "uncommon", "seahorse": "uncommon", "moray": "uncommon",
     "ghost_eel": "uncommon", "bonefish": "uncommon", "grouper_young": "uncommon", "moss_monster": "uncommon",
     "wolffish": "uncommon", "walrus_calf": "uncommon", "octopus": "uncommon",
