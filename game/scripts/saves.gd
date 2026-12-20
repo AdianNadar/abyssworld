@@ -317,6 +317,7 @@ func play(cid: String, wid: String) -> void:
 	_busy = true
 	char_id = cid
 	world_id = wid
+	Game.reset_session()
 	Game.apply_char(cd)
 	Game.world_minutes = float(meta.get("minutes", 480.0))
 	world_save = _read_dat(wid)

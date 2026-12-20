@@ -69,6 +69,8 @@ func _process(delta: float) -> void:
 	var need := int(_f("length", 96.0) / SPACING) + 4
 	while _path.size() > need:
 		_path.pop_front()
+	if Game.world != null and not Game.world._in_view(global_position, _f("length", 96.0) + 32.0):
+		return                                          # off screen: keep the path, skip the body
 	_build_samples()
 	_layer.position = -global_position
 	_layer.queue_redraw()

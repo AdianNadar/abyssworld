@@ -606,6 +606,25 @@
   "desc": "10x Iron Spear <- 1 Iron Bar + 5 Wood (at Anvil)"
  },
  {
+  "output": "julium_throw_spear",
+  "count": 10,
+  "inputs": [
+   [
+    "julium_bar",
+    1
+   ],
+   [
+    "wood",
+    5
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_throw_spear",
+  "category": "recipe",
+  "file": "assets/items/julium_throw_spear.png",
+  "desc": "10x Julium Throwing Spear <- 1 Julium Bar + 5 Wood (at Anvil)"
+ },
+ {
   "output": "iron_plate",
   "count": 1,
   "inputs": [

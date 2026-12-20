@@ -105,6 +105,9 @@ func _add_chain(root: Vector2, length: float, n: int, arm: bool) -> void:
 			"ph": _rng.randf() * TAU, "freq": _rng.randf_range(0.6, 1.3), "amp": _rng.randf_range(5.0, 14.0) * (0.5 if arm else 1.0)})
 
 
+var _off_pos := Vector2.ZERO
+
+
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
 	_t += delta
@@ -116,6 +119,22 @@ func _process(delta: float) -> void:
 	else:
 		_swim(delta)
 		_sting()
+	var w = Game.world
+	if w != null and not _dying and not w._in_view(global_position, 96.0):   # off screen: carry the tentacles along, no physics or drawing
+		var mv := (global_position - _off_pos) if _off_pos != Vector2.ZERO else Vector2.ZERO
+		if mv != Vector2.ZERO:
+			for ch in _chains:
+				var a: PackedVector2Array = ch.pts
+				var b: PackedVector2Array = ch.prev
+				for i in a.size():
+					a[i] += mv
+					b[i] += mv
+				ch.pts = a
+				ch.prev = b
+		_off_pos = global_position
+		_acc = 0.0
+		return
+	_off_pos = global_position
 	_acc = minf(_acc + delta, STEP * 4.0)
 	while _acc >= STEP:
 		_simulate(STEP)

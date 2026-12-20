@@ -102,6 +102,10 @@ func _random_point() -> Vector2:
 	return _leader
 
 
+const ANIM_MAX := 8.0     # swim frames per second at most
+var _tick := 0
+
+
 func _process(delta: float) -> void:
 	modulate.a = move_toward(modulate.a, 1.0 if on_shift() else 0.0, delta * (1.5 if not Game.boss.is_empty() else 0.4))
 	_panic -= delta
@@ -119,16 +123,26 @@ func _process(delta: float) -> void:
 	if lr[2]:
 		_target = _random_point()       # leader hit the reef: pick somewhere else
 
-	for f in _fish:
+	# Big schools and off-screen schools move each fish only every `step` frames (with step x delta),
+	# staggered so the work spreads evenly; the swim animation is capped at ANIM_MAX frames a second.
+	_tick += 1
+	var seen: bool = world._in_view(_leader, 64.0)
+	var step := (1 if _fish.size() <= 6 else 2) if seen else 4
+	var fd := delta * step
+	for fi in _fish.size():
+		if (fi + _tick) % step != 0:
+			continue
+		var f = _fish[fi]
 		var n: Sprite2D = f.node
 		var desired: Vector2 = ((_leader + f.off) - n.position).limit_length(1.0) * maxf(28.0, _speed * 1.4)
 		var away := n.position - player.global_position
 		if away.length() < 36.0:
 			desired += away.normalized() * 90.0
-		f.vel = (f.vel as Vector2).move_toward(desired, 90.0 * delta)
+		f.vel = (f.vel as Vector2).move_toward(desired, 90.0 * fd)
 		var half := Vector2(maxf(1.5, n.texture.get_width() / (2.0 * n.hframes) - 2.0), maxf(1.0, n.texture.get_height() / 2.0 - 2.0))
-		n.position = world.unstick(n.position, half)
-		var r: Array = world.slide_move(n.position, f.vel, half, delta)
+		if seen:
+			n.position = world.unstick(n.position, half)
+		var r: Array = world.slide_move(n.position, f.vel, half, fd)
 		n.position = r[0]
 		f.vel = r[1]
 		if r[2]:                                    # wedged on terrain: slip up and over it
@@ -137,5 +151,6 @@ func _process(delta: float) -> void:
 				n.position = world.unstick(_leader + (f.off as Vector2), half)   # lost the school: rejoin
 		if absf(f.vel.x) > 2.0:
 			n.flip_h = f.vel.x < 0.0
-		f.t += delta * (5.0 + (f.vel as Vector2).length() * 0.15)
-		n.frame = int(f.t) % n.hframes
+		f.t += fd * minf(ANIM_MAX, 5.0 + (f.vel as Vector2).length() * 0.15)
+		if seen:
+			n.frame = int(f.t) % n.hframes

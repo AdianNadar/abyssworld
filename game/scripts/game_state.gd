@@ -64,7 +64,7 @@ const CREATURE_KG := {
 const NOT_FISH := ["dolphin", "penguin", "walrus", "walrus_calf", "narwhal", "lions_mane", "sea_spider",
 	"sea_spider_young", "octopus", "drowned_cutlass", "drowned_musket", "bonefish", "moon_jelly"]
 const BASE_STATS := {"defense": 0.0, "ink_resist": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0,
-	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "dps_meter": 0.0, "crab_resist": 0.0,
+	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "dps_meter": 0.0, "hover": 0.0, "crab_resist": 0.0,
 	"knockback": 0.0, "zoom_out": 0.0, "minion_damage": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
 
 ## Cold (Arctic Waters). `cold` 0 = warm .. 1 = frozen. The world sets `cold_exposure` from
@@ -178,6 +178,19 @@ func _ready() -> void:
 		looks = JSON.parse_string(lf.get_as_text())
 
 
+## Per-session switches from god mode and the test worlds (clock speed / stop, spawn rate,
+## the creature tank, input lock): cleared before every world so none leak into the next game.
+func reset_session() -> void:
+	clock_frozen = false
+	clock_speed = 1.0
+	spawn_rate = 1.0
+	tank = false
+	tank_calm = false
+	input_locked = false
+	zone_aggro = 1.0
+	boss = {}
+
+
 ## Empty bag, no gear, full life, no effects: the state before a character is loaded.
 func reset_player() -> void:
 	inv.clear()
@@ -185,7 +198,7 @@ func reset_player() -> void:
 	for sl in EQUIP_SLOTS:
 		equip[sl] = null
 	trash = null
-	clock_frozen = false
+	reset_session()
 	near_sundial = false
 	buffs.clear()
 	seen.clear()
@@ -232,7 +245,7 @@ var _hd = null
 
 func hd() -> bool:
 	if _hd == null:
-		_hd = true
+		_hd = not OS.has_feature("mobile")       # phones: classic art by default (HD = 4x the pixels)
 		var f := FileAccess.open("user://settings.json", FileAccess.READ)
 		if f:
 			var cfg = JSON.parse_string(f.get_as_text())
@@ -534,8 +547,17 @@ func _setup_input() -> void:
 
 
 # ------------------------------------------------------------------ inventory
+## Puts up to n of id in: the matching ammo / potion slot stacks first, then bag stacks, then
+## empty bag slots. Returns how many did NOT fit.
 func add_item(id: String, n: int) -> int:
 	var stack: int = int(items[id].stack)
+	var asked := n
+	for k in ["ammo1", "ammo2", "ammo3", "potion"]:
+		var e = equip.get(k)
+		if n > 0 and e != null and e.id == id and int(e.n) < stack:
+			var k2 := mini(n, stack - int(e.n))
+			e.n = int(e.n) + k2
+			n -= k2
 	for i in INV_SIZE:
 		var s = inv[i]
 		if n > 0 and s != null and s.id == id and s.n < stack:
@@ -547,6 +569,8 @@ func add_item(id: String, n: int) -> int:
 			var k := mini(n, stack)
 			inv[i] = {"id": id, "n": k}
 			n -= k
+	if n == asked:
+		return n                                    # nothing fitted: no "New!", no inventory redraw
 	if not got.has(id):
 		got[id] = true
 		if world != null and is_instance_valid(world) and world._built \
@@ -612,6 +636,19 @@ func use_ammo(id: String, n := 1) -> void:
 		remove_item(id, n)
 	else:
 		inventory_changed.emit()
+
+
+## Is there room for at least one more `id` (a stack to top up, an ammo / potion stack, a free slot)?
+func has_room(id: String) -> bool:
+	var stack: int = int(items[id].stack)
+	for k in ["ammo1", "ammo2", "ammo3", "potion"]:
+		var e = equip.get(k)
+		if e != null and e.id == id and int(e.n) < stack:
+			return true
+	for s in inv:
+		if s == null or (s.id == id and int(s.n) < stack):
+			return true
+	return false
 
 
 func can_add(id: String, n: int) -> bool:
@@ -781,7 +818,7 @@ func stats() -> Dictionary:
 		var d: Dictionary = items[st.id]
 		if d.type in ["mount", "hook"]:
 			continue
-		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out", "ink_resist", "minion_damage"]:
+		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out", "ink_resist", "minion_damage", "hover"]:
 			if d.has(stat):
 				s[stat] += float(d[stat])
 	if wearing_set("crabplate"):                       # Crabplate set: +5 defense, 5% slower

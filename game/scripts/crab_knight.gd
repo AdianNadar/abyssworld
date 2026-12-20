@@ -229,7 +229,7 @@ func _failsafe() -> void:
 		lost = true
 	if bounds.size.x > 0.0 and (position.x < bounds.position.x - 24.0 or position.x > bounds.end.x + 24.0):
 		lost = true
-	if world.solid.has(Vector2i(int(floor(position.x / world.TILE)), int(floor(position.y / world.TILE)))):
+	if state != "emerge" and world.solid.has(Vector2i(int(floor(position.x / world.TILE)), int(floor(position.y / world.TILE)))):   # (rising out of the floor is meant to start inside it)
 		_stuck += get_process_delta_time()
 		lost = lost or _stuck > 0.6
 	else:

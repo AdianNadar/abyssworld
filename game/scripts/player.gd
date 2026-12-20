@@ -38,6 +38,8 @@ var struggle := 0.0             # rises with each swim key tap while held
 var ride_speed := 165.0
 var _dolphin: Sprite2D
 var _boat := false                       # the mount is the Row Boat (its own rowing physics)
+var _ride_accel := 1.8
+var _ride_sink := 6.0
 var _hover := false                      # the mount holds still in the water (Dragon Kelp's seadragon)
 var _row_t := 0.0
 var _dol_anim := 0.0
@@ -222,18 +224,56 @@ func _physics_process(delta: float) -> void:
 
 	var top := ride_speed if Game.riding else swim_speed
 	var sm := 1.0 if Game.riding else _speed_mult     # mounts keep their own speed: no speed items or buffs
-	var acc := swim_accel * (1.8 if Game.riding else 1.0) * maxf(1.0, sm)
+	var acc := swim_accel * (_ride_accel if Game.riding else 1.0) * maxf(1.0, sm)
 	if _dash_t > 0.0:
 		_dash_t -= delta
 	elif dir != Vector2.ZERO:
 		velocity = velocity.move_toward(dir * top * sm * cold_k, acc * cold_k * delta)
 	else:
-		var rest := Vector2.ZERO if Game.riding and _hover else Vector2(0, sink_speed)   # a seadragon doesn't sink
+		var rest := Vector2(0, sink_speed)
+		if Game.riding:
+			rest = Vector2.ZERO if _hover else Vector2(0, _ride_sink)   # a seadragon doesn't sink; a ray sinks fast
+		elif float(Game.stats().get("hover", 0.0)) > 0.0:
+			rest = Vector2.ZERO                          # Ray Wings: you hold still in the water
 		velocity = velocity.move_toward(rest, water_drag * delta)
 
 	move_and_slide()
+	_unwedge(delta, dir)
 	_kick_sediment(delta)
 	_animate(delta)
+
+
+## Never stay pinned: a dash that runs into rock ends at once, and when you push (or are pushed)
+## against terrain but barely move for UNWEDGE_T, slide up to 3 px sideways to the nearest spot
+## that lets you move on (corners, 1-wide gaps, tile seams).
+const UNWEDGE_T := 0.12
+var _wedge_t := 0.0
+
+
+func _unwedge(delta: float, dir: Vector2) -> void:
+	if get_slide_collision_count() == 0:
+		_wedge_t = 0.0
+		return
+	var real := get_real_velocity().length()
+	if _dash_t > 0.0 and real < velocity.length() * 0.35 + 5.0:
+		_dash_t = 0.0                                # dashed into a wall: the dash is over
+	# only while you swim (or are flung): resting on the floor, the gentle sink must not count as pushing
+	var want := dir if dir.length() > 0.3 else (velocity.normalized() if velocity.length() > 40.0 else Vector2.ZERO)
+	if want == Vector2.ZERO or real > 6.0:
+		_wedge_t = 0.0
+		return
+	_wedge_t += delta
+	if _wedge_t < UNWEDGE_T:
+		return
+	_wedge_t = 0.0
+	var side := want.orthogonal()
+	for d in [1.0, 2.0, 3.0]:
+		for s in [side, -side, -want]:
+			var off: Vector2 = s * d
+			var t := global_transform.translated(off)
+			if not test_move(global_transform, off) and not test_move(t, want * 2.0):
+				global_position += off
+				return
 
 
 ## Swimming close to the seabed/walls stirs up sediment; faster = more, sand = most.
@@ -405,6 +445,8 @@ func toggle_ride(def: Dictionary) -> void:
 	Game.riding = true
 	ride_speed = float(def.get("speed", 165.0))
 	_hover = bool(def.get("hover", false))
+	_ride_accel = float(def.get("accel", 1.8))             # x swim acceleration while riding
+	_ride_sink = float(def.get("sink", sink_speed))          # px/s it sinks when you let go
 	_dolphin = Sprite2D.new()
 	_boat = str(def.get("mount", "")) == "boat"
 	if _boat:                                         # the boat sits over the rider's lower half

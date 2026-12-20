@@ -38,8 +38,9 @@ func _draw() -> void:
 	if ref.kind == "recipe":
 		craftable = Game.can_craft(Game.recipes[ref.key])
 		selected = hud.recipe_sel == ref.key
-	draw_rect(Rect2(Vector2.ZERO, size), BG if craftable else Color(0.04, 0.06, 0.1, 0.8))
-	var bc := SEL if selected else BORDER
+	var bin: bool = ref.kind == "trash"
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.16, 0.06, 0.08, 0.85) if bin else (BG if craftable else Color(0.04, 0.06, 0.1, 0.8)))
+	var bc := SEL if selected else (Color(0.75, 0.32, 0.32, 0.9) if bin else BORDER)
 	if ref.kind == "recipe" and not selected:
 		bc = Color(1, 1, 1, 0.95) if craftable else Color(0.2, 0.3, 0.42, 0.8)    # white = can craft now
 	draw_rect(Rect2(Vector2.ZERO, size), bc, false, 2.0 if selected or (ref.kind == "recipe" and craftable) else 1.0)
@@ -47,22 +48,31 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(SIZE - 6, 2), Vector2(4, 4)), SEL)                    # uses the clicked item
 	var s = stack()
 	if s == null:
-		if ref.kind == "trash":                         # a little bin
-			var c := Color(0.6, 0.75, 0.9, 0.35)
-			draw_rect(Rect2(8, 7, 10, 2), c)
-			draw_rect(Rect2(11, 5, 4, 2), c)
-			draw_rect(Rect2(9, 10, 8, 10), c, false, 1.0)
-			for x in [11, 13, 15]:
-				draw_line(Vector2(x, 12), Vector2(x, 18), c)
+		if bin:
+			_draw_bin(Color(1.0, 0.6, 0.6, 0.6))
 		if ghost:
 			draw_texture_rect(ghost, Rect2(Vector2(1, 1), Vector2(24, 24)), false, Color(1, 1, 1, 0.18))
 		return
 	var tex: Texture2D = Game.items[s.id].tex
-	draw_icon(self, tex, Rect2(Vector2(1, 1), Vector2(24, 24)), Color(1, 1, 1, 1.0 if craftable else 0.35))
+	var mod := Color(1, 1, 1, 1.0 if craftable else 0.35)
+	if bin:
+		mod = Color(0.5, 0.45, 0.45, 0.55)              # binned: greyed out, the bin drawn over it
+	draw_icon(self, tex, Rect2(Vector2(1, 1), Vector2(24, 24)), mod)
+	if bin:
+		_draw_bin(Color(1.0, 0.55, 0.55, 0.85))
 	if s.n > 1:
-		draw_string(Game.font, Vector2(3, SIZE - 3), str(s.n), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 1, 1))
+		draw_string(Game.font, Vector2(3, SIZE - 3), str(s.n), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 1, 1, 0.6 if bin else 1.0))
 	if ref.kind == "inv" and ref.key < Game.HOTBAR and not hud.inv_open and not Touch.active():   # number keys: keyboard only
 		draw_string(Game.font, Vector2(3, 9), str((ref.key + 1) % 10), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.8, 0.9, 1, 0.85))
+
+
+## The trash slot's bin: lid with a handle, a can with three ribs (over the binned item, if any).
+func _draw_bin(c: Color) -> void:
+	draw_rect(Rect2(7, 6, 12, 2), c)
+	draw_rect(Rect2(11, 4, 4, 2), c)
+	draw_rect(Rect2(8, 9, 10, 12), c, false, 1.0)
+	for x in [11, 13, 15]:
+		draw_line(Vector2(x, 11), Vector2(x, 19), c)
 
 
 ## Icons up to 12px draw at 2x, bigger ones (furniture) fit at 1x.

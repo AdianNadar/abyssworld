@@ -396,9 +396,16 @@ def table(st):
 
 def door(st, open_):
     k = st["key"]
-    w = 3 if open_ else 8
+    w = 8                                                        # open = the empty frame + the panel swung edge-on
     p = Paint(st, w, 24, 3)
     top = 0
+    if open_:
+        p.slab(0, 0, w - 1, 1)                                   # lintel
+        p.slab(w - 1, 2, w - 1, 23)                              # far post
+        p.slab(0, 2, 2, 23, vertical=k == "wood")                # the door itself, swung open against the near post
+        for y in range(3, 23):
+            p.px(2, y, p.b[1])                                   # its shadowed inner edge
+        return p.done()
     if k == "grave" and not open_:                             # pointed arch top
         top = 2
         for x in range(w):
@@ -406,8 +413,6 @@ def door(st, open_):
             for y in range(int(d * 0.6) + (0 if d < 2 else 1), 3):
                 p.mat(x, y, 0, 0, w - 1, 23)
     p.slab(0, top, w - 1, 23, vertical=k == "wood")
-    if open_:
-        return p.done()
     b, a = p.b, p.a
     if k == "wood":                                              # iron bands and a rope pull
         for y in (4, 18):

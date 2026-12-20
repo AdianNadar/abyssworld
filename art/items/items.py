@@ -22,6 +22,7 @@ import sponge_items as _sponge   # noqa: E402  (art/items/sponge_items.py: sea s
 import julium as _jul       # noqa: E402  (art/items/julium.py: julium, crystal weapons, ink)
 import goliath as _gol      # noqa: E402  (art/items/goliath.py: the Dark Goliath's spoils)
 import gold as _gold        # noqa: E402  (art/items/gold.py: gold ore, bars, gear, throne, Burst Statue)
+import voltwing_items as _volt   # noqa: E402  (art/items/voltwing_items.py: the Voltwing's spoils)
 import tidal as _tidal     # noqa: E402  (art/items/tidal.py: Shining Pearl, Tidal Charm, HUD tide orbs)
 import vital as _vital     # noqa: E402  (art/items/vital.py: Vital Pearl, giant clams, deep red heart)
 from pixelkit.catalog import write_manifest
@@ -1628,7 +1629,7 @@ def weapon_class(it):
         return "Tidal"
     if it["type"] == "throwable":
         return "Throwable"
-    if it.get("style") in ("launcher", "book", "boomerang"):
+    if it.get("style") in ("launcher", "book", "boomerang", "boltrain"):
         return "Ranged"
     return "Melee"
 
@@ -1652,7 +1653,7 @@ def item_class(it):
 SOURCES = {
     "deadmans_mining_kit": "Given at the start (testing kit).",
     "supercrab_plate": "Dropped by King Crabnaut (5-10).",
-    "crab_meat": "Dropped by King Crabnaut (9).",
+    "crab_meat": "Dropped by King Crabnaut (9) and giant sea spiders (25%).",
     "crab_lance": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
     "sand_launcher": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
     "crabulet": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
@@ -2099,6 +2100,7 @@ def build():
         "iron_spike_held": _outline(lengthen(Canvas.from_ascii(IRON_SPIKE, {"a": ironi[1], "b": ironi[3], "W": ironi[4],
                                                                         "w": wood[2]}), held_n("iron_spike"), -1), darken=3),
         "iron_spear": spear(ironi, wood),
+        "julium_throw_spear": spear(_jul.jul, wood),
         "iron_helmet": icon(HELM, {"a": ironi[1], "b": ironi[2], "c": ironi[3]}),
         "iron_chestplate": icon(MAIL, {"a": ironi[1], "b": ironi[2], "c": ironi[3]}),
         "iron_tail": icon(GREAVES, {"a": ironi[1], "b": ironi[2], "c": ironi[3]}),
@@ -2207,6 +2209,9 @@ def build():
         EXPORT[k] = f"game/assets/items/{k}.png"
         out[k] = cv
     for k, cv in _gold.art(icon, shapes, _outline, spear).items():
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
+    for k, cv in _volt.art(icon, _outline).items():
         EXPORT[k] = f"game/assets/items/{k}.png"
         out[k] = cv
     for k, cv in _tidal.art(icon).items():
@@ -2323,6 +2328,9 @@ def build():
              desc="An iron-bladed shovel. Rips through sand, silt and gravel. Right-click: dig walls."),
         dict(id="iron_spike", name="Iron Spike", type="weapon", damage=15, range=36, cooldown=0.34, knockback=90,
              desc="A short iron spike. A very quick jab toward the cursor, reaching a little further than a trident."),
+        dict(id="julium_throw_spear", name="Julium Throwing Spear", type="throwable", kind="spear", damage=38,
+             speed=360, desc="One use. Thrown toward the cursor: flies fast in a shallow arc, a julium tip that hits "
+                             "harder than a gold spear."),
         dict(id="iron_spear", name="Iron Spear", type="throwable", kind="spear", damage=24, speed=330,
              desc="One use. Thrown toward the cursor: flies fast in a shallow arc and hits hard."),
         dict(id="iron_helmet", name="Iron Helmet", type="armor", slot="head", defense=5, desc="+5 defense."),
@@ -2472,7 +2480,7 @@ def build():
         dict(id="supercrab_plate", name="Supercrab Plate", type="material",
              desc="A slab of King Crabnaut's shell. Forged at the Anvil with coral into the Crab Axe and Crabplate armour."),
         dict(id="crab_meat", name="Crab Meat", type="material",
-             desc="Rich white meat from King Crabnaut. Cook 3 at the Furnace into Crab Delight."),
+             desc="Rich white meat from King Crabnaut and the giant sea spiders of the Arctic. Cook 3 at the Furnace into Crab Delight."),
         dict(id="crab_delight", name="Crab Delight", type="consumable", buff="snacked", buff_time=600,
              desc="A heap of cooked crab meat. Snacked for 10 min: +10% attack speed, damage and regeneration, +5% to everything else."),
         dict(id="crab_axe", name="Crab Axe", type="tool", power=4.5, soft_bonus=1.2, tier=4, reach=8, damage=12,
@@ -2505,7 +2513,7 @@ def build():
                   "BLOOP: a thick wave of sound sweeping 270 degrees round you and rolling out 200 tiles, through rock and "
                   "through everything in its path. 7770 damage to each thing it reaches, huge knockback. 50 Tidal Charge a "
                   "shot, 3 s to recover. God mode only (testing)."),
-        dict(id="crabarang", name="Crabarang", type="weapon", style="boomerang", damage=40, range=150, speed=300,
+        dict(id="crabarang", name="Crabarang", type="weapon", style="boomerang", damage=40, range=150, speed=210,
              cooldown=0.3, knockback=90,
              desc="One of King Crabnaut's arms, bent into a boomerang. Thrown toward the cursor, it spins out up to 19 tiles "
                   "until it strikes an enemy or a wall, then whirls back to your hand. One hit per throw; 0.5 s after the "
@@ -2552,7 +2560,7 @@ def build():
              desc="A player-sized cluster of white quartz with a pink blush. It glows with a soft pulse, and when struck it "
                   "rings out an expanding wave of light (every 3s). Only the Julium Pickaxe mines it (it rings as it comes "
                   "loose); place it anywhere."),
-    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items() + _tidal.items() + _vital.items() + _jul.items() + _gol.items() + _gold.items()
+    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items() + _tidal.items() + _vital.items() + _jul.items() + _gol.items() + _gold.items() + _volt.items()
     for it in items:                                       # thrust weapons: the long held sprite + grip
         if it["id"] in THRUST:
             assert it["range"] == THRUST[it["id"]][0], f"THRUST range out of date for {it['id']}"
@@ -2563,9 +2571,9 @@ def build():
         it["stack"] = it.get("stack") or {"block": 999, "wall": 999, "material": 999, "light": 99, "furniture": 99,
                        "consumable": 99 if (it.get("buff") == "snacked" or it["id"] in ("cooked_mussel", "urchin_flesh")) else 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
         it["class"] = item_class(it)
-        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES or it["id"] in _vital.SOURCES or it["id"] in _jul.SOURCES or it["id"] in _gol.SOURCES or it["id"] in _gold.SOURCES:
+        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES or it["id"] in _vital.SOURCES or it["id"] in _jul.SOURCES or it["id"] in _gol.SOURCES or it["id"] in _gold.SOURCES or it["id"] in _volt.SOURCES:
             SOURCES.setdefault(it["id"], _night.SOURCES.get(it["id"]) or _sponge.SOURCES.get(it["id"])
-                               or _tidal.SOURCES.get(it["id"]) or _vital.SOURCES.get(it["id"]) or _jul.SOURCES.get(it["id"]) or _gol.SOURCES.get(it["id"]) or _gold.SOURCES.get(it["id"]))
+                               or _tidal.SOURCES.get(it["id"]) or _vital.SOURCES.get(it["id"]) or _jul.SOURCES.get(it["id"]) or _gol.SOURCES.get(it["id"]) or _gold.SOURCES.get(it["id"]) or _volt.SOURCES.get(it["id"]))
         if it["class"] == "Weapon" and it["type"] != "charge":
             it["wclass"] = weapon_class(it)
         if it["id"] in SOURCES:
@@ -2615,6 +2623,7 @@ def build():
         dict(output="iron_tail", count=1, inputs=[["iron_bar", 15]], station="anvil"),
         dict(output="iron_chestplate", count=1, inputs=[["iron_bar", 25]], station="anvil"),
         dict(output="iron_spear", count=10, inputs=[["iron_bar", 1], ["wood", 5]], station="anvil"),
+        dict(output="julium_throw_spear", count=10, inputs=[["julium_bar", 1], ["wood", 5]], station="anvil"),
         dict(output="iron_plate", count=1, inputs=[["iron_bar", 20]], station="anvil"),
         dict(output="wood_helmet", count=1, inputs=[["wood", 10]], station=S),
         dict(output="wood_tail", count=1, inputs=[["wood", 15]], station=S),
@@ -2638,7 +2647,7 @@ def build():
         dict(output="chain", count=5, inputs=[["iron_bar", 1]], station=S),
         dict(output="empty_ghost_pearl", count=1, inputs=[["ghost_pearl_fragment", 5]], station=S),
         dict(output="dynamite", count=1, inputs=[["charged_crystal", 1], ["sulphur", 3], ["biog", 10], ["wood", 3]], station=S),
-    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes() + _tidal.recipes() + _vital.recipes() + _jul.recipes() + _gol.recipes() + _gold.recipes()
+    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes() + _tidal.recipes() + _vital.recipes() + _jul.recipes() + _gol.recipes() + _gold.recipes() + _volt.recipes()
     names = {it["id"]: it["name"] for it in items}
     write_manifest("assets/items/recipes.json", [
         dict(r, name=f"craft_{r['output']}", category="recipe", file=f"assets/items/{r['output']}.png",

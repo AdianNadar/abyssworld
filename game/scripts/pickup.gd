@@ -28,7 +28,14 @@ func _process(delta: float) -> void:
 	_full_cd -= delta
 	var to := player.global_position - global_position
 	var d := to.length()
-	if d < 30.0 and _t > 0.35:
+	var room := _t > 0.35 and d < 30.0 and Game.has_room(id)
+	if d < 30.0 and _t > 0.35 and not room and _full_cd <= 0.0:
+		_full_cd = 1.0                               # full: it just drifts (no tug of war with the player)
+		var now := Time.get_ticks_msec()
+		if now - Game.full_msg_ms > 20000 or Game.full_msg_ms == 0:   # at most every 20 s, for all pickups
+			Game.full_msg_ms = now
+			Game.popup.emit(global_position, "Inventory full", Color(1, 0.5, 0.4))
+	if room:
 		vel = vel.move_toward(to.normalized() * 120.0, 400.0 * delta)
 		if d < 7.0:
 			var left := Game.add_item(id, n)

@@ -252,7 +252,14 @@
   "file": "assets/creatures/sea_spider.png",
   "frames": 3,
   "behaviour": "spider",
-  "drops": [],
+  "drops": [
+   [
+    "crab_meat",
+    0.25,
+    1,
+    1
+   ]
+  ],
   "biome": "arctic",
   "ai": "spider",
   "disposition": "hostile",

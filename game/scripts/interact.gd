@@ -228,6 +228,7 @@ func _process(delta: float) -> void:
 					"whip": _use_whip(def, lmb)
 					"icecaster": _use_icecaster(def, lmb_click)
 					"pulser": _use_pulser(def, lmb, mpos)
+					"boltrain": _use_boltrain(def, lmb, mpos)
 					_: _use_weapon(def, lmb)
 			"block", "material" when def.has("tile"):
 				if lmb and cursor_ok and _cool <= 0.0 and world.place_tile(cursor, int(def.tile)):
@@ -277,6 +278,7 @@ func _process(delta: float) -> void:
 					player.fire_hook(mpos, def)
 			"light", "furniture":
 				if lmb and cursor_ok and _cool <= 0.0 and world.place_object(cursor, def.id):
+					world.objects[cursor]["placed"] = true   # yours (Autostack only uses chests you placed)
 					Game.consume_selected()
 					_cool = 0.25
 					_start_swing()
@@ -518,6 +520,23 @@ func _smart_cells(def: Dictionary, cell: Vector2i) -> Array:
 	var ok := func(c: Vector2i) -> bool:
 		return world.solid.has(c) and world.in_world(c) and not world.protected.has(c) \
 				and int(world.TIER[int(world.solid[c])]) <= int(def.tier)
+	var diag := absf(mv.x) > 0.38 * mv.length() and absf(mv.y) > 0.38 * mv.length()
+	if diag:                                      # diagonal: the column ahead, shifted a row up / down
+		var sx := signi(int(signf(mv.x)))
+		var sy := signi(int(signf(mv.y)))
+		var dx := cell.x - pc.x
+		if dx != 0 and signi(dx) == sx and absi(dx) <= 2 and (cell.y - pc.y) * sy >= 0 and absi(cell.y - pc.y) <= 3:
+			var x := pc.x + sx
+			var cells: Array = []
+			for r in range(feet - 2 + sy, feet + 1 + sy):
+				if ok.call(Vector2i(x, r)):
+					cells.append(Vector2i(x, r))
+			var tip := Vector2i(pc.x, (feet + 1) if sy > 0 else (feet - 3))   # the block over the head / under the tail
+			if ok.call(tip):
+				cells.append(tip)
+			if not cells.is_empty():
+				_mode = "diag%d%d" % [sx, sy]
+				return cells
 	if absf(mv.x) >= absf(mv.y):                  # sideways: the nearest column in front, 3 tall
 		var side := signi(cell.x - pc.x)
 		if side == 0 or side != signi(int(signf(mv.x))) or absi(cell.x - pc.x) > 2:
@@ -594,8 +613,12 @@ func _use_sword(def: Dictionary, lmb: bool) -> void:
 		_slash = 1.0
 		_swing_t = 0.0
 		_swing_hit = true
-		world.attack_arc(player.global_position, _slash_dir, float(def.range), 1.0,
+		var struck: Array = world.attack_arc(player.global_position, _slash_dir, float(def.range), 1.0,
 				float(def.damage) * Game.damage_mult(), float(def.knockback))
+		if def.has("ray_damage"):                        # Ray Sweeper: a ray sweeps through each creature struck
+			for c in struck.slice(0, 3):
+				if is_instance_valid(c) and c.is_in_group("creatures"):
+					world.ray_sweep(def, player.global_position, c.global_position)
 
 
 ## Kelp Lash: a fast whip crack toward the cursor (4 tiles), hitting everything along it.
@@ -662,8 +685,32 @@ func _use_pulser(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
 	w.setup(world, def, player.global_position + _aim * 8.0, mpos)
 
 
+## Ocean's Boltrain: hold to call a bolt onto the aimed spot every `cooldown` s (boltrain.gd),
+## within `range` px of you.
+func _use_boltrain(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
+	_reset()
+	if not lmb or _cool > 0.0:
+		return
+	_cool = float(def.cooldown) / Game.attack_speed()
+	var pp: Vector2 = player.global_position
+	var to := mpos - pp
+	var target := pp + to.limit_length(float(def.get("range", 320)))
+	if absf(to.x) > 0.05:
+		player.facing = signf(to.x)
+	var b := Node2D.new()
+	b.set_script(preload("res://scripts/boltrain.gd"))
+	world.add_child(b)
+	b.setup(world, def, target)
+
+
+const HARPOON_REST := 0.3               # at least this long between the harpoon coming back and the next throw
+
+
 func _use_harpoon(def: Dictionary, click: bool, mpos: Vector2) -> void:
 	_reset()
+	if _harpoon != null and not is_instance_valid(_harpoon):
+		_harpoon = null                                  # just came back: a short rest before the next throw
+		_cool = maxf(_cool, HARPOON_REST)
 	if click and _cool <= 0.0 and (_harpoon == null or not is_instance_valid(_harpoon)):
 		_cool = float(def.cooldown) / Game.attack_speed()
 		_harpoon = Node2D.new()

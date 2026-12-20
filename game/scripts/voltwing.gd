@@ -3,7 +3,8 @@ extends Node2D
 ## heading (sprite faces right). Summoned with the Ray Whistle (world.summon_boss "voltwing").
 ## Nothing it does is stopped by rock (hurt_player walls = false), and it swims through rock.
 ## Attacks, in turn (phase 2 drops the ball lightning):
-##   beam   spins a full turn until it faces you, holds 0.5 s (a crackling tell), then a voltage
+##   beam   first a dash straight at you (rush: a 0.3 s tell, then it closes to rush_stop px), then
+##          it spins a full turn until it faces you, holds 0.5 s (a crackling tell), then a voltage
 ##          beam (beam_width px wide, beam_len long) shoots from its head and sweeps a full circle
 ##          round it at beam_spin deg/s (beam_spin2 in phase 2): swim round ahead of it.
 ##   ball   it stays still and calls ball lightning that hunts you for ball_time s, exploding when
@@ -13,6 +14,7 @@ extends Node2D
 ## Bolts, on their own timer all fight long (bolt_every s, bolt_every2 in phase 2): a lightning
 ## bolt strikes straight down where you were bolt_lag s ago, if you're within bolt_range px:
 ## the bolt line hurts most, its blast less. Phase 2 below def.phase2 of its health: faster.
+## Far from you (past far_from px) it swims faster, up to far_k x at twice that distance.
 ## Touching it hurts (contact_damage). Dies -> world.voltwing_defeated (def.drops).
 
 var world: Node2D
@@ -146,7 +148,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	_mt += delta
 	_flash = maxf(0.0, _flash - delta)
-	sprite.frame = int(_t * float(def.get("fps", 4)) * (1.6 if mode == "glide" else 1.0)) % sprite.hframes
+	sprite.frame = int(_t * float(def.get("fps", 4)) * (1.6 if mode in ["glide", "rush"] else 1.0)) % sprite.hframes
 	sprite.modulate = Color(2.0, 2.0, 2.0) if _flash > 0.0 else Color.WHITE
 	_view(mode in ["spin", "aim", "beam"])
 	side.flip_v = cos(rotation) < 0.0                       # side-on, facing left: mirrored, not upside down
@@ -161,6 +163,7 @@ func _process(delta: float) -> void:
 		"beam": _tick_beam(delta)
 		"ball": _tick_ball_mode(delta)
 		"glide": _tick_glide(delta)
+		"rush": _tick_rush(delta)
 		"dying": _tick_dying(delta)
 	if mode != "intro" and mode != "dying":
 		_tick_bolts(delta)
@@ -171,7 +174,14 @@ func _process(delta: float) -> void:
 
 
 func _speed() -> float:
-	return float(def.get("speed", 60)) * (1.5 if p2 else 1.0)
+	return float(def.get("speed", 60)) * (1.5 if p2 else 1.0) * _far()
+
+
+## Swimming off doesn't work: past far_from px it closes in faster, up to far_k x at twice that.
+func _far() -> float:
+	var f := float(def.get("far_from", 160))
+	var d := global_position.distance_to(player.global_position)
+	return 1.0 + clampf((d - f) / f, 0.0, 1.0) * (float(def.get("far_k", 2.5)) - 1.0)
 
 
 func _face(to_angle: float, rate: float, delta: float) -> void:
@@ -203,12 +213,11 @@ func _next_attack() -> void:
 	_order += 1
 	vel = Vector2.ZERO
 	match a:
-		"beam":
-			_spin_from = rotation                        # a full spin, ending face-on to you
-			var face := (player.global_position - global_position).angle()
-			var d := wrapf(face - rotation, -PI, PI)
-			_spin_to = rotation + d + TAU * (1.0 if d >= 0.0 else -1.0)
-			_set_mode("spin")
+		"beam":                                          # always a dash at you first, then the spin
+			_glide_dir = (player.global_position - global_position).normalized()
+			_glide_from = global_position
+			rotation = _glide_dir.angle()
+			_set_mode("rush")
 		"ball":
 			_balls.append([global_position + Vector2.from_angle(rotation) * 34.0 * _k, Vector2.ZERO, float(def.get("ball_time", 5.0))])
 			world._shake = maxf(world._shake, 0.3)
@@ -220,6 +229,29 @@ func _next_attack() -> void:
 
 
 # ------------------------------------------------------------------ beam
+## The dash before the beam: a short tell, then straight at you (steering a little), stopping
+## rush_stop px from you (or after rush_time s); then the spin and the beam right on top of you.
+func _tick_rush(delta: float) -> void:
+	var to := player.global_position - global_position
+	if _mt < 0.3:
+		global_position += _glide_dir * -14.0 * delta     # the tell: it draws back
+		return
+	_glide_dir = _glide_dir.slerp(to.normalized(), 1.0 - exp(-2.5 * delta))
+	rotation = _glide_dir.angle()
+	var sp := float(def.get("glide_speed2" if p2 else "glide_speed", 230)) * maxf(1.0, _far() * 0.8)
+	global_position += _glide_dir * sp * delta
+	if to.length() < float(def.get("rush_stop", 90)) or _mt > float(def.get("rush_time", 2.0)):
+		_start_spin()
+
+
+func _start_spin() -> void:
+	_spin_from = rotation                            # a full spin, ending face-on to you
+	var face := (player.global_position - global_position).angle()
+	var d := wrapf(face - rotation, -PI, PI)
+	_spin_to = rotation + d + TAU * (1.0 if d >= 0.0 else -1.0)
+	_set_mode("spin")
+
+
 func _tick_spin(delta: float) -> void:
 	var k := clampf(_mt / 1.0, 0.0, 1.0)
 	rotation = lerpf(_spin_from, _spin_to, k * k * (3.0 - 2.0 * k))

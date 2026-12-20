@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.6")
 Game="*res://scripts/game_state.gd"
 Saves="*res://scripts/saves.gd"
 Touch="*res://scripts/touch.gd"
+Crumbs="*res://scripts/crumbs.gd"
 
 [display]
 
@@ -30,9 +31,14 @@ common/physics_ticks_per_second=60
 
 [rendering]
 
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 
 textures/canvas_textures/default_texture_filter=0
+
+[debug]
+
+file_logging/enable_file_logging=true
 
 [input_devices]
 

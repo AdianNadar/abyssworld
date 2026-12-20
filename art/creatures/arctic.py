@@ -531,7 +531,7 @@ SPECIES = {
                      "far more of them gather in the Arctic's open water.")),
     "sea_spider": (spider_body, 3, dict(A, ai="spider", disposition="hostile", hp=180, speed=16, rush=34, damage=30,
                 aggro_range=72, swipe_range=40, windup=0.7, swipe_time=0.45, attack_cooldown=1.6, chase_time=5.0,
-                leash=150, threat_frame=2, leg_span=56, leg_len=[20, 26], body=[13, 9],
+                leash=150, threat_frame=2, leg_span=56, leg_len=[20, 26], body=[13, 9], drops=[["crab_meat", 0.25, 1, 1]],
                 leg_col="#a45e38", leg_dark="#5e3424", leg_band="#e4c098", claw_col="#c07040", claw_tip="#2a1a16",
                 desc="Giant sea spider: an enormous spider crab with legs far longer than you are tall. Walks the seabed "
                      "on eight independently stepping legs, pauses, then patrols on. Get close and it rears up, claws "

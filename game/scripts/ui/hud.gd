@@ -777,7 +777,7 @@ var _hd_row: Button
 
 
 func _hd_wanted() -> bool:
-	return bool(Touch.cfg.get("hd_art", true))
+	return bool(Touch.cfg.get("hd_art", not OS.has_feature("mobile")))
 
 
 func _toggle_hd() -> void:
@@ -1846,6 +1846,73 @@ func quick_stack() -> void:
 	_chest_done(moved)
 
 
+## Autostack: a button over the diver while chests you placed are within world.AUTOSTACK_R blocks.
+## Pressing it puts every bag item (never the hotbar) that a nearby chest already holds into
+## those chests, nearest chest first (topping up its stacks, then its free slots).
+var autostack_btn: Button
+var _as_t := 0.0
+var _as_chests: Array = []
+
+
+func _tick_autostack(delta: float) -> void:
+	var w = Game.world
+	if w == null or not is_instance_valid(w):
+		return
+	if autostack_btn == null:
+		autostack_btn = Button.new()
+		autostack_btn.text = "Autostack"
+		autostack_btn.add_theme_font_size_override("font_size", 8)
+		autostack_btn.focus_mode = Control.FOCUS_NONE
+		autostack_btn.size = Vector2(52, 14)
+		for st in ["normal", "hover", "pressed", "focus"]:          # the talk box's look: dark blue, white edge
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.1, 0.28, 0.42) if st in ["hover", "pressed"] else Color(0.05, 0.14, 0.26)
+			sb.border_color = Color(1, 1, 1)
+			sb.set_border_width_all(1)
+			sb.set_content_margin_all(2)
+			autostack_btn.add_theme_stylebox_override(st, sb)
+		autostack_btn.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
+		autostack_btn.add_theme_color_override("font_hover_color", Color(0.85, 1.0, 1.0))
+		autostack_btn.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
+		autostack_btn.visible = false
+		autostack_btn.pressed.connect(autostack)
+		add_child(autostack_btn)
+	_as_t -= delta
+	if _as_t <= 0.0:
+		_as_t = 0.25
+		_as_chests = w.autostack_chests()
+	var show := not _as_chests.is_empty() and not map_open and not paused and not settings_open \
+			and not _busy() and not Game.input_locked and Game.boss.is_empty()
+	autostack_btn.visible = show
+	if show:
+		var bp := _world_to_ui(w.player.global_position + Vector2(0, -20))
+		autostack_btn.position = (bp - Vector2(autostack_btn.size.x / 2.0, autostack_btn.size.y)).round()
+
+
+func autostack() -> void:
+	var w = Game.world
+	if w == null:
+		return
+	var was = Game.chest
+	var moved := 0
+	for o in w.autostack_chests():
+		Game.chest = o.storage                      # _move_into works on the open chest
+		var held := {}
+		for st in o.storage:
+			if st != null:
+				held[st.id] = true
+		for i in range(Game.HOTBAR, Game.INV_SIZE):
+			var st = Game.inv[i]
+			if st == null or not held.has(st.id) or int(Game.items[st.id].stack) <= 1:
+				continue                            # like Stack: weapons, tools and gear stay with you
+			var before: int = st.n
+			_move_into({"kind": "inv", "key": i}, "chest", range(o.storage.size()))
+			var after = Game.inv[i]
+			moved += before - (0 if after == null else int(after.n))
+	Game.chest = was
+	_chest_done(moved)
+
+
 ## Chest Dump: everything in the bag (never the hotbar) goes into the chest, as far as it fits.
 func dump_to_chest() -> void:
 	if Game.chest == null:
@@ -2265,6 +2332,7 @@ func _process(delta: float) -> void:
 		p.y = minf(p.y, screen_rect().end.y - tip.size.y * tip.scale.y - 2.0)
 		tip.position = p
 	vignette.color.a = maxf(0.0, vignette.color.a - delta * 0.8)
+	_tick_autostack(delta)
 	_tick_effects()
 	scanner_ui.visible = not Game.scan.is_empty() and not inv_open and not map_open and not fishapedia.visible
 	# redraw only what changed (phones): readouts 4x a second, the rest when it moves or changes

@@ -37,7 +37,7 @@ density_cell  10      # tiles: size of a crowding square
 density_cap   7       # points allowed in one crowding square
 separation    1       # 1 = creatures push apart so they don't overlap, 0 = off
 dolphin_pods  1       # 1 = dolphin pods swim through the Reef and Kelp Forest now and then (by day)
-night_hostile 1.5     # at night (8 PM - 6 AM) the hostile cap is multiplied by this (+50%)
+night_hostile 1.2     # at night (8 PM - 6 AM) the hostile cap is multiplied by this (+20%)
 night_passive 0.3     # ... and the passive cap by this (-70%)
 night_wrecks_hostile 1.25   # the Wrecks surface by night: hostile cap (and each line's max) x this on top (+25%)
 night_wrecks_notice 1.2     # ... and its hostiles notice you from this much further (+20%)
@@ -174,7 +174,7 @@ bat_ray                3    upper          0.6     3       passive  night # stin
 midnight_snapper       4    open           1.0     2       hostile  night
 highhat                6    open           0.8     1       passive  night # schools of 2-3, like red snappers
 moon_jelly             8    upper          0.6     1       passive  night # clumps of 3-4
-frilled_shark          1    open           0.04    4       hostile  night # really rare, really dangerous
+frilled_shark          1    open           0.015   4       hostile  night # really rare, really dangerous (cut from 0.04)
 
 [wrecks.under]
 drowned                5    under          1.0     3       hostile
@@ -222,4 +222,4 @@ strawberry_squid       4    dark_open      0.9     1       hostile   # inks you 
 deep_angler            2    dark_open      0.5     3       hostile   # its lure lights up the dark
 alfonsino              10   dark_open      1.0     1       passive   # schools of 3-5; bite if provoked
 ghost_louse            10   dark_floor     0.6     1       hostile   # an infestation, like the wreck caves
-frilled_shark          1    dark_open      0.15    4       hostile   # uncommon down here
+frilled_shark          1    dark_open      0.05    4       hostile   # rare down here (cut from 0.15)

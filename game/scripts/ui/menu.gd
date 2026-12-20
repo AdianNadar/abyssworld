@@ -64,7 +64,8 @@ func _ready() -> void:
 	add_child(ui)
 	_center()
 	get_tree().root.size_changed.connect(_center)
-	if Saves.loading.visible:                  # back from a world: the curtain is lifting already
+	_crash_note()
+	if Saves.loading.visible:                 # back from a world: the curtain is lifting already
 		show_screen("title")
 		return
 	splash = Loading.new()
@@ -74,6 +75,33 @@ func _ready() -> void:
 	splash.intro = 0.0
 	splash.gui_input.connect(func(e): if (e is InputEventMouseButton and e.pressed): _end_splash())
 	show_screen("title")
+
+
+## The last session crashed (Crumbs): say where and what was going on, with Copy / Dismiss.
+func _crash_note() -> void:
+	if Crumbs.crashed == "":
+		return
+	var box := PanelContainer.new()
+	box.position = Vector2(6, 6)
+	box.z_index = 50
+	add_child(box)
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var l := Label.new()
+	l.text = "Last session crashed: " + Crumbs.crashed
+	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_color_override("font_color", Color(1.0, 0.6, 0.55))
+	row.add_child(l)
+	var copy := Button.new()
+	copy.text = "Copy"
+	copy.add_theme_font_size_override("font_size", 8)
+	copy.pressed.connect(func(): DisplayServer.clipboard_set(Crumbs.crash_text); copy.text = "Copied")
+	row.add_child(copy)
+	var ok := Button.new()
+	ok.text = "X"
+	ok.add_theme_font_size_override("font_size", 8)
+	ok.pressed.connect(func(): Crumbs.crashed = ""; box.queue_free())
+	row.add_child(ok)
 
 
 func _center() -> void:
