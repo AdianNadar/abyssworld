@@ -2,8 +2,8 @@ extends Node2D
 ## Tile lightmap: replaces every PointLight2D in the world with one overlay pass.
 ##
 ## Lights are still made as PointLight2D nodes by every script (so nothing else changes), but
-## each one that enters the world is muted (range_item_cull_mask 0: the engine draws nothing for
-## it) and registered here. Each frame the lights near the view are stamped as additive soft
+## each one that enters the world is taken out of the renderer (editor_only: Godot never lists it,
+## so hundreds of lights cost the GPU nothing) and registered here. Each frame the lights near the view are stamped as additive soft
 ## sprites into a tiny SubViewport (PX pixels per tile) whose background is the ambient colour;
 ## the 8-bit target clamps at 1.0, so overlapping lights can never go brighter than full light.
 ## That texture is laid over the world with a multiply blend at Z. Glows that ignored lighting
@@ -66,7 +66,8 @@ func _on_node_added(n: Node) -> void:
 	if not is_instance_valid(world) or not world.is_ancestor_of(n) or is_ancestor_of(n):
 		return
 	if n is PointLight2D:
-		n.range_item_cull_mask = 0          # muted: the lightmap draws it instead
+		n.editor_only = true                # out of the renderer entirely (not just muted): the lightmap draws it
+		n.range_item_cull_mask = 0
 		_lights.append(n)
 	elif n is CanvasItem:
 		_unshade.call_deferred(n)           # materials are often set right after add_child

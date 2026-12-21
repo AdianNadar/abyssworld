@@ -895,7 +895,7 @@ _sway = px of shader sway at the top · glow = has a glowmask (pulses, lights ca
 | Preview | Name | Info | Description |
 |---|---|---|---|
 | ![](encyclopedia/recipe_craft_algae_vat.png) | `craft_algae_vat` | 18×26px | 1x Algae Vat <- 30 Glass + 5 Wood (at Kiln) |
-| ![](encyclopedia/recipe_craft_anti_icing_juice.png) | `craft_anti_icing_juice` | 14×13px | 1x Anti-Icing Juice <- 10 Antifreeze + 1 Fish Juice (at Blender) |
+| ![](encyclopedia/recipe_craft_anti_icing_juice.png) | `craft_anti_icing_juice` | 14×13px | 1x Anti-Icing Juice <- 10 Antifreeze + 1 Green Juice (at Blender) |
 | ![](encyclopedia/recipe_craft_anvil.png) | `craft_anvil` | 18×12px | 1x Anvil <- 8 Iron Bar (at Coral Platform) |
 | ![](encyclopedia/recipe_craft_blender.png) | `craft_blender` | 16×18px | 1x Blender <- 10 Coral + 5 Urchin Spike (at Coral Platform) |
 | ![](encyclopedia/recipe_craft_bonemeal.png) | `craft_bonemeal` | 14×11px | 3x Bonemeal <- 1 Bone (by hand) |
@@ -1068,7 +1068,7 @@ _sway = px of shader sway at the top · glow = has a glowmask (pulses, lights ca
 | ![](encyclopedia/recipe_craft_short_fence.png) | `craft_short_fence` | 10×8px | 4x Short Wooden Fence <- 1 Wood (at Coral Platform) |
 | ![](encyclopedia/recipe_craft_soul_resonance.png) | `craft_soul_resonance` | 16×16px | 1x Soul Resonance <- 1 Crystal Pulser + 1 Vengeful Ghost Pearl + 1 Goliath Eye (at Anvil) |
 | ![](encyclopedia/recipe_craft_sulphur_screen.png) | `craft_sulphur_screen` | 14×13px | 1x Sulphur Screen <- 1 Sulphur + 10 Kelp Rope (at Coral Platform) |
-| ![](encyclopedia/recipe_craft_super_fish_juice.png) | `craft_super_fish_juice` | 14×13px | 1x Super Fish Juice <- 1 Tasty Egg + 1 Fish Juice + 1 Shark Fin + 1 Green Juice (at Blender) |
+| ![](encyclopedia/recipe_craft_super_fish_juice.png) | `craft_super_fish_juice` | 14×13px | 2x Super Fish Juice <- 1 Tasty Egg + 1 Fish Juice + 1 Shark Fin + 1 Green Juice (at Blender) |
 | ![](encyclopedia/recipe_craft_swifterfin_band.png) | `craft_swifterfin_band` | 14×14px | 1x Swifterfin Band <- 2 Swiftfin Band (at Coral Platform) |
 | ![](encyclopedia/recipe_craft_tidal_charm.png) | `craft_tidal_charm` | 13×13px | 1x Tidal Charm <- 5 Shining Pearl (by hand) |
 | ![](encyclopedia/recipe_craft_wood_chair.png) | `craft_wood_chair` | 10×18px | 1x Wooden Chair <- 4 Wood (at Workshop) |

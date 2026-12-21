@@ -99,7 +99,7 @@ def sponge_icon():
 def dummy(k):
     """The training dummy: a yellow sponge mermaid on a wooden stand. k = 1 (2 x 3 tiles, 16 x 24)
     or the large one k = 1.6 (3 x 5 tiles, 24 x 40). Drawn 2 px smaller and outlined."""
-    W, H = (14, 22) if k == 1 else (22, 38)
+    W, H = (14, 22) if k == 1 else ((22, 38) if k < 3 else (60, 78))     # ultra: 10 x 10 tiles
     cv = Canvas(W, H)
     cx = W / 2
     s = (H - 2) / 20.0                                         # body units (20 tall)
@@ -160,6 +160,9 @@ def items():
         dict(id="dummy", name="Training Dummy", type="furniture", w=2, h=3, dummy=1,
              desc="A yellow sponge mermaid (2 x 3) on a wooden stand. Hit it to see the damage you deal: it never "
                   "breaks, just wobbles and sheds bits of sponge. You can swim through it."),
+        dict(id="ultra_dummy", name="Ultra Training Dummy", type="furniture", w=10, h=10, dummy=3,
+             desc="A colossal yellow sponge mermaid (10 x 10) on a massive stand, built for testing boss-sized "
+                  "hits and wide weapons. Shows every hit's damage and never breaks. You can swim through it."),
         dict(id="large_dummy", name="Large Training Dummy", type="furniture", w=3, h=5, dummy=2,
              desc="A big yellow sponge mermaid (3 x 5) on a sturdy stand. Shows the damage you deal like the Training "
                   "Dummy, wobbling heavily with every hit. You can swim through it."),
@@ -170,6 +173,7 @@ def recipes():
     return [
         dict(output="dummy", count=1, inputs=[["sponge", 10]], station="coral_shelf"),
         dict(output="large_dummy", count=1, inputs=[["sponge", 100]], station="coral_shelf"),
+        dict(output="ultra_dummy", count=1, inputs=[["sponge", 200]], station="coral_shelf"),
     ]
 
 
@@ -180,4 +184,4 @@ SOURCES = {
 
 def art(icon):
     """name -> canvas, exported as assets/items/<name>.png."""
-    return {"sponge": sponge_icon(), "dummy": dummy(1), "large_dummy": dummy(1.6)}
+    return {"sponge": sponge_icon(), "dummy": dummy(1), "large_dummy": dummy(1.6), "ultra_dummy": dummy(4)}

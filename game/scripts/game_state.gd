@@ -18,6 +18,7 @@ const EQUIP_SLOTS := ["head", "body", "legs", "acc1", "acc2", "acc3", "acc4", "a
 const PLAYER_KG := 30.0
 ## Timed effects on the player (shown with their time left under the hotbar).
 const BUFFS := {
+	"dashy": {"name": "Dashing", "good": true, "desc": "Dashes recharge 20% sooner, go 25% further and 30% faster"},
 	"juiced": {"name": "Juiced", "good": true, "desc": "+15% speed, double regeneration, +5% damage, +10% mining speed"},
 	"seasick": {"name": "Seasick", "good": false, "desc": "Can't drink more fish juice yet"},
 	"dark_lure": {"name": "Dark Lure", "good": false, "desc": "Holding the Evil Pearl: creatures notice you from twice as far; passive ones attack"},
@@ -36,6 +37,7 @@ const BUFFS := {
 	"inked": {"name": "Inked", "good": false, "desc": "Strawberry squid ink: your glow is snuffed out"},
 	"evil_bind": {"name": "Evil Bind", "good": false, "desc": "A boss is fighting you: you can't place, mine or break blocks"},
 	"frenzy": {"name": "Frenzy", "good": false, "desc": "Frenzying Potion: creatures spawn about 50% more"},
+	"jetting": {"name": "Jetting", "good": false, "desc": "Blasted by your Pressure Jet: you can steer, but can't use items"},
 	"burst": {"name": "Burst!", "good": false, "desc": "Launched by a Burst Statue: you can't swim, attack or use items"},
 }
 ## Creature weights (kg), for Octo's Arm pulls and the Fishapedia. Name first, then group.
@@ -63,7 +65,7 @@ const CREATURE_KG := {
 ## Not fish (no fish guts): mammals, birds, crustaceans, echinoderms, cnidarians, ghosts.
 const NOT_FISH := ["dolphin", "penguin", "walrus", "walrus_calf", "narwhal", "lions_mane", "sea_spider",
 	"sea_spider_young", "octopus", "drowned_cutlass", "drowned_musket", "bonefish", "moon_jelly"]
-const BASE_STATS := {"defense": 0.0, "ink_resist": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0,
+const BASE_STATS := {"defense": 0.0, "ink_resist": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0, "dash_speed": 100.0, "absorb": 0.0, "dash_guard": 0.0, "heat_immune": 0.0, "jetpack": 0.0,
 	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "dps_meter": 0.0, "hover": 0.0, "crab_resist": 0.0,
 	"knockback": 0.0, "zoom_out": 0.0, "minion_damage": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
 
@@ -152,7 +154,7 @@ func _ready() -> void:
 			+ _json("res://assets/creatures/plankton.json") + _json("res://assets/creatures/kelp_under.json") \
 			+ _json("res://assets/creatures/arctic_under.json") + _json("res://assets/creatures/crab_boss.json") \
 			+ _json("res://assets/creatures/critters.json") + _json("res://assets/creatures/dead_swarm.json") + _json("res://assets/creatures/rare_visitors.json") \
-			+ _json("res://assets/creatures/npcs.json") + _json("res://assets/creatures/night.json") + _json("res://assets/creatures/dark.json") + _json("res://assets/creatures/voltwing.json"):
+			+ _json("res://assets/creatures/npcs.json") + _json("res://assets/creatures/night.json") + _json("res://assets/creatures/dark.json") + _json("res://assets/creatures/voltwing.json") + _json("res://assets/creatures/narwhal_king.json") + _json("res://assets/creatures/reef_colossus.json") + _json("res://assets/creatures/seap.json"):
 		d["tex"] = tex("res://" + d.file)
 		if d.category != "creature":
 			continue
@@ -272,20 +274,30 @@ var _tg: Array = []
 
 ## Cached per frame: keyed on the process AND physics frame, since freed creatures leave the
 ## tree between frames and a physics tick can run before the process counter moves on.
+## A creature freed earlier in the same frame (free(), or freed by the engine) must never be
+## handed out: a freed object passed to typed code crashed the Android build. So every cached
+## hit is checked, and the list is rebuilt the moment any entry has gone.
 func live_creatures() -> Array:
 	var f := Engine.get_process_frames() * 100003 + Engine.get_physics_frames()
-	if f != _cr_frame:
+	if f != _cr_frame or not _all_valid(_cr):
 		_cr_frame = f
-		_cr = get_tree().get_nodes_in_group("creatures")
+		_cr = get_tree().get_nodes_in_group("creatures").filter(func(n): return not n.is_queued_for_deletion())
 	return _cr
+
+
+func _all_valid(a: Array) -> bool:
+	for n in a:
+		if not is_instance_valid(n) or n.is_queued_for_deletion():
+			return false
+	return true
 
 
 ## Creatures + props (training dummies, cushions): what player attacks can hit. Shared per frame.
 func targets() -> Array:
 	var f := Engine.get_process_frames() * 100003 + Engine.get_physics_frames()
-	if f != _tg_frame:
+	if f != _tg_frame or not _all_valid(_tg):
 		_tg_frame = f
-		_tg = live_creatures() + get_tree().get_nodes_in_group("props")
+		_tg = live_creatures() + get_tree().get_nodes_in_group("props").filter(func(n): return not n.is_queued_for_deletion())
 	return _tg
 
 
@@ -818,17 +830,28 @@ func stats() -> Dictionary:
 		var d: Dictionary = items[st.id]
 		if d.type in ["mount", "hook"]:
 			continue
-		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out", "ink_resist", "minion_damage", "hover"]:
+		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out", "ink_resist", "minion_damage", "hover", "absorb", "dash_guard", "heat_immune", "jetpack"]:
 			if d.has(stat):
 				s[stat] += float(d[stat])
 	if wearing_set("crabplate"):                       # Crabplate set: +5 defense, 5% slower
 		s.defense += 5.0
 		s.speed -= 5.0
+	if wearing_set("verdant"):                         # Verdant set: heavy shell, 30% slower (+ the Turtle Guardian)
+		s.speed -= 30.0
+	if wearing_set("titanium"):                        # Titanium set: 5% less damage taken (and +30 tide, tide_top)
+		s.absorb += 5.0
 	if wearing_set("julium"):                          # Julium set: +10% mining speed (and +10% damage)
 		s.mining_speed += 10.0
 	if wearing_set("sea_leather"):                     # Sea Leather set: +5 minion damage, +0.5 life/s
 		s.minion_damage += 5.0                         # (and +10% damage, +5% attack speed)
 		s.regen += 0.5
+	var held = selected_def()                          # Royal Lance in hand: +50% dash distance
+	if held != null and held.has("held_dash_range"):
+		s.dash_range += float(held.held_dash_range)
+	if buffs.has("dashy"):                             # Dash Potion
+		s.dash_recharge += 25.0                        # -20% recharge time
+		s.dash_range += 25.0
+		s.dash_speed += 30.0
 	if buffs.has("juiced"):
 		s.speed += 15.0
 		s.regen *= 2.0
@@ -866,6 +889,8 @@ func attack_speed() -> float:
 
 ## Zone effects (vent heat): shown while `on`, gone the moment you leave. dps 0 = keep the table's.
 func zone(id: String, on: bool, dps := 0.0) -> void:
+	if on and id in HEAT and float(stats().get("heat_immune", 0.0)) > 0.0:
+		on = false                                     # Thermal Diving Gear: vent heat can't touch you
 	if on:
 		if not buffs.has(id):
 			add_buff(id, INF)
@@ -947,9 +972,18 @@ func _apply_curse() -> void:
 		life_changed.emit()
 
 
+## Your tide ceiling right now: the Tidal Charms' tide_max plus TITANIUM_TIDE while you wear the
+## titanium set (the orbs show it; it can go past TIDE_CAP).
+const TITANIUM_TIDE := 30
+
+
+func tide_top() -> int:
+	return tide_max + (TITANIUM_TIDE if wearing_set("titanium") else 0)
+
+
 ## Tidal Charge refill rate (points/s): 0.8 * max^0.65. Full refill takes 2.2 s at 5 max, 4.9 s at 50.
 func tide_rate() -> float:
-	return 0.8 * pow(float(tide_max), 0.65)
+	return 0.8 * pow(float(tide_top()), 0.65)
 
 
 ## Spend `cost` tide on a tidal weapon use. False (nothing spent, the orbs flash) if there isn't
@@ -968,13 +1002,14 @@ func spend_tide(cost: float) -> bool:
 func _tick_tide(delta: float) -> void:
 	tide_lock = maxf(0.0, tide_lock - delta)
 	tide_short = maxf(0.0, tide_short - delta)
-	if tide < tide_max and tide_lock <= 0.0:
-		tide = minf(float(tide_max), tide + tide_rate() * delta)
+	tide = minf(tide, float(tide_top()))              # the titanium set came off: its extra tide goes
+	if tide < tide_top() and tide_lock <= 0.0:
+		tide = minf(float(tide_top()), tide + tide_rate() * delta)
 
 
 ## Is the tide refilling right now (the HUD orbs pulse)?
 func tide_filling() -> bool:
-	return tide < tide_max and tide_lock <= 0.0
+	return tide < tide_top() and tide_lock <= 0.0
 
 
 func lured() -> bool:
@@ -1006,12 +1041,21 @@ func dps() -> float:
 	return s / clampf(ceilf(now - float(_dealt[0][0])), 1.0, DPS_WINDOW)
 
 
+var dashing := false                                   # player.gd: a dash is under way (Royal set)
+
+
 func damage_mult() -> float:
 	return (1.05 if buffs.has("juiced") else 1.0) * (1.1 if buffs.has("snacked") else 1.0) * (0.8 if buffs.has("sucked") else 1.0) \
-			* (1.1 if wearing_set("julium") else 1.0) * (1.1 if wearing_set("sea_leather") else 1.0)
+			* (1.1 if wearing_set("julium") else 1.0) * (1.1 if wearing_set("sea_leather") else 1.0) \
+			* (2.0 if dashing and wearing_set("royal") else 1.0)
+
+
+const HEAT := ["scalding", "burned", "vaporising"]
 
 
 func add_buff(id: String, t: float) -> void:
+	if id in HEAT and float(stats().get("heat_immune", 0.0)) > 0.0:
+		return
 	if id == "inked":                                  # Goliath Goggles: Inked wears off faster
 		t *= 1.0 - clampf(float(stats().get("ink_resist", 0.0)) / 100.0, 0.0, 1.0)
 		if t <= 0.0:
@@ -1145,6 +1189,11 @@ func damage(amount: float) -> float:
 	var d := maxf(maxf(1.0, amount * 0.01), amount - stats().defense * 0.5)
 	if buffs.has("guarded"):
 		d = maxf(1.0, d * 0.5)
+	var st := stats()
+	d *= 1.0 - clampf(float(st.absorb) / 100.0, 0.0, 0.9)          # Verdant armour soaks a share of every hit
+	if dashing:
+		d *= 1.0 - clampf(float(st.dash_guard) / 100.0, 0.0, 0.9)  # Colossus's Helm: the shell wraps you mid-dash
+	d = maxf(1.0, d)
 	if wearing_set("isopod"):                         # the shell closes up: Guarded for 2 s after a hit
 		add_buff("guarded", 2.0)
 	life = maxf(0.0, life - d)

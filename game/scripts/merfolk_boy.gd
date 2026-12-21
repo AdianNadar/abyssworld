@@ -96,8 +96,8 @@ func next_line() -> String:
 	return str(lines[i])
 
 
-func _hostile(c: Node) -> bool:
-	if c == self or c.is_in_group("npcs") or not c.visible or c.get("def") == null:
+func _hostile(c) -> bool:
+	if not is_instance_valid(c) or c == self or c.is_in_group("npcs") or not c.visible or c.get("def") == null:
 		return false
 	if c.get("player") == self:
 		return true                                         # it's after him
@@ -191,7 +191,7 @@ func _pick_targets() -> void:
 	var bf := float(def.fight)
 	var bt := float(def.notice) * 1.2
 	for c in Game.live_creatures():
-		if not _hostile(c):
+		if not is_instance_valid(c) or not _hostile(c):
 			continue
 		var d: float = c.global_position.distance_to(global_position)
 		if d < bf and world.ray_first_solid(global_position, c.global_position) == null:

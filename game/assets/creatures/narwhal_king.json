@@ -1,0 +1,92 @@
+[
+ {
+  "name": "royal_narwhal_calf",
+  "category": "creature",
+  "file": "assets/creatures/royal_narwhal_calf.png",
+  "frames": 8,
+  "behaviour": "pod",
+  "biome": "arctic",
+  "ai": "pod",
+  "disposition": "passive",
+  "hp": 120,
+  "speed": 19,
+  "charge": 80,
+  "accel": 30,
+  "turn": 1.4,
+  "damage": 10,
+  "attack_range": 8,
+  "attack_cooldown": 1.8,
+  "anger_time": 16.0,
+  "alert_range": 220,
+  "swim_frames": 8,
+  "fps": 3.5,
+  "body": [
+   19,
+   4
+  ],
+  "body_off": -11,
+  "mouth": 32,
+  "tilt": 0.5,
+  "climb": 0.5,
+  "flip_cd": 1.2,
+  "behind": 0.5,
+  "turn_keep": 0.6,
+  "royal": true,
+  "drops": [],
+  "found": "With 1 in 4 narwhal pods in the Arctic, once the Dark Goliath is beaten",
+  "desc": "Royal narwhal calf: a snow-white narwhal calf wearing a little gold crown, swimming with its pod. Harm it and its father, the Narwhal King, comes for you.",
+  "rarity": "super_rare",
+  "rarity_name": "Super Rare"
+ },
+ {
+  "name": "narwhal_king",
+  "category": "creature",
+  "file": "assets/creatures/narwhal_king.png",
+  "frames": 8,
+  "behaviour": "narwhal_king",
+  "ai": "narwhal_king",
+  "disposition": "hostile",
+  "boss": true,
+  "boss_n": 5,
+  "title": "The Narwhal King",
+  "biome": "arctic",
+  "hp": 6000,
+  "speed": 70,
+  "charge_speed": 330,
+  "charge_speed2": 400,
+  "zig_speed": 190,
+  "contact_damage": 40,
+  "tusk_damage": 65,
+  "icicle_damage": 38,
+  "icicles": 4,
+  "icicles2": 6,
+  "icicle_speed": 150,
+  "icicle_home": 1.5,
+  "phase2": 0.4,
+  "fps": 5,
+  "body": [
+   70,
+   14
+  ],
+  "tusk_len": 60,
+  "found": "Kill a crowned Royal Narwhal Calf (Arctic narwhal pods, after the Dark Goliath)",
+  "drops": [
+   [
+    "giant_tusk",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "royal_sea_fur",
+    1.0,
+    12,
+    16
+   ]
+  ],
+  "only_drops": true,
+  "desc": "The Narwhal King: a huge white narwhal with a gold crown and a spiral tusk of solid ice, come to avenge its calf. It fights like a jouster: it lowers its tusk, then charges straight through where you are; it weaves left and right as it rushes in; and it flicks icicles off its tusk that home in on you for a moment before flying straight. Its tusk hits much harder than its body. Below 40% health it charges faster and throws more icicles.",
+  "rarity": "unique",
+  "rarity_name": "Unique"
+ }
+]

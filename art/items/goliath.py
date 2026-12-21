@@ -16,7 +16,7 @@
                     +10% damage, +0.5 life/s regen, +5% attack speed (game_state.gd).
   grouper_egg       Accessory, 10% from the Dark Goliath: a medium dark grouper minion fights for you
                     (ally "dark_grouper": ally.gd with art/creatures/dark.py's dark_grouper_ally.png).
-  tasty_egg         Material: grouper roe, the Dark Goliath drops 4-8. Goes in Super Fish Juice.
+  tasty_egg         Material: grouper roe, the Dark Goliath drops 10-15. Goes in Super Fish Juice.
   glass_bottle      Material: 1 Glass -> 3 bottles at the Kiln. Fish Juice and Green Juice need one.
   green_juice       Consumable: 15 Kelp + a bottle (Blender). Does nothing but make you seasick for 60 s.
   super_fish_juice  Consumable: Tasty Egg + Fish Juice + Shark Fin + Green Juice (Blender). Heals 50,
@@ -186,7 +186,7 @@ def recipes():
         dict(output="sea_leather_tail", count=1, inputs=[["sea_leather", 6]], station=L),
         dict(output="glass_bottle", count=3, inputs=[["glass_block", 1]], station="kiln"),
         dict(output="green_juice", count=1, inputs=[["kelp_fiber", 15], ["glass_bottle", 1]], station=B),
-        dict(output="super_fish_juice", count=1,
+        dict(output="super_fish_juice", count=2,
              inputs=[["tasty_egg", 1], ["fish_juice", 1], ["sharkfin", 1], ["green_juice", 1]], station=B),
         dict(output="goliath_goggles", count=1, inputs=[["goliath_eye", 2], ["rusty_goggles", 1]], station=A),
         dict(output="soul_resonance", count=1,
@@ -197,6 +197,6 @@ def recipes():
 SOURCES = {
     "sea_leather": "Dropped by the Dark Goliath (boss): 10-20.",
     "goliath_eye": "Dropped by the Dark Goliath (boss): 1 or 2.",
-    "tasty_egg": "Dropped by the Dark Goliath (boss): 4-8.",
+    "tasty_egg": "Dropped by the Dark Goliath (boss): 10-15.",
     "grouper_egg": "Dropped by the Dark Goliath (boss): 10% chance.",
 }

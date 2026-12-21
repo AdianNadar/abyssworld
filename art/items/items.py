@@ -23,6 +23,9 @@ import julium as _jul       # noqa: E402  (art/items/julium.py: julium, crystal 
 import goliath as _gol      # noqa: E402  (art/items/goliath.py: the Dark Goliath's spoils)
 import gold as _gold        # noqa: E402  (art/items/gold.py: gold ore, bars, gear, throne, Burst Statue)
 import voltwing_items as _volt   # noqa: E402  (art/items/voltwing_items.py: the Voltwing's spoils)
+import narwhal_items as _nar   # noqa: E402  (art/items/narwhal_items.py: the Narwhal King's spoils)
+import colossus_items as _col   # noqa: E402  (art/items/colossus_items.py: the Reef Colossus's spoils)
+import titanium_items as _ti    # noqa: E402  (art/items/titanium_items.py: titanium + the S.E.A.P.'s spoils)
 import tidal as _tidal     # noqa: E402  (art/items/tidal.py: Shining Pearl, Tidal Charm, HUD tide orbs)
 import vital as _vital     # noqa: E402  (art/items/vital.py: Vital Pearl, giant clams, deep red heart)
 from pixelkit.catalog import write_manifest
@@ -1625,7 +1628,7 @@ def relic():
 
 def weapon_class(it):
     """The four weapon classes: Tidal (spends Tidal Charge), Throwable, Ranged, Melee."""
-    if it.get("tide_cost"):
+    if it.get("tide_cost") or it.get("tide_drain"):
         return "Tidal"
     if it["type"] == "throwable":
         return "Throwable"
@@ -2211,6 +2214,16 @@ def build():
     for k, cv in _gold.art(icon, shapes, _outline, spear).items():
         EXPORT[k] = f"game/assets/items/{k}.png"
         out[k] = cv
+    for k, cv in _nar.art(icon, {"helm": HELM, "mail": MAIL, "greaves": GREAVES, "juice": JUICE, "wood": wood,
+                                 "pearl": pearl, "glass": glassr}).items():
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
+    for k, cv in _ti.art(icon, dict(shapes, harpoon=HARPOON), _outline, spear).items():
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
+    for k, cv in _col.art(icon, {"helm": HELM, "mail": MAIL, "greaves": GREAVES}).items():
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
     for k, cv in _volt.art(icon, _outline).items():
         EXPORT[k] = f"game/assets/items/{k}.png"
         out[k] = cv
@@ -2560,7 +2573,7 @@ def build():
              desc="A player-sized cluster of white quartz with a pink blush. It glows with a soft pulse, and when struck it "
                   "rings out an expanding wave of light (every 3s). Only the Julium Pickaxe mines it (it rings as it comes "
                   "loose); place it anywhere."),
-    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items() + _tidal.items() + _vital.items() + _jul.items() + _gol.items() + _gold.items() + _volt.items()
+    ] + _furn.items() + _farm.items() + _night.items() + _sponge.items() + _tidal.items() + _vital.items() + _jul.items() + _gol.items() + _gold.items() + _volt.items() + _nar.items() + _col.items() + _ti.items()
     for it in items:                                       # thrust weapons: the long held sprite + grip
         if it["id"] in THRUST:
             assert it["range"] == THRUST[it["id"]][0], f"THRUST range out of date for {it['id']}"
@@ -2571,9 +2584,9 @@ def build():
         it["stack"] = it.get("stack") or {"block": 999, "wall": 999, "material": 999, "light": 99, "furniture": 99,
                        "consumable": 99 if (it.get("buff") == "snacked" or it["id"] in ("cooked_mussel", "urchin_flesh")) else 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
         it["class"] = item_class(it)
-        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES or it["id"] in _vital.SOURCES or it["id"] in _jul.SOURCES or it["id"] in _gol.SOURCES or it["id"] in _gold.SOURCES or it["id"] in _volt.SOURCES:
+        if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES or it["id"] in _vital.SOURCES or it["id"] in _jul.SOURCES or it["id"] in _gol.SOURCES or it["id"] in _gold.SOURCES or it["id"] in _volt.SOURCES or it["id"] in _nar.SOURCES or it["id"] in _col.SOURCES or it["id"] in _ti.SOURCES:
             SOURCES.setdefault(it["id"], _night.SOURCES.get(it["id"]) or _sponge.SOURCES.get(it["id"])
-                               or _tidal.SOURCES.get(it["id"]) or _vital.SOURCES.get(it["id"]) or _jul.SOURCES.get(it["id"]) or _gol.SOURCES.get(it["id"]) or _gold.SOURCES.get(it["id"]) or _volt.SOURCES.get(it["id"]))
+                               or _tidal.SOURCES.get(it["id"]) or _vital.SOURCES.get(it["id"]) or _jul.SOURCES.get(it["id"]) or _gol.SOURCES.get(it["id"]) or _gold.SOURCES.get(it["id"]) or _volt.SOURCES.get(it["id"]) or _nar.SOURCES.get(it["id"]) or _col.SOURCES.get(it["id"]) or _ti.SOURCES.get(it["id"]))
         if it["class"] == "Weapon" and it["type"] != "charge":
             it["wclass"] = weapon_class(it)
         if it["id"] in SOURCES:
@@ -2647,7 +2660,7 @@ def build():
         dict(output="chain", count=5, inputs=[["iron_bar", 1]], station=S),
         dict(output="empty_ghost_pearl", count=1, inputs=[["ghost_pearl_fragment", 5]], station=S),
         dict(output="dynamite", count=1, inputs=[["charged_crystal", 1], ["sulphur", 3], ["biog", 10], ["wood", 3]], station=S),
-    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes() + _tidal.recipes() + _vital.recipes() + _jul.recipes() + _gol.recipes() + _gold.recipes() + _volt.recipes()
+    ] + _furn.recipes() + _farm.recipes() + _night.recipes() + _sponge.recipes() + _tidal.recipes() + _vital.recipes() + _jul.recipes() + _gol.recipes() + _gold.recipes() + _volt.recipes() + _nar.recipes() + _col.recipes() + _ti.recipes()
     names = {it["id"]: it["name"] for it in items}
     write_manifest("assets/items/recipes.json", [
         dict(r, name=f"craft_{r['output']}", category="recipe", file=f"assets/items/{r['output']}.png",

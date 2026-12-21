@@ -35,6 +35,7 @@ RARITY = {
     "wolffish": "uncommon", "walrus_calf": "uncommon", "octopus": "uncommon",
     "gulper_eel": "uncommon", "strawberry_squid": "uncommon", "manta_ray": "uncommon",
     # rare
+    "royal_narwhal_calf": "super_rare", "narwhal_king": "unique", "reef_colossus": "unique", "seap": "unique", "seap_probe": "rare",
     "sunfish": "rare", "dolphin": "rare", "narwhal": "rare", "sea_spider": "rare", "walrus": "rare",
     "bull_shark": "rare", "whitetip": "rare", "grouper": "rare", "ghost_louse_large": "rare",
     "greenland_shark_young": "rare", "sea_turtle": "rare", "nurse_shark": "rare",

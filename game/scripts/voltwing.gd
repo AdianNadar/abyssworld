@@ -166,11 +166,37 @@ func _process(delta: float) -> void:
 		"rush": _tick_rush(delta)
 		"dying": _tick_dying(delta)
 	if mode != "intro" and mode != "dying":
+		_keep_in(delta)
 		_tick_bolts(delta)
 		_contact()
 	_tick_balls(delta)
 	_tick_fx(delta)
 	fx.queue_redraw()
+
+
+## Never leaves the world (it used to glide out of the top and the bar stayed with nothing
+## there): held inside the edges, and if it stays LOST_PX away for LOST_T s it reappears
+## just off screen above you and drifts back into its attack cycle.
+const TOP_PAD := 24.0
+const LOST_PX := 520.0
+const LOST_T := 3.0
+var _lost := 0.0
+
+func _keep_in(delta: float) -> void:
+	var T: float = world.TILE
+	var lo := Vector2(T * 2.0, TOP_PAD)
+	var hi := Vector2(float(world.W) * T - T * 2.0, float(world.H) * T - T * 2.0)
+	global_position = global_position.clamp(lo, hi)
+	if global_position.distance_to(player.global_position) > LOST_PX:
+		_lost += delta
+		if _lost > LOST_T:
+			_lost = 0.0
+			var at: Vector2 = player.global_position + Vector2(_rng.randf_range(-120, 120), -140)
+			global_position = at.clamp(lo, hi)
+			world.dust.puff(global_position, Vector2(0, 10), Color(0.7, 0.95, 1.0), 12)
+			_set_mode("drift")
+	else:
+		_lost = 0.0
 
 
 func _speed() -> float:
@@ -308,7 +334,8 @@ func _tick_balls(delta: float) -> void:
 
 
 func _explode(at: Vector2, r: float, dmg: float) -> void:
-	_booms.append([at, 0.0, r])
+	_booms.append(_new_boom(at, r))
+	_flash_light(at, 2.0, 0.4)
 	world._shake = maxf(world._shake, 0.35)
 	if at.distance_to(player.global_position) < r:
 		world.hurt_player(dmg, at, self, false)
@@ -353,13 +380,14 @@ func _tick_bolts(delta: float) -> void:
 		if Time.get_ticks_msec() - int(s[0]) <= lag:
 			at = s[1]
 			break
-	_bolts.append([at, 0.0, _rng.randi()])
+	_bolts.append(_new_bolt(at))
 	var pp := player.global_position
 	if absf(pp.x - at.x) < 6.0 and pp.y <= at.y + 6.0:   # in the bolt's line
 		world.hurt_player(float(def.get("bolt_damage", 60)), at, self, false)
 	elif pp.distance_to(at) < 26.0:                      # caught in its blast
 		world.hurt_player(float(def.get("bolt_blast", 30)), at, self, false)
-	_booms.append([at, 0.0, 26.0])
+	_booms.append(_new_boom(at, 26.0))
+	_flash_light(at, 2.4, 0.45)
 	world._shake = maxf(world._shake, 0.3)
 
 
@@ -388,13 +416,112 @@ func leave() -> void:
 
 
 # ------------------------------------------------------------------ effects
+const BOLT_LIFE := 0.5
+const BOOM_LIFE := 0.45
+const FLICKER := 0.045
+const SKY := 240.0
+
 func _tick_fx(delta: float) -> void:
 	for b in _bolts:
-		b[1] += delta
-	_bolts = _bolts.filter(func(b): return b[1] < 0.4)
+		b.t += delta
+		b.flick -= delta
+		if b.flick <= 0.0 and b.t < BOLT_LIFE * 0.75:    # re-forks while it lasts: it flickers
+			b.flick = FLICKER
+			b.paths = _fork(b.at)
+		_tick_sparks(b.sparks, delta)
+	_bolts = _bolts.filter(func(b): return b.t < BOLT_LIFE)
 	for b in _booms:
-		b[1] += delta
-	_booms = _booms.filter(func(b): return b[1] < 0.35)
+		b.t += delta
+		_tick_sparks(b.sparks, delta)
+		if b.t < BOOM_LIFE * 0.5 and randf() < 0.5:        # radial arcs crackle while it's fresh
+			b.arcs = _radial(b.at, b.r, 5)
+	_booms = _booms.filter(func(b): return b.t < BOOM_LIFE)
+	for bl in _balls:                                     # ball lightning leaves a crackling wake
+		var tail: Array = bl[3] if bl.size() > 3 else []
+		if bl.size() <= 3:
+			bl.append(tail)
+		tail.push_front(bl[0])
+		if tail.size() > 10:
+			tail.pop_back()
+
+
+func _tick_sparks(sp: Array, delta: float) -> void:
+	for s in sp:
+		s[0] += s[1] * delta
+		s[1] = (s[1] as Vector2) * exp(-4.0 * delta) + Vector2(0, 50.0 * delta)
+		s[2] -= delta
+	var keep := sp.filter(func(x): return x[2] > 0.0)
+	sp.clear()
+	sp.append_array(keep)
+
+
+## A jagged path a -> b wandering `wild` px sideways (widest mid-way), landing exactly on b.
+func _path(a: Vector2, b: Vector2, wild: float, step := 12.0) -> PackedVector2Array:
+	var out := PackedVector2Array([a])
+	var n := maxi(2, int(a.distance_to(b) / step))
+	var side := (b - a).normalized().orthogonal()
+	for i in range(1, n):
+		var k := float(i) / n
+		var sway := sin(k * PI) * wild
+		out.append(a.lerp(b, k) + side * randf_range(-sway, sway))
+	out.append(b)
+	return out
+
+
+## The bolt from the sky onto `at`: main path + 2-4 forks off its upper part.
+func _fork(at: Vector2) -> Array:
+	var main := _path(at + Vector2(randf_range(-20, 20), -SKY), at, 18.0)
+	var out: Array = [main]
+	for i in randi_range(2, 4):
+		var j := randi_range(1, maxi(1, int(main.size() * 0.7)))
+		var from: Vector2 = main[j]
+		var dir := Vector2(randf_range(-1.0, 1.0), randf_range(0.3, 1.0)).normalized()
+		out.append(_path(from, from + dir * randf_range(24, 60), 7.0, 8.0))
+	return out
+
+
+func _radial(at: Vector2, r: float, n: int) -> Array:
+	var out: Array = []
+	for i in n:
+		var a := randf() * TAU
+		out.append(_path(at, at + Vector2.from_angle(a) * r * randf_range(0.7, 1.3), 4.0, 5.0))
+	return out
+
+
+func _sparks_at(at: Vector2, n: int, up_only: bool) -> Array:
+	var out: Array = []
+	for i in n:
+		var a := randf_range(-PI, 0.0) if up_only else randf() * TAU
+		out.append([at, Vector2.from_angle(a) * randf_range(40, 140), randf_range(0.2, 0.5)])
+	return out
+
+
+func _new_bolt(at: Vector2) -> Dictionary:
+	return {"at": at, "t": 0.0, "flick": FLICKER, "paths": _fork(at),
+			"arcs": _radial(at, 22.0, 5), "sparks": _sparks_at(at, 16, true)}
+
+
+func _new_boom(at: Vector2, r: float) -> Dictionary:
+	return {"at": at, "t": 0.0, "r": r, "arcs": _radial(at, r, 6), "sparks": _sparks_at(at, 18, false)}
+
+
+## A short light burst (goes through the lightmap like any PointLight2D).
+func _flash_light(at: Vector2, energy: float, time: float) -> void:
+	var l := PointLight2D.new()
+	l.texture = world._light_tex
+	l.color = Color(0.6, 0.92, 1.0)
+	l.energy = energy
+	l.texture_scale = 1.8
+	world.add_child(l)
+	l.global_position = at
+	var tw := l.create_tween()
+	tw.tween_property(l, "energy", 0.0, time)
+	tw.tween_callback(l.queue_free)
+
+
+func _line(p: PackedVector2Array, col: Color, w: float) -> void:
+	for i in p.size() - 1:
+		fx.draw_line(p[i], p[i + 1], col, w)
 
 
 ## The voltage beam from `a` along `dir`, `len` px: full width for most of its length, then
@@ -450,21 +577,57 @@ func _draw_fx() -> void:
 	if mode == "beam":
 		_draw_beam(o + Vector2.from_angle(_beam_a) * MOUTH, Vector2.from_angle(_beam_a),
 				float(def.get("beam_len", 320)) - MOUTH, float(def.get("beam_width", 16)))
-	for bl in _balls:                                  # ball lightning
+	for bl in _balls:                                  # ball lightning: wake, halo, orbiting sparks, core
 		var p: Vector2 = bl[0]
+		var tail: Array = bl[3] if bl.size() > 3 else []
+		for i in range(tail.size() - 1, 0, -1):
+			var k := 1.0 - float(i) / tail.size()
+			fx.draw_circle(tail[i], 6.0 * k, Color(0.3, 0.6, 1.0, 0.25 * k))
+		if tail.size() > 3 and randf() < 0.7:
+			_line(_path(p, tail[tail.size() - 1], 5.0, 5.0), Color(0.6, 0.95, 1.0, 0.5), 1.0)
 		var r := 7.0 + sin(_t * 30.0) * 1.5
-		fx.draw_circle(p, r * 2.2, Color(0.3, 0.6, 1.0, 0.25))
-		fx.draw_circle(p, r, Color(0.75, 0.95, 1.0, 0.85))
+		fx.draw_circle(p, r * 2.6, Color(0.25, 0.55, 1.0, 0.18))
+		fx.draw_circle(p, r * 1.6, Color(0.4, 0.8, 1.0, 0.35))
+		fx.draw_circle(p, r, Color(0.75, 0.95, 1.0, 0.9))
 		fx.draw_circle(p, r * 0.45, Color(1, 1, 1, 1))
-		for i in 4:
-			var ang := randf() * TAU
-			_zap(p, p + Vector2.from_angle(ang) * randf_range(10, 18), 4, 3.0, Color(1.0, 0.95, 0.5, 0.8), 1.0)
-	for bt in _bolts:                                  # lightning bolts straight down
-		var at: Vector2 = bt[0]
-		var k := 1.0 - float(bt[1]) / 0.4
-		_zap(at + Vector2(0, -240), at, 16, 7.0, Color(0.5, 0.8, 1.0, 0.5 * k), 5.0)
-		_zap(at + Vector2(0, -240), at, 16, 5.0, Color(1.0, 1.0, 0.85, k), 2.0)
-	for bm in _booms:                                  # blasts
-		var k := float(bm[1]) / 0.35
-		fx.draw_circle(bm[0], float(bm[2]) * (0.4 + 0.8 * k), Color(0.7, 0.95, 1.0, 0.6 * (1.0 - k)))
-		fx.draw_circle(bm[0], float(bm[2]) * 0.4 * (1.0 - k), Color(1, 1, 0.9, 0.9 * (1.0 - k)))
+		for i in 3:                                    # sparks orbiting the core
+			var oa := _t * (9.0 + i * 2.0) + i * TAU / 3.0
+			fx.draw_circle(p + Vector2.from_angle(oa) * r * 1.5, 1.2, Color(1.0, 1.0, 0.8, 0.95))
+		for i in 3:
+			_line(_path(p, p + Vector2.from_angle(randf() * TAU) * randf_range(10, 20), 3.0, 4.0),
+					Color(1.0, 0.95, 0.5, 0.85), 1.0)
+		var to_p := player.global_position - p          # reaching arcs when it's close to you
+		if to_p.length() < 60.0 and randf() < 0.6:
+			_line(_path(p, p + to_p * randf_range(0.5, 0.9), 6.0, 5.0), Color(0.8, 1.0, 1.0, 0.8), 1.0)
+	for bt in _bolts:                                  # forked, flickering bolts from the sky
+		var at: Vector2 = bt.at
+		var e: float = bt.t / BOLT_LIFE
+		var f := 1.0 - e
+		var sky := at + Vector2(0, -SKY)
+		fx.draw_circle(sky, 10.0 * f, Color(0.5, 0.85, 1.0, 0.45 * f))
+		if f > 0.2:
+			for i in bt.paths.size():
+				var main: bool = i == 0
+				_line(bt.paths[i], Color(0.3, 0.65, 1.0, 0.25 * f), 9.0 if main else 3.5)
+				_line(bt.paths[i], Color(0.5, 0.9, 1.0, 0.7 * f), 4.0 if main else 1.5)
+				_line(bt.paths[i], Color(1.0, 1.0, 0.9, f), 1.5 if main else 1.0)
+		for pth in bt.arcs:
+			_line(pth, Color(0.6, 0.95, 1.0, 0.8 * f), 1.0)
+		fx.draw_circle(at, 26.0 * (1.4 - 0.6 * f), Color(0.8, 0.97, 1.0, 0.5 * f * f))
+		fx.draw_arc(at, 26.0 * (0.5 + 1.8 * e), 0.0, TAU, 28, Color(0.55, 0.9, 1.0, 0.8 * f), 1.5)
+		for sp in bt.sparks:
+			var v: Vector2 = sp[1]
+			fx.draw_line(sp[0], sp[0] - v * 0.04, Color(0.9, 1.0, 1.0, minf(1.0, sp[2] * 4.0)), 1.0)
+	for bm in _booms:                                  # blasts: flash, ring, radial arcs, sparks
+		var e: float = bm.t / BOOM_LIFE
+		var f := 1.0 - e
+		var r: float = bm.r
+		fx.draw_circle(bm.at, r * (0.4 + 0.8 * e), Color(0.6, 0.9, 1.0, 0.4 * f))
+		fx.draw_circle(bm.at, r * 0.45 * f, Color(1, 1, 0.9, 0.9 * f))
+		fx.draw_arc(bm.at, r * (0.3 + 1.2 * e), 0.0, TAU, 32, Color(0.7, 0.95, 1.0, 0.85 * f), 2.0)
+		if e < 0.5:
+			for pth in bm.arcs:
+				_line(pth, Color(1.0, 0.97, 0.6, 0.9 * f), 1.0)
+		for sp in bm.sparks:
+			var v: Vector2 = sp[1]
+			fx.draw_line(sp[0], sp[0] - v * 0.04, Color(0.9, 1.0, 1.0, minf(1.0, sp[2] * 4.0)), 1.0)

@@ -24,7 +24,7 @@ func _ready() -> void:
 		f.close()
 		var d = JSON.parse_string(txt)
 		if d is Dictionary and str(d.get("state", "")) == "running":
-			crash_text = txt
+			crash_text = txt + "\n--- log ---\n" + _last_log()
 			var o := FileAccess.open(CRASH, FileAccess.WRITE)
 			if o:
 				o.store_string(txt)
@@ -33,6 +33,23 @@ func _ready() -> void:
 				int(d.get("creatures", 0)), int(d.get("lights", 0)), int(d.get("fps", 0)),
 				int(d.get("mem_mb", 0)), ("boss " + str(d.boss)) if str(d.get("boss", "")) != "" else "no boss"]
 	_write("menu")
+
+
+## The end of the previous session's Godot log (user://logs: Godot renames the old log with a
+## timestamp when it starts, so the newest timestamped file is the crashed session's).
+func _last_log() -> String:
+	var dir := DirAccess.open("user://logs")
+	if dir == null:
+		return "(no log)"
+	var files := Array(dir.get_files()).filter(func(f): return str(f).begins_with("godot2") and str(f).ends_with(".log"))
+	if files.is_empty():
+		return "(no old log)"
+	files.sort()
+	var f := FileAccess.open("user://logs/" + str(files[-1]), FileAccess.READ)
+	if f == null:
+		return "(log unreadable)"
+	var lines := f.get_as_text().split("\n")
+	return "\n".join(lines.slice(maxi(0, lines.size() - 40)))
 
 
 func _notification(what: int) -> void:
@@ -83,7 +100,10 @@ func _write(state: String) -> void:
 			"vram_mb": int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
 			"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 			"hd": Game.hd(),
-			"renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method")),
+			"renderer": RenderingServer.get_current_rendering_method(),      # what is really running (not the setting)
+			"gpu": RenderingServer.get_video_adapter_name(),
+			"driver": " ".join(OS.get_video_adapter_driver_info()),
+			"api": RenderingServer.get_video_adapter_api_version(),
 		})
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:

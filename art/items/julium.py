@@ -201,10 +201,10 @@ def items():
              desc="A long spear with a julium gem blade, held by the shaft and jabbed toward the cursor. "
                   "Huge reach and a heavy hit."),
         dict(id="julium_mace", name="Julium Mace", type="weapon", style="harpoon", damage=70, range=72,
-             throw_speed=210, out_time=0.9, reel_time=0.5, cooldown=0.7, knockback=120, reel_hit=True,
-             desc="A spiked julium ball on a chain. Click to hurl it at the cursor: it stops on the first thing it "
-                  "strikes and is drawn back - and hits everything it passes on the way back too. Quick and "
-                  "brutal, but hard to aim."),
+             throw_speed=250, out_time=0.9, reel_time=0.5, cooldown=0.7, knockback=120, reel_hit=True,
+             desc="A spiked julium ball on a chain. Click to hurl it at the cursor: it arcs and sinks, stops on the "
+                  "first thing it strikes (landing on the ground pins it for 1 s) and is drawn back - hitting "
+                  "everything it passes on the way back too. 0.7 s after the catch you can throw it again."),
         dict(id="crystal_pulser", name="Crystal Pulser", type="weapon", style="pulser", damage=40, range=80,
              speed=52, pierce=5, cooldown=0.55, tide_cost=6,
              desc="A resonant crystal set in julium. Click to send out a slow crystal wave toward the cursor: it "

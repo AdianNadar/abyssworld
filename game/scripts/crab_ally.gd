@@ -47,7 +47,9 @@ func setup(w: Node2D, damage: float) -> void:
 		add_child(g)
 
 
-func _hostile(c: Node) -> bool:
+func _hostile(c) -> bool:
+	if not is_instance_valid(c):
+		return false
 	if not c.is_in_group("creatures") or not "def" in c:
 		return false
 	return str(c.def.get("disposition", "")) == "hostile" or (c.has_method("aggressive") and c.aggressive())

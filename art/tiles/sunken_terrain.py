@@ -60,6 +60,7 @@ iron_ore = ramp("iron_ore", "#b4604c", dark=3, light=3, hue_shift=-0.02)    # de
 ironrock = ramp("ironrock", "#3a4250", dark=3, light=2, hue_shift=0.01)    # plain grey host stone
 gold_ore = ramp("gold_ore", "#f4cc2c", dark=3, light=3, hue_shift=0.04)     # bright gold nuggets
 goldrock = ramp("goldrock", "#3c3a48", dark=3, light=2, hue_shift=0.01)     # gold ore's host stone
+tiplate = ramp("tiplate", "#7c8a9a", dark=3, light=2, hue_shift=0.01)       # titanium plate bricks
 marble = ramp("marble", "#d6d2c8", dark=4, light=1, hue_shift=0.01)        # rocky arena: ancient whitish marble
 plantmush = ramp("plantmush", "#4e8a34", dark=3, light=2, hue_shift=0.02)  # kelp underground: packed green plant mush
 mushlip = ramp("mushlip", "#8cc04a", dark=2, light=2)
@@ -112,6 +113,7 @@ DESCS = {
     "magma": "Magma: glowing orange-red molten rock with bright cracks at a vent's opening. Burns anything that touches it.",
     "marble": "Ancient marble: whitish dressed stone with grey veins; the rocky arena's walls, floor and pillars. Can't be mined.",
     "iron": "Iron ore: reef rock studded with rusty iron nuggets; veins deep underground in every biome.",
+    "tiplate": "Titanium Plate Bricks: riveted blue-grey titanium panels with bevelled edges (the S.E.A.P. lab dome; 1 Titanium Bar + 20 Sediment Rock).",
     "gold": "Gold ore: dark stone with bright gold nuggets; small veins of 4-5 deep underground in every biome but the Arctic, half as common as iron.",
     "glass": "Glass: pale clear-blue glass block with diagonal sheen, smelted from sand at the furnace.",
     "plantmush": "Plant mush: soft, packed green plant matter in deposits through the Kelp Forest underground.",
@@ -156,6 +158,7 @@ MATERIALS = [
     ("darkstone", darkstone, "pebble", 1, darklip),
     ("nestrock", nestrock, "porous", 1, nestlip),
     ("gold", goldrock, "pebble", 1, None),
+    ("tiplate", tiplate, "brick", 0, None),
 ]
 NAT_ROWS = 40    # the walls atlas: natural rows 0..NAT_ROWS-1 (spare rows padded), crafted rows from NAT_ROWS (== world.NAT)
 WOOD = ("planks", "boards", "beam")
@@ -359,6 +362,22 @@ def brick(name, rmp, v):
     for y in range(S):
         for x in range(S):
             t.set(x, y, B if rr.random() > 0.12 else rmp[2])
+    if name == "tiplate":                                # riveted titanium panels, 4 x 4 (in 8ths), bevelled
+        for y in range(S):
+            for x in range(S):
+                lx, ly = (x // n) % 4, (y // n + (2 if (x // n) // 4 % 2 else 0)) % 4
+                c = rmp[3]
+                if lx == 0 or ly == 0:
+                    c = rmp[5]
+                elif lx == 3 or ly == 3:
+                    c = rmp[1]
+                elif (lx, ly) in ((1, 1), (2, 2)):
+                    c = rmp[4]
+                t.set(x, y, c)
+        for (bx, by) in ((1, 1), (5, 3), (1, 5), (5, 7)):  # rivets
+            t.set(bx * n, by * n, rmp[5])
+            t.set(bx * n + n - 1 if n > 1 else bx * n, by * n, rmp[0]) if n > 1 else None
+        return t
     if name == "sandstone":
         for y in range(S):
             band = (y // (2 * n)) % 2
@@ -577,7 +596,7 @@ def build():
             rows += sets
             walls.append([wall(t, tint=(6, 12, 30), k=0.36) for t in texs])
             nat.append(_native(lambda: [natural_wall(t.phys(), si * 31 + v) for v, t in enumerate(nat16)]))
-            mats["SCRAHGMXPIBLFWKUDYZQVNEJTO123456789"[i]] = sets
+            mats["SCRAHGMXPIBLFWKUDYZQVNEJTO1234567890"[i]] = sets
             continue
         texs = textures(si, name, rmp, style, n)
         sets = [autotiles(t, rmp, lip, seed=si * 10 + v) for v, t in enumerate(texs)]
@@ -597,7 +616,7 @@ def build():
             nat.append([bone_patches(natural_wall(t, 14 * 31 + v), 900 + v) for v, t in enumerate(grave)])
         else:
             nat.append([natural_wall(t, si * 31 + v) for v, t in enumerate(texs)])
-        mats["SCRAHGMXPIBLFWKUDYZQVNEJTO123456789"[i]] = sets
+        mats["SCRAHGMXPIBLFWKUDYZQVNEJTO1234567890"[i]] = sets
     while len(nat) < NAT_ROWS:                # spare natural rows: new materials never shift crafted walls
         nat.append(nat[3])
     write_manifest("assets/tiles/tiles.json", [
@@ -608,10 +627,11 @@ def build():
     # item icons (8x8; the UI draws them 2x): isolated block + framed wall swatch
     item_ids = ["sand", "coralstone", "reefrock", "caverock", "hardsand", "golden_sand", "mossy_rock", "sediment_rock", "pebbles",
                 "ice", "blue_ice", "silt", "frost_rock", "wreck_sand", "grave_rock", None, None, None, None, None, "glass_block", "iron_ore", None,
-                "plant_mush", None, "gold_plated", None, "frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone", None, "gold_ore"]
+                "plant_mush", None, "gold_plated", None, "frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone", None, "gold_ore", "titanium_brick"]
     wall_ids = ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", None, None, None, None,
                 "ice_wall", None, None, None, None, None, "hull_wall", None, None, None, None, "glass_wall", None, None, None, None, "gold_plated_wall", None,
-                "frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", None, "darkstone_wall", None, None]
+                "frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", None, "darkstone_wall", None, None,
+                "titanium_brick_wall"]
     out_icons = {}
     for i, (name, rmp, *_ ) in enumerate(MATERIALS):
         if item_ids[i]:

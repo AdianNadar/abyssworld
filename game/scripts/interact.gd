@@ -144,7 +144,7 @@ func _process(delta: float) -> void:
 			_tap_obj = false
 		lmb = u and not Touch.alt and not _tap_obj
 		rmb = (u and Touch.alt and not _tap_obj) or (_tap_obj and fresh)
-	if Game.buffs.has("burst"):                # Burst! (Burst Statue): no attacking or items for the second
+	if Game.buffs.has("burst") or Game.buffs.has("jetting"):   # Burst! / Pressure Jet: no attacking or items
 		lmb = false
 		rmb = false
 	var lmb_click := lmb and not _lmb_was
@@ -189,7 +189,7 @@ func _process(delta: float) -> void:
 			var o: Dictionary = world.objects[cursor]
 			hud.open_chest(o.storage, o.origin, Game.items[o.id].display)
 	elif door_click and (world.toggle_door(cursor) or world.toggle_lamp(cursor) or world.tap_relic(cursor)
-			or world.tap_seat(cursor) or world.tap_burst(cursor)):
+			or world.tap_seat(cursor) or world.tap_burst(cursor) or world.tap_lab_beacon(cursor)):
 		pass
 	elif def == null or (Game.riding and def.type in ["tool", "weapon", "throwable", "charge"]):
 		_reset()                       # no attacking (or mining) while riding a mount
@@ -229,6 +229,10 @@ func _process(delta: float) -> void:
 					"icecaster": _use_icecaster(def, lmb_click)
 					"pulser": _use_pulser(def, lmb, mpos)
 					"boltrain": _use_boltrain(def, lmb, mpos)
+					"icebreaker": _use_icebreaker(def, lmb)
+					"lance": _use_lance(def, lmb)
+					"piston": _use_piston(def, lmb)
+					"laser": _use_laser(def, lmb)
 					_: _use_weapon(def, lmb)
 			"block", "material" when def.has("tile"):
 				if lmb and cursor_ok and _cool <= 0.0 and world.place_tile(cursor, int(def.tile)):
@@ -505,6 +509,9 @@ func _near_first(def: Dictionary, ppos: Vector2, mpos: Vector2, hit):
 	return hit
 
 
+const DIAG_MIN := 30.0       # swim direction: 30-45 deg off an axis = diagonal (keys give 45)
+const DIAG_AIM_MIN := 25.0   # aim at the cell must also be this far off an axis
+
 func _smart_cells(def: Dictionary, cell: Vector2i) -> Array:
 	var out: Array = [cell]
 	_mode = ""
@@ -520,7 +527,12 @@ func _smart_cells(def: Dictionary, cell: Vector2i) -> Array:
 	var ok := func(c: Vector2i) -> bool:
 		return world.solid.has(c) and world.in_world(c) and not world.protected.has(c) \
 				and int(world.TIER[int(world.solid[c])]) <= int(def.tier)
-	var diag := absf(mv.x) > 0.38 * mv.length() and absf(mv.y) > 0.38 * mv.length()
+	# diagonal only near 45 deg: both the swim direction and the aim (player -> cell) must sit
+	# more than DIAG_MIN degrees off the nearest axis, so straight-ish down / up / sideways wins
+	var aim := Vector2(cell) + Vector2(0.5, 0.5) - pp / T
+	var off_axis := func(v: Vector2) -> float:
+		return rad_to_deg(atan2(minf(absf(v.x), absf(v.y)), maxf(absf(v.x), absf(v.y))))
+	var diag: bool = off_axis.call(mv) > DIAG_MIN and off_axis.call(aim) > DIAG_AIM_MIN
 	if diag:                                      # diagonal: the column ahead, shifted a row up / down
 		var sx := signi(int(signf(mv.x)))
 		var sy := signi(int(signf(mv.y)))
@@ -711,6 +723,8 @@ func _use_harpoon(def: Dictionary, click: bool, mpos: Vector2) -> void:
 	if _harpoon != null and not is_instance_valid(_harpoon):
 		_harpoon = null                                  # just came back: a short rest before the next throw
 		_cool = maxf(_cool, HARPOON_REST)
+		if def.has("throw_speed"):                       # maces: the use time counts from the catch (no spamming)
+			_cool = maxf(_cool, float(def.cooldown) / Game.attack_speed())
 	if click and _cool <= 0.0 and (_harpoon == null or not is_instance_valid(_harpoon)):
 		_cool = float(def.cooldown) / Game.attack_speed()
 		_harpoon = Node2D.new()
@@ -725,11 +739,78 @@ func _use_harpoon(def: Dictionary, click: bool, mpos: Vector2) -> void:
 var _rang: Node2D = null                 # the Crabarang in the air
 var _jaw_cool := 0.0                     # Jaws of Death: the bite's own cooldown
 var _tentacles: Node2D = null            # Tentacle Hell's writhing mass (tentacle_hell.gd)
+var _icebreaker: Node2D = null           # the Icebreaker's spinning lance while held (icebreaker.gd)
+var _lance: Node2D = null                # the Royal Lance while out (royal_lance.gd)
+var _piston: Node2D = null               # the Piston Fist while punching (piston_fist.gd)
+var _laser: Node2D = null                # the S.E.A.P. Laser beam while held (laser_beam.gd)
 var _bloop: Node2D = null                # the Bloop Cannon shot while it charges (bloop_cannon.gd)
 
 
 ## Bloop Cannon: a click starts the charge (only with the tide for it); the shot follows the aim
 ## and the muzzle until it fires. cooldown counts from the shot.
+## Icebreaker: held out like a drill while the button is down (icebreaker.gd drills, and fires
+## an icicle each second when there is tide for it).
+func _use_icebreaker(def: Dictionary, lmb: bool) -> void:
+	_reset()
+	if absf(_aim.x) > 0.05 and lmb:
+		player.facing = signf(_aim.x)
+	if lmb and (_icebreaker == null or not is_instance_valid(_icebreaker)):
+		_icebreaker = Node2D.new()
+		_icebreaker.set_script(preload("res://scripts/icebreaker.gd"))
+		world.add_child(_icebreaker)
+		_icebreaker.setup(world, def)
+	if _icebreaker != null and is_instance_valid(_icebreaker):
+		_icebreaker.active = lmb
+		if lmb:
+			_icebreaker.aim = _aim
+
+
+## Royal Lance: a thrust that stays out pointing one way for `hold` s (royal_lance.gd), then
+## draws back; usable again once it is back in the hand.
+func _use_lance(def: Dictionary, lmb: bool) -> void:
+	_reset()
+	if not lmb or _cool > 0.0 or (_lance != null and is_instance_valid(_lance)):
+		return
+	if absf(_aim.x) > 0.05:
+		player.facing = signf(_aim.x)
+	_cool = float(def.get("cooldown", 0.1)) / Game.attack_speed()
+	_lance = Node2D.new()
+	_lance.set_script(preload("res://scripts/royal_lance.gd"))
+	world.add_child(_lance)
+	_lance.setup(world, def, _aim)
+
+
+## Piston Fist: a punch out along a rod and back (piston_fist.gd); the next one no sooner than
+## def.cooldown after it was thrown and never while one is still out.
+func _use_piston(def: Dictionary, lmb: bool) -> void:
+	_reset()
+	if not lmb or _cool > 0.0 or (_piston != null and is_instance_valid(_piston)):
+		return
+	if absf(_aim.x) > 0.05:
+		player.facing = signf(_aim.x)
+	_cool = float(def.get("cooldown", 0.2)) / Game.attack_speed()
+	_piston = Node2D.new()
+	_piston.set_script(preload("res://scripts/piston_fist.gd"))
+	world.add_child(_piston)
+	_piston.setup(world, def, _aim)
+
+
+## S.E.A.P. Laser: a beam while held (laser_beam.gd), draining tide.
+func _use_laser(def: Dictionary, lmb: bool) -> void:
+	_reset()
+	if absf(_aim.x) > 0.05 and lmb:
+		player.facing = signf(_aim.x)
+	if lmb and (_laser == null or not is_instance_valid(_laser)):
+		_laser = Node2D.new()
+		_laser.set_script(preload("res://scripts/laser_beam.gd"))
+		world.add_child(_laser)
+		_laser.setup(world, def)
+	if _laser != null and is_instance_valid(_laser):
+		_laser.active = lmb
+		if lmb:
+			_laser.aim = _aim
+
+
 func _use_bloop(def: Dictionary, lmb: bool) -> void:
 	_reset()
 	if absf(_aim.x) > 0.05:
@@ -921,6 +1002,10 @@ func _tick_shine(def, using: bool, delta: float) -> void:
 func _update_held(def, delta: float) -> void:
 	if _tentacles != null and is_instance_valid(_tentacles) and (def == null or def.get("style", "") != "tentacles" or Game.riding):
 		_tentacles.active = false                      # switched away: the tentacles pull back in
+	if _icebreaker != null and is_instance_valid(_icebreaker) and (def == null or def.get("style", "") != "icebreaker" or Game.riding):
+		_icebreaker.active = false                     # switched away: the lance slides back in
+	if _laser != null and is_instance_valid(_laser) and (def == null or def.get("style", "") != "laser" or Game.riding):
+		_laser.active = false                          # switched away: the beam stops
 	if _bloop != null and is_instance_valid(_bloop) and _bloop.state == "charge" \
 			and (def == null or def.get("style", "") != "bloop" or Game.riding):
 		_bloop.cancel = true                           # switched away mid-charge: no shot, nothing spent
@@ -955,6 +1040,11 @@ func _update_held(def, delta: float) -> void:
 	var f: float = player.facing
 	var ppos: Vector2 = player.global_position
 	var sz: Vector2 = (held.texture as Texture2D).get_size()
+	if def.type == "weapon" and ((def.get("style", "") == "icebreaker" and _icebreaker != null and is_instance_valid(_icebreaker)) \
+			or (def.get("style", "") == "lance" and _lance != null and is_instance_valid(_lance)) \
+			or (def.get("style", "") == "piston" and _piston != null and is_instance_valid(_piston))):
+		held.visible = false                           # drawn by icebreaker.gd / royal_lance.gd while out
+		return
 	if def.type == "weapon" and def.get("style", "") == "tentacles":
 		held.visible = false                           # the tentacles come straight out of the hand
 		return

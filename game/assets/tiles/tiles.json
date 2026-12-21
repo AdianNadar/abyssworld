@@ -453,5 +453,18 @@
   "variants": 3,
   "edge_masks": 16,
   "has_wall": true
+ },
+ {
+  "name": "tiplate",
+  "category": "tile",
+  "desc": "Titanium Plate Bricks: riveted blue-grey titanium panels with bevelled edges (the S.E.A.P. lab dome; 1 Titanium Bar + 20 Sediment Rock).",
+  "file": "assets/tiles/terrain_atlas.png",
+  "atlas_rows": [
+   105,
+   107
+  ],
+  "variants": 3,
+  "edge_masks": 16,
+  "has_wall": true
  }
 ]

@@ -2347,6 +2347,154 @@
   "desc": "1x Gold Lantern <- 3 Biog + 3 Gold Plated Block (at Workshop)"
  },
  {
+  "output": "titanium_chair",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_brick",
+    4
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_titanium_chair",
+  "category": "recipe",
+  "file": "assets/items/titanium_chair.png",
+  "desc": "1x Titanium Chair <- 4 Titanium Plate Bricks (at Workshop)"
+ },
+ {
+  "output": "titanium_table",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_brick",
+    8
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_titanium_table",
+  "category": "recipe",
+  "file": "assets/items/titanium_table.png",
+  "desc": "1x Titanium Table <- 8 Titanium Plate Bricks (at Workshop)"
+ },
+ {
+  "output": "titanium_door",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_brick",
+    6
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_titanium_door",
+  "category": "recipe",
+  "file": "assets/items/titanium_door.png",
+  "desc": "1x Titanium Door <- 6 Titanium Plate Bricks (at Workshop)"
+ },
+ {
+  "output": "titanium_chest",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_brick",
+    8
+   ],
+   [
+    "titanium_bar",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_titanium_chest",
+  "category": "recipe",
+  "file": "assets/items/titanium_chest.png",
+  "desc": "1x Titanium Chest <- 8 Titanium Plate Bricks + 2 Titanium Bar (at Workshop)"
+ },
+ {
+  "output": "titanium_sofa",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_brick",
+    8
+   ],
+   [
+    "kelp_cushion",
+    2
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_titanium_sofa",
+  "category": "recipe",
+  "file": "assets/items/titanium_sofa.png",
+  "desc": "1x Titanium Sofa <- 8 Titanium Plate Bricks + 2 Kelp Cushion (at Workshop)"
+ },
+ {
+  "output": "titanium_lamp",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_brick",
+    4
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_titanium_lamp",
+  "category": "recipe",
+  "file": "assets/items/titanium_lamp.png",
+  "desc": "1x Titanium Lamp <- 4 Titanium Plate Bricks + 1 Biog (at Workshop)"
+ },
+ {
+  "output": "titanium_chandelier",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_brick",
+    1
+   ],
+   [
+    "biog",
+    5
+   ],
+   [
+    "glass_block",
+    5
+   ],
+   [
+    "chain",
+    1
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_titanium_chandelier",
+  "category": "recipe",
+  "file": "assets/items/titanium_chandelier.png",
+  "desc": "1x Titanium Chandelier <- 1 Titanium Plate Bricks + 5 Biog + 5 Glass + 1 Chain (at Workshop)"
+ },
+ {
+  "output": "titanium_lantern",
+  "count": 1,
+  "inputs": [
+   [
+    "biog",
+    3
+   ],
+   [
+    "titanium_brick",
+    3
+   ]
+  ],
+  "station": "workshop",
+  "name": "craft_titanium_lantern",
+  "category": "recipe",
+  "file": "assets/items/titanium_lantern.png",
+  "desc": "1x Titanium Lantern <- 3 Biog + 3 Titanium Plate Bricks (at Workshop)"
+ },
+ {
   "output": "frost_brick",
   "count": 5,
   "inputs": [
@@ -2699,7 +2847,7 @@
     10
    ],
    [
-    "fish_juice",
+    "green_juice",
     1
    ]
   ],
@@ -2707,7 +2855,7 @@
   "name": "craft_anti_icing_juice",
   "category": "recipe",
   "file": "assets/items/anti_icing_juice.png",
-  "desc": "1x Anti-Icing Juice <- 10 Antifreeze + 1 Fish Juice (at Blender)"
+  "desc": "1x Anti-Icing Juice <- 10 Antifreeze + 1 Green Juice (at Blender)"
  },
  {
   "output": "dummy",
@@ -2738,6 +2886,21 @@
   "category": "recipe",
   "file": "assets/items/large_dummy.png",
   "desc": "1x Large Training Dummy <- 100 Sponge (at Coral Platform)"
+ },
+ {
+  "output": "ultra_dummy",
+  "count": 1,
+  "inputs": [
+   [
+    "sponge",
+    200
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_ultra_dummy",
+  "category": "recipe",
+  "file": "assets/items/ultra_dummy.png",
+  "desc": "1x Ultra Training Dummy <- 200 Sponge (at Coral Platform)"
  },
  {
   "output": "tidal_charm",
@@ -3046,7 +3209,7 @@
  },
  {
   "output": "super_fish_juice",
-  "count": 1,
+  "count": 2,
   "inputs": [
    [
     "tasty_egg",
@@ -3069,7 +3232,7 @@
   "name": "craft_super_fish_juice",
   "category": "recipe",
   "file": "assets/items/super_fish_juice.png",
-  "desc": "1x Super Fish Juice <- 1 Tasty Egg + 1 Fish Juice + 1 Shark Fin + 1 Green Juice (at Blender)"
+  "desc": "2x Super Fish Juice <- 1 Tasty Egg + 1 Fish Juice + 1 Shark Fin + 1 Green Juice (at Blender)"
  },
  {
   "output": "goliath_goggles",
@@ -3331,5 +3494,432 @@
   "category": "recipe",
   "file": "assets/items/burst_statue.png",
   "desc": "1x Burst Statue <- 1 Resonant Crystal + 15 Sulphur + 8 Gold Bar + 20 Wood (at Anvil)"
+ },
+ {
+  "output": "royal_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "royal_sea_fur",
+    4
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_royal_helmet",
+  "category": "recipe",
+  "file": "assets/items/royal_helmet.png",
+  "desc": "1x Royal Sea Fur Hood <- 4 Royal Sea Fur (at Loom)"
+ },
+ {
+  "output": "royal_coat",
+  "count": 1,
+  "inputs": [
+   [
+    "royal_sea_fur",
+    6
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_royal_coat",
+  "category": "recipe",
+  "file": "assets/items/royal_coat.png",
+  "desc": "1x Royal Sea Fur Coat <- 6 Royal Sea Fur (at Loom)"
+ },
+ {
+  "output": "royal_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "royal_sea_fur",
+    5
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_royal_tail",
+  "category": "recipe",
+  "file": "assets/items/royal_tail.png",
+  "desc": "1x Royal Sea Fur Tailwrap <- 5 Royal Sea Fur (at Loom)"
+ },
+ {
+  "output": "icebreaker",
+  "count": 1,
+  "inputs": [
+   [
+    "giant_tusk",
+    1
+   ],
+   [
+    "icecaster",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_icebreaker",
+  "category": "recipe",
+  "file": "assets/items/icebreaker.png",
+  "desc": "1x Icebreaker <- 1 Giant Tusk + 1 Icecaster (at Anvil)"
+ },
+ {
+  "output": "royal_lance",
+  "count": 1,
+  "inputs": [
+   [
+    "giant_tusk",
+    1
+   ],
+   [
+    "gold_bar",
+    3
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_royal_lance",
+  "category": "recipe",
+  "file": "assets/items/royal_lance.png",
+  "desc": "1x Royal Lance <- 1 Giant Tusk + 3 Gold Bar (at Anvil)"
+ },
+ {
+  "output": "dash_potion",
+  "count": 10,
+  "inputs": [
+   [
+    "giant_tusk",
+    1
+   ],
+   [
+    "green_juice",
+    10
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_dash_potion",
+  "category": "recipe",
+  "file": "assets/items/dash_potion.png",
+  "desc": "10x Dash Potion <- 1 Giant Tusk + 10 Green Juice (at Blender)"
+ },
+ {
+  "output": "verdant_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "verdant_shell",
+    4
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_verdant_helmet",
+  "category": "recipe",
+  "file": "assets/items/verdant_helmet.png",
+  "desc": "1x Verdant Helm <- 4 Verdant Shell (at Anvil)"
+ },
+ {
+  "output": "verdant_plastron",
+  "count": 1,
+  "inputs": [
+   [
+    "verdant_shell",
+    7
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_verdant_plastron",
+  "category": "recipe",
+  "file": "assets/items/verdant_plastron.png",
+  "desc": "1x Verdant Plastron <- 7 Verdant Shell (at Anvil)"
+ },
+ {
+  "output": "verdant_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "verdant_shell",
+    5
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_verdant_tail",
+  "category": "recipe",
+  "file": "assets/items/verdant_tail.png",
+  "desc": "1x Verdant Tailplate <- 5 Verdant Shell (at Anvil)"
+ },
+ {
+  "output": "colossus_helm",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    5
+   ],
+   [
+    "eld_fragment",
+    3
+   ],
+   [
+    "resonant_crystal",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_colossus_helm",
+  "category": "recipe",
+  "file": "assets/items/colossus_helm.png",
+  "desc": "1x Colossus's Helm <- 5 Julium Bar + 3 Eld Fragment + 1 Resonant Crystal (at Anvil)"
+ },
+ {
+  "output": "shell_slam",
+  "count": 1,
+  "inputs": [
+   [
+    "chain",
+    20
+   ],
+   [
+    "eld_fragment",
+    8
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_shell_slam",
+  "category": "recipe",
+  "file": "assets/items/shell_slam.png",
+  "desc": "1x Shell Slam <- 20 Chain + 8 Eld Fragment (at Anvil)"
+ },
+ {
+  "output": "titanium_brick",
+  "count": 20,
+  "inputs": [
+   [
+    "titanium_bar",
+    1
+   ],
+   [
+    "sediment_rock",
+    20
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_titanium_brick",
+  "category": "recipe",
+  "file": "assets/items/titanium_brick.png",
+  "desc": "20x Titanium Plate Bricks <- 1 Titanium Bar + 20 Sediment Rock (at Furnace)"
+ },
+ {
+  "output": "titanium_brick_wall",
+  "count": 4,
+  "inputs": [
+   [
+    "titanium_brick",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_titanium_brick_wall",
+  "category": "recipe",
+  "file": "assets/items/titanium_brick_wall.png",
+  "desc": "4x Titanium Plate Wall <- 1 Titanium Plate Bricks (at Coral Platform)"
+ },
+ {
+  "output": "titanium_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_bar",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_titanium_helmet",
+  "category": "recipe",
+  "file": "assets/items/titanium_helmet.png",
+  "desc": "1x Titanium Helmet <- 10 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "titanium_chestplate",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_bar",
+    20
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_titanium_chestplate",
+  "category": "recipe",
+  "file": "assets/items/titanium_chestplate.png",
+  "desc": "1x Titanium Chestplate <- 20 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "titanium_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_bar",
+    15
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_titanium_tail",
+  "category": "recipe",
+  "file": "assets/items/titanium_tail.png",
+  "desc": "1x Titanium Tail Guard <- 15 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "titanium_pickaxe",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_bar",
+    12
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_titanium_pickaxe",
+  "category": "recipe",
+  "file": "assets/items/titanium_pickaxe.png",
+  "desc": "1x Titanium Pickaxe <- 12 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "titanium_shovel",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_bar",
+    8
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_titanium_shovel",
+  "category": "recipe",
+  "file": "assets/items/titanium_shovel.png",
+  "desc": "1x Titanium Shovel <- 8 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "titanium_hammer",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_bar",
+    8
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_titanium_hammer",
+  "category": "recipe",
+  "file": "assets/items/titanium_hammer.png",
+  "desc": "1x Titanium Hammer <- 8 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "excavator_drill",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_bar",
+    20
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_excavator_drill",
+  "category": "recipe",
+  "file": "assets/items/excavator_drill.png",
+  "desc": "1x Excavator Drill <- 20 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "titanium_spear",
+  "count": 10,
+  "inputs": [
+   [
+    "titanium_bar",
+    1
+   ],
+   [
+    "wood",
+    5
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_titanium_spear",
+  "category": "recipe",
+  "file": "assets/items/titanium_spear.png",
+  "desc": "10x Titanium Spear <- 1 Titanium Bar + 5 Wood (at Anvil)"
+ },
+ {
+  "output": "titanium_harpoon",
+  "count": 1,
+  "inputs": [
+   [
+    "harpoon",
+    1
+   ],
+   [
+    "titanium_bar",
+    8
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_titanium_harpoon",
+  "category": "recipe",
+  "file": "assets/items/titanium_harpoon.png",
+  "desc": "1x Titanium Harpoon <- 1 Harpoon + 8 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "piston_fist",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_bar",
+    10
+   ],
+   [
+    "resonant_crystal",
+    1
+   ],
+   [
+    "iron_bar",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_piston_fist",
+  "category": "recipe",
+  "file": "assets/items/piston_fist.png",
+  "desc": "1x Piston Fist <- 10 Titanium Bar + 1 Resonant Crystal + 10 Iron Bar (at Anvil)"
+ },
+ {
+  "output": "pressure_jet",
+  "count": 1,
+  "inputs": [
+   [
+    "titanium_bar",
+    12
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_pressure_jet",
+  "category": "recipe",
+  "file": "assets/items/pressure_jet.png",
+  "desc": "1x Pressure Jet <- 12 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "divers_console",
+  "count": 1,
+  "inputs": [
+   [
+    "fish_scanner",
+    1
+   ],
+   [
+    "dps_meter",
+    1
+   ],
+   [
+    "pocket_watch",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_divers_console",
+  "category": "recipe",
+  "file": "assets/items/divers_console.png",
+  "desc": "1x Diver's Console <- 1 Fish Scanner + 1 DPS Meter + 1 Pocket Watch (at Anvil)"
  }
 ]

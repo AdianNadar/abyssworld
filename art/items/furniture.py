@@ -36,6 +36,8 @@ SETS = [
          b=ramp("fur_glass", "#a8d4e8", dark=2, light=3, hue_shift=0.01), a=ramp("fur_glass_hi", "#dcf2fc", dark=2, light=2)),
     dict(key="gold", name="Gold", mat="gold_plated", light="ffe08a", bar="gold_bar",
          b=ramp("fur_gold", "#d8a838", dark=3, light=2, hue_shift=0.03), a=ramp("fur_gold_gem", "#d83848", dark=2, light=2)),
+    dict(key="titanium", name="Titanium", mat="titanium_brick", light="80d8ff", bar="titanium_bar",
+         b=ramp("fur_titanium", "#8a98a8", dark=3, light=2, hue_shift=-0.02), a=ramp("fur_ti_glow", "#40c8ff", dark=2, light=2)),
 ]
 BY = {s["key"]: s for s in SETS}
 PIECES = ["chair", "table", "door", "chest", "sofa", "lamp", "chandelier", "lantern"]
@@ -135,7 +137,7 @@ class Paint:
                     col = b[2] if seam else (b[3] if (x + y * 5) % 7 else b[2])   # planks + grain
                 if lef and not vertical:
                     col = b[4]
-        elif k == "gold":                                     # polished plates: a sheen band and rivets
+        elif k in ("gold", "titanium"):                                     # polished plates: a sheen band and rivets
             if not (top or bot or lef or rig):
                 col = b[4] if (x - y) % 9 in (0, 1) else (b[3] if (x + y) % 5 else b[2])
                 if (x - x0) % 6 == 2 and (y - y0) % 6 == 2:
@@ -219,7 +221,7 @@ class Paint:
         elif k == "glass":                                      # little bead finials
             for fx in (x0, x1):
                 self.px(fx, y, a[3], 220)
-        elif k == "gold":                                       # knob finials and a red gem in the middle
+        elif k in ("gold", "titanium"):                                       # knob finials and a red gem in the middle
             for fx in (x0, x1):
                 self.px(fx, y, b[4])
                 if tall > 1:
@@ -299,7 +301,7 @@ class Paint:
                 for x in range(cx - half, cx + half + (1 if (x1 - x0) % 2 else 0) + 1):
                     if x0 < x < x1:
                         self.px(x, y, self.b[0])
-        elif k == "gold":                                       # curved legs on ball feet
+        elif k in ("gold", "titanium"):                                       # curved legs on ball feet
             for (lx, dx) in ((x0, 1), (x1, -1)):
                 self.post(lx, y0, lx + (1 if dx > 0 else -1) * 0, y1 - 1)
                 self.px(lx + dx, y0, self.b[3])

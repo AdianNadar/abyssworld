@@ -9,7 +9,7 @@
   dragon_kelp       Mount: dropped by the leafy seadragon (30%). Calls a seadragon to ride; it can
                     hold still in the water without sinking.
   antifreeze        Material: icefish drop 2-3.
-  anti_icing_juice  Consumable: 10 antifreeze + fish juice. Immune to the Arctic's cold for 8 min.
+  anti_icing_juice  Consumable: 10 antifreeze + green juice. Immune to the Arctic's cold for 8 min.
   spiky_mace        Weapon (harpoon style): a dark-brown spiked ball on a chain. Thrown slower and
                     shorter than the harpoon; after 2 s it draws back to you over 1 s. 20 damage.
                     Urchins drop it (4%).
@@ -245,16 +245,18 @@ def items():
              buff_time=480, glow=True,
              desc="Fish juice cut with antifreeze. Anti-Icing for 8 min: the Arctic's cold can't slow you."),
         dict(id="spiky_mace", name="Spiky Mace", type="weapon", style="harpoon", damage=20, range=64,
-             throw_speed=150, out_time=2.0, reel_time=1.0, cooldown=1.2, knockback=60,
-             desc="A dark-brown ball of urchin spines on a chain. Thrown toward the cursor (8 tiles, slowly), it "
-                  "strikes the first thing it meets and stays out; 2 s after the throw it draws back to you over "
-                  "1 s. 20 damage."),
+             throw_speed=190, out_time=2.0, reel_time=1.0, cooldown=1.2, knockback=60,
+             desc="A dark-brown ball of urchin spines on a chain. Thrown toward the cursor (8 tiles), it arcs and "
+                  "sinks like a real mace, strikes the first thing it meets and stays out; landing on the ground "
+                  "pins it for 1 s. Then it draws back to you, hitting everything it passes, and you can throw it again "
+                  "1.2 s after the catch. "
+                  "20 damage."),
     ]
 
 
 def recipes():
     return [
-        dict(output="anti_icing_juice", count=1, inputs=[["antifreeze", 10], ["fish_juice", 1]], station="blender"),
+        dict(output="anti_icing_juice", count=1, inputs=[["antifreeze", 10], ["green_juice", 1]], station="blender"),
     ]
 
 

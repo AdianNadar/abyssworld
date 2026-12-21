@@ -11,10 +11,10 @@ const Fishapedia = preload("res://scripts/ui/fishapedia.gd")
 const GodPanel = preload("res://scripts/ui/god_panel.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const ControlsPanel = preload("res://scripts/ui/controls_panel.gd")
-const BUFF_TEX := {"sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
+const BUFF_TEX := {"dashy": "buff_dashy", "sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
 	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting",
 	"venom": "debuff_venom", "glowing": "buff_glowing", "evil_bind": "debuff_evil_bind", "inked": "debuff_inked",
-	"frenzy": "debuff_frenzy", "burst": "debuff_burst"}
+	"frenzy": "debuff_frenzy", "burst": "debuff_burst", "jetting": "debuff_burst"}
 const STEP := 28
 const PANEL_BG := Color(0.03, 0.08, 0.16, 0.86)
 const PANEL_BORDER := Color(0.32, 0.64, 0.86, 0.75)
@@ -330,21 +330,21 @@ func _update_life() -> void:
 func _tick_tide() -> void:
 	tide_ui.visible = hearts.visible and not inv_open
 	var filling := Game.tide_filling()
-	var sig := "%d/%d/%s/%s" % [floori(Game.tide + 0.001), Game.tide_max, filling, Game.tide_short > 0.0]
+	var sig := "%d/%d/%s/%s" % [floori(Game.tide + 0.001), Game.tide_top(), filling, Game.tide_short > 0.0]
 	if tide_ui.visible and (filling or Game.tide_short > 0.0 or sig != tide_ui.get_meta("sig", "")):
 		tide_ui.set_meta("sig", sig)
 		tide_ui.queue_redraw()
 
 
 func _draw_tide() -> void:
-	var n := int(Game.tide_max / Game.TIDE_STEP)
+	var n := int(Game.tide_top() / Game.TIDE_STEP)
 	var t := Time.get_ticks_msec() / 1000.0
 	var pulse := 0.5 + 0.5 * sin(t * 5.0) if Game.tide_filling() else 0.0
 	var flash := clampf(Game.tide_short / 0.5, 0.0, 1.0) * (0.5 + 0.5 * sin(t * 30.0))
 	for i in n:
 		var pts := clampf(Game.tide - i * Game.TIDE_STEP, 0.0, float(Game.TIDE_STEP))
 		var k := clampi(floori(pts + 0.001), 0, 5)
-		var pos := Vector2(i * HEART_STEP, 0)
+		var pos := Vector2((i % 10) * HEART_STEP, (i / 10) * 10)   # past 10 orbs (titanium set) a second row
 		tide_ui.draw_texture(_tide_tex[k], pos)
 		if pulse > 0.0:
 			if k < 5:                                  # refilling: the orbs pulse blue
@@ -1882,7 +1882,9 @@ func _tick_autostack(delta: float) -> void:
 		_as_t = 0.25
 		_as_chests = w.autostack_chests()
 	var show := not _as_chests.is_empty() and not map_open and not paused and not settings_open \
-			and not _busy() and not Game.input_locked and Game.boss.is_empty()
+			and not _busy() and not Game.input_locked and Game.boss.is_empty() and not inv_open \
+			and not (chest_panel != null and chest_panel.visible) and not (dialogue != null and dialogue.visible) \
+			and not (confirm_box != null and confirm_box.visible) and not (guide != null and guide.visible)
 	autostack_btn.visible = show
 	if show:
 		var bp := _world_to_ui(w.player.global_position + Vector2(0, -20))

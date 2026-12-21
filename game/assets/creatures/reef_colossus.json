@@ -1,0 +1,135 @@
+[
+ {
+  "name": "reef_colossus",
+  "category": "creature",
+  "file": "assets/creatures/reef_colossus/assembled.png",
+  "frames": 1,
+  "parts": "assets/creatures/reef_colossus/",
+  "rig": {
+   "tail": [
+    -96,
+    6
+   ],
+   "neck": [
+    70,
+    -10
+   ],
+   "head": [
+    118,
+    -10
+   ],
+   "flipper": [
+    54,
+    10
+   ],
+   "rear": [
+    -64,
+    10
+   ],
+   "flipper_far": [
+    42,
+    4
+   ],
+   "rear_far": [
+    -54,
+    5
+   ]
+  },
+  "shell_centre": [
+   118,
+   128
+  ],
+  "spin_frames": 16,
+  "head_frames": 5,
+  "head_pivot": [
+   6,
+   36
+  ],
+  "neck_pivot": [
+   2,
+   26
+  ],
+  "flipper_frames": [
+   -1.5,
+   0.1,
+   27
+  ],
+  "rear_frames": [
+   0.3,
+   0.1,
+   13
+  ],
+  "tail_frames": [
+   -0.2,
+   0.05,
+   9
+  ],
+  "head_pt": [
+   34,
+   -4
+  ],
+  "mouth_pt": [
+   62,
+   8
+  ],
+  "tail_pt": [
+   -22,
+   0
+  ],
+  "behaviour": "reef_colossus",
+  "ai": "reef_colossus",
+  "disposition": "hostile",
+  "boss": true,
+  "boss_n": 6,
+  "title": "The Reef Colossus",
+  "biome": "kelp",
+  "hp": 14000,
+  "speed": 47,
+  "boost_speed": 255,
+  "contact_damage": 60,
+  "spin_damage": 80,
+  "spin_speed": 230,
+  "bounce_damage": 85,
+  "slam_damage": 90,
+  "slam_radius": 255,
+  "wave_damage": 50,
+  "wave_radius": 94,
+  "plant_damage": 40,
+  "plants": 6,
+  "plants2": 9,
+  "plant_bursts": 2,
+  "barb_frames": 16,
+  "suck_pull": 110,
+  "suck_speed": 145,
+  "bite_damage": 110,
+  "phase2": 0.35,
+  "head_r": 22,
+  "tail_r": 11,
+  "found": "Summoned with a Primal Kelp Fruit in the Kelp Forest (after the Dark Goliath)",
+  "drops": [
+   [
+    "verdant_shell",
+    1.0,
+    14,
+    18
+   ],
+   [
+    "eld_fragment",
+    1.0,
+    6,
+    9
+   ]
+  ],
+  "chance_drops": [
+   [
+    "sweet_leaves",
+    0.5,
+    1
+   ]
+  ],
+  "only_drops": true,
+  "desc": "The Reef Colossus: a sea turtle so ancient a kelp forest grows on its shell. Its shell can't be hurt - only its head and tail. It pulls into its shell and spins along the seabed at you, or ricochets off the floor and walls, every impact a shockwave; it rears up, raises its front flippers and slams out a huge shockwave; it boosts straight at you, spits bursts of barbed kelp blades, and charges with its jaws agape, sucking you in for a crushing bite. Below 35% health it is faster and spits more.",
+  "rarity": "unique",
+  "rarity_name": "Unique"
+ }
+]

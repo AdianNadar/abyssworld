@@ -5,6 +5,8 @@ rem hold the whistle for 3 s to summon. "voltwing_test.bat now" summons it at on
 rem "voltwing_test.bat strong": 20 whistles, Jaws of Death / Tentacle Hell / Bloop Cannon, 5 spare Vital Pearls.
 if "%1"=="strong" (
   "C:\Users\adian_sn4ei98\Godot_v4.6.3-stable_win64_console.exe" --path "%~dp0game" -- --biome=reef --start=voltwing_strong
+) else if "%1"=="full" (
+  "C:\Users\adian_sn4ei98\Godot_v4.6.3-stable_win64_console.exe" --path "%~dp0game" -- --biome=reef --start=voltwing_full
 ) else if "%1"=="now" (
   "C:\Users\adian_sn4ei98\Godot_v4.6.3-stable_win64_console.exe" --path "%~dp0game" -- --biome=reef --start=voltwing_now
 ) else (

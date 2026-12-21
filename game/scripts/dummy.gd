@@ -32,7 +32,7 @@ func is_dummy() -> bool:
 
 
 func hit_radius() -> float:
-	return 12.0 if big else 8.0
+	return clampf(minf(_w, _h) * 0.4, 8.0, 32.0)
 
 
 ## Long swings / whips: does the segment a -> b touch the body (stand excluded)?

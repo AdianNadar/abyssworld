@@ -32,7 +32,8 @@ EXPORT = {"buff_juiced": "game/assets/ui/buff_juiced.png",
           "debuff_evil_bind": "game/assets/ui/debuff_evil_bind.png",
           "debuff_inked": "game/assets/ui/debuff_inked.png",
           "debuff_frenzy": "game/assets/ui/debuff_frenzy.png",
-          "debuff_burst": "game/assets/ui/debuff_burst.png"}
+          "debuff_burst": "game/assets/ui/debuff_burst.png",
+          "buff_dashy": "game/assets/ui/buff_dashy.png"}
 REVIEW = list(EXPORT)
 W, H = 320, 180
 
@@ -481,6 +482,18 @@ def debuff_burst():
     return cv
 
 
+def buff_dashy():
+    """Dashing (Dash Potion): a white-blue dart with three speed streaks behind it."""
+    cv = _frame(True)
+    c = ramp("dash_icon", "#5cc8ff", dark=2, light=2)
+    for i, (y, ln) in enumerate(((5, 5), (8, 7), (11, 5))):
+        for x in range(2, 2 + ln):
+            cv.set(x, y, c[1] if x < 2 + ln // 2 else c[2])
+    _stamp(cv, [".h..", ".hh.", "hhhh", ".hh.", ".h.."], {"h": c[4]}, 9, 6)
+    _stamp(cv, CHEV, {"y": (255, 226, 120)}, 13, 3)
+    return cv
+
+
 def build():
     write_manifest("assets/ui/hud_icons.json", [
         {"name": "buff_juiced", "category": "ui", "file": "assets/ui/buff_juiced.png",
@@ -522,5 +535,7 @@ def build():
         {"name": "debuff_frenzy", "category": "ui", "file": "assets/ui/debuff_frenzy.png",
          "desc": "Frenzy debuff (Frenzying Potion, 5 min): creatures spawn about 50% more (higher caps, looser crowding)."},
         {"name": "debuff_burst", "category": "ui", "file": "assets/ui/debuff_burst.png",
-         "desc": "Burst! debuff (Burst Statue, 1 s): launched by resonance; you can't swim, attack or use items."}])
+         "desc": "Burst! debuff (Burst Statue, 1 s): launched by resonance; you can't swim, attack or use items."},
+        {"name": "buff_dashy", "category": "ui", "file": "assets/ui/buff_dashy.png",
+         "desc": "Dashing buff (Dash Potion, 5 min): dashes recharge 20% sooner, go 25% further and 30% faster."}])
     return {k: globals()[k]() for k in EXPORT}

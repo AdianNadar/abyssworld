@@ -22,7 +22,7 @@ const DIRS4: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vect
 
 enum Mat { SAND, CORAL, REEF, CAVE, HARDSAND, GOLDSAND, MOSSROCK, SEDIMENT, PEBBLES, ICE, BLUEICE, SILT, FROSTROCK,
 	WRECKSAND, GRAVEROCK, HULL, DECK, BEAM, SULPHUR, MAGMA, GLASS, IRON, MARBLE, PLANTMUSH, DEEPFROST, GOLDPLATE, BONE,
-	FROSTBRICK, MOSSBRICK, CORALBRICK, GRAVEBRICK, SANDSTONE, DARKSTONE, NESTROCK, GOLD }   # == atlas row groups (art/tiles/sunken_terrain.py)
+	FROSTBRICK, MOSSBRICK, CORALBRICK, GRAVEBRICK, SANDSTONE, DARKSTONE, NESTROCK, GOLD, TIPLATE }   # == atlas row groups (art/tiles/sunken_terrain.py)
 const MAT_DUST := [Color8(214, 200, 160), Color8(128, 108, 160), Color8(66, 92, 120), Color8(44, 52, 80),
 	Color8(160, 120, 76), Color8(226, 170, 70), Color8(70, 92, 66), Color8(170, 96, 56), Color8(176, 132, 96),
 	Color8(214, 234, 248), Color8(120, 162, 214), Color8(160, 176, 192), Color8(96, 110, 128),
@@ -30,16 +30,16 @@ const MAT_DUST := [Color8(214, 200, 160), Color8(128, 108, 160), Color8(66, 92, 
 	Color8(200, 180, 70), Color8(255, 120, 40), Color8(190, 230, 245), Color8(208, 144, 92), Color8(222, 218, 208),
 	Color8(110, 170, 70), Color8(60, 72, 92), Color8(232, 184, 70), Color8(206, 196, 168),
 	Color8(120, 140, 168), Color8(74, 96, 70), Color8(150, 104, 184), Color8(88, 92, 102), Color8(208, 168, 116),
-	Color8(70, 62, 92), Color8(92, 64, 74), Color8(236, 190, 60)]
+	Color8(70, 62, 92), Color8(92, 64, 74), Color8(236, 190, 60), Color8(150, 166, 182)]
 # mining: seconds with a power-1 tool, tool tier needed, item dropped
-const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6, 2.2, 2.0, 1.5, 2.2, 1.6, 3.5, 9.0, 3.2]
-const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1, 1, 1, 1, 1, 1, 4, 9, 3]   # 9: no tool can mine it yet
+const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6, 2.2, 2.0, 1.5, 2.2, 1.6, 3.5, 9.0, 3.2, 3.0]
+const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1, 1, 1, 1, 1, 1, 4, 9, 3, 2]   # 9: no tool can mine it yet
 const DROP := ["sand", "coral", "reefrock", "caverock", "hardsand", "sand", "mossy_rock", "sediment_rock", "pebbles",
 	"ice", "blue_ice", "silt", "frost_rock", "sand", "grave_rock", "wood", "wood", "wood", "", "", "glass_block", "iron_ore", "", "plant_mush", "frost_rock", "gold_plated", "",
-	"frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone", "", "gold_ore"]
+	"frost_brick", "mossy_brick", "coral_brick", "grave_brick", "sandstone", "darkstone", "", "gold_ore", "titanium_brick"]
 const WALL_DROP := ["sand_wall", "coral_wall", "reef_wall", "cave_wall", "hardsand_wall", "hardsand_wall", "reef_wall", "reef_wall", "hardsand_wall",
 	"ice_wall", "ice_wall", "sand_wall", "reef_wall", "sand_wall", "reef_wall", "hull_wall", "hull_wall", "hull_wall", "reef_wall", "reef_wall", "glass_wall", "reef_wall", "", "reef_wall", "reef_wall", "gold_plated_wall", "",
-	"frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", "", "darkstone_wall", "", ""]
+	"frost_brick_wall", "mossy_brick_wall", "coral_brick_wall", "grave_brick_wall", "", "darkstone_wall", "", "", "titanium_brick_wall"]
 ## Walls: values below NAT are natural (generated) walls - their own rough look, nothing drops
 ## when broken; walls the player places are stored as material + NAT (crafted look, they drop).
 const NAT := 40                  # == NAT_ROWS in art/tiles/sunken_terrain.py (spare rows for new materials)
@@ -226,6 +226,11 @@ var _bosstest := ""                 # --bosstest[=swarm|crab] / F7 / F9: a boss 
 var _furntest := false              # --furniture / F10: the furniture gallery test world
 var _propstest := false             # --props / props_test.bat: sponges, dummies, DPS Meter, cushions
 var _tank := ""                     # --tank[=<creature>] / tank_test.bat: the creature tank (_tank_start)
+var _snapshot := ""                     # --snap=<prefix>: save the world view every SNAP_EVERY s (SNAP_N shots), then quit
+var _snapshot_t := 0.0
+var _snapshot_i := 0
+const SNAP_EVERY := 3.0
+const SNAP_N := 6
 var _tank_shot := ""                # --tankshot=<prefix>: photograph the tank's creature, then quit
 var _tank_list: Array = []
 var _tank_i := 0
@@ -266,6 +271,8 @@ func _ready() -> void:
 	lightmap.setup(self)
 	_make_marine_snow()
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--snap="):
+			_snapshot = a.substr(7)
 		if a.begins_with("--shot="):
 			_shot = a.substr(7)
 		elif a.begins_with("--visitor="):
@@ -385,7 +392,7 @@ func _props_test() -> void:
 ## and you can't be hurt. Keys: [ / ] the previous / next creature (replaces the ones out), Enter
 ## another of it, Backspace clear them all, T they ignore you / hunt you, \ day / noon / night.
 ## --tankshot=<prefix> also hides the HUD and saves <prefix>_0..5.png as it swims about, then quits.
-const TANK_SKIP_AI := ["boss_crab", "voltwing", "dead_swarm", "dark_goliath", "dead_swarm_unit", "crab_knight", "npc", "school", "swarm"]
+const TANK_SKIP_AI := ["boss_crab", "voltwing", "narwhal_king", "reef_colossus", "seap", "dead_swarm", "dark_goliath", "dead_swarm_unit", "crab_knight", "npc", "school", "swarm"]
 
 
 func _tank_start() -> void:
@@ -798,6 +805,9 @@ func _build_world(seed_: int) -> void:
 	if is_instance_valid(voltwing):
 		voltwing.queue_free()
 	voltwing = null
+	if is_instance_valid(big_boss):
+		big_boss.queue_free()
+	big_boss = null
 	_nest_sealed.clear()
 	for n in nests:
 		if is_instance_valid(n):
@@ -867,6 +877,7 @@ func _build_world(seed_: int) -> void:
 	_make_plankton()
 	respawn()
 	_spawn_npc(save)
+	_setup_lab()
 	if _start == "arena":
 		_start_at_arena()
 	elif _start == "dark":
@@ -883,6 +894,90 @@ func _build_world(seed_: int) -> void:
 		_voltwing_kit()                              # voltwing_test.bat: the expected gear, the whistle in slot 1
 		if _start == "voltwing_now":
 			_summon_voltwing()
+	elif _start == "voltwing_full" and not Saves.active():   # voltwing_test.bat full: more weapons + potions, all acc slots
+		_voltwing_kit()
+		var bar := [["ray_whistle", 5], ["soul_resonance", 1], ["julium_mace", 1], ["crystal_saber", 1], ["julium_spear", 1],
+				["crystal_pulser", 1], ["icecaster", 1], ["julium_throw_spear", 60], ["crabarang", 1], ["super_fish_juice", 20]]
+		for i in Game.INV_SIZE:
+			Game.inv[i] = {"id": bar[i][0], "n": bar[i][1]} if i < bar.size() and Game.items.has(bar[i][0]) else null
+		Game.equip["acc6"] = {"id": "goliath_goggles", "n": 1}
+		Game.equip["acc7"] = {"id": "crabulet", "n": 1}
+		Game.equip["potion"] = {"id": "super_fish_juice", "n": 30}
+		Game.select(0)
+		Game.inventory_changed.emit()
+		Game.stats_changed.emit()
+	elif _start.begins_with("colossus") and not Saves.active():   # colossus_test.bat [now|spoils]
+		_voltwing_kit()
+		clams_on = true                              # "after the Goliath": Primal Kelp grows
+		var bar := [["primal_kelp_fruit", 3], ["julium_spear", 1], ["crystal_saber", 1], ["icebreaker", 1], ["royal_lance", 1],
+				["julium_mace", 1], ["super_fish_juice", 20]]
+		if _start == "colossus_spoils":
+			bar = [["shell_slam", 1], ["spiky_mace", 1], ["julium_mace", 1], ["ultra_dummy", 2], ["large_dummy", 2],
+					["verdant_shell", 30], ["eld_fragment", 20], ["chain", 40], ["julium_bar", 10], ["resonant_crystal", 2]]
+			for pair in [["verdant_helmet", "head"], ["verdant_plastron", "body"], ["verdant_tail", "legs"]]:
+				Game.equip[pair[1]] = {"id": pair[0], "n": 1}
+			Game.equip["acc1"] = {"id": "colossus_helm", "n": 1}
+			Game.equip["pet"] = {"id": "sweet_leaves", "n": 1}
+		for i in Game.INV_SIZE:
+			Game.inv[i] = {"id": bar[i][0], "n": bar[i][1]} if i < bar.size() and Game.items.has(bar[i][0]) else null
+		Game.select(0)
+		Game.inventory_changed.emit()
+		Game.stats_changed.emit()
+		if _start == "colossus_now":
+			summon_big("reef_colossus", player.global_position)
+		elif _start == "colossus":
+			grow_primal(true)
+	elif _start.begins_with("seap") and not Saves.active():      # seap_test.bat [now|spoils]
+		_voltwing_kit()
+		clams_on = true
+		var bar := [["oceans_bolt", 3], ["royal_lance", 1], ["icebreaker", 1], ["shell_slam", 1], ["julium_spear", 1],
+				["crystal_saber", 1], ["super_fish_juice", 20]]
+		if _start == "seap_spoils":
+			bar = [["piston_fist", 1], ["seap_laser", 1], ["titanium_harpoon", 1], ["titanium_spear", 60],
+					["excavator_drill", 1], ["titanium_pickaxe", 1], ["titanium_hammer", 1], ["pressure_jet", 1],
+					["titanium_bar", 50], ["titanium_brick", 99]]
+			for pair in [["titanium_helmet", "head"], ["titanium_chestplate", "body"], ["titanium_tail", "legs"]]:
+				Game.equip[pair[1]] = {"id": pair[0], "n": 1}
+			Game.equip["acc6"] = {"id": "sea_jetpack", "n": 1}
+			Game.equip["acc7"] = {"id": "thermal_gear", "n": 1}
+			Game.equip["hook"] = {"id": "pressure_jet", "n": 1}
+			Game.tide = float(Game.tide_top())
+		for i in Game.INV_SIZE:
+			Game.inv[i] = {"id": bar[i][0], "n": bar[i][1]} if i < bar.size() and Game.items.has(bar[i][0]) else null
+		Game.select(0)
+		Game.inventory_changed.emit()
+		Game.stats_changed.emit()
+		if not lab.is_empty():
+			var bc: Vector2i = lab.cell
+			player.global_position = Vector2((bc.x + 4) * TILE, bc.y * TILE - 2)
+			player.velocity = Vector2.ZERO
+		if _start == "seap_now" and not lab.is_empty():
+			_lab_lit(true)
+			summon_big("seap", Vector2(lab.cell.x * TILE, lab.cell.y * TILE - 18))
+	elif _start.begins_with("narwhal") and not Saves.active():   # narwhal_test.bat [now|spoils]
+		_voltwing_kit()
+		clams_on = true                              # "after the Goliath"
+		var bar := [["julium_spear", 1], ["crystal_saber", 1], ["icecaster", 1], ["julium_mace", 1], ["super_fish_juice", 20]]
+		if _start == "narwhal_spoils":
+			bar = [["royal_lance", 1], ["icebreaker", 1], ["dash_potion", 10], ["julium_spear", 1], ["super_fish_juice", 20],
+					["giant_tusk", 3], ["royal_sea_fur", 30], ["icecaster", 2], ["gold_bar", 9], ["green_juice", 20]]
+			for pair in [["royal_helmet", "head"], ["royal_coat", "body"], ["royal_tail", "legs"]]:
+				Game.equip[pair[1]] = {"id": pair[0], "n": 1}
+		for i in Game.INV_SIZE:
+			Game.inv[i] = {"id": bar[i][0], "n": bar[i][1]} if i < bar.size() and Game.items.has(bar[i][0]) else null
+		Game.select(0)
+		Game.inventory_changed.emit()
+		Game.stats_changed.emit()
+		if _start == "narwhal_now":
+			summon_big("narwhal_king", player.global_position + Vector2(240, -40))
+		else:
+			var pack: Array = []
+			for k in 3:
+				var nd: Dictionary = Game.creatures["royal_narwhal_calf" if k == 2 else "narwhal"]
+				var at := unstick(player.global_position + Vector2(90 + k * 30, -20 + k * 6), Vector2(6, 4))
+				var cr := spawn_creature(nd, at)
+				pack.append(cr)
+				cr.pack = pack
 	elif _start == "voltwing_strong" and not Saves.active():   # voltwing_test.bat strong: the god weapons too
 		_voltwing_kit()
 		var bar := [["ray_whistle", 20], ["jaws_of_death", 1], ["tentacle_hell", 1], ["bloop_cannon", 1], ["soul_resonance", 1],
@@ -977,6 +1072,7 @@ func _gen_biome(seed_: int) -> void:
 		_decorate()
 		_place_giant_kelp()
 		_make_hot_vent()
+		_make_seap_lab()
 		_place_vents()
 	if biome != "wrecks":
 		_place_surface_chests()
@@ -1192,6 +1288,7 @@ func save_state() -> Dictionary:
 		end_boss()                                   # an unfinished fight is abandoned: the gate reopens
 	end_goliath(true)
 	end_voltwing()
+	end_big_boss()
 	var cells := PackedInt32Array()
 	for c in edited:
 		cells.append_array([c.x, c.y, int(solid.get(c, -1)), int(wall.get(c, -1))])
@@ -1270,6 +1367,9 @@ func _apply_save(d: Dictionary) -> void:
 	var gen := {}                                    # where the seed itself put objects (older saves don't say "placed")
 	for c in objects:
 		gen[objects[c].origin] = true
+	var sc = _start_chest_spot()                     # the starter chest only exists in new worlds
+	if sc != null:
+		gen[sc] = true
 	for c in objects.keys():                         # generated objects (wreck chests) are in the save
 		var o: Dictionary = objects[c]
 		for n in o.get("nodes", []):
@@ -1508,6 +1608,25 @@ const START_CHEST := [["mini_trident", 1], ["pocket_watch", 1], ["fish_juice", 5
 
 ## A new world's starting chest, on the seabed just east of the Tide Beacon.
 func _place_start_chest() -> void:
+	var sp = _start_chest_spot()
+	if sp == null:
+		return
+	var p: Vector2i = sp
+	var x := p.x
+	var y := p.y + 1
+	for c in [Vector2i(x, y), Vector2i(x + 1, y)]:
+		_free_deco(c)                            # clear the coral / rubble it sits on
+	for c in [p, p + Vector2i(1, 0)]:
+		if rubble.has(c):
+			_vent_clear(c)
+	if place_object(p, "coral_chest", true):
+		var st: Array = objects[p].storage
+		for i in START_CHEST.size():
+			st[i] = {"id": START_CHEST[i][0], "n": START_CHEST[i][1]}
+
+
+## Where the starter chest goes (or went) on the untouched seed.
+func _start_chest_spot():
 	var cx := W / 2
 	for dx in range(4, 40):
 		for sgn in [1, -1]:
@@ -1524,16 +1643,8 @@ func _place_start_chest() -> void:
 					free = false
 			if not free or not solid.has(Vector2i(x, y)) or not solid.has(Vector2i(x + 1, y)):
 				continue
-			for c in [Vector2i(x, y), Vector2i(x + 1, y)]:
-				_free_deco(c)                            # clear the coral / rubble it sits on
-			for c in [p, p + Vector2i(1, 0)]:
-				if rubble.has(c):
-					_vent_clear(c)
-			if place_object(p, "coral_chest", true):
-				var st: Array = objects[p].storage
-				for i in START_CHEST.size():
-					st[i] = {"id": START_CHEST[i][0], "n": START_CHEST[i][1]}
-				return
+			return p
+	return null
 
 
 # =================================================================== reef underground
@@ -2952,6 +3063,8 @@ func boss_calm(p: Vector2) -> bool:
 		return true
 	if is_instance_valid(voltwing) and p.distance_to(voltwing.global_position) < BOSS_CALM * TILE:
 		return true
+	if is_instance_valid(big_boss) and p.distance_to(big_boss.global_position) < BOSS_CALM * TILE:
+		return true
 	return not boss_ev.is_empty() and is_instance_valid(boss_statue) and p.distance_to(boss_statue.position) < BOSS_CALM * TILE
 
 
@@ -2966,12 +3079,14 @@ var swarm: Node2D = null
 
 
 func summon_check(id: String) -> String:
-	if not Game.boss.is_empty() or is_instance_valid(swarm) or goliath_up() or is_instance_valid(voltwing):
+	if not Game.boss.is_empty() or is_instance_valid(swarm) or goliath_up() or is_instance_valid(voltwing) or is_instance_valid(big_boss):
 		return "Something already stirs..."
 	if id == "voltwing":
 		var z := zone_at(player.global_position)
 		if z.ends_with(".under") or z == "dark":
 			return "Only in the open sea above"
+	if id == "reef_colossus" and not zone_at(player.global_position).begins_with("kelp"):
+		return "Only in the Kelp Forest"
 	if id == "dead_swarm":
 		if zone_at(player.global_position) != "wrecks":
 			return "Only above The Wrecks"
@@ -2991,6 +3106,9 @@ func summon_charge(at: Vector2, k: float) -> void:
 func summon_boss(id: String, at: Vector2) -> void:
 	if id == "voltwing":
 		_summon_voltwing()
+		return
+	if BIG_SCRIPTS.has(id):
+		summon_big(id, at)
 		return
 	if id != "dead_swarm":
 		return
@@ -3047,6 +3165,57 @@ func _summon_voltwing() -> void:
 	_shake = 0.6
 	Game.start_boss(str(d.get("title", "Voltwing")), int(d.hp))
 	Game.message("Voltwing has awoken!", Color(1.0, 0.95, 0.4))
+
+
+# =================================================================== later bosses (one shared slot)
+## The Narwhal King, the Reef Colossus and the S.E.A.P. use `big_boss`: summon_big(id, at) makes
+## the node (script from BIG_SCRIPTS, def from Game.creatures[id]), big_boss_defeated rolls its
+## drops, end_big_boss sends it away (died, too far, saved).
+const BIG_SCRIPTS := {"narwhal_king": "res://scripts/narwhal_king.gd", "reef_colossus": "res://scripts/reef_colossus.gd",
+		"seap": "res://scripts/seap.gd"}
+var big_boss: Node2D = null
+
+
+func summon_big(id: String, at: Vector2) -> void:
+	if is_instance_valid(big_boss) or is_instance_valid(voltwing) or goliath_up() or is_instance_valid(swarm) \
+			or not Game.boss.is_empty():
+		return
+	var d: Dictionary = Game.creatures.get(id, {})
+	if d.is_empty() or not BIG_SCRIPTS.has(id):
+		return
+	big_boss = Node2D.new()
+	big_boss.set_script(load(BIG_SCRIPTS[id]))
+	creature_root.add_child(big_boss)
+	big_boss.setup(self, d, at, rng.randi())
+	_shake = 0.6
+	Game.start_boss(str(d.get("title", id)), int(d.hp))
+	Game.message(str(d.get("title", id)) + " has awoken!", Color(0.8, 0.95, 1.0))
+
+
+func big_boss_defeated(b: Node2D) -> void:
+	roll_drops(b.def.get("drops", []), b.global_position)
+	var one: Array = b.def.get("drop_one", [])
+	if not one.is_empty():
+		spawn_drop(b.global_position, str(one[randi() % one.size()]), 1)
+	for e in b.def.get("chance_drops", []):              # [id, chance, n]: independent extra rolls
+		if randf() < float(e[1]):
+			spawn_drop(b.global_position, str(e[0]), int(e[2]))
+	big_boss = null
+	Game.end_boss()
+	_lab_lit(false)
+	Game.message(str(b.def.get("title", "The boss")) + " has been defeated!", Color(1.0, 0.95, 0.5))
+	if has_method("_after_boss"):
+		call("_after_boss")
+
+
+func end_big_boss() -> void:
+	if not is_instance_valid(big_boss):
+		big_boss = null
+		return
+	dust.puff(big_boss.global_position, Vector2(0, -10), Color(0.8, 0.95, 1.0), 12)
+	big_boss.leave()
+	big_boss = null
+	Game.end_boss()
 
 
 func voltwing_defeated(v: Node2D) -> void:
@@ -3209,6 +3378,7 @@ func _tick_boss_clear(delta: float) -> void:
 			end_swarm()
 			end_goliath()
 			end_voltwing()
+			end_big_boss()
 			end_boss()
 	for f in _fleeing:
 		var n: Node2D = f.n
@@ -3239,6 +3409,8 @@ func _boss_node() -> Node2D:
 		return goliath
 	if is_instance_valid(voltwing):
 		return voltwing
+	if is_instance_valid(big_boss):
+		return big_boss
 	if not boss_ev.is_empty() and is_instance_valid(boss_ev.get("boss")):
 		return boss_ev.boss
 	return null
@@ -3384,12 +3556,15 @@ func _try_spawn(initial: bool) -> void:
 		order[j] = t
 	for idx in order:
 		var ln: Dictionary = list[idx]
-		if rng.randf() > float(ln.chance):
+		var rush: bool = manta_rush > 0 and ln.name == "manta_ray"   # just after the first Goliath: mantas everywhere
+		if rng.randf() > float(ln.chance) * (MANTA_RUSH_K if rush else 1.0):
 			continue
 		var key: String = zone + ":" + str(ln.name)
 		var wild: bool = night and zone == "wrecks" and ln.cls == "hostile"   # the Wrecks by night: even more
 		var most := int(ceil(float(ln.max) * _cfg("night_wrecks_hostile"))) if wild else int(ln.max)
 		most = int(ceil(most * _frenzy()))
+		if rush:
+			most *= 3
 		if int(_alive.get(key, 0)) >= most:
 			continue
 		var cap := _cfg("hostile_cap") if ln.cls == "hostile" else _cfg("passive_cap")
@@ -3400,7 +3575,10 @@ func _try_spawn(initial: bool) -> void:
 		cap *= _frenzy()
 		if used[ln.cls] + int(ln.pts) > cap:
 			continue
-		if _spawn_line(ln, key, zone, initial) > 0:
+		var got := _spawn_line(ln, key, zone, initial)
+		if rush and got > 0:
+			manta_rush = maxi(0, manta_rush - got)
+		if got > 0:
 			return
 
 
@@ -3517,6 +3695,13 @@ func _make(ln: Dictionary, key: String, p: Vector2, c: Vector2i) -> int:
 		if d.has("pack"):
 			pack.append(cr)
 			cr.pack = pack
+			if j == n - 1 and what == "narwhal" and clams_on and rng.randf() < ROYAL_CALF \
+					and Game.creatures.has("royal_narwhal_calf"):   # a crowned calf swims with 1 pod in 4
+				var rq := unstick(q + Vector2(rng.randf_range(-30, -14), rng.randf_range(-6, 6)), Vector2(6, 4))
+				var rc := _dir_spawn(Game.creatures["royal_narwhal_calf"], rq, key, ln)
+				pack.append(rc)
+				rc.pack = pack
+				made += 1
 		if d.has("calves") and Game.creatures.has(str(d.calf)):
 			for k in rng.randi_range(int(d.calves[0]), int(d.calves[1])):
 				var cq := unstick(q + Vector2(rng.randf_range(-40, -20), rng.randf_range(4, 16)), Vector2(6, 5))
@@ -4261,7 +4446,16 @@ func _process(delta: float) -> void:
 	if Game.buffs.has("inked"):                          # strawberry squid ink: every glow you give off is snuffed out
 		_player_light.energy = 0.0
 	_tick_ally()
+	if _snapshot != "" and _built:
+		_snapshot_t += delta
+		if _snapshot_t >= SNAP_EVERY * (_snapshot_i + 1):
+			get_viewport().get_texture().get_image().save_png("%s_%d.png" % [_snapshot, _snapshot_i])
+			_snapshot_i += 1
+			if _snapshot_i >= SNAP_N:
+				get_tree().quit()
 	_tick_pet()
+	_tick_guardian()
+	_tick_primal(delta)
 	_tick_sundials(delta)
 	_tick_decoy(delta)
 	_tick_goliath()
@@ -4271,6 +4465,7 @@ func _process(delta: float) -> void:
 		end_swarm()                                  # died: the swarm leaves
 		end_goliath()                                # and the Dark Goliath sinks back into the dark
 		end_voltwing()
+		end_big_boss()
 		Game.life = Game.max_life
 		Game.tide = float(Game.tide_max)
 		Game.life_changed.emit()
@@ -5797,6 +5992,73 @@ func _tick_pet() -> void:
 			_pets[kind] = n
 
 
+## Verdant set: the Turtle Guardian (turtle_guardian.gd); Colossus's Helm: the dash shell.
+var guardian: Node2D = null
+var _dash_shell: Node2D = null
+
+
+func _tick_guardian() -> void:
+	var want := Game.wearing_set("verdant")
+	if want and not is_instance_valid(guardian):
+		guardian = Node2D.new()
+		guardian.set_script(load("res://scripts/turtle_guardian.gd"))
+		add_child(guardian)
+		guardian.setup(self)
+	elif not want and is_instance_valid(guardian):
+		guardian.queue_free()
+		guardian = null
+	var helm := float(Game.stats().get("dash_guard", 0.0)) > 0.0
+	if helm and not is_instance_valid(_dash_shell):
+		_dash_shell = Node2D.new()
+		_dash_shell.set_script(load("res://scripts/dash_shell.gd"))
+		add_child(_dash_shell)
+		_dash_shell.setup(player)
+	elif not helm and is_instance_valid(_dash_shell):
+		_dash_shell.queue_free()
+		_dash_shell = null
+
+
+## Primal Kelp (after the Dark Goliath): one grows somewhere on the Kelp Forest seabed every
+## PRIMAL_MIN..PRIMAL_MAX s, out of view (at most PRIMAL_CAP at once). Any hit breaks it and it
+## drops one Primal Kelp Fruit (the Reef Colossus's summon). Not saved: it simply grows again.
+const PRIMAL_MIN := 300.0
+const PRIMAL_MAX := 600.0
+const PRIMAL_CAP := 2
+var _primal_t := 120.0
+var primal: Array = []
+
+
+func _tick_primal(delta: float) -> void:
+	if not clams_on:
+		return
+	primal = primal.filter(func(n): return is_instance_valid(n))
+	_primal_t -= delta
+	if _primal_t > 0.0 or primal.size() >= PRIMAL_CAP:
+		return
+	_primal_t = randf_range(PRIMAL_MIN, PRIMAL_MAX)
+	grow_primal(false)
+
+
+func grow_primal(near := false) -> Node2D:
+	for i in 60:
+		var x := randi_range(4, W - 5)
+		if near:
+			x = clampi(int(player.global_position.x / TILE) + randi_range(6, 14) * (1 if randf() < 0.5 else -1), 4, W - 5)
+		var y := int(surface[x])
+		var at := Vector2(x * TILE + TILE / 2.0, y * TILE)
+		if not zone_at(at + Vector2(0, -12)).begins_with("kelp") or solid.has(Vector2i(x, y - 1)) or not solid.has(Vector2i(x, y)):
+			continue
+		if not near and _in_view(at):
+			continue
+		var n := Node2D.new()
+		n.set_script(load("res://scripts/primal_kelp.gd"))
+		decor_back.add_child(n)
+		n.setup(self, at)
+		primal.append(n)
+		return n
+	return null
+
+
 func _tick_ally() -> void:
 	var want := {}
 	for k in Game.EQUIP_SLOTS:
@@ -6131,6 +6393,7 @@ const VENT_DEPTH := 38
 ## unmineable sulphurstone, a deep shaft lined with it, magma on the lip.
 func _make_hot_vent() -> void:
 	var side := 1 if rng.randf() < 0.5 else -1
+	_vent_side = side
 	var vx := W / 2 - 6 + side * 40
 	var g: int = surface[vx]
 	for dx in range(-3, 4):
@@ -6186,6 +6449,125 @@ func _make_hot_vent() -> void:
 	add_child(v)
 	v.setup(self, g + VENT_DEPTH - mt, cs, ds)
 	vents.append(v)
+
+
+## The S.E.A.P. lab: a dome of Titanium Plate Bricks (Mat.TIPLATE) on the Reef surface, LAB_OFF
+## tiles from spawn on the side away from the vent. Flat titanium floor, a hollow inside backed
+## with titanium walls, a doorway at floor level on each side; the shell, floor and inside are
+## protected (it can't be mined or blasted). The broken beacon stands in the middle (cell kept in
+## _cells["seap_lab"], made by _setup_lab once the world is built): tap_lab_beacon.
+const LAB_OFF := 46
+const LAB_RX := 12.5
+const LAB_RY := 10.0
+var _vent_side := 1
+var lab := {}                       # {"cell", "sprite", "glow", "light", "lit"} once built
+
+
+func _make_seap_lab() -> void:
+	var lx := W / 2 - 6 - _vent_side * LAB_OFF
+	var g: int = surface[lx]
+	var hs: Array = []
+	for dx in range(-14, 15):
+		hs.append(int(surface[lx + dx]))
+	hs.sort()
+	g = hs[hs.size() / 2]                             # the median ground: dug into bumps, sand under dips
+	for dx in range(-15, 16):                        # level the ground: a titanium floor slab
+		var x := lx + dx
+		for y in range(g - 13, g):
+			var c := Vector2i(x, y)
+			_vent_clear(c)
+			solid.erase(c)
+			wall.erase(c)
+		for y in range(g, maxi(int(surface[x]), g + 3)):
+			var c := Vector2i(x, y)
+			_vent_clear(c)
+			var slab := y < g + 3 and absi(dx) <= 14          # a 3-row titanium slab, then sand down to the seabed
+			solid[c] = Mat.TIPLATE if slab else Mat.SAND
+			if y > g:
+				wall[c] = Mat.TIPLATE if slab else Mat.SAND
+			if slab:
+				protected[c] = true
+		surface[x] = g
+	for dx in range(-13, 14):                        # the dome: a 1-2 block shell over a hollow
+		for dy in range(-12, 0):
+			var e := pow(dx / LAB_RX, 2.0) + pow((dy + 0.5) / LAB_RY, 2.0)
+			if e > 1.0:
+				continue
+			var c := Vector2i(lx + dx, g + dy)
+			protected[c] = true
+			if e > 0.7:
+				solid[c] = Mat.TIPLATE
+			wall[c] = Mat.TIPLATE
+	for dx in range(-13, 14):                        # doorways at floor level on both sides
+		if absi(dx) >= 10:
+			for dy in range(-2, 0):
+				solid.erase(Vector2i(lx + dx, g + dy))
+	for k in kelps.duplicate():                      # no giant kelp through the dome
+		if absf(k.position.x / TILE - lx) < 16.0:
+			kelps.erase(k)
+			k.queue_free()
+	_cells["seap_lab"] = [Vector2i(lx, g - 1)]
+
+
+func _setup_lab() -> void:
+	lab = {}
+	var cell = null
+	for cs in _cells_all:
+		if (cs as Dictionary).has("seap_lab") and not cs.seap_lab.is_empty():
+			cell = cs.seap_lab[0]
+	if cell == null:
+		return
+	var spr := Sprite2D.new()
+	spr.texture = load("res://assets/items/seap_beacon.png")
+	spr.centered = false
+	spr.position = Vector2(cell.x * TILE - 4, (cell.y + 1) * TILE - spr.texture.get_height() + 1)
+	decor_back.add_child(spr)
+	var light := PointLight2D.new()
+	light.texture = _light_tex
+	light.color = Color(0.4, 0.8, 1.0)
+	light.energy = 0.0
+	light.texture_scale = 3.0
+	light.position = spr.position + Vector2(8, 4)
+	decor_back.add_child(light)
+	lab = {"cell": cell, "sprite": spr, "light": light, "lit": false}
+	structures.append({"kind": "seap_lab", "biome": "reef", "c": cell})
+
+
+## Lights the beacon up (an Ocean's Bolt went in) or lets it die again.
+func _lab_lit(on: bool) -> void:
+	if lab.is_empty():
+		return
+	lab.lit = on
+	lab.sprite.texture = load("res://assets/items/seap_beacon%s.png" % ("_lit" if on else ""))
+	lab.light.energy = 1.2 if on else 0.0
+
+
+## A click / tap on the lab's beacon (2 x 3 cells over lab.cell): without an Ocean's Bolt it only
+## sputters; with one (consumed) it powers up and its beam calls the S.E.A.P. down.
+func tap_lab_beacon(p: Vector2i) -> bool:
+	if lab.is_empty():
+		return false
+	var b: Vector2i = lab.cell
+	if p.x < b.x - 1 or p.x > b.x or p.y < b.y - 2 or p.y > b.y:
+		return false
+	var top := Vector2(b.x * TILE, b.y * TILE - 18)
+	if top.distance_to(player.global_position) > 6 * TILE + 8.0:
+		Game.popup.emit(player.global_position + Vector2(0, -16), "Too far away", Color(1.0, 0.8, 0.6))
+		return true
+	if is_instance_valid(big_boss) or not Game.boss.is_empty():
+		return true
+	if Game.count_item("oceans_bolt") <= 0:
+		Game.message("The beacon is dead. It needs a jolt of electricity...", Color(0.6, 0.85, 1.0))
+		for i in 4:
+			dust.puff(top + Vector2(randf_range(-4, 4), 0), Vector2(randf_range(-20, 20), -20), Color(0.6, 0.85, 1.0), 1)
+		return true
+	Game.remove_item("oceans_bolt", 1)
+	_lab_lit(true)
+	_shake = 0.5
+	Game.message("The Ocean's Bolt surges into the beacon... it hums to life and fires a beam into the sky!",
+			Color(0.6, 0.9, 1.0))
+	summon_big("seap", top)
+	return true
 
 
 ## Remove decor / rubble on a cell without any debris (used while generating).
@@ -7016,7 +7398,12 @@ func hurt_player(amount: float, from: Vector2, src: Node = null, walls := true) 
 		return                                     # a wall is in the way
 	if src != null and "def" in src and "crab" in str(src.def.get("name", "")):
 		amount *= 1.0 - clampf(float(Game.stats().crab_resist) / 100.0, 0.0, 1.0)   # Crabulet: -50%
+	if is_instance_valid(guardian) and guardian.blocks(from):
+		dust.puff(player.global_position + (from - player.global_position).normalized() * 20.0, Vector2.ZERO, Color(0.6, 1.0, 0.8), 4)
+		return                                     # the Turtle Guardian's shield took it
 	var d := Game.damage(amount)
+	if is_instance_valid(guardian):
+		guardian.on_hit(from)
 	_iframes = 0.7 if d >= 5.0 else 0.25           # chip hits (swarms of small things) can't shield you from big ones
 	Game.popup.emit(player.global_position + Vector2(0, -12), str(int(d)), Color(1, 0.35, 0.35))
 	var kb := 1.0 - clampf(float(Game.stats().knockback_resist) / 100.0, 0.0, 1.0)   # Iron Plate: -50%
@@ -7201,8 +7588,17 @@ func creature_died(c: Node2D) -> void:
 
 ## Bookkeeping for a kill (drops, spawn counts) without removing the node, for creatures
 ## that play their own death (jellyfish tentacles collapsing, a sea spider curling up).
+const ROYAL_CALF := 0.25
+
 func creature_killed(c: Node2D) -> void:
 	dust.puff(c.global_position, Vector2(0, -8), Color(0.95, 0.9, 1.0), 12)
+	if Game.wearing_set("verdant") and "turtle" in str(c.def.get("name", "")) and not c.has_method("is_boss"):
+		Game.life = maxf(0.0, Game.life - 999.0)       # the Verdant set's curse: never harm a turtle
+		Game.life_changed.emit()
+		Game.message("The Verdant armour turns on you. You monster.", Color(1.0, 0.4, 0.4))
+	if bool(c.def.get("royal", false)):                  # the crowned calf: its father comes
+		Game.message("A furious call echoes through the ice...", Color(0.7, 0.92, 1.0))
+		summon_big("narwhal_king", c.global_position + Vector2(260.0 * (1.0 if randf() < 0.5 else -1.0), -40))
 	roll_drops(c.def.get("drops", []), c.global_position)
 	var one: Array = c.def.get("drop_one", [])                # exactly one of these, each as likely
 	if not one.is_empty():
@@ -8624,9 +9020,9 @@ func _dark_dress(r: RandomNumberGenerator) -> void:
 ## (`_seal_nest`: the gate cells found by `_nest_gate`) until the fight ends.
 ## The cavern's own rng is untouched: nests use their own.
 const NESTS := 3
-const NEST_RX := 22
-const NEST_RY := 10
-const NEST_R := 24
+const NEST_RX := 28                # 25% bigger dens (was 22 x 10, protected radius 24)
+const NEST_RY := 13
+const NEST_R := 30
 const GOLIATH_LEASH := 110.0           # tiles from its nest: the fight is abandoned
 var nests: Array = []                   # grouper_nest.gd nodes
 var goliath: Node2D = null
@@ -8680,7 +9076,7 @@ func _dark_nests() -> void:
 				if open_beyond:
 					break
 			gates.append_array(_nest_gate(x, y0, side))
-		for dx in range(-12, 13):                        # the bowl: a flat floor with a raised rim
+		for dx in range(-15, 16):                        # the bowl: a flat floor with a raised rim
 			for y in range(fy + 1, cy + NEST_RY + 3):
 				var c := Vector2i(x + dx, y)
 				if in_world(c) and y <= bot:
@@ -8688,7 +9084,7 @@ func _dark_nests() -> void:
 					_nest_cells[c] = true
 			for y in range(fy - 7, fy + 1):
 				solid.erase(Vector2i(x + dx, y))
-			if absi(dx) >= 9:
+			if absi(dx) >= 11:
 				solid[Vector2i(x + dx, fy)] = Mat.NESTROCK
 		_nest_at.append([egg, Vector2i(x, cy), gates])
 
@@ -8761,7 +9157,7 @@ func goliath_up() -> bool:
 ## The clutch of nest n was broken: both tunnels are sealed with Evil Nest Block and the Dark
 ## Goliath's face fades in out of the dark (dark_goliath.gd "intro"). One boss at a time.
 func wake_goliath(n: Node2D) -> void:
-	if goliath_up() or not Game.boss.is_empty() or is_instance_valid(swarm) or is_instance_valid(voltwing):
+	if goliath_up() or not Game.boss.is_empty() or is_instance_valid(swarm) or is_instance_valid(voltwing) or is_instance_valid(big_boss):
 		return
 	var d: Dictionary = Game.creatures.get("dark_goliath", {})
 	if d.is_empty():
@@ -8794,6 +9190,7 @@ func goliath_defeated(g: Node2D) -> void:
 	Game.message("The Dark Goliath has been defeated!", Color(0.7, 0.85, 1.0))
 	if not clams_on:                                 # the first win: giant clams grow in the caves from now on
 		clams_on = true
+		manta_rush = MANTA_RUSH
 		_fill_clams()
 		Game.message("Giant clams have grown in the caves below...", Color(1.0, 0.45, 0.5))
 
@@ -11298,16 +11695,25 @@ func _clams_reset() -> void:
 	_clam_t = CLAM_REFILL
 
 
+## Manta rush: the first Dark Goliath win sets manta_rush = MANTA_RUSH; until that many mantas have
+## spawned, manta lines roll MANTA_RUSH_K x their chance with 3x their max; after that they are back
+## to the usual (rarer) rate. Saved with the clams ("manta").
+const MANTA_RUSH := 16
+const MANTA_RUSH_K := 4.0
+var manta_rush := 0
+
+
 func _clam_save() -> Dictionary:
 	var out: Array = []
 	for n in clams:
 		if is_instance_valid(n):
 			out.append(n.save())
-	return {"on": clams_on, "list": out}
+	return {"on": clams_on, "list": out, "manta": manta_rush}
 
 
 func _clam_load(d: Dictionary) -> void:
 	clams_on = bool(d.get("on", false))
+	manta_rush = int(d.get("manta", 0))
 	for e in d.get("list", []):
 		var c := Vector2i(int(e[0]), int(e[1]))
 		if _clam_fits(c):                                  # (the ground may have changed: else it regrows elsewhere)

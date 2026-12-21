@@ -459,7 +459,7 @@ SPECIES = {
         speed=20, lunge=250, contact_damage=30, gulp_damage=55, chomp_damage=75, rock_damage=32, suction=300,
         inked_time=1.0, phase2=0.5, found="Grouper nests (Dark Caverns)", body=[40, 17], mouth=44, swim_frames=GOL_SWIM, fps=2.5, front="assets/creatures/dark_goliath_front.png",
         drops=[["sea_leather", 1.0, 10, 20], ["fish_guts", 1.0, 80, 150], ["goliath_eye", 1.0, 1, 2],
-               ["tasty_egg", 1.0, 4, 8], ["grouper_egg", 0.1, 1, 1]], only_drops=True,
+               ["tasty_egg", 1.0, 10, 15], ["grouper_egg", 0.1, 1, 1]], only_drops=True,
         desc="The Dark Goliath: a giant grouper as big as King Crabnaut - the biggest thing in the sea - near-black, "
              "scarred, a row of glowing blue spots down each flank. It guards its eggs in the grouper nests of the "
              "Dark Caverns: break a clutch and its face fades out of the dark, staring at you, before it turns on "

@@ -26,6 +26,7 @@ var bubbles: CPUParticles2D
 var _speed_mult := 1.0
 var _dash_range_k := 1.0
 var _dash_cd_k := 1.0
+var _dash_speed_k := 1.0
 # --- kelp rope: swim up/down onto a rope to climb it; left/right or dash lets go
 var climbing := false
 var _rope_x := 0
@@ -82,6 +83,32 @@ func _on_stats() -> void:
 	_speed_mult = st.speed / 100.0                  # every speed item adds % over base speed
 	_dash_range_k = st.dash_range / 100.0
 	_dash_cd_k = 100.0 / st.dash_recharge           # +70% recharge speed -> cooldown / 1.7
+	_dash_speed_k = float(st.get("dash_speed", 100.0)) / 100.0
+	_jetpack = float(st.get("jetpack", 0.0)) > 0.0
+
+
+## Sea Jetpack: the dash key is a rocket. Holding it builds thrust (JET_BUILD s to full) carrying
+## you up - or down while you swim down - at up to JET_K x your swim speed; left / right as usual.
+## Pressure Jet (hook slot, `jet`): Q blasts you away from where you aim; buff `jetting` for its
+## jet_time (you steer, but can't use items).
+const JET_K := 3.0
+const JET_BUILD := 1.2
+var _jetpack := false
+var _jet_k := 0.0
+var _jet_cd := 0.0
+
+
+func _pressure_jet(at: Vector2, d: Dictionary) -> void:
+	if _jet_cd > 0.0:
+		return
+	var aim := (at - global_position).normalized() if at.distance_to(global_position) > 1.0 else Vector2(facing, 0)
+	velocity = -aim * float(d.get("force", 430))
+	_jet_cd = float(d.get("cooldown", 1.2))
+	Game.add_buff("jetting", float(d.get("jet_time", 0.5)))
+	bubbles.restart()
+	var world: Node2D = get_parent()
+	for i in 10:
+		world.dust.puff(global_position + aim * 6.0, aim.rotated(randf_range(-0.4, 0.4)) * randf_range(80, 160), Color(0.85, 0.95, 1.0), 1)
 
 
 ## Rope climbing. Returns true while holding a rope (movement handled here).
@@ -174,6 +201,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_dash_cd -= delta
 	_hook_cd -= delta
+	_jet_cd -= delta
 	_drink_t -= delta
 	if _pressed("ride") and Game.equip.get("mount") != null:
 		toggle_ride(Game.items[Game.equip.mount.id])
@@ -182,7 +210,10 @@ func _physics_process(delta: float) -> void:
 		var at := get_global_mouse_position()
 		if Touch.active():                       # touch: along the use stick / toward the finger
 			at = global_position + Touch.aim_dir(global_position) * float(hd.get("range", 10)) * 8.0
-		fire_hook(at, hd)
+		if hd.get("jet", false):
+			_pressure_jet(at, hd)
+		else:
+			fire_hook(at, hd)
 	if _tick_hook(delta, dir):
 		move_and_slide()
 		_animate(delta)
@@ -209,9 +240,9 @@ func _physics_process(delta: float) -> void:
 		_animate(delta)
 		return
 
-	if _pressed("dash") and _dash_cd <= 0.0:
+	if _pressed("dash") and _dash_cd <= 0.0 and not _jetpack:
 		var d := dir if dir != Vector2.ZERO else Vector2(facing, 0)
-		velocity = d.normalized() * dash_speed * _speed_mult * cold_k
+		velocity = d.normalized() * dash_speed * _dash_speed_k * _speed_mult * cold_k
 		_dash_t = dash_time * _dash_range_k
 		_dash_cd = dash_cooldown * _dash_cd_k
 		bubbles.restart()
@@ -225,7 +256,20 @@ func _physics_process(delta: float) -> void:
 	var top := ride_speed if Game.riding else swim_speed
 	var sm := 1.0 if Game.riding else _speed_mult     # mounts keep their own speed: no speed items or buffs
 	var acc := swim_accel * (_ride_accel if Game.riding else 1.0) * maxf(1.0, sm)
-	if _dash_t > 0.0:
+	Game.dashing = _dash_t > 0.0
+	var rocket := _jetpack and not Game.riding and Input.is_action_pressed("dash") and not Game.input_locked
+	_jet_k = move_toward(_jet_k, 1.0 if rocket else 0.0, delta / (JET_BUILD if rocket else 0.3))
+	if Game.buffs.has("jetting"):                    # Pressure Jet: flung, steering a little
+		velocity += dir * swim_accel * 0.6 * delta
+		velocity = velocity.move_toward(Vector2.ZERO, water_drag * 0.35 * delta)
+	elif _jet_k > 0.0 and not Game.riding:           # Sea Jetpack: thrust builds up, mostly vertical
+		var up := 1.0 if dir.y > 0.3 else -1.0
+		velocity.x = move_toward(velocity.x, dir.x * top * sm * cold_k, acc * cold_k * delta)
+		velocity.y = move_toward(velocity.y, up * swim_speed * JET_K * _jet_k, swim_accel * 2.5 * _jet_k * delta)
+		if randf() < delta * 30.0 * _jet_k:
+			(get_parent() as Node2D).dust.puff(global_position + Vector2(0, 6) * -up, Vector2(0, 60) * -up,
+					Color(1.0, 0.8, 0.45), 1)
+	elif _dash_t > 0.0:
 		_dash_t -= delta
 	elif dir != Vector2.ZERO:
 		velocity = velocity.move_toward(dir * top * sm * cold_k, acc * cold_k * delta)
