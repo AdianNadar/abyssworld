@@ -106,9 +106,19 @@ func _pressure_jet(at: Vector2, d: Dictionary) -> void:
 	_jet_cd = float(d.get("cooldown", 1.2))
 	Game.add_buff("jetting", float(d.get("jet_time", 0.5)))
 	bubbles.restart()
-	var world: Node2D = get_parent()
-	for i in 10:
-		world.dust.puff(global_position + aim * 6.0, aim.rotated(randf_range(-0.4, 0.4)) * randf_range(80, 160), Color(0.85, 0.95, 1.0), 1)
+	_steam_fx().burst(global_position + aim * 5.0, aim)
+
+
+## Steam jets for the Sea Jetpack / Pressure Jet (jet_steam.gd), made on first use.
+var _steam: Node2D = null
+
+
+func _steam_fx() -> Node2D:
+	if _steam == null or not is_instance_valid(_steam):
+		_steam = Node2D.new()
+		_steam.set_script(load("res://scripts/jet_steam.gd"))
+		add_child(_steam)
+	return _steam
 
 
 ## Rope climbing. Returns true while holding a rope (movement handled here).
@@ -266,9 +276,8 @@ func _physics_process(delta: float) -> void:
 		var up := 1.0 if dir.y > 0.3 else -1.0
 		velocity.x = move_toward(velocity.x, dir.x * top * sm * cold_k, acc * cold_k * delta)
 		velocity.y = move_toward(velocity.y, up * swim_speed * JET_K * _jet_k, swim_accel * 2.5 * _jet_k * delta)
-		if randf() < delta * 30.0 * _jet_k:
-			(get_parent() as Node2D).dust.puff(global_position + Vector2(0, 6) * -up, Vector2(0, 60) * -up,
-					Color(1.0, 0.8, 0.45), 1)
+		var sd := Vector2(-velocity.x * 0.004, -up).normalized()        # steam streams out behind the thrust
+		_steam_fx().stream(global_position + Vector2(-facing * 3.0, 2.0) + sd * 4.0, sd, _jet_k)
 	elif _dash_t > 0.0:
 		_dash_t -= delta
 	elif dir != Vector2.ZERO:

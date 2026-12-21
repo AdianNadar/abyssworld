@@ -81,11 +81,20 @@ func _process(delta: float) -> void:
 			sc.hit_segment(a, b, dmg)
 
 
+static var _rod: Texture2D = null
+
+
 func _draw() -> void:
 	var a := _base() + dir * 3.0
 	var b := _base() + dir * maxf(4.0, _len() - 6.0)
 	if a.distance_to(b) < 1.0:
 		return
-	var n := dir.orthogonal()
-	draw_line(a + n * 0.5, b + n * 0.5, Color(0.36, 0.4, 0.46), 3.0)      # the rod
-	draw_line(a - n * 0.5, b - n * 0.5, Color(0.78, 0.84, 0.9), 1.0)
+	if _rod == null:
+		_rod = load("res://assets/items/piston_rod.png")
+	var f := posmod(roundi(dir.angle() / (TAU / 32.0)), 32)
+	var d := a.distance_to(b)
+	var k := 0.0
+	while k <= d:                                     # telescoping tube sections, one sprite every 6 px
+		var at := a.move_toward(b, k)
+		draw_texture_rect_region(_rod, Rect2((at - Vector2(6, 6)).round(), Vector2(12, 12)), Rect2(f * 12, 0, 12, 12))
+		k += 6.0

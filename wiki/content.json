@@ -507,6 +507,112 @@
     "Dying or going far away ends the fight, and the whistle is gone.",
     "Evil Bind: no building or mining while the fight is on."
    ]
+  },
+  "narwhal_king": {
+   "where": "The Arctic, out in the open water.",
+   "summon": [
+    "Once the Dark Goliath has been beaten, 1 in 4 narwhal pods in the Arctic has a Royal Narwhal Calf swimming with it: a white calf wearing a little gold crown.",
+    "Kill the crowned calf and its father, the Narwhal King, comes for you.",
+    "It is built for players in Julium armour with good weapons; it is easier than Voltwing."
+   ],
+   "phases": [
+    {
+     "h": "Joust",
+     "p": "It lowers its tusk and draws back - the tusk glints - then charges in a straight line through where you were, twice. The tusk hits much harder than its body (65 vs 40): dodge to the side, not backwards."
+    },
+    {
+     "h": "Zig-zag rush",
+     "p": "It rushes in weaving left and right across its line to you, then carries on past."
+    },
+    {
+     "h": "Icicles",
+     "p": "It holds still, points its tusk at you and flicks off 4 ice shards (38 each). They home in on you for a moment, then fly straight - change direction once they commit."
+    },
+    {
+     "h": "Frozen tusk (below 40% health)",
+     "p": "It charges faster, makes one more charge per joust and throws 6 icicles."
+    }
+   ],
+   "tips": [
+    "It swims through rock and none of its attacks are stopped by walls.",
+    "It drops the Giant Tusk (Royal Lance, Icebreaker, Dash Potions) and 12-16 Royal Sea Fur."
+   ]
+  },
+  "reef_colossus": {
+   "where": "The Kelp Forest seabed.",
+   "summon": [
+    "After the Dark Goliath, Primal Kelp grows now and then on the Kelp Forest seabed. Any hit breaks it and drops a Primal Kelp Fruit.",
+    "Hold the Primal Kelp Fruit up for 3 seconds in the Kelp Forest. The Reef Colossus, a sea turtle the size of a hill, swims in from the side."
+   ],
+   "phases": [
+    {
+     "h": "Shell spin",
+     "p": "It pulls into its shell and spins along the seabed toward you. It never goes below the seabed, so get above it."
+    },
+    {
+     "h": "Ricochet",
+     "p": "The spinning shell bounces off the walls and floor, sending a shockwave out every time it slams into something."
+    },
+    {
+     "h": "Flipper slam",
+     "p": "It rears up with its flippers raised and trembling, then crashes down: a huge shockwave rolls out along the ground. Be high in the water when it lands."
+    },
+    {
+     "h": "Charge",
+     "p": "It boosts straight at you until it hits a wall."
+    },
+    {
+     "h": "Barbed kelp",
+     "p": "Two bursts of barbed kelp fan out from its shell, then home in on you (6 barbs a burst)."
+    },
+    {
+     "h": "Suck",
+     "p": "It chases you, jaws open, pulling you toward its mouth, and bites (110) if you get close. Swim away hard."
+    },
+    {
+     "h": "Enraged (below 35% health)",
+     "p": "Everything is 25% faster, its shockwaves reach 20% further and each kelp burst has 9 barbs."
+    }
+   ],
+   "tips": [
+    "Its body hurts to touch (60), the spinning shell more.",
+    "It can't squeeze into dips narrower than its shell.",
+    "It drops 14-18 Verdant Shell, 6-9 Eld Fragments and has a 50% chance of Sweet Leaves."
+   ]
+  },
+  "seap": {
+   "where": "The titanium lab on the Reef surface, on the far side of spawn from the superhot vent.",
+   "summon": [
+    "Beat Voltwing for an Ocean's Bolt.",
+    "Go into the titanium lab - a raised building on stilts with a great broken mast rising out of its roof - and click the base of the mast with an Ocean's Bolt in your bag. Without one, the beacon only sputters.",
+    "The bolt surges up the mast, the lens blazes and its beam calls S.E.A.P. down out of the water above."
+   ],
+   "phases": [
+    {
+     "h": "Jet dash",
+     "p": "Its spider legs fold away and its stern jets flare (the warning), then it zooms through where you were - twice. Being rammed hurts more than touching it."
+    },
+    {
+     "h": "Claw snaps",
+     "p": "It scuttles up to you, its front legs reach out and the claws snap three times (85 each). Keep moving away."
+    },
+    {
+     "h": "Eye laser",
+     "p": "It stops, its eye charges and a thin aim line points at you; then a laser sweeps across you (30 every 0.2 s) and cuts through rock. Swim the way the beam is not sweeping."
+    },
+    {
+     "h": "Mini probes",
+     "p": "For every 1/20 of its health you strip off, it sends out two mini probes (110 health, at most 8). They circle you, ram you and fire small zaps. Kill them between its attacks."
+    },
+    {
+     "h": "Corrupted (below a third of its health)",
+     "p": "Its eye turns red: the laser burns hotter (42), sweeps wider and shudders; it jets three times, snaps four times, pauses less and twitches as it moves."
+    }
+   ],
+   "tips": [
+    "It swims through rock and none of its attacks are stopped by walls.",
+    "It always drops 50 Titanium Bars and the Thermal Diving Gear; 25% a Sea Jetpack, 20% the S.E.A.P. Laser."
+   ]
   }
  },
  "system_groups": [

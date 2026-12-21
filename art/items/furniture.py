@@ -37,7 +37,7 @@ SETS = [
     dict(key="gold", name="Gold", mat="gold_plated", light="ffe08a", bar="gold_bar",
          b=ramp("fur_gold", "#d8a838", dark=3, light=2, hue_shift=0.03), a=ramp("fur_gold_gem", "#d83848", dark=2, light=2)),
     dict(key="titanium", name="Titanium", mat="titanium_brick", light="80d8ff", bar="titanium_bar",
-         b=ramp("fur_titanium", "#8a98a8", dark=3, light=2, hue_shift=-0.02), a=ramp("fur_ti_glow", "#40c8ff", dark=2, light=2)),
+         b=ramp("fur_titanium", "#7a8aa4", dark=3, light=2, hue_shift=0.02), a=ramp("fur_ti_glow", "#40c8ff", dark=2, light=2)),
 ]
 BY = {s["key"]: s for s in SETS}
 PIECES = ["chair", "table", "door", "chest", "sofa", "lamp", "chandelier", "lantern"]

@@ -949,11 +949,11 @@ func _build_world(seed_: int) -> void:
 		Game.stats_changed.emit()
 		if not lab.is_empty():
 			var bc: Vector2i = lab.cell
-			player.global_position = Vector2((bc.x + 4) * TILE, bc.y * TILE - 2)
+			player.global_position = Vector2((bc.x + 6) * TILE, bc.y * TILE - 2)
 			player.velocity = Vector2.ZERO
 		if _start == "seap_now" and not lab.is_empty():
 			_lab_lit(true)
-			summon_big("seap", Vector2(lab.cell.x * TILE, lab.cell.y * TILE - 18))
+			summon_big("seap", lab.lens)
 	elif _start.begins_with("narwhal") and not Saves.active():   # narwhal_test.bat [now|spoils]
 		_voltwing_kit()
 		clams_on = true                              # "after the Goliath"
@@ -6451,62 +6451,88 @@ func _make_hot_vent() -> void:
 	vents.append(v)
 
 
-## The S.E.A.P. lab: a dome of Titanium Plate Bricks (Mat.TIPLATE) on the Reef surface, LAB_OFF
-## tiles from spawn on the side away from the vent. Flat titanium floor, a hollow inside backed
-## with titanium walls, a doorway at floor level on each side; the shell, floor and inside are
-## protected (it can't be mined or blasted). The broken beacon stands in the middle (cell kept in
-## _cells["seap_lab"], made by _setup_lab once the world is built): tap_lab_beacon.
+## The S.E.A.P. lab: a raised titanium unit on the Reef surface, LAB_OFF tiles from spawn on the side
+## away from the vent. Cells are relative to (lx, f) with f = the lab floor's top row:
+##   slab      rows f..f+1, x -13..18 (Titanium Plate), standing on I-beam stilts (STILTS, sprites
+##             with X braces, made in _setup_lab) over LAB_GAP rows of open water down to the ground g
+##   hall      x -12..12, rows f-10..f-1: outer walls with a 4-tall doorway at the floor and glass
+##             windows above, an eave roof, a titanium back wall with glass panels
+##   upper     x -9..3, rows f-16..f-11 over the hall (glass band in its walls)
+##   annex     x 13..18, rows f-6..f-1 on the right: glass roof light, its own 4-tall door
+## The mast (2 tiles either side of x MAST) rises from the hall floor through holes in both roofs; the
+## beacon sprite (seap_beacon(.png|_lit.png), 128 x 200) stands on the floor there. Everything in the
+## box is protected. _cells["seap_lab"] = [mast base cell].
 const LAB_OFF := 46
-const LAB_RX := 12.5
-const LAB_RY := 10.0
+const LAB_GAP := 3
+const MAST := -3
+const STILTS := [-12, -5, 2, 9, 16]
 var _vent_side := 1
-var lab := {}                       # {"cell", "sprite", "glow", "light", "lit"} once built
+var lab := {}                       # {"cell", "sprite", "light", "lit"} once built
 
 
 func _make_seap_lab() -> void:
 	var lx := W / 2 - 6 - _vent_side * LAB_OFF
-	var g: int = surface[lx]
 	var hs: Array = []
-	for dx in range(-14, 15):
+	for dx in range(-14, 20):
 		hs.append(int(surface[lx + dx]))
 	hs.sort()
-	g = hs[hs.size() / 2]                             # the median ground: dug into bumps, sand under dips
-	for dx in range(-15, 16):                        # level the ground: a titanium floor slab
-		var x := lx + dx
-		for y in range(g - 13, g):
-			var c := Vector2i(x, y)
+	var g: int = hs[hs.size() / 2]                    # the median ground
+	var f := g - LAB_GAP - 2                          # the floor's top row
+	var T := Mat.TIPLATE
+	var put := func(dx: int, y: int, m: int) -> void:
+		var c := Vector2i(lx + dx, y)
+		_vent_clear(c)
+		solid[c] = m
+	var bg := func(dx: int, y: int, m: int) -> void:
+		wall[Vector2i(lx + dx, y)] = m
+	for dx in range(-15, 21):                         # clear the box down to the ground, protect it
+		for y in range(f - 18, g):
+			var c := Vector2i(lx + dx, y)
 			_vent_clear(c)
 			solid.erase(c)
 			wall.erase(c)
-		for y in range(g, maxi(int(surface[x]), g + 3)):
-			var c := Vector2i(x, y)
-			_vent_clear(c)
-			var slab := y < g + 3 and absi(dx) <= 14          # a 3-row titanium slab, then sand down to the seabed
-			solid[c] = Mat.TIPLATE if slab else Mat.SAND
-			if y > g:
-				wall[c] = Mat.TIPLATE if slab else Mat.SAND
-			if slab:
-				protected[c] = true
-		surface[x] = g
-	for dx in range(-13, 14):                        # the dome: a 1-2 block shell over a hollow
-		for dy in range(-12, 0):
-			var e := pow(dx / LAB_RX, 2.0) + pow((dy + 0.5) / LAB_RY, 2.0)
-			if e > 1.0:
-				continue
-			var c := Vector2i(lx + dx, g + dy)
 			protected[c] = true
-			if e > 0.7:
-				solid[c] = Mat.TIPLATE
-			wall[c] = Mat.TIPLATE
-	for dx in range(-13, 14):                        # doorways at floor level on both sides
-		if absi(dx) >= 10:
-			for dy in range(-2, 0):
-				solid.erase(Vector2i(lx + dx, g + dy))
-	for k in kelps.duplicate():                      # no giant kelp through the dome
-		if absf(k.position.x / TILE - lx) < 16.0:
+		var x := lx + dx
+		if int(surface[x]) < g:                       # bumps are cut down to the ground
+			surface[x] = g
+	for dx in range(-13, 19):                         # the slab
+		put.call(dx, f, T)
+		put.call(dx, f + 1, T)
+	# the hall
+	for dx in range(-12, 13):
+		for y in range(f - 9, f):
+			var panel: bool = (absi(dx) >= 6 and absi(dx) <= 9 and y >= f - 8 and y <= f - 5)
+			bg.call(dx, y, Mat.GLASS if panel else T)
+	for side in [-1, 1]:
+		var wx: int = 12 * side
+		for y in range(f - 9, f - 4):
+			put.call(wx, y, Mat.GLASS if (y >= f - 8 and y <= f - 6) else T)
+	for dx in range(-13, 14):
+		if dx < MAST - 1 or dx > MAST + 1:            # the main roof, a hole for the mast
+			put.call(dx, f - 10, T)
+	# the upper storey
+	for dx in range(-9, 4):
+		for y in range(f - 15, f - 10):
+			bg.call(dx, y, Mat.GLASS if (y == f - 13 and dx != MAST) else T)
+	for wx in [-9, 3]:
+		for y in range(f - 15, f - 10):
+			put.call(wx, y, Mat.GLASS if (y >= f - 14 and y <= f - 12) else T)
+	for dx in range(-10, 5):
+		if dx < MAST - 1 or dx > MAST + 1:
+			put.call(dx, f - 16, T)
+	# the annex on the right: a low room with a glass roof light and its own door
+	for dx in range(13, 19):
+		for y in range(f - 5, f):
+			bg.call(dx, y, T)
+	for dx in range(12, 20):
+		put.call(dx, f - 6, Mat.GLASS if dx >= 14 and dx <= 16 else T)
+	put.call(18, f - 5, T)
+	put.call(12, f - 5, T)
+	for k in kelps.duplicate():                       # no giant kelp through the lab
+		if absf(k.position.x / TILE - lx) < 22.0:
 			kelps.erase(k)
 			k.queue_free()
-	_cells["seap_lab"] = [Vector2i(lx, g - 1)]
+	_cells["seap_lab"] = [Vector2i(lx + MAST, f - 1)]
 
 
 func _setup_lab() -> void:
@@ -6517,41 +6543,70 @@ func _setup_lab() -> void:
 			cell = cs.seap_lab[0]
 	if cell == null:
 		return
-	var spr := Sprite2D.new()
+	var lx: int = cell.x - MAST
+	var f: int = cell.y + 1                            # the floor's top row
+	var spr := Sprite2D.new()                          # the beacon mast, standing on the floor
 	spr.texture = load("res://assets/items/seap_beacon.png")
 	spr.centered = false
-	spr.position = Vector2(cell.x * TILE - 4, (cell.y + 1) * TILE - spr.texture.get_height() + 1)
+	var sz := spr.texture.get_size()
+	spr.position = Vector2(cell.x * TILE + 4 - floorf(sz.x / 2.0), f * TILE - sz.y + 1)
 	decor_back.add_child(spr)
+	var beam: Texture2D = load("res://assets/items/ti_beam.png")
+	var brace: Texture2D = load("res://assets/items/ti_brace.png")
+	var tops := []
+	for dx in STILTS:                                  # I-beam stilts from under the slab to the ground
+		var x: int = lx + dx
+		var y0 := f + 2
+		var y1 := y0
+		while y1 < H - 1 and not solid.has(Vector2i(x, y1)):
+			y1 += 1
+		var st := Sprite2D.new()
+		st.texture = beam
+		st.centered = false
+		st.region_enabled = true
+		st.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		st.region_rect = Rect2(0, 0, 8, (y1 - y0 + 1) * TILE)
+		st.position = Vector2(x * TILE, y0 * TILE)
+		decor_back.add_child(st)
+		tops.append(x)
+	for i in range(tops.size() - 1):                   # X braces between neighbouring stilts
+		var br := Sprite2D.new()
+		br.texture = brace
+		br.centered = false
+		br.position = Vector2(tops[i] * TILE + 4 - 1, (f + 2) * TILE - 1)
+		decor_back.add_child(br)
 	var light := PointLight2D.new()
 	light.texture = _light_tex
-	light.color = Color(0.4, 0.8, 1.0)
-	light.energy = 0.0
-	light.texture_scale = 3.0
-	light.position = spr.position + Vector2(8, 4)
+	light.color = Color(1.0, 0.25, 0.3)
+	light.energy = 0.35
+	light.texture_scale = 2.0
+	light.position = spr.position + Vector2(floorf(sz.x / 2.0), 30)
 	decor_back.add_child(light)
-	lab = {"cell": cell, "sprite": spr, "light": light, "lit": false}
+	lab = {"cell": cell, "sprite": spr, "light": light, "lit": false, "lens": light.position}
 	structures.append({"kind": "seap_lab", "biome": "reef", "c": cell})
 
 
-## Lights the beacon up (an Ocean's Bolt went in) or lets it die again.
+## Lights the beacon up (an Ocean's Bolt went in) or lets it die again (a faint red glow, pulsing).
 func _lab_lit(on: bool) -> void:
 	if lab.is_empty():
 		return
 	lab.lit = on
 	lab.sprite.texture = load("res://assets/items/seap_beacon%s.png" % ("_lit" if on else ""))
-	lab.light.energy = 1.2 if on else 0.0
+	lab.light.color = Color(0.4, 0.85, 1.0) if on else Color(1.0, 0.25, 0.3)
+	lab.light.energy = 1.4 if on else 0.35
+	lab.light.texture_scale = 4.0 if on else 2.0
 
 
-## A click / tap on the lab's beacon (2 x 3 cells over lab.cell): without an Ocean's Bolt it only
-## sputters; with one (consumed) it powers up and its beam calls the S.E.A.P. down.
+## A click / tap on the beacon's base (5 x 3 cells over lab.cell): without an Ocean's Bolt it only
+## sputters; with one (consumed) it powers up and the lens fires a beam that calls the S.E.A.P. down.
 func tap_lab_beacon(p: Vector2i) -> bool:
 	if lab.is_empty():
 		return false
 	var b: Vector2i = lab.cell
-	if p.x < b.x - 1 or p.x > b.x or p.y < b.y - 2 or p.y > b.y:
+	if absi(p.x - b.x) > 2 or p.y < b.y - 2 or p.y > b.y:
 		return false
-	var top := Vector2(b.x * TILE, b.y * TILE - 18)
-	if top.distance_to(player.global_position) > 6 * TILE + 8.0:
+	var base := Vector2(b.x * TILE + 4, b.y * TILE)
+	if base.distance_to(player.global_position) > 6 * TILE + 8.0:
 		Game.popup.emit(player.global_position + Vector2(0, -16), "Too far away", Color(1.0, 0.8, 0.6))
 		return true
 	if is_instance_valid(big_boss) or not Game.boss.is_empty():
@@ -6559,14 +6614,14 @@ func tap_lab_beacon(p: Vector2i) -> bool:
 	if Game.count_item("oceans_bolt") <= 0:
 		Game.message("The beacon is dead. It needs a jolt of electricity...", Color(0.6, 0.85, 1.0))
 		for i in 4:
-			dust.puff(top + Vector2(randf_range(-4, 4), 0), Vector2(randf_range(-20, 20), -20), Color(0.6, 0.85, 1.0), 1)
+			dust.puff(base + Vector2(randf_range(-8, 8), -10), Vector2(randf_range(-20, 20), -20), Color(1.0, 0.5, 0.5), 1)
 		return true
 	Game.remove_item("oceans_bolt", 1)
 	_lab_lit(true)
 	_shake = 0.5
-	Game.message("The Ocean's Bolt surges into the beacon... it hums to life and fires a beam into the sky!",
+	Game.message("The Ocean's Bolt surges up the mast... the lens blazes and fires a beam into the sky!",
 			Color(0.6, 0.9, 1.0))
-	summon_big("seap", top)
+	summon_big("seap", lab.lens)
 	return true
 
 

@@ -26,6 +26,7 @@ BELLY = ramp("royal_belly", "#f6f8fa", dark=1, light=1)
 TUSK = ramp("royal_tusk", "#bfe6f4", dark=2, light=2)       # 0..4, icy
 GOLD = ramp("royal_gold", "#f0c040", dark=2, light=2)       # 0..4
 GEM = (90, 200, 255)
+SLATE = ramp("royal_slate", "#56667a", dark=2, light=1)     # the King's mottled back + scars
 
 
 def narwhal(f, k, crown_k=1.0):
@@ -46,10 +47,34 @@ def narwhal(f, k, crown_k=1.0):
     fp = 1.6 * k * math.sin(ph + 1)
     cv.poly([(64 * k, cy + 4 * k), (58 * k, cy + 9 * k + fp), (62 * k, cy + 9 * k + fp), (67 * k, cy + 5 * k)], WHITE[1])
     rnd = random.Random(9)
-    for _ in range(int(40 * k * k)):                         # faint pale-grey dapples on the back
+    for _ in range(int(40 * k * k) if k <= 1.5 else 0):      # faint pale-grey dapples on the back
         x, y = rnd.uniform(14 * k, 72 * k), rnd.uniform(cy - 8 * k, cy + 1)
         if cv.get(round(x), round(y))[3]:
             cv.set(round(x), round(y), WHITE[1] if rnd.random() < 0.5 else WHITE[4])
+    if k > 1.5:                                              # the King: a dark mottled back, scarred flanks
+        rk = random.Random(31)
+        for _ in range(int(15 * k)):
+            x = rk.uniform(16 * k, 70 * k)
+            top = cy - rad((x - x0) / (x1 - x0)) + 1
+            y = rk.uniform(top, cy + 2 * k)
+            deep = (y - top) / max(1.0, cy + 2 * k - top)      # denser and darker high on the back
+            if rk.random() < deep * 1.1:
+                continue
+            r = rk.choice((2, 2, 3))
+            col = SLATE[1] if deep < 0.35 else SLATE[2]
+            for dy in range(-r + 1, r):
+                for dx in range(-r, r + 1):
+                    if dx * dx * 0.6 + dy * dy * 1.3 <= r * r * 0.8 and cv.get(round(x) + dx, round(y) + dy)[3]:
+                        cv.set(round(x) + dx, round(y) + dy, col)
+        for x in range(int(18 * k), int(70 * k)):                 # a darker spine line
+            top = round(cy - rad((x - x0) / (x1 - x0)) + 1)
+            if cv.get(x, top)[3]:
+                cv.set(x, top, SLATE[1])
+        for (sx, sy) in ((38, -3), (42, -1), (46, 1)):           # three rake scars across the flank
+            for i in range(round(6 * k)):
+                X, Y = round(sx * k + i), round(cy + sy * k - i * 0.6)
+                if cv.get(X, Y)[3]:
+                    cv.set(X, Y, SLATE[0] if i % 3 else WHITE[4])
     bend(cv, ph, 3.2 * k, 62 * k, k=0.11 / k, power=1.6)
     cv = finish(cv)
     # spiral ice tusk, thick at the base and tapering to a bright point
@@ -68,10 +93,19 @@ def narwhal(f, k, crown_k=1.0):
         if u > 0.85:
             cv.set(x, round(y), TUSK[4], emit=0.7)
     ex, ey = round(70 * k), round(cy - 2 * k)
-    cv.set(ex, ey, (20, 26, 40))
-    if k > 1:
-        cv.set(ex + 1, ey, (20, 26, 40))
-        cv.set(ex, ey - 1, (230, 240, 255))
+    if k > 1.5:                                          # the King: a glaring ice eye under a heavy brow
+        for dx in range(-1, 3):
+            cv.set(ex + dx, ey, (120, 220, 255), emit=0.9)
+        cv.set(ex + 1, ey, (240, 252, 255), emit=1.0)
+        for dx in range(-2, 4):                          # the brow slants down toward the snout: angry
+            cv.set(ex + dx, ey - 2 + (1 if dx >= 2 else 0), SLATE[0])
+            cv.set(ex + dx, ey - 1 + (1 if dx >= 3 else 0), SLATE[1])
+        cv.set(ex - 1, ey + 1, SLATE[1])
+    else:
+        cv.set(ex, ey, (20, 26, 40))
+        if k > 1:
+            cv.set(ex + 1, ey, (20, 26, 40))
+            cv.set(ex, ey - 1, (230, 240, 255))
     # gold crown sitting on the head: a solid band with three points and a gem
     if crown_k > 0:
         cx = round(64 * k)

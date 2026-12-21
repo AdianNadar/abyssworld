@@ -60,7 +60,7 @@ iron_ore = ramp("iron_ore", "#b4604c", dark=3, light=3, hue_shift=-0.02)    # de
 ironrock = ramp("ironrock", "#3a4250", dark=3, light=2, hue_shift=0.01)    # plain grey host stone
 gold_ore = ramp("gold_ore", "#f4cc2c", dark=3, light=3, hue_shift=0.04)     # bright gold nuggets
 goldrock = ramp("goldrock", "#3c3a48", dark=3, light=2, hue_shift=0.01)     # gold ore's host stone
-tiplate = ramp("tiplate", "#7c8a9a", dark=3, light=2, hue_shift=0.01)       # titanium plate bricks
+tiplate = ramp("tiplate", "#6c7c94", dark=3, light=3, hue_shift=0.02)       # titanium plate bricks
 marble = ramp("marble", "#d6d2c8", dark=4, light=1, hue_shift=0.01)        # rocky arena: ancient whitish marble
 plantmush = ramp("plantmush", "#4e8a34", dark=3, light=2, hue_shift=0.02)  # kelp underground: packed green plant mush
 mushlip = ramp("mushlip", "#8cc04a", dark=2, light=2)
@@ -362,21 +362,32 @@ def brick(name, rmp, v):
     for y in range(S):
         for x in range(S):
             t.set(x, y, B if rr.random() > 0.12 else rmp[2])
-    if name == "tiplate":                                # riveted titanium panels, 4 x 4 (in 8ths), bevelled
-        for y in range(S):
-            for x in range(S):
-                lx, ly = (x // n) % 4, (y // n + (2 if (x // n) // 4 % 2 else 0)) % 4
+    if name == "tiplate":                                # riveted titanium plates, like the gold plate: a
+        for y in range(S):                               # brushed blue-steel face, one diagonal sheen line,
+            for x in range(S):                           # a bevel, corner rivets, a glint
+                lx, ly = x // n, y // n
+                d = lx + ly
                 c = rmp[3]
-                if lx == 0 or ly == 0:
-                    c = rmp[5]
-                elif lx == 3 or ly == 3:
-                    c = rmp[1]
-                elif (lx, ly) in ((1, 1), (2, 2)):
+                if ly in (2, 5) and (lx + v) % 4 == 0:
+                    c = rmp[2]                           # brushed streaks
+                if d == 6:
+                    c = rmp[5]                           # the sheen
+                elif d in (5, 7):
                     c = rmp[4]
+                if lx == 0 or ly == 0:
+                    c = rmp[4]
+                if lx == 7 or ly == 7:
+                    c = rmp[1]
                 t.set(x, y, c)
-        for (bx, by) in ((1, 1), (5, 3), (1, 5), (5, 7)):  # rivets
-            t.set(bx * n, by * n, rmp[5])
-            t.set(bx * n + n - 1 if n > 1 else bx * n, by * n, rmp[0]) if n > 1 else None
+        for (bx, by) in ((1, 1), (6, 1), (1, 6), (6, 6)):  # rivets
+            for k in range(n):
+                for j in range(n):
+                    t.set(bx * n + k, by * n + j, rmp[5])
+        if v == 1:
+            t.set(3 * n, 3 * n, (236, 246, 255))
+        if v == 2:
+            for k in range(2 * n):
+                t.set(2 * n + k, 4 * n, rmp[2])
         return t
     if name == "sandstone":
         for y in range(S):

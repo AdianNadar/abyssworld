@@ -143,23 +143,67 @@ func _draw() -> void:
 	# the line sags a little between hand and harpoon
 	var mid := (hand + tip) / 2.0 + Vector2(0, minf(8.0, hand.distance_to(tip) * 0.06))
 	var prev := hand
-	for i in range(1, 9):
-		var t := i / 8.0
-		var q := hand.lerp(mid, t).lerp(mid.lerp(tip, t), t)
-		if mace:                                         # an iron chain: alternating links
-			draw_line(prev, q, Color(0.42, 0.4, 0.38) if i % 2 else Color(0.62, 0.6, 0.56), 1.0)
-		else:
+	if mace:                                             # a sprite chain: links every LINK px, face-on / edge-on
+		_draw_chain(hand, mid)
+	else:
+		for i in range(1, 9):
+			var t := i / 8.0
+			var q := hand.lerp(mid, t).lerp(mid.lerp(tip, t), t)
 			draw_line(prev, q, Color(0.78, 0.68, 0.48, 0.9), 1.0)
-		prev = q
+			prev = q
 	if _quake > 0.0:                                     # the Shell Slam's shockwave ring
 		var k := 1.0 - _quake / 0.45
 		var r := float(def.get("quake_radius", 48)) * (0.3 + 0.7 * k)
 		draw_arc(tip, r, PI, TAU, 24, Color(0.85, 0.95, 0.6, 0.8 * (1.0 - k)), 2.0)
 		draw_arc(tip, r * 0.7, PI, TAU, 20, Color(1, 1, 0.9, 0.5 * (1.0 - k)), 1.0)
-	if mace:                                             # the spiked ball, upright
-		draw_texture(def.world_tex, (tip - def.world_tex.get_size() / 2.0).round())
+	if mace:
+		var head := _head_tex()
+		if head:                                         # Shell Slam: a whole turtle shell, turned along the chain
+			var fs := head.get_height()
+			var ang := (tip - mid).angle()
+			var f := posmod(roundi(ang / (TAU / 32.0)), 32)
+			draw_texture_rect_region(head, Rect2((tip - Vector2(fs, fs) / 2.0).round(), Vector2(fs, fs)),
+					Rect2(f * fs, 0, fs, fs))
+		else:                                            # the spiked ball, upright
+			draw_texture(def.world_tex, (tip - def.world_tex.get_size() / 2.0).round())
 		return
 	var ang := (tip - hand).angle()
 	draw_set_transform(tip, ang + PI / 4.0, Vector2.ONE)
 	draw_texture(def.world_tex, -def.world_tex.get_size() / 2.0 - Vector2(-3, 3))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+const LINK := 4.0
+static var _links: Texture2D = null
+static var _heads := {}
+
+
+func _head_tex() -> Texture2D:
+	var id := str(def.get("id", ""))
+	if not _heads.has(id):
+		var p := "res://assets/items/%s_fx.png" % id
+		_heads[id] = load(p) if ResourceLoader.exists(p) else null
+	return _heads[id]
+
+
+func _draw_chain(hand: Vector2, mid: Vector2) -> void:
+	if _links == null:
+		_links = load("res://assets/items/mace_chain.png")
+	var pts: Array = []
+	var prev := hand
+	var acc := 0.0
+	for i in range(1, 25):
+		var t := i / 24.0
+		var q := hand.lerp(mid, t).lerp(mid.lerp(tip, t), t)
+		var seg := q.distance_to(prev)
+		acc += seg
+		while acc >= LINK:
+			acc -= LINK
+			pts.append([prev.lerp(q, 1.0 - acc / maxf(seg, 0.001)), (q - prev).angle()])
+		prev = q
+	var S := 8.0
+	for k in pts.size():
+		var f := posmod(roundi(float(pts[k][1]) / (TAU / 32.0)), 32)
+		var at: Vector2 = pts[k][0]
+		draw_texture_rect_region(_links, Rect2((at - Vector2(S, S) / 2.0).round(), Vector2(S, S)),
+				Rect2(f * S, (k % 2) * S, S, S))

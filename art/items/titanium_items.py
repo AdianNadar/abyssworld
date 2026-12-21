@@ -28,7 +28,7 @@ import math
 from pixelkit import Canvas, ramp, gems, shade
 import furniture as _furn
 
-ti = ramp("titanium", "#9aa8b8", dark=3, light=2, hue_shift=-0.02)
+ti = ramp("titanium", "#7e8ea8", dark=3, light=2, hue_shift=0.02)
 blue = ramp("ti_glow", "#40c8ff", dark=2, light=2)
 red = ramp("ti_red", "#e04040", dark=2, light=2)
 wood = ramp("ti_wood", "#8a5a3a", dark=2, light=2, hue_shift=0.02)
@@ -112,32 +112,146 @@ aaaggaa.....
 """
 
 
+TW, TH = 128, 200               # the lab's beacon mast (seap_beacon / _lit): mast centre x 64, base at the bottom
+haz = ramp("ti_haz", "#e8b830", dark=1, light=1)
+chn = ramp("ti_chain", "#6e7480", dark=2, light=2)
+
+
+def _chain(cv, x0, y0, x1, y1, sag):
+    """A hanging chain of alternating links between two points (a sagging curve)."""
+    n = int(max(abs(x1 - x0), abs(y1 - y0)) / 2.5)
+    for i in range(n + 1):
+        t = i / n
+        x = x0 + (x1 - x0) * t
+        y = y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)
+        if i % 2:
+            cv.set(round(x), round(y), chn[3])
+            cv.set(round(x) + 1, round(y), chn[1])
+        else:
+            cv.set(round(x), round(y) - 1, chn[3])
+            cv.set(round(x), round(y) + 1, chn[1])
+            cv.set(round(x), round(y), (0, 0, 0, 0))
+
+
 def beacon(lit):
-    """The broken lab beacon (2 x 3 cells, 16 x 24): a titanium mast on a plinth with a dead
-    (or, lit, crackling blue) lamp at its top."""
-    cv = Canvas(16, 24)
-    for y in range(18, 24):                                   # plinth
-        for x in range(1, 15):
-            cv.set(x, y, ti[2] if (x + y) % 5 else ti[1])
-    for x in range(1, 15):
-        cv.set(x, 18, ti[4])
-        cv.set(x, 23, ti[0])
-    for y in range(6, 18):                                    # the mast
-        for x in range(6, 10):
-            cv.set(x, y, ti[3] if x < 8 else ti[2])
-        if y % 4 == 0:
-            for x in range(5, 11):
-                cv.set(x, y, ti[1])
-    for (x, y) in ((4, 14), (3, 16), (12, 13), (13, 15)):    # snapped struts
-        cv.set(x, y, ti[1])
-    lamp = blue if lit else rubber
-    for y in range(1, 6):
-        for x in range(5, 11):
-            if (x - 7.5) ** 2 / 9 + (y - 3.5) ** 2 / 6 <= 1:
-                cv.set(x, y, lamp[3] if (x < 8 and y < 4) else lamp[2], emit=0.9 if lit else None)
-    if not lit:
-        cv.set(9, 2, ti[0])                                   # a crack across the dead lamp
-        cv.set(8, 3, ti[0])
+    """The broken S.E.A.P. beacon: a mechanical lattice mast rising from a heavy plinth on the lab
+    floor, up through the roofs, to a gyroscope ring holding a great cracked lens and an antenna
+    spike pointing at the sky. Guy chains run from the mast down to the upper roof's corners; cable
+    coils, a junction box with a dead screen, warning stripes. Lit: the lens, the coils and the
+    mast's lamps blaze cyan."""
+    cv = Canvas(TW, TH)
+    cx = TW // 2
+    glow = blue if lit else rubber
+    # plinth: a heavy stepped base, hazard-striped, bolted
+    for y in range(TH - 16, TH):
+        w = 20 if y > TH - 8 else 15
+        for x in range(cx - w, cx + w):
+            c = ti[2] if (x + y) % 6 else ti[1]
+            if y in (TH - 16, TH - 8):
+                c = ti[4]
+            if TH - 7 <= y <= TH - 4 and y < TH - 3:
+                c = haz[2] if ((x + y) // 3) % 2 else rubber[1]
+            cv.set(x, y, c)
+    for bx in range(cx - 18, cx + 19, 6):
+        cv.set(bx, TH - 2, ti[4])
+    # pipes coming out of the plinth
+    for side in (-1, 1):
+        for y in range(TH - 30, TH - 15):
+            cv.set(cx + side * 13, y, brass[2])
+            cv.set(cx + side * 14, y, brass[1])
+        for x in range(min(cx + side * 13, cx + side * 9), max(cx + side * 13, cx + side * 9) + 1):
+            cv.set(x, TH - 31, brass[2])
+    # the lattice mast: two rails tapering upward, zig-zag bracing, rungs
+    top_y, bot_y = 44, TH - 16
+    for y in range(top_y, bot_y):
+        u = (y - top_y) / (bot_y - top_y)
+        hw = round(4 + 5 * u)
+        for x in (cx - hw, cx - hw + 1, cx + hw - 1, cx + hw):
+            cv.set(x, y, ti[4] if x < cx else ti[2])
+        seg = 10
+        k = (y - top_y) % seg
+        a = round(-hw + 2 * hw * k / seg)
+        cv.set(cx + a, y, ti[3])
+        cv.set(cx - a, y, ti[1])
+        if k == 0:
+            for x in range(cx - hw, cx + hw + 1):
+                cv.set(x, y, ti[3])
+    # a junction box with a screen, and cable coils
+    jy = TH - 70
+    cv.rect(cx - 10, jy, cx + 10, jy + 14, ti[2])
+    cv.rect(cx - 10, jy, cx + 10, jy, ti[4])
+    cv.rect(cx - 7, jy + 3, cx + 2, jy + 10, (10, 14, 22))
+    if lit:
+        for x in range(cx - 6, cx + 2):
+            cv.set(x, jy + 4 + (x % 3), blue[3], emit=0.9)
+    else:
+        cv.set(cx - 5, jy + 5, red[2], emit=0.6)
+    cv.set(cx + 6, jy + 4, (red if not lit else blue)[3], emit=0.9)
+    for ky in (TH - 110, TH - 96):
+        for x in range(cx - 9, cx + 10):
+            cv.set(x, ky, rubber[2] if x % 2 else rubber[1])
+            cv.set(x, ky + 1, glow[2] if (x % 4 == 0) else rubber[0], emit=0.6 if lit and x % 4 == 0 else None)
+    # mast lamps
+    for ly in range(60, TH - 30, 28):
+        cv.set(cx - 7 + (ly - 44) // 40, ly, (blue[4] if lit else red[1]), emit=1.0 if lit else 0.5)
+    # the gyroscope ring + the great lens + the claws holding it
+    gy = 30
+    for a in range(60):
+        t = a / 60 * math.tau
+        x, y = cx + math.cos(t) * 17, gy + math.sin(t) * 7
+        cv.set(round(x), round(y), ti[4] if math.sin(t) < 0 else ti[2])
+        cv.set(round(x), round(y) + 1, ti[1])
+    for side in (-1, 1):
+        cv.line(cx + side * 9, top_y, cx + side * 12, gy + 6, ti[3])
+        cv.line(cx + side * 10, top_y, cx + side * 13, gy + 6, ti[1])
+    for y in range(gy - 12, gy + 10):
+        for x in range(cx - 11, cx + 12):
+            e = ((x - cx) / 10.5) ** 2 + ((y - gy + 1) / 10.5) ** 2
+            if e <= 1.0:
+                c = glow[3] if e < 0.25 else glow[2] if e < 0.6 else glow[1]
+                cv.set(x, y, c, emit=(1.0 - e * 0.6) if lit else 0.15)
+    cv.set(cx - 4, gy - 6, (255, 255, 255), emit=1.0 if lit else 0.3)
+    cv.set(cx - 3, gy - 6, (255, 255, 255), emit=1.0 if lit else 0.3)
+    if not lit:                                              # the crack across the dead lens
+        for i, (x, y) in enumerate(((cx + 6, gy - 7), (cx + 4, gy - 4), (cx + 5, gy - 1), (cx + 2, gy + 2), (cx + 3, gy + 5))):
+            cv.set(x, y, (8, 10, 14))
+            if i:
+                cv.set(x + 1, y - 1, (8, 10, 14))
+    # the antenna spike, pointing at the sky
+    for y in range(0, gy - 10):
+        w = 1 if y < 8 else 2
+        for x in range(cx - w + 1, cx + w):
+            cv.set(x, y, ti[4] if x <= cx else ti[2])
+    cv.set(cx, 0, (glow[4] if lit else red[3]), emit=1.0)
+    cv.set(cx, 1, (glow[3] if lit else red[2]), emit=0.8)
+    for y in (10, 16):
+        cv.set(cx - 2, y, ti[3]); cv.set(cx + 2, y, ti[3])
+    # guy chains down to the upper roof's corners (6 tiles out, the roof 120 px above the floor)
+    for side in (-1, 1):
+        _chain(cv, cx + side * 6, 52, cx + side * 47, TH - 122, 7)
+        _chain(cv, cx + side * 8, 96, cx + side * 47, TH - 122, 3)
+    return cv
+
+
+def beam_tile():
+    """A titanium I-beam (vertical, 8 x 8, repeats down a stilt): flanges, a web, rivets."""
+    cv = Canvas(8, 8)
+    for y in range(8):
+        cv.set(1, y, ti[1]); cv.set(2, y, ti[3])
+        cv.set(5, y, ti[3]); cv.set(6, y, ti[1])
+        cv.set(3, y, ti[2]); cv.set(4, y, ti[2])
+    cv.set(3, 2, ti[4]); cv.set(4, 6, ti[4])
+    return cv
+
+
+def brace():
+    """An X brace between two stilts 7 tiles apart, 3 tiles tall (56 x 24)."""
+    cv = Canvas(56, 24)
+    cv.line(4, 1, 51, 22, ti[2]); cv.line(4, 2, 51, 23, ti[1])
+    cv.line(4, 22, 51, 1, ti[2]); cv.line(4, 23, 51, 2, ti[1])
+    for x in range(4, 52):
+        cv.set(x, 0, ti[3])
+    cv.set(27, 11, ti[4]); cv.set(28, 12, ti[4])
     return cv
 
 
@@ -177,6 +291,38 @@ def fist_sheet():
     return out
 
 
+ROD_S = 12
+
+
+def rod_sheet():
+    """The Piston Fist's rod, one telescoping titanium tube section (8 px) per frame, 32 angles:
+    a dark core, a bright top edge, a collar ring with a resonant glint at the joint."""
+    out = Canvas(ROD_S * FIST_N, ROD_S)
+    for i in range(FIST_N):
+        cv = Canvas(ROD_S, ROD_S)
+        a = i / FIST_N * math.tau
+        c = ROD_S / 2
+        ca, sa = math.cos(a), math.sin(a)
+        m = lambda x, y: (c + ca * x - sa * y, c + sa * x + ca * y)
+        cv.poly([m(-4, -1.6), m(4, -1.6), m(4, 1.6), m(-4, 1.6)], ti[3])
+        cv.poly([m(-4, -1.6), m(4, -1.6), m(4, 0), m(-4, 0)], ti[4])
+        cv.poly([m(2, -2.4), m(4, -2.4), m(4, 2.4), m(2, 2.4)], ti[1])
+        X, Y = m(3, 0)
+        cv.set(round(X), round(Y), reso[3], emit=0.7)
+        out.paste(_finish_rod(cv), i * ROD_S, 0)
+    return out
+
+
+def _finish_rod(cv):
+    shade.light(cv, (-1, -1), hi=1, lo=1)
+    o = shade.outline(cv, darken=3)
+    if o.w != ROD_S:
+        cc = Canvas(ROD_S, ROD_S)
+        cc.paste(o, -(o.w - ROD_S) // 2, -(o.h - ROD_S) // 2)
+        o = cc
+    return o
+
+
 def art(icon, shapes, outline, spear):
     g = {"a": ti[1], "b": ti[2], "c": ti[3]}
     gw = dict(g, w=wood[2], g=wood[1])
@@ -204,8 +350,11 @@ def art(icon, shapes, outline, spear):
         "seap_laser": icon(LASER, {"a": ti[1], "b": ti[3], "W": ti[4], "L": red[3], "g": rubber[2]},
                            glow={"L": 1.0}),
         "piston_fist_fx": fist_sheet(),
+        "piston_rod": rod_sheet(),
         "seap_beacon": outline(beacon(False), darken=3),
         "seap_beacon_lit": outline(beacon(True), darken=3),
+        "ti_beam": beam_tile(),
+        "ti_brace": outline(brace(), darken=3),
     }
 
 
@@ -244,10 +393,10 @@ def items():
              desc="The Harpoon rebuilt in titanium: thrown on a line toward the cursor (18 tiles), spears what it "
                   "hits and reels back in - further, quicker and harder."),
         dict(id="piston_fist", name="Piston Fist", type="weapon", style="piston", damage=110, range=80,
-             cooldown=0.2, knockback=420,
+             cooldown=0.65, knockback=420,
              desc="A titanium fist on a resonant-crystal piston. Click: it punches out 10 blocks toward the cursor "
                   "and snaps back, striking everything in its way (110 damage, huge knockback). At most one punch "
-                  "every 0.2 s."),
+                  "every 0.65 s."),
         dict(id="pressure_jet", name="Pressure Jet", type="hook", jet=True, force=430, jet_time=0.5, cooldown=1.2,
              desc="A titanium water jet for the hook slot. Press Q (the hook key): it blasts you away from where you "
                   "aim. You can steer while you fly, but can't use items until it settles (0.5 s)."),
