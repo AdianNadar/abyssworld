@@ -15,6 +15,9 @@ Royal Sea Fur.
   royal_lance        Melee (style lance, royal_lance.gd): thrust out, held in place 0.6 s, drawn
                      back. Held: +50% dash distance (`held_dash_range`, Game.stats). Giant Tusk +
                      3 Gold Bars at the Anvil.
+  narwhal_crown      Head piece (10% drop, no defense): the King's gold crown; worn, it sits on your head
+                     (item `hat`: player.gd draws `narwhal_crown_worn.png` at the frame's head anchor).
+  baby_narwhal       Accessory (25% drop): ally `baby_narwhal` (ally.gd KINDS: charges through enemies).
   dash_potion        Consumable: buff `dashy` 5 min (dash recharge -20%, distance +25%, speed
                      +30%). Giant Tusk + 10 Green Juice -> 10 at the Blender.
 """
@@ -230,6 +233,78 @@ c...........
 """
 
 
+NARWHAL_CROWN = """
+.G...G...G..
+.g..gGg..g..
+.gg.ggg.gg..
+.ggggggggg..
+gggkgggkggg.
+GGGGGGGGGGG.
+aaaaaaaaaaa.
+"""
+BABY_NARWHAL = """
+..............W
+.............W.
+............b..
+....aaaaaa.b...
+..aabbbbbbab...
+.abbbbbbbbebb..
+aabcbbbbbbbba..
+a.acccccccca...
+...aaaaaaaa....
+"""
+
+
+def crown_worn():
+    """The crown as worn on the player's head (narwhal_crown_worn.png): 9 x 6, sitting on the hair."""
+    cv = Canvas(9, 6)
+    for x in range(1, 8):
+        cv.set(x, 4, gold[2])
+        cv.set(x, 5, gold[1])
+    for x in (1, 4, 7):                                   # three points
+        cv.set(x, 3, gold[3])
+        cv.set(x, 2, gold[3] if x != 4 else gold[4], emit=0.3)
+    cv.set(4, 1, gold[4], emit=0.6)
+    cv.set(2, 3, gold[2])
+    cv.set(6, 3, gold[2])
+    cv.set(4, 4, (90, 200, 255), emit=0.9)                # the gem
+    return shade.outline(cv, darken=3)
+
+
+def tusk_stand():
+    """The Giant Tusk placed (giant_tusk_placed.png, 2 x 5 tiles): standing point-up in a block of
+    blue ice, its spiral grooves catching the light."""
+    W, H = 18, 42
+    cv = Canvas(W, H)
+    cx = 9.0
+    base = H - 7
+    for y in range(2, base + 1):                          # the tusk: widest at the ice, a fine point on top
+        k = (y - 2) / (base - 2)
+        hw = 0.6 + 3.2 * k
+        for x in range(int(cx - hw - 1), int(cx + hw + 2)):
+            d = (x + 0.5 - cx) / max(hw, 0.6)
+            if abs(d) > 1.0:
+                continue
+            groove = (y * 0.55 + d * 2.2) % 3.0 < 0.8      # the spiral
+            lit = 3 if d < -0.25 else (2 if d < 0.4 else 1)
+            c = tusk[max(0, lit - 1)] if groove else tusk[lit]
+            if d < -0.55 and not groove:
+                c = tusk[4]
+            cv.set(x, y, c, emit=0.25 if lit >= 3 else None)
+    cv.set(9, 1, tusk[4], emit=0.7)
+    for y in range(base, H):                              # the ice block it is set in
+        for x in range(2, W - 2):
+            top = y == base
+            c = ice[5] if top else (ice[3] if (x + y) % 5 else ice[4])
+            if x == 2 or y == H - 1:
+                c = ice[2]
+            cv.set(x, y, c)
+    for x in range(4, 14, 4):                             # cracks
+        cv.set(x, H - 3, ice[1])
+        cv.set(x + 1, H - 4, ice[1])
+    return shade.outline(cv, darken=3)
+
+
 def art(icon, shapes):
     f = {"a": fur[0], "b": fur[2], "c": fur[4], "g": gold[3]}
     armour = {"a": fur[1], "b": fur[3], "c": gold[3]}
@@ -245,6 +320,12 @@ def art(icon, shapes):
                            glow={"W": 0.8, "b": 0.3}),
         "royal_lance": icon(ROYAL_LANCE, {"W": bone[3], "b": bone[1], "g": gold[2], "G": gold[4], "c": bone[0]},
                             glow={"G": 0.5}),
+        "narwhal_crown": icon(NARWHAL_CROWN, {"g": gold[2], "G": gold[4], "a": gold[0], "k": (90, 200, 255)},
+                              glow={"k": 0.9, "G": 0.3}),
+        "narwhal_crown_worn": crown_worn(),
+        "giant_tusk_placed": tusk_stand(),
+        "baby_narwhal": icon(BABY_NARWHAL, {"a": fur[1], "b": fur[3], "c": fur[4], "e": (20, 26, 40), "W": tusk[4]},
+                             glow={"W": 0.5}),
         "dash_potion": icon(J, dict(jar, R=dash[2], r=dash[1], W=dash[4]), glow={"W": 0.5}),
         "royal_lance_fx": lance_sheet(),
         "icebreaker_fx": drill_sheet(),
@@ -254,9 +335,11 @@ def art(icon, shapes):
 
 def items():
     return [
-        dict(id="giant_tusk", name="Giant Tusk", type="material", glow=True,
-             desc="The Narwhal King's spiral tusk of living ice, longer than you are. Becomes the Icebreaker (with "
-                  "an Icecaster), the Royal Lance (with 3 Gold Bars) or 10 Dash Potions (with 10 Green Juice)."),
+        dict(id="giant_tusk", name="Giant Tusk", type="furniture", w=2, h=5, glow=True,
+             sprite="assets/items/giant_tusk_placed.png", light_col="9fe0ff", light=0.6, light_at=[9, 6],
+             desc="The Narwhal King's spiral tusk, longer than you are. Craft it into the Icebreaker (with an "
+                  "Icecaster), the Royal Lance (with 3 Gold Bars) or 10 Dash Potions (with 10 Green Juice), "
+                  "or place it (2 x 5) as a trophy standing in a block of ice."),
         dict(id="royal_sea_fur", name="Royal Sea Fur", type="material",
              desc="Thick, snow-white fur from the Narwhal King, warm even in the Arctic. Woven at the Loom into "
                   "Royal Sea Fur armour."),
@@ -282,6 +365,14 @@ def items():
                   "thrust: it stays out pointing that way for 0.8 s, striking everything that touches it (85 "
                   "damage, again every 0.4 s, 14 blocks long), then draws back. While you hold it, your dashes go "
                   "50% further."),
+        dict(id="narwhal_crown", name="Narwhal King's Crown", type="armor", slot="head", defense=0,
+             hat="res://assets/items/narwhal_crown_worn.png",
+             desc="The Narwhal King's own gold crown with a blue gem, small enough for you. Wear it on your head "
+                  "and everyone can see it. Just for looks: no defense."),
+        dict(id="baby_narwhal", name="Baby Narwhal", type="accessory", slot="acc", ally="baby_narwhal",
+             ally_damage=35,
+             desc="One of the Narwhal King's calves, loyal to you now. It swims by your side and charges tusk-first "
+                  "through enemies near you (35 damage)."),
         dict(id="dash_potion", name="Dash Potion", type="consumable", heal=0, buff="dashy", buff_time=300,
              desc="Dashing for 5 min: dashes recharge 20% sooner, go 25% further and 30% faster."),
     ]
@@ -299,6 +390,8 @@ def recipes():
 
 
 SOURCES = {
+    "narwhal_crown": "Dropped by the Narwhal King (boss): 10%.",
+    "baby_narwhal": "Dropped by the Narwhal King (boss): 25%.",
     "giant_tusk": "Dropped by the Narwhal King (boss): always 1.",
     "royal_sea_fur": "Dropped by the Narwhal King (boss): 12-16.",
 }

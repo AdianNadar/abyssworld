@@ -408,6 +408,30 @@
   "glow": true
  },
  {
+  "name": "julium_large_0",
+  "category": "decor",
+  "kind": "julium",
+  "desc": "A great fully grown cluster of julium crystals (3 blocks): mine it with a Crab Axe or better for 3 Julium Crystals. Grows on darkstone in the Dark Caverns and grows back.",
+  "file": "assets/decor/dark/julium_large_0.png",
+  "w": 17,
+  "h": 24,
+  "sway": 0.0,
+  "front": false,
+  "glow": true
+ },
+ {
+  "name": "julium_large_1",
+  "category": "decor",
+  "kind": "julium",
+  "desc": "A great fully grown cluster of julium crystals (3 blocks): mine it with a Crab Axe or better for 3 Julium Crystals. Grows on darkstone in the Dark Caverns and grows back.",
+  "file": "assets/decor/dark/julium_large_1.png",
+  "w": 16,
+  "h": 23,
+  "sway": 0.0,
+  "front": false,
+  "glow": true
+ },
+ {
   "name": "nest_eggs",
   "category": "decor",
   "kind": "nest_eggs",

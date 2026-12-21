@@ -183,6 +183,18 @@
     [
      "Gear button (top bar)",
      "Settings menu: Resume, Fullscreen, Save & Leave, Save & Quit"
+    ],
+    [
+     "Enter",
+     "On top of a fish tank (or inside one): open / close its hatch"
+    ],
+    [
+     "Left mouse with a net",
+     "Cast it at the cursor; with a creature in the bag, let it go in front of you (inside a tank to keep it)"
+    ],
+    [
+     "Left mouse with a tank or big furniture",
+     "Place it where the ghost shows (green = it fits, red = it doesn't; a refused click says why)"
     ]
    ],
    "sections": [
@@ -252,6 +264,467 @@
      "h": "Reporting a bug",
      "p": [
       "Say what you were doing, which biome and how deep, what you expected and what happened. A screenshot helps a lot, and so does the wiki page of the item or creature involved."
+     ]
+    },
+    {
+     "h": "Test bats",
+     "p": [
+      "Double-click one of these in the game folder. Nothing in them is saved."
+     ],
+     "table": {
+      "cols": [
+       "Bat",
+       "What it is"
+      ],
+      "rows": [
+       [
+        "weapons_test.bat",
+        "Every weapon to try (swords, spears, Kelp Lash, Crabarang, guns, tidal weapons, maces), full Tidal Charge, dummies to the right and target fish swimming round you."
+       ],
+       [
+        "midgame_test.bat",
+        "Nets, tanks, Fish Food, Sunken Bells, flags and banners, the mid-game accessories, stations and materials."
+       ],
+       [
+        "aquarium_test.bat",
+        "Six stocked fish tanks beside spawn, plus nets and spare tanks."
+       ],
+       [
+        "hermit_test.bat",
+        "Rocky Reef with two Giant Hermit Crabs nearby and late-game weapons."
+       ],
+       [
+        "paradise_test.bat",
+        "Ocean Paradise: a finished base with every station, item and trophy."
+       ],
+       [
+        "crab_test.bat / boss_test.bat",
+        "King Crabnaut at his arena / The Dead Swarm at night."
+       ],
+       [
+        "goliath_test.bat, voltwing_test.bat, narwhal_test.bat, colossus_test.bat, seap_test.bat",
+        "Each boss with a kit (add now to start the fight at once, spoils for its drops)."
+       ],
+       [
+        "dark_test.bat, julium_test.bat, gold_test.bat, clam_test.bat, pearl_test.bat",
+        "Dark Caverns, julium, gold, giant clams and Shining Pearls."
+       ],
+       [
+        "furniture_test.bat, props_test.bat, minion_test.bat, autostack_test.bat, showcase_test.bat, tank_test.bat",
+        "Furniture rooms, dummies and cushions, minions, chest sorting, the post-Goliath showcase, the creature tank."
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "progression": {
+   "title": "Progression",
+   "toc": true,
+   "lead": "The intended path through the ocean, boss by boss: what to gather, what each fight needs, and what beating it unlocks.",
+   "sections": [
+    {
+     "h": "1. Coral and the Beginner Reef",
+     "p": [
+      "You start on the Beginner Reef with the Tide Beacon (spawn) nearby. Coral is the first real material: mine it with your pickaxe, place it as Coral Blocks, and build the **Coral Platform** (Workshop) to unlock coral tools, furniture and the Glow Patch torch. Fish drop Fish Guts, juices heal you, and Kelp Fiber / Kelp Rope come from kelp."
+     ]
+    },
+    {
+     "h": "2. Iron",
+     "p": [
+      "Iron ore veins sit deeper in the rock and need a tier 2 pickaxe. Smelt bars at the **Furnace**, then build the **Anvil** for iron tools, the Iron Spike, the Iron Shield and armour. Iron makes the Rocky Reef underground and The Wrecks' surface survivable."
+     ]
+    },
+    {
+     "h": "3. King Crabnaut (boss #1)",
+     "p": [
+      "Deep in the Rocky Reef tunnels is a marble arena with a crab statue. Strike it to start the fight. He always drops 5-10 Supercrab Plate, 9 Crab Meat and the Shiny Gold Relic, plus exactly one of the Crab Lance, Sand Launcher, Crabulet or Crabarang. Supercrab Plate makes the **Crabplate** armour set. Afterwards you can repair the statue (100 Fish Guts) to fight him again."
+     ]
+    },
+    {
+     "h": "4. The Wrecks and The Dead Swarm (boss #2)",
+     "p": [
+      "With crab gear the Wrecks' surface is fair game; its underground is the deadliest place before the Dark Caverns. Wreck chests always hold a Ghost Pearl Fragment, and Wrecks creatures drop them 1 in 20. Five fragments make an **Empty Ghost Pearl** (Coral Platform). Hold it up at night in The Wrecks to summon The Dead Swarm. It drops the Vengeful Ghost Pearl and its trophy."
+     ]
+    },
+    {
+     "h": "5. The Dark Caverns and julium",
+     "p": [
+      "The bottom 60 rows of every world are the Dark Caverns: darkstone (tier 4) and julium crystals that need a tier 4+ pick. Julium bars make the Julium gear, crystal weapons and the Julium Gun. The Strawberry Squid's ink leaves you Inked (no light)."
+     ]
+    },
+    {
+     "h": "6. The Dark Goliath (boss #3)",
+     "p": [
+      "Break the egg clutch in one of the three grouper nests in the Dark Caverns to wake it. It drops 10-20 Sea Leather, 80-150 Fish Guts, 1-2 Goliath Eyes, 10-15 Tasty Eggs, a 10% Grouper Egg and the Goliath Trophy.",
+      "Beating it the first time opens up the late game:"
+     ],
+     "list": [
+      "Giant clams appear on underground floors: hit an open one for a **Vital Pearl** (+10% max life each, up to 10).",
+      "Manta rays glide through every biome by day (a rush of 16 right after the win). Each has a 7% chance to drop the **Ray Whistle** (Voltwing).",
+      "Primal Kelp starts growing on the Kelp Forest seabed: its fruit summons the **Reef Colossus**.",
+      "1 in 4 Arctic narwhal pods brings a crowned Royal Narwhal Calf: killing it summons the **Narwhal King**.",
+      "New spawns: day whitetips (reef), day lemon sharks (kelp), port jackson sharks (rocky), swordfish (Wrecks surface) and the **Giant Hermit Crab** on Rocky Reef sand."
+     ]
+    },
+    {
+     "h": "7. Voltwing (boss #4)",
+     "p": [
+      "Hold the Ray Whistle for 3 seconds in the open sea. Voltwing always drops the **Ocean's Bolt**, exactly one of Ray Wings / Ray Sweeper / Ray Saddle, and a 50% bonus Ocean's Boltshot. The Ocean's Bolt powers the S.E.A.P. beacon (or the Storm Charm)."
+     ]
+    },
+    {
+     "h": "8. The Narwhal King (#5) and the Reef Colossus (#6)",
+     "p": [
+      "Fight them in either order. The Narwhal King drops the Giant Tusk (Royal Lance, Icebreaker, Dash Potions), 12-16 Royal Sea Fur, 5 Antifreeze, 10% his Crown and 25% a Baby Narwhal. The Reef Colossus drops 20-27 Verdant Shells, its trophy, 50% Sweet Leaves and 50% the Kelp Gun. Verdant Shells make the Verdant set, the Colossus's Helm, the Shell Slam, the Shell Buckler and (with the Kelp Gun) the Turtle Launcher."
+     ]
+    },
+    {
+     "h": "9. S.E.A.P. (boss #7)",
+     "p": [
+      "Take an Ocean's Bolt to the titanium lab on the Reef surface and click the beacon mast. S.E.A.P. drops 50 Titanium Bars, the Thermal Diving Gear and its trophy, with a 25% Sea Jetpack and 20% S.E.A.P. Laser. Titanium makes the strongest armour (+30 Tidal Charge), tools, the Excavator Drill, Piston Fist, Pressure Jet and the Titanium furniture."
+     ]
+    },
+    {
+     "h": "Every boss at a glance",
+     "p": [
+      "See [[goliath_trophy]] and the full drop tables on the Boss drops page (sidebar: Creatures > Boss drops)."
+     ]
+    }
+   ]
+  },
+  "weapons": {
+   "title": "Weapons & combat",
+   "toc": true,
+   "lead": "How weapons work: the three classes, use times, damage and defense, ammo and Tidal Charge. The full stat table is on the Weapons by class page.",
+   "sections": [
+    {
+     "h": "Melee, Ranged and Misc",
+     "p": [
+      "Every weapon belongs to one class. The in-game tooltip shows its class (Melee, Ranged, Throwable or Tidal); the wiki groups Throwable and Tidal under Misc, except thrown spears, which count as Ranged."
+     ],
+     "table": {
+      "cols": [
+       "Class",
+       "What's in it",
+       "How it attacks"
+      ],
+      "rows": [
+       [
+        "**Melee**",
+        "Swords, spears, the Kelp Lash whip, maces, harpoons, lances, the Piston Fist",
+        "Close range. Swords slash a crescent in front of you, spears jab at the cursor, the whip cracks along its whole length, maces and harpoons fly out on a chain and come back."
+       ],
+       [
+        "**Ranged**",
+        "Guns, the Sand Launcher, the Crabarang, Book of Souls, Ocean's Boltshot, thrown spears",
+        "From a distance. Guns fire while you hold the button. Most use ammo; thrown spears are used up when thrown."
+       ],
+       [
+        "**Misc**",
+        "Tidal weapons, explosives, utility throwables, god-mode test weapons",
+        "Tidal weapons cost Tidal Charge instead of ammo. Dynamite, magma charges, Sulphur Screen, Inkscreen, Fish Food and Kelp Cushions are tools as much as weapons."
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Use time",
+     "p": [
+      "**Use time** is the time in seconds between one use and the next (the Turtle Launcher's 0.76 s means one volley every 0.76 s). Lower is faster. Attack Speed bonuses (for example the Sea Leather set's +5%) shorten it. Most weapons keep attacking while you hold the button."
+     ]
+    },
+    {
+     "h": "Damage and defense",
+     "p": [
+      "A hit's damage is the weapon's damage times your damage bonuses (Julium set +10%, Sea Leather set +10%), varied a little up or down. When **you** are hit, the damage you take is the hit minus half your defense, but never less than 1% of the hit (and at least 1). Bosses have 1900 (King Crabnaut) to 4900 (Dark Goliath) life. Training dummies show exactly what each hit does, and the DPS Meter accessory shows your damage per second."
+     ]
+    },
+    {
+     "h": "No hits through walls",
+     "p": [
+      "Neither you nor most creatures can hit through solid rock: every attack is checked against the blocks between you and the target. Some bosses (Voltwing, the Narwhal King, S.E.A.P., The Dead Swarm) ignore rock."
+     ]
+    },
+    {
+     "h": "Ammo",
+     "p": [
+      "Guns and launchers need ammo: Sand for the Sand Launcher, Kelp Fiber for the Kelp Gun (1 a shot) and the Turtle Launcher (1 a volley). Ammo in the three ammo slots beside the bag is used first, then ammo from the bag. The Julium Gun needs no ammo."
+     ]
+    },
+    {
+     "h": "Tidal Charge",
+     "p": [
+      "Tidal weapons (Icecaster, Crystal Pulser, Soul Resonance, Icebreaker, S.E.A.P. Laser) spend Tidal Charge, shown as blue orbs under your hearts (one orb per 5). You start with 5. Each **Tidal Charm** (from Shining Pearls, which fall at night) adds 5 for good, up to 50; the Titanium set adds 30 more while worn. It refills by itself, faster the bigger your maximum, but not for 1 second after you spend some. The Tide Regen Potion makes it refill 20% faster for 5 minutes."
+     ]
+    },
+    {
+     "h": "Swing and jab effects",
+     "p": [
+      "Every sword swing shows a glowing crescent slash coloured for that sword, every spear jab a speed streak and a star glint at the tip, and the Kelp Lash, Piston Fist and Royal Lance burst at full reach. The Crabarang spins inside a coral whoosh ring. The Ray Sweeper's struck creatures call a manta of lightning that gathers 10 blocks behind them and sweeps through them and 7 blocks past for 60 damage."
+     ]
+    },
+    {
+     "h": "Special weapons",
+     "list": [
+      "[[kelp_lash]]: a real whip, 7 blocks long. It swings over your shoulder, curls, and snaps straight; everything the strand sweeps through is hit once per swing.",
+      "[[turtle_launcher]]: a volley of 3 homing shell missiles (emerald, crimson or gold) that curve onto targets and explode: 49 damage on a hit + 34 to everything in the blast.",
+      "[[kelp_gun]]: rapid kelp darts, 10 a second, 11 damage each.",
+      "[[julium_gun]]: crystal shards that pierce through one creature into the next.",
+      "[[ray_sweeper]]: a big fast sword; each creature it hits calls a manta ray of lightning (60 damage) that sweeps along your swing.",
+      "[[crabarang]]: flies out to the first enemy or wall and comes back to your hand. It hits once per throw.",
+      "[[shell_slam]]: a turtle-shell mace whose every hit sends out a 120-damage quake.",
+      "[[icebreaker]]: a spinning ice drill that sprays piercing shards while you hold it."
+     ]
+    },
+    {
+     "h": "Accessories that change combat",
+     "list": [
+      "[[shell_buckler]]: 5% chance to block a hit completely (+3 defense, half knockback).",
+      "[[storm_charm]]: anything that hits you is struck by lightning for 30 damage.",
+      "[[frostbite_ring]]: your hits chill creatures to half speed for 2 seconds (not bosses).",
+      "[[dps_meter]]: shows your damage per second.",
+      "Minion accessories (Crabulet, Grouper Egg, Baby Narwhal, ghost fish) fight beside you and go for what you last hit."
+     ]
+    }
+   ],
+   "after": [
+    "The full table, with every weapon's damage, use time, reach and how to get it, is on the Weapons by class page."
+   ]
+  },
+  "tanks": {
+   "title": "Fish tanks & nets",
+   "toc": true,
+   "lead": "Catch living creatures with a net, carry them home, and keep them in glass tanks you build. Everything you need is made at the Loom, Anvil and Kiln.",
+   "sections": [
+    {
+     "h": "What you need",
+     "table": {
+      "cols": [
+       "Item",
+       "Made from",
+       "At",
+       "What it does"
+      ],
+      "rows": [
+       [
+        "[[kelp_net]]",
+        "15 Kelp Fiber + 5 Kelp Rope",
+        "Loom",
+        "Casts 10 blocks; catches creatures up to small-fish size (20 px)."
+       ],
+       [
+        "[[reinforced_net]]",
+        "Kelp Net + 6 Titanium Bars + 10 Chain",
+        "Anvil",
+        "Casts 16 blocks; holds creatures up to 36 px."
+       ],
+       [
+        "[[fishbowl]]",
+        "20 Glass",
+        "Kiln",
+        "5 x 5 round bowl, 1-wide hatch. Sand mound, little castle, weed."
+       ],
+       [
+        "[[tank_small]]",
+        "50 Glass",
+        "Kiln",
+        "6 x 4 tank, 2-wide hatch. Gravel, moss balls, grass."
+       ],
+       [
+        "[[tank_medium]]",
+        "100 Glass",
+        "Kiln",
+        "10 x 6 tank, 3-wide hatch. A rock arch, kelp, a clam."
+       ],
+       [
+        "[[tank_large]]",
+        "200 Glass",
+        "Kiln",
+        "16 x 8 tank, 4-wide hatch. A little coral reef."
+       ],
+       [
+        "[[fish_food]]",
+        "1 Fish Juice + 2 Biog (makes 5)",
+        "Blender",
+        "Thrown: a chum cloud for 12 s. Hostiles go for it instead of you; passive fish drift over to feed."
+       ],
+       [
+        "[[sunken_bell]]",
+        "10 Gold Bars + 4 Wood",
+        "Anvil",
+        "Placed and clicked: passive fish and schools within 40 blocks swim to it for 15 s."
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Casting a net",
+     "p": [
+      "Select a net and click: the net flies out, opens and sinks over the spot. If a creature is close to where you aimed, the cast bends onto it. The first creature the net touches is caught, wrapped and reeled into a bag at your side; you can see it struggling in the mesh. One net can be out at a time."
+     ],
+     "list": [
+      "**Too big for this net!**: its sprite is larger than the net's size (20 px Kelp Net, 36 px Reinforced Net).",
+      "**Too strong for a net!**: bosses can't be netted.",
+      "**It slips through the net!**: schools, plankton and krill, anemones, jellyfish, octopuses, sea spiders, frilled sharks and sand worms.",
+      "The Cursed Merfolk Boy **can** be netted (his home moves to the tank you let him go in)."
+     ]
+    },
+    {
+     "h": "Carrying a catch",
+     "p": [
+      "While something is in your bag you can't attack, mine, place or use your hook: you can only click with a net, which lets the creature go in front of you. The creature is safe in the bag and travels with you. Releasing it anywhere outside a tank simply sets it free."
+     ]
+    },
+    {
+     "h": "Placing a tank",
+     "p": [
+      "Select a tank: a ghost of it follows the cursor, centred on it and dropped onto the floor below. Green means it fits; red means it doesn't, with the reason above it:"
+     ],
+     "list": [
+      "**Needs flat ground**: every block under it must be solid and level.",
+      "**Blocks in the way / Rubble in the way / Kelp in the way / Plants in the way / Rope in the way / Something's in the way**: the space must be completely clear.",
+      "**Can't build here**: protected places (arenas, nests, the lab).",
+      "If **you** are standing where it will go, you are moved out of the way (on top of it or beside it)."
+     ]
+    },
+    {
+     "h": "Opening the hatch",
+     "p": [
+      "Each tank has a dark metal hatch on its lid. Stand on top of the tank (within 3 blocks of the lid) or swim inside and press **Enter**, or click the hatch: it slides open. Press again to close it. While you are inside a tank, a **Leave Tank** button appears on the screen."
+     ]
+    },
+    {
+     "h": "Stocking it",
+     "p": [
+      "Swim in through the open hatch with a creature in your net and click with the net: it is let go inside and becomes the tank's resident. Close the hatch behind you. Residents swim around inside, never clip through the glass and can't be hurt from outside the tank; you can only hit them if you are inside the same tank."
+     ],
+     "after": [
+      "**Careful:** a resident that swims out through an open hatch is gone for good. Keep the hatch shut unless you are going in or out."
+     ]
+    },
+    {
+     "h": "Moving or removing a tank",
+     "p": [
+      "Empty the tank, then hit it with a hammer: it comes back to your bag. A tank with residents in it can't be picked up. Tanks, their hatches and their residents are saved with your world."
+     ]
+    },
+    {
+     "h": "Luring tips",
+     "list": [
+      "Throw Fish Food near a fish: it drifts into the cloud and holds still long enough to net.",
+      "Ring a Sunken Bell to bring every passive fish within 40 blocks to one spot.",
+      "The Aquarium test world (aquarium_test.bat) has six stocked tanks to look at."
+     ]
+    }
+   ]
+  },
+  "building": {
+   "title": "Building & decorating",
+   "toc": true,
+   "lead": "Blocks, walls, furniture sets, flags, banners, training dummies and the other things you can place.",
+   "sections": [
+    {
+     "h": "Blocks and walls",
+     "p": [
+      "Select a block and left-click to place it next to existing blocks; right-click digs out walls. Placed walls drop when dug; the natural walls behind the terrain don't. Hammers cycle a block through half blocks and slopes."
+     ]
+    },
+    {
+     "h": "Placing big furniture",
+     "p": [
+      "Anything 3 or more blocks wide or 4 or more tall (training dummies, the Workshop, big statues and so on) shows a ghost while selected: it is centred on the cursor and dropped onto the floor below. Green fits; red doesn't, and clicking tells you why (Blocks in the way, Needs flat ground, Something's in the way, Too far away). Training dummies can be placed right over you, because you can swim through them."
+     ]
+    },
+    {
+     "h": "Furniture sets",
+     "p": [
+      "Each material has a full set: chair, table, door, chest, sofa, lamp, chandelier and lantern. The sets are Frost, Glacial, Mossy, Coral, Grave, Sandstone, Wood, Glass, Gold and Titanium. Chandeliers hang from a ceiling, chain or rope. Right-click toggles lamps and doors (doors never open by themselves). All chests hold 30 stacks and can be named; Stack, Dump and Autostack sort your bag into them."
+     ]
+    },
+    {
+     "h": "Flags and banners",
+     "p": [
+      "All are made at the **Loom** and ripple in the current. **Flags** (3 x 4) stand on the floor; **banners** (2 x 3) hang from a ceiling, chain or rope."
+     ],
+     "table": {
+      "cols": [
+       "Kind",
+       "Recipe"
+      ],
+      "rows": [
+       [
+        "Colour flags (red, blue, green, yellow, purple, black)",
+        "6 Kelp Rope + 2 Wood"
+       ],
+       [
+        "Colour banners",
+        "6 Kelp Rope + 1 Wood"
+       ],
+       [
+        "[[white_flag]] / [[white_banner]]",
+        "10 Kelp Fiber"
+       ],
+       [
+        "[[royal_flag]]",
+        "Narwhal King's Crown + 6 Kelp Rope + 2 Wood"
+       ],
+       [
+        "[[royal_banner]]",
+        "Narwhal King's Crown + 6 Kelp Rope"
+       ],
+       [
+        "Boss flags (one per boss)",
+        "6 Kelp Rope + 2 Wood + 2 of that boss's material"
+       ],
+       [
+        "Boss banners (one per boss)",
+        "6 Kelp Rope + 2 of that boss's material"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Training dummies",
+     "table": {
+      "cols": [
+       "Dummy",
+       "Size",
+       "Recipe"
+      ],
+      "rows": [
+       [
+        "[[dummy]]",
+        "2 x 3",
+        "10 Sponge at the Coral Platform"
+       ],
+       [
+        "[[large_dummy]]",
+        "3 x 5",
+        "100 Sponge"
+       ],
+       [
+        "[[ultra_dummy]]",
+        "10 x 10",
+        "200 Sponge"
+       ]
+      ]
+     },
+     "p": [
+      "Hit them to see each hit's damage. They never break, just wobble and shed sponge, and minions practise on them when nothing hostile is near. Sponge comes from sea sponges on any floor (they grow back)."
+     ]
+    },
+    {
+     "h": "Other placeables",
+     "list": [
+      "[[sunken_bell]]: click to lure passive fish within 40 blocks for 15 s.",
+      "[[sundial]]: shows the time on the HUD clock while you are near it.",
+      "[[gold_throne]]: click to sit.",
+      "[[burst_statue]]: click to be launched away from it.",
+      "Boss trophies and the Shiny Gold Relic: click for their message.",
+      "[[crumpler]]: crushes reefrock into Coral Blocks.",
+      "[[algae_vat]]: grows algae.",
+      "Fish tanks: see the Fish tanks & nets guide."
      ]
     }
    ]
@@ -393,7 +866,8 @@
    "tips": [
     "Long reach helps: spears and the harpoon let you hit him while staying out of his claws.",
     "Leaving the arena (going 80 tiles away, or dying) ends the fight and resets it.",
-    "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start."
+    "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start.",
+    "Drops 5-10 Supercrab Plate, 9 Crab Meat and the Shiny Gold Relic every time, plus exactly one of the Crab Lance, Sand Launcher, Crabulet or Crabarang (1 in 4 each)."
    ]
   },
   "dead_swarm": {
@@ -425,7 +899,8 @@
     "The attacks alternate, with 8 seconds of swarming between them.",
     "Wide swings clear ghosts around the core as you hit it.",
     "Dying or going 110 tiles away ends the fight. The pearl is gone, so you need a new one.",
-    "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start."
+    "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either), so bring what you need and build your footing before you start.",
+    "Drops the Vengeful Ghost Pearl and the Dead Swarm Trophy."
    ]
   },
   "dark_goliath": {
@@ -468,7 +943,7 @@
     "Nothing can be built inside a nest and none of its blocks can be broken, so you fight in the nest as it is.",
     "Dying, or going 110 tiles from the nest, ends the fight: it fades back into the dark. The eggs stay broken until they grow back.",
     "Hiding in a tunnel too small for it doesn't help: it keeps sucking, belching ink and bringing the roof down on you.",
-    "Drops 10-20 Sea Leather, 80-150 Fish Guts and 1 or 2 Goliath Eyes. Two eyes + Rusty Goggles make Goliath Goggles; an eye + a Crystal Pulser + a Vengeful Ghost Pearl make the Soul Resonance.",
+    "Drops 10-20 Sea Leather, 80-150 Fish Guts, 1 or 2 Goliath Eyes, 10-15 Tasty Eggs, a 10% Grouper Egg and the Goliath Trophy. Two eyes + Rusty Goggles make Goliath Goggles; an eye + a Crystal Pulser + a Vengeful Ghost Pearl make the Soul Resonance.",
     "Evil Bind: while the fight is on you can't place, mine or break any blocks (explosions don't break blocks either)."
    ]
   },
@@ -505,7 +980,8 @@
     "Nothing it does is stopped by rock and it swims through rock: hiding won't help.",
     "Touching it hurts too.",
     "Dying or going far away ends the fight, and the whistle is gone.",
-    "Evil Bind: no building or mining while the fight is on."
+    "Evil Bind: no building or mining while the fight is on.",
+    "Always drops the Ocean's Bolt and exactly one of Ray Wings, the Ray Sweeper or the Ray Saddle (1 in 3 each), plus a 50% bonus chance of the Ocean's Boltshot."
    ]
   },
   "narwhal_king": {
@@ -525,17 +1001,17 @@
      "p": "It rushes in weaving left and right across its line to you, then carries on past."
     },
     {
-     "h": "Icicles",
-     "p": "It holds still, points its tusk at you and flicks off 4 ice shards (38 each). They home in on you for a moment, then fly straight - change direction once they commit."
+     "h": "Ice crystals",
+     "p": "It hangs back and raises 3 ice crystals out of the water around you. They turn to aim at you, their paths glint, then one after another they lock onto where you are and shoot straight across (38 each). Keep moving: each one only aims at the spot you were in when it fired. Below 40% they form and fly faster."
     },
     {
      "h": "Frozen tusk (below 40% health)",
-     "p": "It charges faster, makes one more charge per joust and throws 6 icicles."
+     "p": "It charges faster, makes one more charge per joust and its ice crystals form and fly faster."
     }
    ],
    "tips": [
     "It swims through rock and none of its attacks are stopped by walls.",
-    "It drops the Giant Tusk (Royal Lance, Icebreaker, Dash Potions) and 12-16 Royal Sea Fur."
+    "It drops the Giant Tusk (Royal Lance, Icebreaker, Dash Potions), 12-16 Royal Sea Fur and 5 Antifreeze every time, a 10% chance of the Narwhal King's Crown (Royal Flag and Royal Banner) and 25% a Baby Narwhal."
    ]
   },
   "reef_colossus": {
@@ -577,7 +1053,7 @@
    "tips": [
     "Its body hurts to touch (60), the spinning shell more.",
     "It can't squeeze into dips narrower than its shell.",
-    "It drops 14-18 Verdant Shell, 6-9 Eld Fragments and has a 50% chance of Sweet Leaves."
+    "It drops 20-27 Verdant Shells and the Colossus Trophy, plus a 50% chance of Sweet Leaves and a separate 50% chance of the Kelp Gun."
    ]
   },
   "seap": {
@@ -611,7 +1087,7 @@
    ],
    "tips": [
     "It swims through rock and none of its attacks are stopped by walls.",
-    "It always drops 50 Titanium Bars and the Thermal Diving Gear; 25% a Sea Jetpack, 20% the S.E.A.P. Laser."
+    "It always drops 50 Titanium Bars, the Thermal Diving Gear and the S.E.A.P. Trophy; 25% a Sea Jetpack, 20% the S.E.A.P. Laser."
    ]
   }
  },
@@ -690,7 +1166,9 @@
     "Glass",
     "Sea sponges",
     "Gold",
-    "Chest tools"
+    "Chest tools",
+    "Flags & banners",
+    "Placing big furniture"
    ]
   },
   {
@@ -727,7 +1205,8 @@
     "Rare visitors",
     "Merfolk boy (NPC)",
     "Message log",
-    "Frenzy"
+    "Frenzy",
+    "Giant Hermit Crab"
    ]
   },
   {
@@ -749,7 +1228,10 @@
     "King Crabnaut",
     "The Dead Swarm",
     "Boss test worlds",
-    "Boss fights clear the stage"
+    "Boss fights clear the stage",
+    "Voltwing",
+    "The Narwhal King",
+    "The Reef Colossus"
    ]
   },
   {
@@ -780,7 +1262,13 @@
     "Kelp cushions (thrown)",
     "Training dummies",
     "Gold Throne",
-    "Burst Statue"
+    "Burst Statue",
+    "Fish tanks & nets",
+    "Fish Food & the Sunken Bell",
+    "Guns",
+    "Mid-game accessories",
+    "Swing & jab effects",
+    "Kelp Lash (whip)"
    ]
   },
   {
@@ -828,6 +1316,7 @@
   "Monument",
   "Decor",
   "Mount",
+  "Pet",
   "Hook"
  ],
  "stat_labels": {
@@ -1022,6 +1511,259 @@
   "tide_max": [
    "Max tide",
    "+ for good"
+  ],
+  "pierce": [
+   "Pierces",
+   "targets"
+  ],
+  "volley": [
+   "Shots a volley",
+   ""
+  ],
+  "homing": [
+   "Homing turn",
+   "rad/s"
+  ],
+  "seek": [
+   "Homing range",
+   "px"
+  ],
+  "blast_damage": [
+   "Blast damage",
+   ""
+  ],
+  "max_speed": [
+   "Top shot speed",
+   "px/s"
+  ],
+  "spread": [
+   "Spread",
+   "rad"
+  ],
+  "ray_damage": [
+   "Ray damage",
+   ""
+  ],
+  "ray_from": [
+   "Ray starts behind",
+   "tiles"
+  ],
+  "ray_past": [
+   "Ray sweeps past",
+   "tiles"
+  ],
+  "throw_speed": [
+   "Throw speed",
+   "px/s"
+  ],
+  "out_time": [
+   "Time out",
+   "s"
+  ],
+  "reel_time": [
+   "Reel-in time",
+   "s"
+  ],
+  "quake_damage": [
+   "Quake damage",
+   ""
+  ],
+  "quake_radius": [
+   "Quake radius",
+   "px"
+  ],
+  "shard_damage": [
+   "Shard damage",
+   ""
+  ],
+  "shard_every": [
+   "Shard every",
+   "s"
+  ],
+  "shard_pierce": [
+   "Shards pierce",
+   "targets"
+  ],
+  "shard_range": [
+   "Shard range",
+   "px"
+  ],
+  "tide_drain": [
+   "Tide drained",
+   "/s"
+  ],
+  "bite_damage": [
+   "Bite damage",
+   ""
+  ],
+  "bite_cooldown": [
+   "Bite use time",
+   "s"
+  ],
+  "reach_min": [
+   "Reach (min)",
+   "px"
+  ],
+  "reach_max": [
+   "Reach (max)",
+   "px"
+  ],
+  "tentacles": [
+   "Tentacles",
+   ""
+  ],
+  "charge": [
+   "Charge time",
+   "s"
+  ],
+  "wave_range": [
+   "Wave range",
+   "px"
+  ],
+  "wave_arc": [
+   "Wave arc",
+   "deg"
+  ],
+  "absorb": [
+   "Shield absorbs",
+   "hits"
+  ],
+  "block": [
+   "Block chance",
+   "%"
+  ],
+  "storm_zap": [
+   "Lightning on attackers",
+   "damage"
+  ],
+  "frostbite": [
+   "Chills hit creatures",
+   "s"
+  ],
+  "cold_immune": [
+   "Immune to cold",
+   ""
+  ],
+  "heat_immune": [
+   "Immune to heat",
+   ""
+  ],
+  "jetpack": [
+   "Jetpack",
+   ""
+  ],
+  "hover": [
+   "Hover",
+   ""
+  ],
+  "max_size": [
+   "Catches creatures up to",
+   "px"
+  ],
+  "dummy": [
+   "Training dummy size",
+   ""
+  ],
+  "summon": [
+   "Summons",
+   ""
+  ],
+  "summon_time": [
+   "Hold to summon",
+   "s"
+  ],
+  "dash_guard": [
+   "Dash guard",
+   "%"
+  ],
+  "held_dash_range": [
+   "Dash while held",
+   "%"
+  ],
+  "force": [
+   "Jet force",
+   ""
+  ],
+  "jet_time": [
+   "Jet time",
+   "s"
+  ],
+  "accel": [
+   "Acceleration",
+   "x"
+  ],
+  "radius": [
+   "Cloud radius",
+   "px"
+  ],
+  "linger": [
+   "Cloud lasts",
+   "s"
+  ],
+  "dps_meter": [
+   "DPS Meter",
+   ""
+  ],
+  "depth_gauge": [
+   "Depth Gauge",
+   ""
+  ],
+  "clock": [
+   "Shows the time",
+   ""
+  ],
+  "is_ammo": [
+   "Ammo",
+   ""
+  ],
+  "hammer": [
+   "Hammer (shapes blocks)",
+   ""
+  ],
+  "curse": [
+   "Cursed",
+   ""
+  ],
+  "tank": [
+   "Tank (w, h, hatch)",
+   "blocks"
+  ],
+  "bell": [
+   "Rings (lures fish)",
+   ""
   ]
+ },
+ "damage_labels": {
+  "contact_damage": "Touching its body",
+  "damage": "Bite / hit",
+  "lunge_damage": "Lunge",
+  "grab_damage": "Grab",
+  "pincer_damage": "Pincer",
+  "slam_damage": "Slam / shockwave",
+  "claw_damage": "Claw",
+  "claw_damage2": "Claw (second form)",
+  "roll_damage": "Shell roll",
+  "volley_damage": "Ghost volley",
+  "blob_damage": "Blob",
+  "shark_damage": "Ghost shark bite",
+  "shark_contact": "Ghost shark touch",
+  "gulp_damage": "Gulp",
+  "chomp_damage": "Chomp",
+  "rock_damage": "Falling rocks",
+  "tusk_damage": "Tusk joust",
+  "icicle_damage": "Ice crystals",
+  "spin_damage": "Shell spin",
+  "bounce_damage": "Shell ricochet",
+  "wave_damage": "Shockwave",
+  "plant_damage": "Barbed kelp",
+  "bite_damage": "Sucking bite",
+  "neck_bite_damage": "Neck bite",
+  "laser_damage": "Laser",
+  "laser_damage2": "Laser (second form)",
+  "zap_damage": "Zap",
+  "beam_damage": "Beam",
+  "ball_damage": "Lightning ball",
+  "bolt_damage": "Lightning bolt",
+  "true_damage": "True form (at noon)"
  }
 }

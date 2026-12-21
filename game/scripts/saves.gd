@@ -29,6 +29,7 @@ const AFTER_BOSS := 3.0
 var char_id := ""
 var world_id := ""
 var world_save := {}          # the .dat of the world being joined (read by world.gd while it builds)
+var preset := {}              # a Preset World (presets.gd) being played: never saved
 var curtain: CanvasLayer
 var loading: Control
 var _busy := false
@@ -351,6 +352,7 @@ func leave() -> void:
 		_saving.queue_free()
 	char_id = ""
 	world_id = ""
+	preset = {}
 	get_tree().paused = false
 	Game.world = null
 	get_tree().change_scene_to_file(MENU)
@@ -361,10 +363,22 @@ func leave() -> void:
 
 
 ## Test worlds / smoke tests: straight into the dev world with the test kit.
+## A Preset World from the menu (presets.gd: a boss fight, a test world, Ocean Paradise): built
+## fresh every time, never saved; world.gd reads `preset` (biome, full, start, kit).
+func start_preset(p: Dictionary) -> void:
+	char_id = ""
+	world_id = ""
+	world_save = {}
+	preset = p
+	Game.reset_player()
+	get_tree().change_scene_to_file(GAME)
+
+
 func start_dev() -> void:
 	char_id = ""
 	world_id = ""
 	world_save = {}
+	preset = {}
 	Game.reset_player()
 	Game.give_test_kit()
 	get_tree().change_scene_to_file(GAME)

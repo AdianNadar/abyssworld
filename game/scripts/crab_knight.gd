@@ -91,7 +91,7 @@ func _surface(x: float, from_y: float, dir: float) -> float:
 	var cy := int(floor(from_y / world.TILE))
 	for k in 70:
 		var c := Vector2i(cx, cy + int(dir) * k)
-		if world.solid.has(c):
+		if world.boss_solid(c):
 			return float(c.y * world.TILE) if dir > 0.0 else float((c.y + 1) * world.TILE)
 	return NAN
 
@@ -185,11 +185,11 @@ func _air(delta: float) -> void:
 	if bounds.size.x > 0.0 and (nx < bounds.position.x or nx > bounds.end.x):
 		vel.x = 0.0
 		nx = clampf(nx, bounds.position.x, bounds.end.x)
-	if world.solid.has(Vector2i(int(floor(nx / world.TILE)), int(floor(position.y / world.TILE)))):
+	if world.boss_solid(Vector2i(int(floor(nx / world.TILE)), int(floor(position.y / world.TILE)))):
 		vel.x = 0.0                                            # hopped into a wall: drop straight down
 		nx = position.x
 	position.x = nx
-	if vel.y < 0.0 and world.solid.has(Vector2i(int(floor(position.x / world.TILE)), int(floor((position.y - HALF + vel.y * delta) / world.TILE)))):
+	if vel.y < 0.0 and world.boss_solid(Vector2i(int(floor(position.x / world.TILE)), int(floor((position.y - HALF + vel.y * delta) / world.TILE)))):
 		vel.y = 0.0                                            # bumped its head
 	position.y += vel.y * delta
 	sprite.frame = 2
@@ -229,7 +229,7 @@ func _failsafe() -> void:
 		lost = true
 	if bounds.size.x > 0.0 and (position.x < bounds.position.x - 24.0 or position.x > bounds.end.x + 24.0):
 		lost = true
-	if state != "emerge" and world.solid.has(Vector2i(int(floor(position.x / world.TILE)), int(floor(position.y / world.TILE)))):   # (rising out of the floor is meant to start inside it)
+	if state != "emerge" and world.boss_solid(Vector2i(int(floor(position.x / world.TILE)), int(floor(position.y / world.TILE)))):   # (rising out of the floor is meant to start inside it)
 		_stuck += get_process_delta_time()
 		lost = lost or _stuck > 0.6
 	else:

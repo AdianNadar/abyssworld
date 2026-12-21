@@ -448,6 +448,69 @@ def hermit(f):
     return cv
 
 
+GIANT_HERMIT_FRAMES = 7
+
+
+def giant_hermit(f):
+    """Giant Hermit Crab (48 x 36, faces right): a huge barnacled conch with a glowing anemone
+    growing on it, orange-red legs and one enormous crusher claw. Frames 0-3 walk, 4 claw raised
+    (the tell), 5 claw snapped out, 6 withdrawn into the shell (its claw plugging the mouth)."""
+    sh = ramp("ghermit_shell", "#c8a07a", dark=3, light=2)
+    body = ramp("ghermit_body", "#d8502e", dark=2, light=2)
+    barn = ramp("ghermit_barnacle", "#9aa4a8", dark=2, light=1)
+    anem = ramp("ghermit_anemone", "#c058d8", dark=1, light=2)
+    cv = Canvas(48, 36)
+    shelled = f == 6
+    lift = f % 2 if f < 4 else 0
+    sx, sy = 19, 18                                             # the conch
+    if not shelled:                                             # legs first (behind the shell's rim)
+        for i, x in enumerate((24, 29, 34)):
+            up = (lift if i % 2 == 0 else 1 - lift) * 2
+            cv.line(x, 26, x + 3, 30 - up, body[1])
+            cv.line(x + 3, 30 - up, x + 4, 34 - up, body[0])
+    cv.ellipse(sx, sy, 16, 12.5, sh[2])
+    cv.ellipse(sx - 3, sy - 4, 11, 7, sh[3])
+    cv.ellipse(sx - 7, sy - 7, 5, 3.5, sh[4])
+    for k in range(5):                                          # the spiral whorl, coiling in to the tip
+        a = k * 1.3
+        r = 12 - k * 2.2
+        cv.ellipse(sx - 2 + math.cos(a) * r * 0.5, sy + math.sin(a) * r * 0.35, r * 0.75, r * 0.5, sh[1], fill=False)
+    cv.poly([(4, 12), (0, 8), (3, 16)], sh[3])                  # the spire point
+    cv.ellipse(30, 22, 5, 6, (40, 22, 18))                      # the shell's dark mouth
+    for (bx, by) in ((10, 10), (14, 8), (20, 7), (8, 20), (25, 12)):   # barnacles
+        cv.ellipse(bx, by, 1.6, 1.3, barn[2])
+        cv.set(bx, by, barn[0])
+    for k in range(6):                                          # an anemone growing on top, glowing
+        tx = 14 + k * 1.6
+        cv.line(round(tx), 6, round(tx - 2 + k * 0.8), 1 + (k % 2), anem[2 + k % 2], emit=0.6)
+    cv.ellipse(18, 6, 3.5, 1.5, anem[1])
+    if shelled:
+        cv.ellipse(30, 22, 4, 5, body[1])                       # the big claw plugging the mouth
+        cv.ellipse(31, 20, 2.5, 2, body[3])
+        return finish(cv)
+    cv.ellipse(33, 22, 5, 4, body[2])                           # the body peeking out
+    cv.line(35, 18, 36, 13, body[1])                            # eye stalks
+    cv.line(37, 18, 39, 14, body[1])
+    cv.set(36, 12, EYE)
+    cv.set(39, 13, EYE)
+    cv.ellipse(38, 25, 3, 2, body[3])                           # the small claw
+    if f == 4:                                                  # crusher raised high: the tell
+        cv.line(36, 20, 40, 12, body[1])
+        cv.ellipse(42, 9, 5, 4, body[2])
+        cv.poly([(44, 6), (47, 3), (46, 8)], body[3])
+        cv.poly([(44, 11), (47, 13), (45, 9)], body[1])
+    elif f == 5:                                                # snapped out forward
+        cv.line(36, 22, 41, 22, body[1])
+        cv.ellipse(43, 22, 5, 4.2, body[2])
+        cv.poly([(45, 18), (48, 20), (46, 22)], body[3])
+        cv.poly([(45, 26), (48, 24), (46, 22)], body[1])
+    else:                                                       # carried low as it walks
+        cv.ellipse(40, 27, 5, 4, body[2])
+        cv.ellipse(42, 25, 2.5, 1.8, body[3])
+        cv.line(44, 27, 47, 26, body[1])
+    return finish(cv)
+
+
 def lionfish(f):
     """Lionfish: maroon/cream banded body, huge striped fan pectorals that open and close,
     tall venomous dorsal spines that sway. 6-frame cycle."""
@@ -731,6 +794,13 @@ SPECIES.update({
     "rock_crab_hermit": (hermit, 3, dict(ROCKY, ai="crawler", temper="hermit", disposition="friendly", hp=10, speed=8,
                          contact_damage=4, shell_frame=2,
                          desc="Hermit crab: trundles across the sand in a shell, withdraws into it when you come near.")),
+    "giant_hermit": (giant_hermit, GIANT_HERMIT_FRAMES, dict(ROCKY, ai="giant_hermit", disposition="hostile", hp=900,
+                     speed=24, notice=130, claw_damage=40, roll_damage=30, contact_damage=12, shell_k=0.1, fps=6,
+                     reach=26, found="Rocky Reef sand, once the Dark Goliath is beaten", drops=[["crab_meat", 1.0, 3, 6]], only_drops=True,
+                     desc="Giant Hermit Crab: a hermit crab the size of a boulder, living in a barnacled conch with an "
+                          "anemone growing on it. It snaps a huge crusher claw at anything close; hurt it and it pulls "
+                          "into its shell (taking only a tenth of the damage), then rolls at you before popping back "
+                          "out. Found on the Rocky Reef's sand once the Dark Goliath is gone.")),
     "rock_crab_large": ((lambda f: crab(f, "rock", 1.9)), 3, dict(ROCKY, ai="crawler", temper="territorial", disposition="friendly",
                         hp=30, speed=22, contact_damage=14,
                         desc="Large rock crab: big and territorial; raises its claws and chases you off its boulder.")),

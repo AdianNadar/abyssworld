@@ -31,6 +31,7 @@ const BUFFS := {
 	"angel_sting": {"name": "Stung Cold", "good": false, "desc": "A sea angel's sting: 50% slower"},
 	"stung": {"name": "Stung", "good": false, "desc": "A ghost eel's sting: 3 damage per second", "dps": 3.0},
 	"venom": {"name": "Venom", "good": false, "desc": "A stonefish's sting: 3 damage per second", "dps": 3.0},
+	"tide_flow": {"name": "Tide Flow", "good": true, "desc": "Tide Regen Potion: your tide refills 20% faster"},
 	"glowing": {"name": "Glowing", "good": true, "desc": "Glow Juice: your light shines twice as far"},
 	"sucked": {"name": "Sucked", "good": false, "desc": "A cookie cutter shark is stuck to you: you deal 20% less damage"},
 	"anti_icing": {"name": "Anti-Icing", "good": true, "desc": "Anti-Icing Juice: immune to the Arctic's cold"},
@@ -67,7 +68,8 @@ const NOT_FISH := ["dolphin", "penguin", "walrus", "walrus_calf", "narwhal", "li
 	"sea_spider_young", "octopus", "drowned_cutlass", "drowned_musket", "bonefish", "moon_jelly"]
 const BASE_STATS := {"defense": 0.0, "ink_resist": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0, "dash_speed": 100.0, "absorb": 0.0, "dash_guard": 0.0, "heat_immune": 0.0, "jetpack": 0.0,
 	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "dps_meter": 0.0, "hover": 0.0, "crab_resist": 0.0,
-	"knockback": 0.0, "zoom_out": 0.0, "minion_damage": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
+	"knockback": 0.0, "zoom_out": 0.0, "minion_damage": 0.0, "cold_immune": 0.0, "block": 0.0, "storm_zap": 0.0, "frostbite": 0.0,
+	"depth_gauge": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
 
 ## Cold (Arctic Waters). `cold` 0 = warm .. 1 = frozen. The world sets `cold_exposure` from
 ## the biome (0 elsewhere) and `cold_warmth` (0..1) near heat sources (the Tide Beacon).
@@ -376,7 +378,7 @@ var looks := {}
 signal look_changed
 
 
-const RENAMED := {"soul_resonation": "soul_resonance"}   # old item id -> new, for saves made before a rename
+const RENAMED := {"soul_resonation": "soul_resonance", "eld_fragment": "verdant_shell"}   # old item id -> new, for saves made before a rename
 
 
 func _stack_ok(st) -> bool:
@@ -830,7 +832,7 @@ func stats() -> Dictionary:
 		var d: Dictionary = items[st.id]
 		if d.type in ["mount", "hook"]:
 			continue
-		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out", "ink_resist", "minion_damage", "hover", "absorb", "dash_guard", "heat_immune", "jetpack"]:
+		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out", "ink_resist", "minion_damage", "hover", "absorb", "dash_guard", "heat_immune", "jetpack", "cold_immune", "block", "storm_zap", "frostbite", "depth_gauge"]:
 			if d.has(stat):
 				s[stat] += float(d[stat])
 	if wearing_set("crabplate"):                       # Crabplate set: +5 defense, 5% slower
@@ -983,7 +985,7 @@ func tide_top() -> int:
 
 ## Tidal Charge refill rate (points/s): 0.8 * max^0.65. Full refill takes 2.2 s at 5 max, 4.9 s at 50.
 func tide_rate() -> float:
-	return 0.8 * pow(float(tide_top()), 0.65)
+	return 0.8 * pow(float(tide_top()), 0.65) * (1.2 if buffs.has("tide_flow") else 1.0)   # Tide Regen Potion
 
 
 ## Spend `cost` tide on a tidal weapon use. False (nothing spent, the orbs flash) if there isn't
@@ -1250,7 +1252,7 @@ func warm_up(amount: float) -> void:
 
 func _tick_cold(delta: float) -> void:
 	var resist := clampf(float(stats().warmth) / 100.0, 0.0, 1.0)
-	if buffs.has("anti_icing"):                        # Anti-Icing Juice: the cold can't touch you
+	if buffs.has("anti_icing") or float(stats().cold_immune) > 0.0:   # Anti-Icing Juice / Royal Fur Scarf
 		resist = 1.0
 	var target := cold_exposure * (1.0 - resist) * (1.0 - cold_warmth)
 	if cold < target:

@@ -11,7 +11,7 @@ const Fishapedia = preload("res://scripts/ui/fishapedia.gd")
 const GodPanel = preload("res://scripts/ui/god_panel.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const ControlsPanel = preload("res://scripts/ui/controls_panel.gd")
-const BUFF_TEX := {"dashy": "buff_dashy", "sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
+const BUFF_TEX := {"dashy": "buff_dashy", "tide_flow": "buff_tide_flow", "sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
 	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting",
 	"venom": "debuff_venom", "glowing": "buff_glowing", "evil_bind": "debuff_evil_bind", "inked": "debuff_inked",
 	"frenzy": "debuff_frenzy", "burst": "debuff_burst", "jetting": "debuff_burst"}
@@ -52,11 +52,14 @@ var _heart_tex := {}
 var _shown_life := 100.0     # eased toward Game.life: hearts drain / refill smoothly
 var _heart_pop: Array = []   # per-heart pop timer when it becomes full again
 var _full_prev := 10
-var _deep_prev := 0          # whole deep red (Vital) hearts last frame
+var _deep_prev := 0          # whole purple (Vital) hearts last frame
 var view: SubViewportContainer
 var _chill_tex: Texture2D
 var scanner_ui: Control       # Fish Scanner readout (under the minimap)
 var dps_ui: Control           # DPS Meter readout (under the scanner)
+var depth_ui: Control         # Depth Gauge readout (under the DPS meter)
+const ZONE_NAMES := {"reef": "Beginner Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef", "arctic": "Arctic Waters",
+	"wrecks": "The Wrecks", "dark": "Dark Caverns"}
 var effects: Control          # status effects (buffs, debuffs, cold) with time left under each
 var _fx_tex := {}
 var _fx_list: Array = []      # [tex, under-text, name, desc, good, fill]
@@ -152,6 +155,7 @@ func _ready() -> void:
 	_build_effects()
 	_build_scanner()
 	_build_dps()
+	_build_depth()
 	_build_book()
 	fishapedia = Fishapedia.new(self)
 	add_child(fishapedia)
@@ -384,8 +388,8 @@ func _tick_hearts(delta: float) -> void:
 
 ## Each heart = 10 life. A partly filled heart fills from the bottom up and fades in,
 ## glowing softly while it refills; it pops when it becomes whole. Low life = heartbeat.
-## Vital Pearls: life above Game.base_life() is a second, deep red layer over the base hearts,
-## from the right end of the bar leftward (heart hb-1 first): 2 pearls = the last 2 hearts deep red.
+## Vital Pearls: life above Game.base_life() is a second, purple layer over the base hearts,
+## from the right end of the bar leftward (heart hb-1 first): 2 pearls = the last 2 hearts purple.
 ## Damage takes it first (the leftmost deep heart turns back to red first), then the normal hearts.
 func _draw_hearts() -> void:
 	var full_t: Texture2D = _heart_tex.full
@@ -419,7 +423,7 @@ func _draw_hearts() -> void:
 		var fd := clampf((bonus - j * 10.0) / 10.0, 0.0, 1.0) if j >= 0 else 0.0
 		if fd >= 1.0:
 			hearts.draw_texture_rect(deep_t, r, false)
-		elif fd > 0.0:                                   # part deep: the deep red sinks as it drains
+		elif fd > 0.0:                                   # part deep: the purple sinks as it drains
 			var top := floorf(sz.y * (1.0 - fd))
 			hearts.draw_texture_rect_region(deep_t, Rect2(r.position + Vector2(0, top), Vector2(sz.x, sz.y - top)),
 					Rect2(0, top, sz.x, sz.y - top))
@@ -460,6 +464,28 @@ func _build_dps() -> void:
 				Color(1.0, 0.85, 0.3)))
 	dps_ui.add_child(c)
 	dps_ui.set_meta("view", c)
+
+
+func _build_depth() -> void:
+	depth_ui = _panel(Rect2(494, 150, 140, 16))
+	depth_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var c := Control.new()
+	c.size = Vector2(140, 16)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		var w = Game.world
+		if w == null or not is_instance_valid(w):
+			return
+		var p: Vector2 = w.player.global_position
+		var z := str(w.zone_at(p))
+		var under := z.ends_with(".under")
+		var nm := str(ZONE_NAMES.get(z.get_slice(".", 0), z.capitalize()))
+		c.draw_string(Game.font, Vector2(5, 11), "%d m" % int(maxf(0.0, p.y / w.TILE * 0.5)), HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
+				Color(0.7, 0.9, 1.0))
+		c.draw_string(Game.font, Vector2(42, 11), nm + (" (deep)" if under else ""), HORIZONTAL_ALIGNMENT_LEFT, 94, 8,
+				Color(1.0, 0.85, 0.3)))
+	depth_ui.add_child(c)
+	depth_ui.set_meta("view", c)
 
 
 ## Minimap: a scroll under the hearts. Click / tap the map to open the world map; click the
@@ -1497,6 +1523,16 @@ func short(id: String) -> String:
 		bits.append("+%d%% light" % int(d.light_bonus))
 	if d.has("dps_meter"):
 		bits.append("shows your damage per second")
+	if d.has("depth_gauge"):
+		bits.append("shows your depth and zone")
+	if d.has("cold_immune"):
+		bits.append("immune to the cold")
+	if d.has("block"):
+		bits.append("%d%% chance to block a hit" % int(d.block))
+	if d.has("storm_zap"):
+		bits.append("lightning strikes attackers (%d dmg)" % int(d.storm_zap))
+	if d.has("frostbite"):
+		bits.append("hits chill enemies (%d s)" % int(d.frostbite))
 	if d.has("scanner"):
 		bits.append("shows creatures within %d tiles" % int(d.scanner))
 	if d.get("curse", false):
@@ -2380,6 +2416,11 @@ func _process(delta: float) -> void:
 		dps_ui.position.y = scanner_ui.position.y + (34.0 if scanner_ui.visible else 0.0)
 		if slow:
 			dps_ui.get_meta("view").queue_redraw()
+	depth_ui.visible = float(Game.stats().get("depth_gauge", 0.0)) > 0.0 and not inv_open and not map_open and not fishapedia.visible
+	if depth_ui.visible:
+		depth_ui.position.y = scanner_ui.position.y + (34.0 if scanner_ui.visible else 0.0) + (18.0 if dps_ui.visible else 0.0)
+		if slow:
+			depth_ui.get_meta("view").queue_redraw()
 	if _book_flash > 0.0 or _book_was:                 # the "!" blinks; one more redraw once it stops
 		_book_flash = maxf(0.0, _book_flash - delta)
 		book.queue_redraw()

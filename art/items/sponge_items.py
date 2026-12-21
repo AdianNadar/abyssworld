@@ -96,10 +96,12 @@ def sponge_icon():
     return shade.outline(cv, darken=3)
 
 
-def dummy(k):
+def dummy(k, size=None):
     """The training dummy: a yellow sponge mermaid on a wooden stand. k = 1 (2 x 3 tiles, 16 x 24)
     or the large one k = 1.6 (3 x 5 tiles, 24 x 40). Drawn 2 px smaller and outlined."""
     W, H = (14, 22) if k == 1 else ((22, 38) if k < 3 else (60, 78))     # ultra: 10 x 10 tiles
+    if size:                                                   # an inventory icon of a big one (fits the slot)
+        W, H = size
     cv = Canvas(W, H)
     cx = W / 2
     s = (H - 2) / 20.0                                         # body units (20 tall)
@@ -161,9 +163,11 @@ def items():
              desc="A yellow sponge mermaid (2 x 3) on a wooden stand. Hit it to see the damage you deal: it never "
                   "breaks, just wobbles and sheds bits of sponge. You can swim through it."),
         dict(id="ultra_dummy", name="Ultra Training Dummy", type="furniture", w=10, h=10, dummy=3,
+             sprite="assets/items/ultra_dummy_world.png",
              desc="A colossal yellow sponge mermaid (10 x 10) on a massive stand, built for testing boss-sized "
                   "hits and wide weapons. Shows every hit's damage and never breaks. You can swim through it."),
         dict(id="large_dummy", name="Large Training Dummy", type="furniture", w=3, h=5, dummy=2,
+             sprite="assets/items/large_dummy_world.png",
              desc="A big yellow sponge mermaid (3 x 5) on a sturdy stand. Shows the damage you deal like the Training "
                   "Dummy, wobbling heavily with every hit. You can swim through it."),
     ]
@@ -184,4 +188,7 @@ SOURCES = {
 
 def art(icon):
     """name -> canvas, exported as assets/items/<name>.png."""
-    return {"sponge": sponge_icon(), "dummy": dummy(1), "large_dummy": dummy(1.6), "ultra_dummy": dummy(4)}
+    # the big dummies' item icons fit a slot (24 x 24); the placed dummy uses the *_world sprite
+    return {"sponge": sponge_icon(), "dummy": dummy(1),
+            "large_dummy": dummy(1.6, (16, 22)), "large_dummy_world": dummy(1.6),
+            "ultra_dummy": dummy(4, (20, 22)), "ultra_dummy_world": dummy(4)}

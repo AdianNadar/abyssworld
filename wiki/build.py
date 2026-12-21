@@ -86,7 +86,8 @@ def spawn_tables():
         elif zone and len(parts) >= 6:
             zones[zone].append({"name": parts[0], "max": int(parts[1]), "habitat": parts[2], "chance": float(parts[3]),
                                 "points": int(parts[4]), "class": parts[5],
-                                "when": parts[6] if len(parts) >= 7 and parts[6] in ("day", "night") else "any"})
+                                "when": parts[6] if len(parts) >= 7 and parts[6] in ("day", "night") else "any",
+                                "after": parts[7] if len(parts) >= 8 else ""})      # e.g. goliath: only once it is beaten
     return {"settings": settings, "zones": zones}
 
 
@@ -251,6 +252,8 @@ def main():
         fish = e["name"] not in not_fish and e.get("ai", "") not in AUTO_GUTS_SKIP_AI
         c["fish"] = fish
         drops = [list(d) for d in e.get("drops", [])]           # the same automatic extras the game adds
+        for d in e.get("chance_drops", []):                     # big bosses: [id, chance, n] rolled on their own
+            drops.append([d[0], float(d[1]), int(d[2]), int(d[2]), "bonus"])
         if fish and not e.get("only_drops"):
             drops.append(["fish_guts", 1.0, 1, 1])
         if c["img"] and c["img"].get("glow") and not e.get("only_drops"):
@@ -265,7 +268,8 @@ def main():
         creatures[c["id"]] = c
         for d in drops:
             if d[0] in items:
-                items[d[0]]["dropped_by"].append({"creature": c["id"], "chance": d[1], "min": d[2], "max": d[3]})
+                items[d[0]]["dropped_by"].append({"creature": c["id"], "chance": d[1], "min": d[2], "max": d[3],
+                                                  "bonus": len(d) > 4})
         for d in e.get("drop_one", []):
             if d in items:
                 items[d]["dropped_by"].append({"creature": c["id"], "chance": 1.0 / len(e["drop_one"]), "min": 1, "max": 1,
@@ -311,6 +315,13 @@ def main():
             b["icon_desc"] = icon.get("desc", "")
 
     loot = loot_tables()
+    for b, kinds in loot.items():                             # each item: the chests it can turn up in
+        for k in kinds:
+            for t in k["tiers"]:
+                for row in t["rows"]:
+                    if row["id"] in items:
+                        items[row["id"]].setdefault("chests", []).append(
+                            {"biome": b, "kind": k["kind"], "pct": row["pct"], "lo": row["lo"], "hi": row["hi"]})
     biomes = []
     for bid, title in biome_titles.items():
         bc = content.get("biomes", {}).get(bid, {})

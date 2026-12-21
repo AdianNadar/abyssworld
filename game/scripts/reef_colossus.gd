@@ -5,7 +5,10 @@ extends Node2D
 ## right and mirrored with body.scale.x (an instant flip, never squashed). Nothing is rotated at
 ## run time: every limb angle, the jaw and the spinning shell are pre-drawn frames, so it stays
 ## crisp pixel art like the other bosses.
-## Only the head and the tail can be hurt (hit_test); tucked in its shell it can't be hurt at all.
+## Drawn at half its first size (reef_colossus.py SIZE). Every part of it can be hurt (hit_test:
+## the shell hull, head and tail); tucked in its shell it takes SHELL_K of the damage.
+## Neck bite: whenever you are close in front of it (out of its shell), the neck shoots out
+## (extra neck sprites fill the gap, no stretching) and the jaws snap (neck_bite_damage).
 ## It is solid: the shell hull (_hull) never enters rock (world.point_solid) and never sinks
 ## below the seabed (world.surface) - it is a surface boss. _move slides along what it hits.
 ## Attacks, in turn:
@@ -18,7 +21,7 @@ extends Node2D
 ##   boost   draws back, then charges straight at you (contact_damage); a wall stops it with a shockwave
 ##   plants  jaws open: plant_bursts bursts of `plants` barbed kelp blades (plant_damage each) that
 ##           fan out, then curve in on you
-##   suck    jaws agape, it charges at you (suck_speed) while pulling you in gently (suck_pull);
+##   suck    jaws agape, it charges at you (suck_speed) while pulling you in hard (suck_pull);
 ##           reaching its mouth = bite_damage
 ## Below def.phase2: faster, more blades, a wider slam. Intro: its dark shape swims in and
 ## takes on colour. Dies -> world.big_boss_defeated.
@@ -64,9 +67,25 @@ var _tuck := 0.0                      # 0 out .. 1 pulled into the shell
 const INTRO := 3.5
 const DRIFT := 1.5
 const LOST_PX := 600.0
-const HULL_RX := 96.0                 # the shell hull (from the rim centre): half length, height, belly
-const HULL_TOP := 56.0
-const HULL_LOW := 14.0
+const HULL_RX := 48.0                 # the shell hull (from the rim centre): half length, height, belly
+const HULL_TOP := 28.0
+const HULL_LOW := 7.0
+const SHELL_K := 0.1                  # damage taken while tucked in its shell
+const BARB_LIFE := 7.0                # kelp barbs fly this long (through rock) unless they hit you
+# neck bite: wind-up, strike, hold, pull back (s); cooldown; how close (px from the head) sets it off
+const NB_WIND := 0.32
+const NB_STRIKE := 0.12
+const NB_HOLD := 0.18
+const NB_BACK := 0.35
+const NB_CD := 2.2
+const NB_NEAR := 30.0
+const NECK_SLAB := 8.0                # neck copies skip this many px of the neck's base end
+var _nb := -1.0                       # neck bite time (< 0 = none)
+var _nb_cd := 1.0
+var _nb_ext := 0.0                    # 0 .. 1 neck out
+var _nb_dir := Vector2.RIGHT          # body-local strike direction (x forward)
+var _nb_hit := false
+var _necks: Array = []                # extra neck sprites shown while it reaches
 const GRAV := 700.0
 
 
@@ -115,6 +134,13 @@ func setup(w: Node2D, d: Dictionary, at: Vector2, seed_v: int) -> void:
 	spin_spr.visible = false
 	parts.tail = sq.call("tail", d.get("tail_frames", [-0.2, 0.05, 9]), "tail")
 	var hp_: Array = d.get("head_pivot", [6, 36])
+	for i in 4:                               # neck segments that fill the gap while the neck shoots out
+		var ns: Sprite2D = mk.call("neck", Vector2(float(np_[0]), float(np_[1])), "neck", 1)
+		ns.region_enabled = true                # only the tube's middle (no end outlines): one smooth neck
+		ns.region_rect = Rect2(NECK_SLAB, 0.0, float(ns.texture.get_width()) - NECK_SLAB - 2.0, float(ns.texture.get_height()))
+		ns.offset.x += NECK_SLAB
+		ns.visible = false
+		_necks.append(ns)
 	parts.head = mk.call("head", Vector2(float(hp_[0]), float(hp_[1])), "head", int(d.get("head_frames", 5)))
 	parts.flipper = sq.call("flipper", d.get("flipper_frames", [-1.5, 0.1, 27]), "flipper")
 	parts.rear = sq.call("rear", d.get("rear_frames", [0.3, 0.1, 13]), "rear")
@@ -129,16 +155,16 @@ func setup(w: Node2D, d: Dictionary, at: Vector2, seed_v: int) -> void:
 	light.color = Color(1.0, 0.7, 0.35)
 	light.energy = 0.7
 	light.texture_scale = 2.0
-	light.position = Vector2(130, -14)
+	light.position = Vector2(65, -7)
 	body.add_child(light)
 	for i in 14:                               # the hull: the dome's outline + its flat belly
 		var a := PI * float(i) / 13.0
 		_hull.append(Vector2(HULL_RX * cos(a), -HULL_TOP * sin(a)))
-	for x in [-80.0, -40.0, 0.0, 40.0, 80.0]:
+	for x in [-40.0, -20.0, 0.0, 20.0, 40.0]:
 		_hull.append(Vector2(x, HULL_LOW))
 	# the intro: its dark shape swims in from the side, high enough to clear the seabed
 	var side := -1.0 if _rng.randf() < 0.5 else 1.0
-	global_position = _free_near(player.global_position + Vector2(side * 300.0, -30.0))
+	global_position = _free_near(player.global_position + Vector2(side * 220.0, -20.0))
 	facing = -side
 	body.scale.x = facing
 	modulate = Color(0.05, 0.08, 0.06, 0.0)
@@ -169,7 +195,7 @@ func _fits(p: Vector2) -> bool:
 	if p.y + HULL_LOW > _floor_at(p.x) or p.y - HULL_TOP < 40.0:
 		return false
 	for h in _hull:
-		if world.point_solid(p + h):
+		if world.boss_point_solid(p + h):
 			return false
 	return true
 
@@ -234,28 +260,46 @@ func _tail_pt() -> Vector2:
 
 
 func hit_radius() -> float:
-	return float(def.get("head_r", 22))
+	return HULL_RX * 0.6
 
 
+## Anywhere on it: the shell hull (a dome + belly polygon), the head and the tail.
 func hit_test(a: Vector2, b: Vector2) -> bool:
-	if _tuck > 0.5 or mode == "intro" or dead:
+	if mode == "intro" or dead:
 		return false
-	var hr := float(def.get("head_r", 22))
+	var la := a - global_position - body.position
+	var lb := b - global_position - body.position
+	if Geometry2D.is_point_in_polygon(la, _hull) or Geometry2D.is_point_in_polygon(lb, _hull):
+		return true
+	for i in _hull.size():
+		if Geometry2D.segment_intersects_segment(la, lb, _hull[i], _hull[(i + 1) % _hull.size()]) != null:
+			return true
+	if _tuck > 0.5:
+		return false
+	var hr := float(def.get("head_r", 12))
 	if Geometry2D.get_closest_point_to_segment(_head_pt(), a, b).distance_to(_head_pt()) < hr:
 		return true
-	if Geometry2D.get_closest_point_to_segment(_tail_pt(), a, b).distance_to(_tail_pt()) < float(def.get("tail_r", 11)):
+	if Geometry2D.get_closest_point_to_segment(_tail_pt(), a, b).distance_to(_tail_pt()) < float(def.get("tail_r", 7)):
 		return true
 	return false
 
 
 func hurt(amount: float, from: Vector2, _knock: float) -> bool:
-	if dead or mode == "intro" or _tuck > 0.5:
+	if dead or mode == "intro":
 		return false
+	var shelled := _tuck > 0.5
+	if shelled:
+		amount = maxf(1.0, roundf(amount * SHELL_K))     # the shell soaks up most of it
 	hp -= amount
 	_flash = 0.08
 	Game.dealt(amount)
-	var at := _head_pt() if from.distance_to(_head_pt()) < from.distance_to(_tail_pt()) else _tail_pt()
-	Game.popup.emit(at + Vector2(_rng.randf_range(-10, 10), -20), str(int(amount)), Color(1, 0.95, 0.4))
+	var at := from.lerp(global_position + Vector2(0, -HULL_TOP * 0.5), 0.6)
+	if not shelled:
+		at = _head_pt() if from.distance_to(_head_pt()) < from.distance_to(_tail_pt()) else _tail_pt()
+		if from.distance_to(global_position) < from.distance_to(at):
+			at = from.lerp(global_position, 0.5)
+	Game.popup.emit(at + Vector2(_rng.randf_range(-10, 10), -20), str(int(amount)),
+			Color(0.7, 0.7, 0.65) if shelled else Color(1, 0.95, 0.4))
 	world.dust.puff(at, Vector2(0, -10), Color(0.6, 0.8, 0.4), 3)
 	if hp <= 0.0:
 		hp = 0.0
@@ -302,6 +346,7 @@ func _process(delta: float) -> void:
 	if mode != "intro" and mode != "dying":
 		_keep_in(delta)
 		_contact()
+		_tick_neck_bite(delta)
 	_tick_rings(delta)
 	_tick_shots(delta)
 	for s in _streaks:
@@ -316,7 +361,7 @@ func _process(delta: float) -> void:
 func _face_player() -> void:
 	var dx: float = player.global_position.x - global_position.x
 	var want := 1.0 if dx >= 0.0 else -1.0
-	if want != facing and absf(dx) > 70.0 and _flip_cd <= 0.0:
+	if want != facing and absf(dx) > 40.0 and _flip_cd <= 0.0 and _nb < 0.0:
 		facing = want
 		_flip_cd = 1.4
 	body.scale.x = facing
@@ -324,7 +369,7 @@ func _face_player() -> void:
 
 func _tick_intro(delta: float) -> void:
 	var k := clampf(_mt / INTRO, 0.0, 1.0)
-	var to := player.global_position + Vector2(-170.0 * facing, -20) - global_position
+	var to := player.global_position + Vector2(-110.0 * facing, -12) - global_position
 	_move(to.limit_length(1.0) * 150.0 * delta * clampf(to.length() / 60.0, 0.0, 1.0))
 	var c := lerpf(0.05, 1.0, k * k)
 	modulate = Color(c, c, c, minf(1.0, k * 3.0))
@@ -337,7 +382,7 @@ func _tick_intro(delta: float) -> void:
 
 func _tick_drift(delta: float) -> void:
 	_face_player()
-	var want := player.global_position + Vector2(-150.0 * facing, -10) - global_position
+	var want := player.global_position + Vector2(-90.0 * facing, -6) - global_position
 	vel = vel.lerp(want.limit_length(1.0) * float(def.get("speed", 55)) * 2.0 * _k() * _far(), 1.0 - exp(-2.0 * delta))
 	_move(vel * delta)
 	if _mt >= DRIFT / _k():
@@ -356,7 +401,7 @@ func _tick_drift(delta: float) -> void:
 
 func _far() -> float:
 	var d := global_position.distance_to(player.global_position)
-	return 1.0 + clampf((d - 260.0) / 200.0, 0.0, 1.0) * 1.5
+	return 1.0 + clampf((d - 200.0) / 200.0, 0.0, 1.0) * 1.5
 
 
 ## A shockwave ring (damage once when it passes you; through rock).
@@ -373,7 +418,7 @@ func _impact(at: Vector2) -> void:
 	_wave(at, float(def.get("wave_radius", 110)) * (1.2 if p2 else 1.0), float(def.get("wave_damage", 50)), 4.0, 320.0)
 	world._shake = maxf(world._shake, 0.6)
 	for i in 12:
-		world.dust.puff(at + Vector2(_rng.randf_range(-20, 20), _rng.randf_range(-8, 8)),
+		world.dust.puff(at + Vector2(_rng.randf_range(-12, 12), _rng.randf_range(-5, 5)),
 				Vector2(_rng.randf_range(-70, 70), _rng.randf_range(-60, 10)), Color(0.62, 0.6, 0.48), 2)
 
 
@@ -393,7 +438,7 @@ func _tick_spin(delta: float) -> void:
 			_impact(global_position + Vector2(0, HULL_LOW))
 		vel.y = 0.0
 	if _blk.x != 0.0:
-		_impact(global_position + Vector2(_blk.x * HULL_RX, -10))
+		_impact(global_position + Vector2(_blk.x * HULL_RX, -5))
 		vel.x = -_blk.x * 220.0
 	_spin_f += delta * 22.0 * (signf(vel.x) if vel.x != 0.0 else 1.0)
 	if grounded and _rng.randf() < delta * 40.0:        # silt thrown off the spinning rim
@@ -419,7 +464,7 @@ func _tick_bounce(delta: float) -> void:
 		_impact(global_position + Vector2(0, -HULL_TOP))
 		vel.y = absf(vel.y) * 0.6
 	if _blk.x != 0.0:                                  # wall: thrown back
-		_impact(global_position + Vector2(_blk.x * HULL_RX, -10))
+		_impact(global_position + Vector2(_blk.x * HULL_RX, -5))
 		vel.x = -_blk.x * maxf(absf(vel.x) * 0.9, 240.0)
 	_spin_f += delta * 12.0 * signf(vel.x + 0.01)
 	if _impacts >= 6 or _mt > 5.5:
@@ -435,7 +480,7 @@ func _tick_slam(delta: float) -> void:
 	_move(vel * delta)
 	if _mt > 1.0 and _bursts == 0:
 		_bursts = 1
-		var at := global_position + Vector2(70.0 * facing, 26)
+		var at := global_position + Vector2(35.0 * facing, 13)
 		var r := float(def.get("slam_radius", 300)) * (1.2 if p2 else 1.0)
 		_wave(at, r, float(def.get("slam_damage", 90)), 7.0, 300.0)
 		_wave(at, r * 0.8, 0.0, 3.0, 230.0)              # a second, trailing ring (looks only)
@@ -472,7 +517,7 @@ func _tick_boost(delta: float) -> void:
 		return
 	_move(_lock * float(def.get("boost_speed", 300)) * _k() * maxf(1.0, _far() * 0.7) * delta)
 	if _blk != Vector2.ZERO:
-		_impact(global_position + Vector2(_blk.x * HULL_RX, _blk.y * 20.0))
+		_impact(global_position + Vector2(_blk.x * HULL_RX, _blk.y * 10.0))
 		_set_mode("drift")
 		return
 	if _mt > 1.7:
@@ -526,10 +571,9 @@ func _tick_shots(delta: float) -> void:
 		if (s.p as Vector2).distance_to(pp) < 10.0:
 			world.hurt_player(float(def.get("plant_damage", 40)), s.p, self, false)
 			gone = true
-		elif s.t > 0.2 and world.point_solid(s.p):
+		elif s.t > BARB_LIFE:                            # through rock; only time (or you) ends them
 			gone = true
-		elif s.t > 4.0:
-			gone = true
+		spr.modulate.a = clampf((BARB_LIFE - s.t) / 0.5, 0.0, 1.0)
 		if gone:
 			world.dust.puff(s.p, Vector2.ZERO, Color(0.5, 0.75, 0.3), 4)
 			spr.queue_free()
@@ -555,14 +599,14 @@ func _tick_suck(delta: float) -> void:
 	var m := _mouth()
 	var to := m - player.global_position
 	if to.length() < 260.0:
-		player.velocity += to.normalized() * float(def.get("suck_pull", 110)) * (1.0 - to.length() / 300.0) * delta * 4.0
+		player.velocity += to.normalized() * float(def.get("suck_pull", 160)) * (1.0 - to.length() / 400.0) * delta * 4.0
 	var chase := (player.global_position - m).normalized()
 	vel = vel.lerp(chase * float(def.get("suck_speed", 170)) * _k() * _far(), 1.0 - exp(-3.0 * delta))
 	_move(vel * delta)
 	if _rng.randf() < delta * 40.0:
 		var a := m + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(50, 170)
 		_streaks.append([a, 0.0, m])
-	if to.length() < 24.0:
+	if to.length() < 14.0:
 		world.hurt_player(float(def.get("bite_damage", 110)), m, self, false)
 		world._shake = maxf(world._shake, 0.7)
 		player.velocity = -to.normalized() * 300.0
@@ -578,8 +622,8 @@ func _contact() -> void:
 		return
 	var pp: Vector2 = player.global_position
 	var local := body.to_local(pp)
-	var e := pow(local.x / 100.0, 2.0) + pow((local.y + 18.0) / 72.0, 2.0)
-	if e < 1.0 and local.y < 22.0:
+	var e := pow(local.x / 50.0, 2.0) + pow((local.y + 9.0) / 36.0, 2.0)
+	if e < 1.0 and local.y < 11.0:
 		_hit_cd = 0.7
 		var dmg := float(def.get("contact_damage", 60))
 		if mode == "spin":
@@ -594,7 +638,7 @@ func _keep_in(delta: float) -> void:
 		_lost += delta
 		if _lost > 3.0:
 			_lost = 0.0
-			global_position = _free_near(player.global_position + Vector2(-260.0 * facing, -20))
+			global_position = _free_near(player.global_position + Vector2(-160.0 * facing, -12))
 			vel = Vector2.ZERO
 			_set_mode("drift")
 	else:
@@ -605,13 +649,55 @@ func _tick_dying(delta: float) -> void:
 	_move(Vector2(0, 30) * delta)
 	_flash = 0.05 if fmod(_mt, 0.25) < 0.1 else 0.0
 	if _rng.randf() < delta * 25.0:
-		world.dust.puff(global_position + Vector2(_rng.randf_range(-95, 95), _rng.randf_range(-60, 20)), Vector2(0, -20),
+		world.dust.puff(global_position + Vector2(_rng.randf_range(-48, 48), _rng.randf_range(-30, 10)), Vector2(0, -20),
 				Color(0.6, 0.8, 0.4) if _rng.randf() < 0.6 else Color(0.8, 0.7, 0.5), 2)
 	modulate.a = clampf(1.0 - (_mt - 2.4) / 1.0, 0.0, 1.0)
 	if _mt > 3.4:
 		_clear_shots()
 		world.big_boss_defeated(self)
 		queue_free()
+
+
+# ------------------------------------------------------------------ neck bite
+## Close in front of it (and out of its shell): the head draws back with its jaws wide, the
+## neck shoots out at you and the jaws snap shut (neck_bite_damage), then it pulls back.
+func _tick_neck_bite(delta: float) -> void:
+	_nb_cd -= delta
+	if _nb < 0.0:
+		_nb_ext = move_toward(_nb_ext, 0.0, delta * 4.0)
+		if _nb_cd > 0.0 or _tuck > 0.1 or mode in ["spin", "bounce", "slam", "suck"]:
+			return
+		var local := body.to_local(player.global_position)      # x forward whichever way it faces
+		var head_l := body.to_local(_head_pt())
+		if local.x > head_l.x - 10.0 and local.distance_to(head_l) < NB_NEAR + float(def.get("neck_reach", 34)):
+			_nb = 0.0
+			_nb_hit = false
+			_nb_dir = (local - head_l).normalized()
+			_nb_dir = Vector2(maxf(_nb_dir.x, 0.5), clampf(_nb_dir.y, -0.6, 0.6)).normalized()
+		return
+	_nb += delta
+	if _nb < NB_WIND:                                            # draw back, jaws open
+		_nb_ext = -0.25 * _nb / NB_WIND
+		var local := body.to_local(player.global_position) - body.to_local(_head_pt())
+		if local.length() > 1.0:                                 # keeps aiming during the wind-up
+			_nb_dir = _nb_dir.lerp(Vector2(maxf(local.normalized().x, 0.5), clampf(local.normalized().y, -0.6, 0.6)).normalized(), 1.0 - exp(-8.0 * delta))
+	elif _nb < NB_WIND + NB_STRIKE:                              # shoot out
+		_nb_ext = lerpf(-0.25, 1.0, (_nb - NB_WIND) / NB_STRIKE)
+	elif _nb < NB_WIND + NB_STRIKE + NB_HOLD:                    # snap
+		_nb_ext = 1.0
+		if not _nb_hit:
+			_nb_hit = true
+			world._shake = maxf(world._shake, 0.3)
+			world.dust.puff(_mouth(), Vector2.ZERO, Color(0.8, 0.9, 0.7), 4)
+			if _mouth().distance_to(player.global_position) < 16.0:
+				world.hurt_player(float(def.get("neck_bite_damage", 70)), _mouth(), self, false)
+				player.velocity += (player.global_position - global_position).normalized() * 220.0
+	elif _nb < NB_WIND + NB_STRIKE + NB_HOLD + NB_BACK:          # pull back
+		_nb_ext = 1.0 - (_nb - NB_WIND - NB_STRIKE - NB_HOLD) / NB_BACK
+	else:
+		_nb = -1.0
+		_nb_ext = 0.0
+		_nb_cd = NB_CD / _k()
 
 
 # ------------------------------------------------------------------ the rig
@@ -673,7 +759,16 @@ func _pose(delta: float) -> void:
 	var rig: Dictionary = def.get("rig", {})
 	var hd: Array = rig.get("head", [118, -10])
 	var nod := roundf(sin(_t * 1.2 - 0.7) * 1.0)
-	parts.head.position = Vector2(float(hd[0]), float(hd[1]) + nod)
+	var reach := float(def.get("neck_reach", 34))
+	var ext := _nb_dir * reach * _nb_ext
+	parts.head.position = (Vector2(float(hd[0]), float(hd[1]) + nod) + ext).round()
+	var nk: Array = rig.get("neck", [35, -5])
+	for i in _necks.size():
+		var ns: Sprite2D = _necks[i]
+		ns.visible = not tucked and _nb_ext > 0.05
+		ns.position = (Vector2(float(nk[0]), float(nk[1])) + ext * float(i + 1) / float(_necks.size())).round()   # the last one meets the head
+	if _nb >= 0.0 and _nb < NB_WIND + NB_STRIKE + NB_HOLD:
+		parts.head.frame = parts.head.hframes - 1 if _nb < NB_WIND + NB_STRIKE * 0.7 else 0
 	var fl := Color(2.2, 2.2, 2.2) if _flash > 0.0 else Color.WHITE
 	parts.head.modulate = fl
 	parts.tail.modulate = fl
@@ -694,7 +789,7 @@ func _draw_fx() -> void:
 		else:
 			fx.draw_arc(at, r, 0.0, TAU, 80, Color(0.85, 1.0, 0.8, 0.5 * a), w)
 	if mode == "slam" and _mt < 1.0:                # the tell: water trembling under the raised flippers
-		var at2 := global_position + Vector2(70.0 * facing, 26)
+		var at2 := global_position + Vector2(35.0 * facing, 13)
 		for i in 3:
 			fx.draw_arc(at2, 10.0 + fmod(_mt * 60.0 + i * 14.0, 42.0), 0.0, TAU, 32, Color(0.9, 1.0, 0.7, 0.45 * _mt), 2.0)
 	for s in _streaks:                             # water rushing into its jaws

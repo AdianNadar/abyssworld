@@ -70,6 +70,7 @@ func _physics_process(delta: float) -> void:
 	if world.solid.has(Vector2i((position / 8.0).floor())):
 		_burst(false)
 		return
+	world.hit_schools_circle(global_position, 3.0, dmg * Game.damage_mult())
 	for c in world.targets():
 		if world.hit_body(c, global_position, global_position, 3.0) and world.hits_open(global_position, c):
 			c.hurt(dmg * Game.damage_mult(), global_position, 60.0)

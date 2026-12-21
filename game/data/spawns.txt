@@ -86,6 +86,7 @@ rock_crab_pebble       6    pebble         1.0     1       passive
 rock_crab_purple       4    crevice        1.0     1       passive
 rock_crab_hermit       4    sand           1.0     1       passive
 rock_crab_large        3    boulder        1.0     2       passive
+giant_hermit           1    sand           0.25    4       hostile  any    goliath   # a boulder-sized hermit in a barnacled conch
 stonefish              3    stonebed       1.0     2       hostile
 blenny                 9    rocktop        1.0     1       passive
 seastar                10   drift          1.0     1       passive  day

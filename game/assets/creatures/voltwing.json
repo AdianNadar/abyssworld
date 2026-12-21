@@ -57,6 +57,13 @@
    "ray_sweeper",
    "ray_mount"
   ],
+  "chance_drops": [
+   [
+    "boltrain",
+    0.5,
+    1
+   ]
+  ],
   "only_drops": true,
   "desc": "Voltwing: a colossal electric manta ray, wings crackling with living voltage. Before its beam it dashes straight at you, lies flat and turns to face you, then sweeps a voltage beam a full circle round itself - swim round ahead of it. It calls ball lightning that hunts you for 5 seconds, glides straight through you back and forth, and every few seconds a lightning bolt strikes where you just were (keep moving). Nothing it does is stopped by rock. Below a third of its health it swims faster, spins its beam faster and calls bolts more often, but no more ball lightning. Swimming away is no escape: the further off you are, the faster it comes.",
   "rarity": "unique",

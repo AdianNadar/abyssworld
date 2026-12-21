@@ -124,5 +124,11 @@
   "category": "ui",
   "file": "assets/ui/buff_dashy.png",
   "desc": "Dashing buff (Dash Potion, 5 min): dashes recharge 20% sooner, go 25% further and 30% faster."
+ },
+ {
+  "name": "buff_tide_flow",
+  "category": "ui",
+  "file": "assets/ui/buff_tide_flow.png",
+  "desc": "Tide Flow buff (Tide Regen Potion, 5 min): your tide refills 20% faster."
  }
 ]

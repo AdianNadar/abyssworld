@@ -28,7 +28,7 @@ RARITY = {
     "lanternshark": "common", "loosejaw": "common", "alfonsino": "common", "dark_grouper_baby": "uncommon",
     # uncommon
     "spikefin": "uncommon", "lanternjaw": "uncommon", "dogfish": "uncommon", "rockfish": "uncommon",
-    "seabass": "uncommon", "lionfish": "uncommon", "stonefish": "uncommon", "rock_crab_large": "uncommon",
+    "seabass": "uncommon", "lionfish": "uncommon", "stonefish": "uncommon", "rock_crab_large": "uncommon", "giant_hermit": "rare",
     "lions_mane": "uncommon", "sea_spider_young": "uncommon", "ghostfish": "uncommon", "barracuda": "uncommon", "swordfish": "rare",
     "drowned_cutlass": "uncommon", "drowned_musket": "uncommon", "seahorse": "uncommon", "moray": "uncommon",
     "ghost_eel": "uncommon", "bonefish": "uncommon", "grouper_young": "uncommon", "moss_monster": "uncommon",

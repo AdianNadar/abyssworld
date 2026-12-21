@@ -39,6 +39,20 @@ var _harpoon: Node2D = null
 var _book_t := 0.0           # how long the Book of Souls has been held (fire rate ramps up)
 var _book_cd := 0.0
 var _slash := 0.0            # 1 -> 0 while a sword slash arc shows
+var _slash_spr: Sprite2D     # the slash (art/items/sword_fx.py slash_s/m/l), tinted by SWING_COL
+var _slash_row := 2
+var _fx_add: CanvasItemMaterial
+## Swing / thrust effect colours per weapon (additive tint of the white slash / thrust sheets).
+const SWING_COL := {
+	"cutlass": Color(0.85, 0.92, 1.0), "fish_skinner": Color(0.5, 1.0, 0.8), "crystal_cutter": Color(1.0, 0.55, 0.9),
+	"crystal_saber": Color(1.0, 0.65, 0.95), "ray_sweeper": Color(0.3, 0.85, 1.0),
+	"gold_trident": Color(1.0, 0.82, 0.3), "iron_spike": Color(0.8, 0.88, 1.0), "mini_trident": Color(1.0, 0.65, 0.5),
+	"coral_spear": Color(1.0, 0.5, 0.42), "crab_lance": Color(1.0, 0.48, 0.28), "julium_spear": Color(1.0, 0.58, 0.9),
+	"titanium_spear": Color(0.55, 0.85, 1.0), "jaws_of_death": Color(1.0, 1.0, 1.0),
+	"kelp_lash": Color(0.6, 1.0, 0.55), "crabarang": Color(1.0, 0.6, 0.42), "piston_fist": Color(0.75, 0.9, 1.0), "royal_lance": Color(0.7, 0.92, 1.0),
+}
+const SLASH_FRAMES := 6
+const THRUST_FRAMES := 4
 var _slash_dir := Vector2.RIGHT
 var _whip := 0.0             # 1 -> 0 while a whip crack shows
 var _whip_dir := Vector2.RIGHT
@@ -189,8 +203,12 @@ func _process(delta: float) -> void:
 			var o: Dictionary = world.objects[cursor]
 			hud.open_chest(o.storage, o.origin, Game.items[o.id].display)
 	elif door_click and (world.toggle_door(cursor) or world.toggle_lamp(cursor) or world.tap_relic(cursor)
-			or world.tap_seat(cursor) or world.tap_burst(cursor) or world.tap_lab_beacon(cursor)):
+			or world.tap_seat(cursor) or world.tap_burst(cursor) or world.tap_lab_beacon(cursor) or world.tap_bell(cursor) or world.tanks.tap(cursor)):
 		pass
+	elif world.tanks.holding() and (def == null or def.type != "net"):
+		if lmb_click or rmb_click:
+			_say("Your hands are full: use a net to let it go")
+		_reset()                       # a creature in your net: no attacking, mining or using things
 	elif def == null or (Game.riding and def.type in ["tool", "weapon", "throwable", "charge"]):
 		_reset()                       # no attacking (or mining) while riding a mount
 	elif Game.bound() and (def.has("seed") or def.has("tile") or def.type in ["block", "wall", "rope", "charge", "light", "furniture"]):
@@ -214,6 +232,7 @@ func _process(delta: float) -> void:
 			_start_swing()
 	else:
 		match def.type:
+			"net": _use_net(def, lmb_click, mpos)
 			"tool": _use_tool(def, lmb, rmb, delta, mpos, reach)
 			"weapon":
 				match str(def.get("style", "")):
@@ -221,6 +240,7 @@ func _process(delta: float) -> void:
 					"harpoon": _use_harpoon(def, lmb_click, mpos)
 					"book": _use_book(def, lmb, delta)
 					"launcher": _use_launcher(def, lmb, mpos)
+					"gun": _use_gun(def, lmb, mpos)
 					"boomerang": _use_boomerang(def, lmb, mpos)
 					"jaws": _use_jaws(def, lmb, mpos)
 					"tentacles": _use_tentacles(def, lmb)
@@ -280,6 +300,25 @@ func _process(delta: float) -> void:
 				if lmb_click and _cool <= 0.0:
 					_cool = 0.15
 					player.fire_hook(mpos, def)
+			"furniture" when def.has("tank"):             # tanks: centred on the cursor, ghost + reason (tanks.gd)
+				if lmb_click and _cool <= 0.0:
+					_cool = 0.25
+					if not cursor_ok:
+						Game.popup.emit(centre_of(cursor), "Too far away", Color(1.0, 0.6, 0.5))
+					elif world.tanks.try_place(cursor, def):
+						Game.consume_selected()
+						_start_swing()
+			"furniture" when big_piece(def):              # big furniture: centred on the cursor, ghost + reason
+				if lmb_click and _cool <= 0.0:
+					_cool = 0.25
+					var bp := big_anchor(cursor, def)
+					var why: String = world.place_check(bp, def) if cursor_ok else "Too far away"
+					if why != "":
+						Game.popup.emit(centre_of(cursor), why, Color(1.0, 0.6, 0.5))
+					elif world.place_object(bp, def.id):
+						world.objects[bp]["placed"] = true
+						Game.consume_selected()
+						_start_swing()
 			"light", "furniture":
 				if lmb and cursor_ok and _cool <= 0.0 and world.place_object(cursor, def.id):
 					world.objects[cursor]["placed"] = true   # yours (Autostack only uses chests you placed)
@@ -612,6 +651,98 @@ func _use_weapon(def: Dictionary, lmb: bool) -> void:
 		if absf(_aim.x) > 0.05:
 			player.facing = signf(_aim.x)
 		world.attack(player.global_position, _aim, float(def.range), float(def.damage) * Game.damage_mult(), float(def.knockback))
+		if def.has("grip"):
+			_show_thrust(def)
+
+
+## Big furniture (BIG_W wide or BIG_H tall, not hung / fences) gets a placement ghost, centred on
+## the cursor and dropped onto the floor below (big_anchor), green when it fits, red when not.
+const BIG_W := 3
+const BIG_H := 4
+
+
+func big_piece(def) -> bool:
+	return def != null and def.get("type", "") == "furniture" and not def.has("tank") and not def.has("fence") \
+			and not def.get("hang", false) and (int(def.get("w", 1)) >= BIG_W or int(def.get("h", 1)) >= BIG_H)
+
+
+func big_anchor(cur: Vector2i, def: Dictionary) -> Vector2i:
+	var w := int(def.get("w", 1))
+	var p := Vector2i(cur.x - w / 2, cur.y)
+	for k in 4:                                  # drop onto the floor just below the cursor
+		var floor_ok := true
+		for dx in w:
+			if not world.solid.has(p + Vector2i(dx, 1)):
+				floor_ok = false
+				break
+		if floor_ok:
+			break
+		p.y += 1
+	return p
+
+
+func _draw_big_ghost(def: Dictionary) -> void:
+	var p := big_anchor(cursor, def)
+	var ok: bool = cursor_ok and world.place_check(p, def) == ""
+	var T: float = world.TILE
+	var w := int(def.get("w", 1))
+	var h := int(def.get("h", 1))
+	var col := Color(0.7, 1.0, 0.75, 0.7) if ok else Color(1.0, 0.5, 0.45, 0.65)
+	var box := Rect2(Vector2(p.x, p.y - h + 1) * T, Vector2(w, h) * T)
+	draw_rect(box, Color(col.r, col.g, col.b, 0.05))
+	var tex: Texture2D = def.world_tex if not def.has("sprite") else load("res://" + str(def.sprite))
+	if tex:
+		draw_texture(tex, Vector2(p.x * T - 1, (p.y + 1) * T - tex.get_height() + 2), col)
+	draw_rect(box, Color(col.r, col.g, col.b, 0.9), false, 1.0)
+
+
+func _additive() -> CanvasItemMaterial:
+	if _fx_add == null:
+		_fx_add = CanvasItemMaterial.new()
+		_fx_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_fx_add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return _fx_add
+
+
+## A sword's slash: the crescent sheet for its reach, the row for the swing's lean, its colour.
+func _show_slash(def: Dictionary, f: float) -> void:
+	if _slash_spr == null:
+		_slash_spr = Sprite2D.new()
+		_slash_spr.material = _additive()
+		_slash_spr.z_index = 1
+		add_child(_slash_spr)
+	var r := float(def.get("range", 20))
+	_slash_spr.texture = load("res://assets/items/slash_%s.png" % ("s" if r <= 16.0 else ("m" if r <= 32.0 else "l")))
+	_slash_spr.hframes = SLASH_FRAMES
+	_slash_spr.vframes = 5
+	var lean := clampf(atan2(_slash_dir.y, absf(_slash_dir.x)), -0.6, 0.6)
+	_slash_row = clampi(int(round((lean + 0.6) / 0.3)), 0, 4)
+	_slash_spr.flip_h = f < 0.0
+	_slash_spr.modulate = SWING_COL.get(str(def.id), Color(0.9, 0.95, 1.0))
+	_slash_spr.frame = _slash_row * SLASH_FRAMES
+	_slash_spr.visible = true
+
+
+## A spear's jab: a speed streak and a glint on the tip (thrust_fx: 16 angles x 4 frames).
+func _show_thrust(def: Dictionary) -> void:
+	thrust_fx(def, player.global_position + _aim * float(def.range) * 0.92, _aim)
+
+
+## The jab / crack burst at `at` pointing along `d` (also used by the Kelp Lash, Piston Fist, Royal Lance).
+func thrust_fx(def: Dictionary, at: Vector2, d: Vector2) -> void:
+	var fx := Sprite2D.new()
+	fx.texture = load("res://assets/items/thrust_fx.png")
+	fx.hframes = 16 * THRUST_FRAMES
+	var ai := int(round(fposmod(d.angle(), TAU) / TAU * 16.0)) % 16
+	fx.frame = ai * THRUST_FRAMES
+	fx.material = _additive()
+	fx.modulate = SWING_COL.get(str(def.id), Color(0.9, 0.95, 1.0))
+	fx.global_position = at.round()
+	fx.z_index = 6
+	world.add_child(fx)
+	var tw := fx.create_tween()
+	tw.tween_method(func(k: float): fx.frame = ai * THRUST_FRAMES + mini(THRUST_FRAMES - 1, int(k)), 0.0, float(THRUST_FRAMES), 0.2)
+	tw.tween_callback(fx.queue_free)
 
 
 func _use_sword(def: Dictionary, lmb: bool) -> void:
@@ -625,11 +756,12 @@ func _use_sword(def: Dictionary, lmb: bool) -> void:
 		_slash = 1.0
 		_swing_t = 0.0
 		_swing_hit = true
+		_show_slash(def, f)
 		var struck: Array = world.attack_arc(player.global_position, _slash_dir, float(def.range), 1.0,
 				float(def.damage) * Game.damage_mult(), float(def.knockback))
 		if def.has("ray_damage"):                        # Ray Sweeper: a ray sweeps through each creature struck
 			for c in struck.slice(0, 3):
-				if is_instance_valid(c) and c.is_in_group("creatures"):
+				if is_instance_valid(c) and not c.is_in_group("props"):   # also when the swing killed it
 					world.ray_sweep(def, player.global_position, c.global_position)
 
 
@@ -645,7 +777,10 @@ func _use_whip(def: Dictionary, lmb: bool) -> void:
 		_whip_len = float(def.range)
 		_swing_t = 0.0
 		_swing_hit = true
-		world.attack(player.global_position, _aim, float(def.range), float(def.damage) * Game.damage_mult(), float(def.knockback))
+		var w := Node2D.new()                         # the lash itself (whip.gd): swings, curls, cracks
+		w.set_script(preload("res://scripts/whip.gd"))
+		world.add_child(w)
+		w.setup(world, def, _aim)
 
 
 ## Icecaster: a click forms a crystal above you; it fires itself at the closest enemy. With
@@ -697,7 +832,7 @@ func _use_pulser(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
 	w.setup(world, def, player.global_position + _aim * 8.0, mpos)
 
 
-## Ocean's Boltrain: hold to call a bolt onto the aimed spot every `cooldown` s (boltrain.gd),
+## Ocean's Boltshot: hold to call a bolt onto the aimed spot every `cooldown` s (boltrain.gd),
 ## within `range` px of you.
 func _use_boltrain(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
 	_reset()
@@ -713,6 +848,29 @@ func _use_boltrain(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
 	b.set_script(preload("res://scripts/boltrain.gd"))
 	world.add_child(b)
 	b.setup(world, def, target)
+
+
+## Nets (tanks.gd): a click throws the net toward the cursor; holding a catch, a click lets it go
+## in front of you (into a tank if you are inside one).
+func _use_net(def: Dictionary, click: bool, mpos: Vector2) -> void:
+	_reset()
+	if not click or _cool > 0.0:
+		return
+	_cool = 0.5
+	var pp: Vector2 = player.global_position
+	if absf(mpos.x - pp.x) > 0.05:
+		player.facing = signf(mpos.x - pp.x)
+	if world.tanks.holding():
+		world.tanks.release(pp + Vector2(player.facing * 12.0, 0))
+		_start_swing()
+		return
+	if is_instance_valid(world.tanks.net_out):
+		return                                    # one net in the water at a time
+	var n := Node2D.new()
+	n.set_script(preload("res://scripts/net_throw.gd"))
+	world.add_child(n)
+	n.setup(world, def, pp + Vector2(player.facing * 4.0, -2.0), mpos)
+	_start_swing()
 
 
 const HARPOON_REST := 0.3               # at least this long between the harpoon coming back and the next throw
@@ -914,6 +1072,51 @@ func _use_launcher(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
 	player.velocity -= _aim * 25.0                             # recoil
 
 
+## Guns (Kelp Gun, Turtle Launcher, Julium Gun; turtle_guns.py): hold to fire gun_shot.gd shots
+## toward the cursor. `volley` shots fan out over `fan` rad, staggered VOLLEY_GAP s apart, each a
+## random variant of `shots`; `ammo` (if any) is spent once per trigger pull.
+const VOLLEY_GAP := 0.07
+
+func _use_gun(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
+	_reset()
+	if absf(_aim.x) > 0.05:
+		player.facing = signf(_aim.x)
+	if not lmb or _cool > 0.0:
+		return
+	_cool = float(def.cooldown) / Game.attack_speed()
+	if def.has("ammo"):
+		var ammo := str(def.ammo)
+		if Game.ammo_count(ammo) <= 0:
+			Game.popup.emit(player.global_position + Vector2(0, -14), "No " + str(Game.items[ammo].display), Color(0.9, 0.8, 0.6))
+			return
+		Game.use_ammo(ammo, 1)
+	var n := int(def.get("volley", 1))
+	var fan := float(def.get("fan", 0.0))
+	var spread := float(def.get("spread", 0.0))
+	var big := n > 1
+	_thrust_len = 0.25 if big else 0.08
+	_thrust = 1.0 if big else 0.5
+	var muzzle: Vector2 = player.global_position + Vector2(0, 1) + _aim * (18.0 if big else 13.0)
+	var variants: int = (def.get("shots", []) as Array).size()
+	for i in n:
+		var off := 0.0 if n == 1 else lerpf(-fan / 2.0, fan / 2.0, float(i) / (n - 1))
+		var dir := Vector2.from_angle(_aim.angle() + off + randf_range(-spread, spread))
+		var s := Sprite2D.new()
+		s.set_script(preload("res://scripts/gun_shot.gd"))
+		world.add_child(s)
+		s.setup(world, def, muzzle, dir, randi() % maxi(1, variants), i * VOLLEY_GAP)
+	var tr: Array = def.get("trail", [])
+	var col := Color(str(tr[randi() % tr.size()])) if not tr.is_empty() else Color(0.8, 0.95, 0.7)
+	for k in (8 if big else 3):                                  # muzzle flash
+		world.dust.puff(muzzle, Vector2.from_angle(_aim.angle() + randf_range(-0.5, 0.5)) * randf_range(20, 70), col, 1)
+	if big:
+		world.dust.puff(muzzle, _aim * 6.0, Color(0.95, 0.9, 0.75), 6)
+		world._shake = maxf(world._shake, 0.2)
+		player.velocity -= _aim * 40.0                          # recoil
+	else:
+		player.velocity -= _aim * 4.0
+
+
 func _use_book(def: Dictionary, lmb: bool, delta: float) -> void:
 	_reset()
 	_book_cd -= delta
@@ -1016,6 +1219,11 @@ func _update_held(def, delta: float) -> void:
 			_swing_t = -1.0
 	_thrust = maxf(0.0, _thrust - delta / maxf(_thrust_len, 0.05))
 	_slash = maxf(0.0, _slash - delta * 5.0)
+	if _slash_spr != null:
+		_slash_spr.visible = _slash > 0.0
+		if _slash > 0.0:
+			_slash_spr.global_position = player.global_position.round()
+			_slash_spr.frame = _slash_row * SLASH_FRAMES + mini(SLASH_FRAMES - 1, int((1.0 - _slash) * SLASH_FRAMES))
 	_whip = maxf(0.0, _whip - delta * 6.0)
 	held.modulate = Color.WHITE
 	if def != null and def.has("summon") and _summon_t > 0.0 and not Game.riding:
@@ -1061,7 +1269,7 @@ func _update_held(def, delta: float) -> void:
 		held.position = ppos + Vector2(0, 1) + _aim * (8.0 - 3.0 * _thrust)
 		held.rotation = _aim.angle() + PI / 2.0
 		return
-	if def.type == "weapon" and def.get("style", "") in ["launcher", "bloop"]:
+	if def.type == "weapon" and def.get("style", "") in ["launcher", "bloop", "gun"]:
 		var kick := -5.0 * _thrust                         # held out toward the cursor, kicks back on a shot
 		held.offset = Vector2.ZERO
 		held.flip_h = false
@@ -1117,24 +1325,10 @@ func _update_held(def, delta: float) -> void:
 
 func _draw() -> void:
 	var def = Game.selected_def()
-	if _whip > 0.0:                                    # whip: a kelp strand lashing out and snapping back
-		var o: Vector2 = player.global_position + Vector2(0, -2)
-		var ext := sin((1.0 - _whip) * PI) * _whip_len
-		var perp := Vector2(-_whip_dir.y, _whip_dir.x)
-		var pts := PackedVector2Array()
-		for i in 9:
-			var k := i / 8.0
-			var wave := sin(k * PI * 2.0 + _whip * 9.0) * 4.0 * (1.0 - k) * _whip
-			pts.append(o + _whip_dir * ext * k + perp * wave)
-		draw_polyline(pts, Color(0.2, 0.45, 0.18), 2.0)
-		draw_polyline(pts, Color(0.45, 0.78, 0.35), 1.0)
-		if _whip < 0.6:
-			draw_rect(Rect2((pts[8] - Vector2(1, 1)).round(), Vector2(2, 2)), Color(0.9, 1.0, 0.8, _whip * 1.6))
-	if _slash > 0.0:                                   # sword slash: a pale arc in front
-		var c: Vector2 = player.global_position
-		var a0 := _slash_dir.angle()
-		for i in 3:
-			draw_arc(c, 14.0 + i * 3.0, a0 - 0.9, a0 + 0.9, 12, Color(1, 1, 1, _slash * (0.55 - i * 0.15)), 1.0)
+	if big_piece(def) and not Game.input_locked:
+		var hud = get_node_or_null("/root/GameRoot/HUD/Root")
+		if not (hud and hud.get("inv_open") == true):
+			_draw_big_ghost(def)
 	var sdef = Game.selected_def()
 	if sdef != null and sdef.has("summon") and _summon_t > 0.0:   # the summoning ring fills
 		var k := clampf(_summon_t / float(sdef.get("summon_time", 5.0)), 0.0, 1.0)

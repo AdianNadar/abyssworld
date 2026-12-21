@@ -6,6 +6,11 @@ extends Sprite2D
 ## where it can't follow on foot, it paddles after you; if it falls far behind it digs up out
 ## of the floor beside you. Drawn at 70% of the boss's knights (knight_<col>_ally.png), and it
 ## stands on the real surface of half blocks and slopes (world.point_solid), feet sunk a pixel.
+## How it fights (unlike the swimming minions, it is a ground brawler):
+##   hook combo  in reach it cocks a claw and hooks (dmg), then follows up at once with a second,
+##               harder hook (COMBO_K x dmg) before resting.
+##   leap        a target swimming above it (out of claw reach) gets a jumping claw strike: it
+##               springs up at it and hooks whatever its claw touches on the way (LEAP_K x dmg).
 
 var world: Node2D
 var dmg := 15.0
@@ -24,6 +29,10 @@ const SINK := 2.0                    # px the feet sit into the floor (the tile 
 const GUARD := 110.0
 const SPEED := 70.0
 const G := 620.0
+const COMBO_K := 1.4
+const LEAP_K := 1.6
+var _combo := 0                     # hooks left in this combo
+var _leap := false                  # mid-leap at a target above
 
 
 func setup(w: Node2D, damage: float) -> void:
@@ -137,14 +146,40 @@ func _physics_process(delta: float) -> void:
 		gl.frame = frame
 		gl.flip_h = flip_h
 	var reach: float = 30.0 + (target.hit_radius() if target and target.has_method("hit_radius") else 6.0)
-	if target and _bite <= 0.0 and _swing < 0.0 and target.global_position.distance_to(position) < reach:
-		_bite = 1.0                                           # wind up a claw hook (lands at 0.3 s)
+	if _leap:                                                 # jumping claw strike
+		frame = 5
+		flip_h = _face < 0.0
+		if target and is_instance_valid(target) and world._hit_body(target, position, position + Vector2(_face * 14.0, -6.0), 5.0):
+			_leap = false
+			target.hurt(dmg * LEAP_K * Game.damage_mult(), position, 110.0)
+			world.dust.puff(position + Vector2(_face * 14.0, -6.0), Vector2(_face * 20.0, -10.0), Color(0.9, 0.85, 1.0), 6)
+			world._shake = maxf(world._shake, 0.1)
+		if state == "walk":
+			_leap = false
+	elif target and is_instance_valid(target) and state == "walk" and _bite <= 0.0 and _swing < 0.0 \
+			and target.global_position.y < position.y - 22.0 and absf(target.global_position.x - position.x) < 70.0 \
+			and target.global_position.distance_to(position) > reach:
+		_face = signf(target.global_position.x - position.x) if target.global_position.x != position.x else 1.0
+		var up := clampf(position.y - target.global_position.y, 24.0, 110.0)
+		vel = Vector2((target.global_position.x - position.x) * 2.2, -sqrt(2.0 * G * (up + 8.0)))
+		state = "air"
+		_leap = true
+		_bite = 1.4
+		_hop = 0.8
+	if target and _bite <= 0.0 and _swing < 0.0 and not _leap and target.global_position.distance_to(position) < reach:
+		_bite = 1.1                                           # wind up a claw hook (lands at 0.3 s)
 		_swing = 0.0
+		_combo = 1                                            # and a second, harder hook straight after
 		_face = signf(target.global_position.x - position.x) if target.global_position.x != position.x else 1.0
 	if _swing >= 0.3 and _swing - delta < 0.3 and target and is_instance_valid(target) \
 			and target.global_position.distance_to(position) < reach + 8.0:
-		target.hurt(dmg * Game.damage_mult(), position, 60.0)
+		var k := 1.0 if _combo > 0 else COMBO_K
+		target.hurt(dmg * k * Game.damage_mult(), position, 60.0 if _combo > 0 else 120.0)
 		world.dust.puff(position + Vector2(_face * 16.0, 0), Vector2(_face * 10.0, -4.0), Color(0.9, 0.85, 1.0), 4)
+	if _swing < 0.0 and _combo > 0 and target and is_instance_valid(target) \
+			and target.global_position.distance_to(position) < reach + 8.0:
+		_combo -= 1                                           # the follow-up hook
+		_swing = 0.12
 
 
 func _walk(goal: Vector2, delta: float) -> void:

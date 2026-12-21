@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 	_tick = float(def.get("cooldown", 0.1))
 	var dmg := float(def.damage) * Game.damage_mult()
 	for c in world.targets():
-		if not is_instance_valid(c) or c.is_in_group("npcs"):
+		if not is_instance_valid(c):
 			continue
 		if world.hit_body(c, a, _end, 3.0):
 			c.hurt(dmg * randf_range(0.92, 1.08), Geometry2D.get_closest_point_to_segment(c.global_position, a, _end), 10.0)

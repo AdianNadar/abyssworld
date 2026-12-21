@@ -1,21 +1,20 @@
 """The Reef Colossus's spoils (imported by items.py: run `py draw.py art/items/items.py`).
 
 Primal Kelp (world.grow_primal, after the Dark Goliath) drops the Primal Kelp Fruit, which
-summons the Reef Colossus in the Kelp Forest. It drops 14-18 Verdant Shell, 6-9 Eld Fragments and
+summons the Reef Colossus in the Kelp Forest. It drops 20-27 Verdant Shells and
 50% Sweet Leaves.
 
   primal_kelp_fruit  summon "reef_colossus" (3 s, Kelp Forest only).
   verdant_shell      Material: Verdant armour (Anvil).
-  eld_fragment       Material: pale shards of an ancient shell: Colossus's Helm, Shell Slam.
   verdant_helmet / verdant_plastron / verdant_tail
                      Armour; `absorb` 5 / 10 / 5 (% off every hit, Game.damage). Set `verdant`:
                      30% slower, the Turtle Guardian (turtle_guardian.gd) - and killing a turtle
                      while wearing it costs you 999 life.
   colossus_helm      Accessory: stat `dash_guard` 50 (half damage while dashing, dash_shell.gd).
-                     5 Julium Bars + 3 Eld Fragments + 1 Resonant Crystal.
+                     5 Julium Bars + 3 Verdant Shells + 1 Resonant Crystal.
   sweet_leaves       Pet: sweet_leaves.gd (a baby turtle in a cap and glasses).
   shell_slam         Mace (style harpoon, heavy): quake_damage shockwave where it lands.
-                     20 Chain + 8 Eld Fragments.
+                     20 Chain + 8 Verdant Shells.
 """
 import math
 
@@ -53,16 +52,6 @@ abcdcbbcdcba
 .abcdccdcba.
 ..abbbbbba..
 ...aaaaaa...
-"""
-ELD_FRAGMENT = """
-......aa....
-....aabba...
-...abcccba..
-..abcWccba..
-..abccccb...
-.abcbcca....
-.abccba.....
-..aba.......
 """
 COLOSSUS_HELM = """
 ...aaaaaa...
@@ -291,7 +280,6 @@ def art(icon, shapes):
         "primal_kelp_fruit": icon(PRIMAL_FRUIT, {"a": fruit[0], "b": fruit[2], "c": fruit[3], "W": fruit[5], "s": stem[2],
                                                  "l": leaf[2]}, glow={"W": 1.0, "c": 0.4}),
         "verdant_shell": icon(VERDANT_SHELL, vs),
-        "eld_fragment": icon(ELD_FRAGMENT, {"a": eld[0], "b": eld[1], "c": eld[3], "W": eld[4]}),
         "verdant_helmet": icon(shapes["helm"], armour),
         "verdant_plastron": icon(shapes["mail"], armour),
         "verdant_tail": icon(shapes["greaves"], armour),
@@ -316,10 +304,7 @@ def items():
                   "use button held for 3 seconds) in the Kelp Forest and something ancient rises from the reef."),
         dict(id="verdant_shell", name="Verdant Shell", type="material",
              desc="A scute from the Reef Colossus's shell, still green with growth. Forged at the Anvil into "
-                  "Verdant armour."),
-        dict(id="eld_fragment", name="Eld Fragment", type="material",
-             desc="A pale shard of the Reef Colossus's ancient shell, older than the reef. Goes into the Colossus's "
-                  "Helm and the Shell Slam."),
+                  "Verdant armour, the Colossus's Helm, the Shell Slam and the Shell Buckler."),
         dict(id="verdant_helmet", name="Verdant Helm", type="armor", slot="head", defense=16, absorb=5, set="verdant",
              desc="A helm of living turtle shell. Absorbs 5% of every hit. Full Verdant set: you are 30% slower, but "
                   "a Turtle Guardian hovers over you - when you're hit it becomes a shell shield toward the blow for "
@@ -352,16 +337,15 @@ def recipes():
         dict(output="verdant_helmet", count=1, inputs=[["verdant_shell", 4]], station=A),
         dict(output="verdant_plastron", count=1, inputs=[["verdant_shell", 7]], station=A),
         dict(output="verdant_tail", count=1, inputs=[["verdant_shell", 5]], station=A),
-        dict(output="colossus_helm", count=1, inputs=[["julium_bar", 5], ["eld_fragment", 3], ["resonant_crystal", 1]],
+        dict(output="colossus_helm", count=1, inputs=[["julium_bar", 5], ["verdant_shell", 3], ["resonant_crystal", 1]],
              station=A),
-        dict(output="shell_slam", count=1, inputs=[["chain", 20], ["eld_fragment", 8]], station=A),
+        dict(output="shell_slam", count=1, inputs=[["chain", 20], ["verdant_shell", 8]], station=A),
     ]
 
 
 SOURCES = {
     "primal_kelp_fruit": "Primal Kelp: a huge dark-red kelp that grows on the Kelp Forest seabed every 5-10 min once "
                          "the Dark Goliath is beaten. Break it for its one fruit.",
-    "verdant_shell": "Dropped by the Reef Colossus (boss): 14-18.",
-    "eld_fragment": "Dropped by the Reef Colossus (boss): 6-9.",
+    "verdant_shell": "Dropped by the Reef Colossus (boss): 20-27.",
     "sweet_leaves": "Dropped by the Reef Colossus (boss): 1 in 2.",
 }

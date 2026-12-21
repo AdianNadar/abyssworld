@@ -3,7 +3,8 @@ extends Sprite2D
 ## (slowing near the end) or until it strikes a wall or an enemy, then whirls back to the player's
 ## hand, speeding up, and is caught. No piercing: it hits one target on the way out and turns back
 ## there; the return trip deals no damage. One in the air at a time; interact.gd waits CATCH_WAIT
-## (0.5 s) after the catch before the next throw.
+## (0.5 s) after the catch before the next throw. Looks: a coral whoosh ring (art/items/sword_fx.py
+## `rang_whirl`, additive, its own unrotated node) spins round it; a strike bursts (interact.thrust_fx).
 
 var world: Node2D
 var player: Node2D
@@ -19,6 +20,12 @@ var _t := 0.0
 const SPIN := 22.0                  # radians a second
 const CATCH := 10.0                 # px: back in the hand
 const MAX_LIFE := 6.0
+const WHIRL_FRAMES := 4
+const WHIRL_FPS := 28.0
+const WHIRL_COL := Color(1.0, 0.62, 0.45)
+
+var _def: Dictionary
+var _whirl: Sprite2D
 
 
 func setup(w: Node2D, def: Dictionary, from: Vector2, to: Vector2) -> void:
@@ -34,6 +41,20 @@ func setup(w: Node2D, def: Dictionary, from: Vector2, to: Vector2) -> void:
 	reach = float(def.get("range", 150))
 	var dir := (to - from).normalized() if to != from else Vector2(player.facing, 0)
 	vel = dir * speed
+	_def = def
+	_whirl = Sprite2D.new()
+	_whirl.texture = load("res://assets/items/rang_whirl.png")
+	_whirl.hframes = WHIRL_FRAMES
+	_whirl.top_level = true
+	_whirl.z_index = 3
+	_whirl.modulate = WHIRL_COL
+	var m := CanvasItemMaterial.new()
+	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_whirl.material = m
+	_whirl.flip_h = vel.x < 0.0                  # spins the way it is thrown
+	_whirl.global_position = from
+	add_child(_whirl)
 
 
 func _physics_process(delta: float) -> void:
@@ -61,6 +82,9 @@ func _physics_process(delta: float) -> void:
 	if state == "out":
 		_strike(position, nxt)
 	position = nxt
+	_whirl.global_position = position.round()
+	_whirl.frame = int(_t * WHIRL_FPS) % WHIRL_FRAMES
+	_whirl.modulate.a = 0.9 if state == "out" else 0.55
 	if randf() < 0.4:
 		world.dust.puff(position, -vel * 0.05, Color(0.95, 0.55, 0.45), 1)
 
@@ -78,6 +102,7 @@ func _strike(a: Vector2, b: Vector2) -> void:
 			_hits[c] = true
 			c.hurt(dmg * randf_range(0.9, 1.1), b - vel.normalized() * 8.0, knock)
 			world.dust.puff(b, Vector2.ZERO, Color(0.9, 0.3, 0.3), 4)
+			world.interact.thrust_fx(_def, b, vel.normalized())
 			_turn()                                          # one hit, then home it comes
 			return
 	for sc in world.fish_root.get_children():

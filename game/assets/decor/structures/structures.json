@@ -586,5 +586,101 @@
   "sway": 0.0,
   "front": false,
   "glow": true
+ },
+ {
+  "name": "lab_plate_0",
+  "category": "decor",
+  "kind": "lab_scrap",
+  "desc": "A bent, riveted titanium plate torn off the S.E.A.P. lab.",
+  "file": "assets/decor/structures/lab_plate_0.png",
+  "w": 16,
+  "h": 9,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "lab_plate_1",
+  "category": "decor",
+  "kind": "lab_scrap",
+  "desc": "A bent, riveted titanium plate torn off the S.E.A.P. lab.",
+  "file": "assets/decor/structures/lab_plate_1.png",
+  "w": 20,
+  "h": 9,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "lab_probe",
+  "category": "decor",
+  "kind": "lab_scrap",
+  "desc": "A dead S.E.A.P. probe, its eye gone dark, half sunk in the sand.",
+  "file": "assets/decor/structures/lab_probe.png",
+  "w": 18,
+  "h": 11,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "lab_cable",
+  "category": "decor",
+  "kind": "lab_scrap",
+  "desc": "A coil of heavy lab cable with a bare copper end.",
+  "file": "assets/decor/structures/lab_cable.png",
+  "w": 15,
+  "h": 7,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "lab_drum",
+  "category": "decor",
+  "kind": "lab_scrap",
+  "desc": "A dented titanium drum with a faded warning stripe.",
+  "file": "assets/decor/structures/lab_drum.png",
+  "w": 10,
+  "h": 13,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "lab_pipe",
+  "category": "decor",
+  "kind": "lab_scrap",
+  "desc": "A snapped length of titanium pipe.",
+  "file": "assets/decor/structures/lab_pipe.png",
+  "w": 21,
+  "h": 8,
+  "sway": 0.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "lab_antenna",
+  "category": "decor",
+  "kind": "lab_scrap",
+  "desc": "A snapped antenna, its red light still blinking.",
+  "file": "assets/decor/structures/lab_antenna.png",
+  "w": 8,
+  "h": 20,
+  "sway": 0.0,
+  "front": false,
+  "glow": true
+ },
+ {
+  "name": "lab_box",
+  "category": "decor",
+  "kind": "lab_scrap",
+  "desc": "A burst junction box, still sparking blue inside.",
+  "file": "assets/decor/structures/lab_box.png",
+  "w": 13,
+  "h": 11,
+  "sway": 0.0,
+  "front": false,
+  "glow": true
  }
 ]

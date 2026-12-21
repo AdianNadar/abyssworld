@@ -8,7 +8,41 @@
    32,
    32
   ],
-  "desc": "Player merfolk, idle: upright treading water. Tail wave, fluke flap, sculling arms, drifting hair. 7 fps."
+  "desc": "Player merfolk, idle: upright treading water. Tail wave, fluke flap, sculling arms, drifting hair. 7 fps.",
+  "heads": [
+   [
+    12,
+    2
+   ],
+   [
+    12,
+    2
+   ],
+   [
+    12,
+    3
+   ],
+   [
+    12,
+    2
+   ],
+   [
+    12,
+    2
+   ],
+   [
+    12,
+    2
+   ],
+   [
+    12,
+    1
+   ],
+   [
+    12,
+    2
+   ]
+  ]
  },
  {
   "name": "mer_swim",
@@ -19,7 +53,41 @@
    32,
    32
   ],
-  "desc": "Player merfolk, swimming: horizontal, strong tail kick, breaststroke arms, streaming hair. Tilted toward swim direction in-engine; fps scales with speed."
+  "desc": "Player merfolk, swimming: horizontal, strong tail kick, breaststroke arms, streaming hair. Tilted toward swim direction in-engine; fps scales with speed.",
+  "heads": [
+   [
+    19,
+    10
+   ],
+   [
+    19,
+    10
+   ],
+   [
+    19,
+    10
+   ],
+   [
+    19,
+    10
+   ],
+   [
+    19,
+    10
+   ],
+   [
+    19,
+    10
+   ],
+   [
+    19,
+    10
+   ],
+   [
+    19,
+    10
+   ]
+  ]
  },
  {
   "name": "mer_ride",
@@ -30,7 +98,33 @@
    32,
    32
   ],
-  "desc": "Player merfolk riding the dolphin mount: leaning forward, tail laid back along its back, hands on the dorsal fin, hair streaming."
+  "desc": "Player merfolk riding the dolphin mount: leaning forward, tail laid back along its back, hands on the dorsal fin, hair streaming.",
+  "heads": [
+   [
+    17,
+    3
+   ],
+   [
+    17,
+    3
+   ],
+   [
+    17,
+    3
+   ],
+   [
+    17,
+    3
+   ],
+   [
+    17,
+    3
+   ],
+   [
+    17,
+    3
+   ]
+  ]
  },
  {
   "name": "mer_cast",
@@ -41,7 +135,21 @@
    32,
    32
   ],
-  "desc": "Player merfolk throwing Octo's Arm: wind-up, throw, hold (arm out, braced). The tentacle is drawn in game from the front hand."
+  "desc": "Player merfolk throwing Octo's Arm: wind-up, throw, hold (arm out, braced). The tentacle is drawn in game from the front hand.",
+  "heads": [
+   [
+    13,
+    2
+   ],
+   [
+    13,
+    2
+   ],
+   [
+    13,
+    2
+   ]
+  ]
  },
  {
   "name": "mer_drink",
@@ -52,7 +160,25 @@
    32,
    32
   ],
-  "desc": "Player merfolk drinking fish juice: lifts the bottle, tips it, lowers it."
+  "desc": "Player merfolk drinking fish juice: lifts the bottle, tips it, lowers it.",
+  "heads": [
+   [
+    12,
+    2
+   ],
+   [
+    12,
+    2
+   ],
+   [
+    12,
+    2
+   ],
+   [
+    12,
+    2
+   ]
+  ]
  },
  {
   "name": "mer_sit",
@@ -63,6 +189,24 @@
    32,
    32
   ],
-  "desc": "Player merfolk sitting on the Gold Throne: leaning back, tail laid forward over the seat, hands in the lap; a slow breath."
+  "desc": "Player merfolk sitting on the Gold Throne: leaning back, tail laid forward over the seat, hands in the lap; a slow breath.",
+  "heads": [
+   [
+    10,
+    2
+   ],
+   [
+    10,
+    2
+   ],
+   [
+    10,
+    2
+   ],
+   [
+    10,
+    2
+   ]
+  ]
  }
 ]

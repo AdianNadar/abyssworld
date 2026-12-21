@@ -33,6 +33,14 @@ var _focus_after := ""
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var args: Array = Array(OS.get_cmdline_args()) + Array(OS.get_cmdline_user_args())
+	for a in args:                                 # --preset=<id>: straight into a Preset World (presets.gd)
+		if str(a).begins_with("--preset="):
+			var P = preload("res://scripts/presets.gd")
+			var want := str(a).substr(9)
+			for pr in P.BOSSES + P.TESTS + [P.PARADISE]:
+				if str(pr.id) == want:
+					Saves.start_preset.call_deferred(pr)
+					return
 	if args.any(func(a): return str(a).begins_with("--shot") or str(a).begins_with("--structs") or str(a).begins_with("--survey") or str(a).begins_with("--biome") or str(a).begins_with("--start") or str(a).begins_with("--swarm") or str(a).begins_with("--bosstest") or str(a) == "--props" or str(a).begins_with("--pearls") or str(a).begins_with("--tank")):
 		Saves.start_dev.call_deferred()
 		return
@@ -114,7 +122,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		_end_splash()
 	elif e.is_pressed() and not e.is_echo() and (e as InputEventKey).keycode == KEY_ESCAPE:
 		match screen:
-			"chars", "settings": show_screen("title")
+			"chars", "settings", "presets": show_screen("title")
 			"new_char": show_screen("chars")
 			"worlds": show_screen("chars")
 			"new_world": show_screen("worlds")
@@ -277,18 +285,56 @@ func _screen_title() -> void:
 	var tag := _label("An underwater adventure", Vector2(0, 118), 8, null, DIM, 640)
 	tag.modulate.a = 0.85
 	var y := 140.0
-	var rows := [["Play", func(): show_screen("chars")], ["Test Worlds", func(): Saves.start_dev()],
+	var rows := [["Play", func(): show_screen("chars")], ["Preset Worlds", func(): show_screen("presets")],
 			["Settings", func(): show_screen("settings")], ["Fullscreen", _toggle_fullscreen], ["Quit", func(): get_tree().quit()]]
 	if OS.has_feature("mobile"):
 		rows.remove_at(3)                          # phones are always full screen
 	for b in rows:
 		var btn := _button(b[0], Rect2(240, y, 160, 30 if b[0] == "Play" else 24), b[1], null, b[0] == "Play")
-		if b[0] == "Test Worlds":
-			btn.tooltip_text = "The developer test worlds (F1-F6) with the test kit. Nothing is saved."
+		if b[0] == "Preset Worlds":
+			btn.tooltip_text = "Boss fights with a ready loadout, fresh test worlds and Ocean Paradise. Nothing is saved."
 		y += 36.0 if b[0] == "Play" else 30.0
 	_label("v0.1", Vector2(6, 346), 8, null, Color(0.5, 0.65, 0.8, 0.7))
 	_label("Characters %d   Worlds %d/%d" % [Saves.list_chars().size(), Saves.list_worlds().size(), Saves.MAX_WORLDS],
 			Vector2(470, 346), 8, null, Color(0.5, 0.65, 0.8, 0.7))
+
+
+## Preset Worlds (presets.gd): boss fights with a loadout suited to each, fresh test worlds you
+## enter with nothing, and Ocean Paradise. Every one is rebuilt fresh on entry and never saved.
+func _screen_presets() -> void:
+	var P = preload("res://scripts/presets.gd")
+	var p := _panel(Rect2(40, 14, 560, 332))
+	_label("Preset Worlds", Vector2(0, 8), 16, p, TXT, 560)
+	_label("Rebuilt fresh every time you enter. Nothing is saved.", Vector2(0, 28), 8, p, DIM, 560)
+	_label("Boss Fights", Vector2(16, 46), 16, p, Color(1.0, 0.85, 0.55))
+	_label("Start where it's summoned, geared for the fight.", Vector2(16, 64), 8, p, DIM)
+	var y := 78.0
+	for b in P.BOSSES:
+		var pr: Dictionary = b
+		var btn := _button(str(pr.title), Rect2(16, y, 250, 26), func(): Saves.start_preset(pr), p)
+		btn.tooltip_text = str(pr.sub)
+		y += 31.0
+	_label("Test Worlds", Vector2(296, 46), 16, p, Color(0.6, 0.95, 0.8))
+	_label("Fresh worlds, and you start with nothing.", Vector2(296, 64), 8, p, DIM)
+	var x := 296.0
+	y = 78.0
+	var col := 0
+	for t in P.TESTS:
+		var pr: Dictionary = t
+		_button(str(pr.title), Rect2(x + col * 128, y, 122, 24), func(): Saves.start_preset(pr), p)
+		col += 1
+		if col == 2:
+			col = 0
+			y += 29.0
+	y += 29.0 if col == 1 else 0.0
+	y += 8.0
+	var para: Dictionary = P.PARADISE
+	var pb := _button("Ocean Paradise", Rect2(296, y, 250, 34), func(): Saves.start_preset(para), p, true)
+	pb.tooltip_text = "A finished base: houses in every style, block statues, a sorted storage hall, an accessory chest, workshop, trophy hall and training grounds."
+	_label("A finished, polished base to explore.", Vector2(296, y + 38), 8, p, DIM)
+	_button("Dev Sandbox", Rect2(296, 296, 120, 24), func(): Saves.start_dev(), p).tooltip_text = \
+			"The old developer test world (F1-F12) with the test kit."
+	_button("Back", Rect2(426, 296, 120, 24), func(): show_screen("title"), p)
 
 
 func _screen_settings() -> void:

@@ -199,7 +199,7 @@ func _surface(x: float, from_y: float, dir: float) -> float:
 	var cy := int(floor(from_y / world.TILE))
 	for k in 70:
 		var c := Vector2i(cx, cy + int(dir) * k)
-		if world.solid.has(c):
+		if world.boss_solid(c):
 			return float(c.y * world.TILE) if dir > 0.0 else float((c.y + 1) * world.TILE)
 	return NAN
 
@@ -254,7 +254,7 @@ func _keep_in(delta: float) -> void:
 		_stuck_t = 0.0
 		return
 	var out := not bounds.grow(24.0).has_point(position)
-	var inside: bool = world.point_solid(position)
+	var inside: bool = world.boss_point_solid(position)
 	if out or inside:
 		_stuck_t += delta
 	else:

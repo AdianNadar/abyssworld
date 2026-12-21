@@ -9,7 +9,7 @@ kind (where world.gd places it):
   stalag_dark  darkstone stalagmites rising from the floor, glassy, the odd glowing fleck
   dark_glow    glowing plants: shroom clusters, bulb stalks, curled fronds, lantern pods, glow tufts
   dark_hang    things dangling from the roof: glowing vine strands with bulbs, drip pods
-  julium       julium ore: pinkish-white gem crystals growing 1 or 2 blocks tall on the darkstone
+  julium       julium ore: pinkish-white gem crystals growing 1, 2 or 3 blocks tall on the darkstone
                floor (world.gd mines them with a tier 4+ tool: 1 Julium Crystal per block of
                height; they regrow). Drawn with pixelkit.gems like every crystal in the game.
   nest_eggs    the Dark Goliath's clutch (nest_eggs) and the broken clutch (nest_shells): drawn by
@@ -62,6 +62,10 @@ JULIUM_SHARDS = {                        # (x, height, half width, lean) back to
     "short_1": (11, 6, [(8, 5, 1.3, 1.1), (4, 6, 1.8, -0.6), (7, 3, 1.0, 0.4)]),
     "tall_0": (13, 14, [(3, 8, 1.4, -1.6), (10, 9, 1.5, 1.4), (6, 14, 2.3, 0.3), (8, 5, 1.2, 0.8)]),
     "tall_1": (12, 14, [(9, 10, 1.6, 1.0), (4, 13, 2.1, -0.4), (6, 6, 1.2, 0.6), (2, 5, 1.0, -1.0)]),
+    "large_0": (15, 22, [(3, 11, 1.6, -1.8), (12, 13, 1.7, 1.6), (7, 22, 2.8, 0.2), (10, 7, 1.3, 1.0),
+                         (4, 6, 1.1, -0.8)]),
+    "large_1": (14, 22, [(10, 15, 1.9, 1.2), (5, 21, 2.6, -0.5), (2, 8, 1.2, -1.4), (8, 7, 1.3, 0.7),
+                         (12, 6, 1.0, 1.5)]),
 }
 
 
@@ -414,11 +418,12 @@ def build():
             f"Translucent pods hanging from the roof, glowing {gn} from inside (Dark Caverns).")
 
     for k in JULIUM_SHARDS:
-        tall = k.startswith("tall")
-        add(f"julium_{k}", julium(k), "julium",
-            ("A tall cluster of julium crystals (2 blocks): mine it with a Crab Axe or better for 2 Julium Crystals."
-             if tall else "A small cluster of julium crystals: mine it with a Crab Axe or better for 1 Julium Crystal.")
-            + " Grows on darkstone in the Dark Caverns and grows back.")
+        size = k.split("_")[0]
+        text = {"short": "A small cluster of julium crystals: mine it with a Crab Axe or better for 1 Julium Crystal.",
+                "tall": "A tall cluster of julium crystals (2 blocks): mine it with a Crab Axe or better for 2 Julium Crystals.",
+                "large": "A great fully grown cluster of julium crystals (3 blocks): mine it with a Crab Axe or better "
+                         "for 3 Julium Crystals."}[size]
+        add(f"julium_{k}", julium(k), "julium", text + " Grows on darkstone in the Dark Caverns and grows back.")
 
     add("nest_eggs", nest_eggs(), "nest_eggs",
         "The Dark Goliath's clutch: a mound of big glowing amber eggs in the middle of a grouper nest. "

@@ -17,9 +17,10 @@
   "jet_speed": 360,
   "jet_speed2": 430,
   "contact_damage": 55,
-  "claw_damage": 85,
-  "laser_damage": 30,
-  "laser_damage2": 42,
+  "claw_damage": 50,
+  "claw_damage2": 60,
+  "laser_damage": 40,
+  "laser_damage2": 52,
   "laser_tick": 0.2,
   "laser_range": 420,
   "sweep": 1.4,
@@ -57,6 +58,12 @@
    ],
    [
     "thermal_gear",
+    1.0,
+    1,
+    1
+   ],
+   [
+    "seap_trophy",
     1.0,
     1,
     1

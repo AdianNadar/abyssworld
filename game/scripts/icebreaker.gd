@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 		var b := tip()
 		var dmg := float(def.damage) * Game.damage_mult()
 		for c in world.targets():
-			if not is_instance_valid(c) or c.is_in_group("npcs"):
+			if not is_instance_valid(c):
 				continue
 			if world.hit_body(c, a, b, 5.0) and world.hits_open(player.global_position, c):
 				c.hurt(dmg * randf_range(0.92, 1.08), b, float(def.get("knockback", 20)))

@@ -56,6 +56,8 @@ func done() -> bool:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _t >= OUT and _t - delta < OUT:              # full reach: the impact burst (interact.thrust_fx)
+		world.interact.thrust_fx(def, _base() + dir * _reach, dir)
 	if done():
 		queue_free()
 		return
@@ -68,7 +70,7 @@ func _process(delta: float) -> void:
 		return                                      # snapping back: no more hits
 	var dmg := float(def.damage) * Game.damage_mult()
 	for c in world.targets():
-		if not is_instance_valid(c) or c.is_in_group("npcs") or _hit.has(c):
+		if not is_instance_valid(c) or _hit.has(c):
 			continue
 		if world.hit_body(c, a, b, PAD) and world.hits_open(player.global_position, c):
 			_hit[c] = true

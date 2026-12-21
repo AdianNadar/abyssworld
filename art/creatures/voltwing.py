@@ -248,7 +248,7 @@ def build():
                  bolt_damage=70, bolt_blast=35, bolt_every=5.0, bolt_every2=4.0, bolt_lag=0.5, bolt_range=360,
                  far_from=160, far_k=2.5, rush_stop=90, rush_time=2.0,
                  phase2=1 / 3, body=[88, 80], fps=4, found="Summoned with the Ray Whistle (surface, any biome)",
-                 drops=[["oceans_bolt", 1.0, 1, 1]], drop_one=["ray_wings", "ray_sweeper", "ray_mount"], only_drops=True,
+                 drops=[["oceans_bolt", 1.0, 1, 1]], drop_one=["ray_wings", "ray_sweeper", "ray_mount"], chance_drops=[["boltrain", 0.5, 1]], only_drops=True,
                  desc="Voltwing: a colossal electric manta ray, wings crackling with living voltage. Before its beam it "
                       "dashes straight at you, lies flat and turns to face you, then sweeps a voltage beam a full circle round itself - swim round ahead of it. "
                       "It calls ball lightning that hunts you for 5 seconds, glides straight through you back and forth, "

@@ -9,7 +9,8 @@ extends Node2D
 ##   jet    legs fold away, the stern nozzles flare (JET_TELL s), then it zooms through where you
 ##          were at jet_speed; JETS runs (one more corrupted).
 ##   claw   it scuttles up to you, the front legs reach out and the claws snap (CLAW_SNAPS times,
-##          claw_damage within the claws' reach).
+##          one more when corrupted, every CLAW_CYCLE s, claw_damage / claw_damage2 within
+##          CLAW_REACH px of a claw). A snap that lands ends the attack: it lets go and backs off.
 ##   laser  it stops, its eye charges (LASER_TELL s, a thin aim line), then a beam sweeps `sweep`
 ##          radians across you, laser_damage every laser_tick while it touches you (through rock).
 ## Every 1/20 of its health lost it sends out `probes` mini probes (seap_probe.gd, at most probe_cap).
@@ -58,10 +59,14 @@ const INTRO := 2.2
 const DRIFT := 1.4
 const JET_TELL := 0.6
 const JETS := 2
-const CLAW_SNAPS := 3
+const CLAW_SNAPS := 2
+const CLAW_CYCLE := 1.0                # s per open-and-snap: the claws gape wide first (the tell)
+const CLAW_REACH := 13.0
 const LASER_TELL := 0.8
 const LASER_SWEEP_T := 2.0
 const LOST_PX := 560.0
+const HOME_R := 220.0                  # past this from the beacon it starts leaning back toward it
+const HOME_PULL := 0.75                # at most this share of its drift goes toward home
 const BW := 112.0
 const BH := 72.0
 
@@ -239,6 +244,10 @@ func _tick_drift(delta: float) -> void:
 	_turn_to(player.global_position.x)
 	var to := player.global_position - global_position
 	var want := to - to.normalized() * 150.0 + Vector2(0, -30)
+	var hd := _home + Vector2(0, -60) - global_position  # it keeps to its lab: fights you, but drifts home
+	var away := hd.length() - HOME_R
+	if away > 0.0:
+		want = want.lerp(hd, clampf(away / HOME_R, 0.0, HOME_PULL))
 	var sp := float(def.get("speed", 65)) * _far()
 	_vel = _vel.lerp(want.limit_length(1.0) * sp * clampf(want.length() / 30.0, 0.15, 1.6), 1.0 - exp(-3.0 * delta))
 	global_position += _vel * delta
@@ -303,21 +312,23 @@ func _tick_claw(delta: float) -> void:
 	_turn_to(player.global_position.x)
 	var to := player.global_position - global_position
 	var goal := player.global_position - Vector2(_face * 70.0, 10.0)
-	var sp := float(def.get("speed", 65)) * 3.2 * (1.2 if p2 else 1.0)
+	var sp := float(def.get("speed", 65)) * 2.2 * (1.2 if p2 else 1.0)
 	global_position = global_position.move_toward(goal, sp * delta)
 	var near := to.length() < 120.0
-	var cyc := fmod(_mt, 0.7) / 0.7
+	var cyc := fmod(_mt, CLAW_CYCLE) / CLAW_CYCLE
 	_claw_open = clampf(sin(cyc * PI) * 1.4, 0.0, 1.0) if near else move_toward(_claw_open, 0.4, delta * 2.0)
 	if near and cyc > 0.82 and _claw_cd <= 0.0:          # SNAP
-		_claw_cd = 0.5
+		_claw_cd = CLAW_CYCLE * 0.6
 		_snaps += 1
 		world._shake = maxf(world._shake, 0.25)
 		for tip in _claw_tips():
 			world.dust.puff(tip, Vector2(0, -10), Color(0.85, 0.9, 1.0), 2)
-			if (tip as Vector2).distance_to(player.global_position) < 16.0:
-				world.hurt_player(float(def.get("claw_damage", 85)), tip, self, false)
+			if (tip as Vector2).distance_to(player.global_position) < CLAW_REACH:
+				world.hurt_player(float(def.get("claw_damage2" if p2 else "claw_damage", 50)), tip, self, false)
+				_body_cd = maxf(_body_cd, 0.8)              # no body hit stacked on the snap
+				_snaps = 99                                 # it got you: let go and back off
 				break
-	if _snaps >= CLAW_SNAPS + (1 if p2 else 0) or _mt > 4.5:
+	if _snaps >= CLAW_SNAPS + (1 if p2 else 0) or _mt > 5.0:
 		_claw_open = 0.0
 		_set_mode("drift")
 
@@ -480,8 +491,11 @@ func _keep_in(delta: float) -> void:
 	if global_position.distance_to(player.global_position) > LOST_PX:
 		_lost += delta
 		if _lost > 3.0:
-			_lost = 0.0
-			global_position = (player.global_position + Vector2(240.0 * (1.0 if _rng.randf() < 0.5 else -1.0), -80)).clamp(lo, hi)
+			_lost = 0.0                              # back in, on the lab's side of you
+			var side := signf(_home.x - player.global_position.x)
+			if side == 0.0:
+				side = 1.0
+			global_position = (player.global_position + Vector2(240.0 * side, -80)).clamp(lo, hi)
 			_set_mode("drift")
 	else:
 		_lost = 0.0

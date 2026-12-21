@@ -389,11 +389,11 @@ func _spot_near(at: Vector2, reach: float) -> Vector2:
 
 # ================================================================== movement
 func _fits(p: Vector2) -> bool:
-	if world.point_solid(p):
+	if world.boss_point_solid(p):
 		return false
 	for i in 12:
 		var a := i * TAU / 12.0
-		if world.point_solid(p + Vector2(cos(a) * _half.x, sin(a) * _half.y) * 0.92):
+		if world.boss_point_solid(p + Vector2(cos(a) * _half.x, sin(a) * _half.y) * 0.92):
 			return false
 	return true
 
@@ -452,7 +452,7 @@ func _wall_dir() -> float:
 	var dir := 0.0
 	for s in [-1.0, 1.0]:
 		for i in range(int(_half.x / 8.0) + 1, 27):
-			if world.point_solid(position + Vector2(s * i * 8.0, 0)):
+			if world.boss_point_solid(position + Vector2(s * i * 8.0, 0)):
 				if i < best:
 					best = i
 					dir = s
@@ -553,7 +553,7 @@ func _drop_rocks() -> void:
 func _ceiling(p: Vector2) -> Vector2:
 	var c := Vector2i((p / 8.0).floor())
 	for i in 30:
-		if world.solid.has(c + Vector2i(0, -i)):
+		if world.boss_solid(c + Vector2i(0, -i)):
 			return Vector2(p.x, (c.y - i + 1) * 8.0)
 	return Vector2(INF, INF)
 
@@ -570,7 +570,7 @@ func _tick_rocks(delta: float) -> void:
 		var hit_p: bool = r.pos.distance_to(player.global_position + Vector2(0, -2)) < 9.0
 		if hit_p:
 			_hit(float(def.get("rock_damage", 32)), r.pos - Vector2(0, 6))
-		if hit_p or world.point_solid(r.pos + Vector2(0, 2)):
+		if hit_p or world.boss_point_solid(r.pos + Vector2(0, 2)):
 			r["dead"] = true
 			for k in 4:
 				world.dust.puff(r.pos, Vector2(_rng.randf_range(-30, 30), _rng.randf_range(-30, -5)), Color(0.3, 0.27, 0.38), 1)

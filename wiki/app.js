@@ -59,6 +59,9 @@
   };
   const rarity = (c) => (c.rarity ? `<span class="tag rar-${c.rarity}">${esc(c.rarity_name || titleCase(c.rarity))}</span>` : "");
   const thing = (href, art, name, sub) => `<a class="thing" href="${href}"><span class="art">${art}</span><span>${esc(name)}</span>${sub ? `<small>${sub}</small>` : ""}</a>`;
+  /** Guide text: escaped, then `code`, **bold** and [[item_id]] / [[creature:id]] links. */
+  const fmt = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\[\[creature:(\w+)\]\]/g, (m, id) => creatureLink(id)).replace(/\[\[(\w+)\]\]/g, (m, id) => (items[id] ? chip(id) : esc(titleCase(id))));
   const crumbs = (...parts) => `<div class="crumbs"><a href="#/">Home</a>${parts.map((p) => ` &rsaquo; ${p}`).join("")}</div>`;
 
   function recipeRow(i) {
@@ -68,10 +71,57 @@
       `<span class="at">${r.station ? `at <a href="#/item/${esc(r.station)}">${esc(stationName(r.station))}</a>` : "by hand"}</span></div>`;
   }
 
+  // ------------------------------------------------------------------ weapons: Melee / Ranged / Misc
+  const godOnly = (it) => /God mode only/i.test(it.source || "");
+  /** Melee (swords, spears, whips, maces, harpoons...), Ranged (guns, launchers, boomerangs, thrown
+   *  spears) or Misc (tidal weapons, explosives, utility throwables, god-mode test weapons). */
+  function weaponGroup(it) {
+    if (godOnly(it) || it.wclass === "Tidal" || !it.wclass) return "Misc";
+    if (it.wclass === "Throwable") return it.kind === "spear" ? "Ranged" : "Misc";
+    return it.wclass === "Ranged" ? "Ranged" : "Melee";
+  }
+  const subType = (it) => godOnly(it) ? "God-mode test" : it.wclass === "Tidal" ? "Tidal (uses Tidal Charge)" :
+    it.type === "charge" ? "Explosive" : it.type === "throwable" ? (it.kind === "spear" ? "Thrown spear" : "Thrown") :
+    ({ sword: "Sword", whip: "Whip", harpoon: (it.throw_speed ? "Mace" : "Harpoon"), lance: "Lance", piston: "Fist", jaws: "Staff",
+       tentacles: "Tentacles", launcher: "Launcher", gun: "Gun", boomerang: "Boomerang", book: "Spell book", boltrain: "Storm" }[it.style] ||
+     (it.grip != null || it.held ? "Spear" : titleCase(it.style || it.type)));
+  /** One line: the main ways to get an item (recipe station, drops, chests, source text). */
+  function howToGet(it) {
+    const out = [];
+    if (godOnly(it)) return `<span class="muted">God mode only</span>`;
+    if (it.recipes.length) { const r = W.recipes[it.recipes[0]]; out.push(`Craft${r.station ? ` at ${esc(stationName(r.station))}` : " by hand"}`); }
+    const bosses = it.dropped_by.filter((d) => creatures[d.creature] && creatures[d.creature].boss);
+    const others = it.dropped_by.filter((d) => !(creatures[d.creature] && creatures[d.creature].boss));
+    for (const d of bosses) out.push(`${creatureLink(d.creature)} ${d.one_of ? `1 in ${d.one_of.length}` : pct(d.chance)}`);
+    if (others.length) out.push(`Dropped by ${others.slice(0, 2).map((d) => creatureLink(d.creature)).join(" ")}${others.length > 2 ? ` +${others.length - 2}` : ""}`);
+    if ((it.chests || []).length) out.push(`Chests: ${[...new Set(it.chests.map((c) => biomeName(c.biome)))].map(esc).join(", ")}`);
+    if (!out.length && it.source) out.push(esc(it.source));
+    return out.join("<br>") || `<span class="muted">Starting kit / world</span>`;
+  }
+  const useTime = (it) => (it.cooldown != null ? `${num(it.cooldown)} s` : "-");
+  const perSec = (it) => (it.cooldown ? num(Math.round(10 / it.cooldown) / 10) : "-");
+  function weaponNotes(it) {
+    const n = [];
+    if (it.ammo) n.push(`Ammo: ${esc(itemName(it.ammo))}`);
+    if (it.tide_cost) n.push(`${num(it.tide_cost)} tide a use`);
+    if (it.tide_drain) n.push(`${num(it.tide_drain)} tide/s`);
+    if (it.volley) n.push(`${it.volley} shots a volley`);
+    if (it.homing) n.push("homing");
+    if (it.pierce) n.push(`pierces ${it.pierce}`);
+    if (it.blast_damage) n.push(`+${it.blast_damage} blast`);
+    if (it.ray_damage) n.push(`+${it.ray_damage} ray`);
+    if (it.quake_damage) n.push(`+${it.quake_damage} quake`);
+    if (it.shard_damage) n.push(`+${it.shard_damage} shards`);
+    if (it.bite_damage) n.push(`${it.bite_damage} bite`);
+    if (it.blast) n.push(`blast ${it.blast} px`);
+    return n.join(" · ");
+  }
+
   // ------------------------------------------------------------------ item stats
   function statRows(it) {
     const L = C.stat_labels, rows = [];
     rows.push(["Type", `${esc(it.class)}${it.style ? ` (${esc(it.style)})` : ""}`]);
+    if (it.class === "Weapon") rows.push(["Weapon class", `<a href="#/weapons">${weaponGroup(it)}</a> · ${esc(subType(it))}`]);
     for (const k of Object.keys(L)) {
       if (!(k in it) || ["kind", "style"].includes(k)) continue;
       let [label, unit] = L[k], v = it[k];
@@ -90,6 +140,7 @@
       else v = `${num(v)}${unit ? " " + esc(unit) : ""}`;
       rows.push([label, v]);
     }
+    if (it.class === "Weapon" && it.cooldown) rows.push(["Uses per second", perSec(it)]);
     if (it.station) rows.push(["Crafting station", "Yes"]);
     if (it.door) rows.push(["Door", "Opens and closes"]);
     if (it.glow) rows.push(["Glows", "Yes"]);
@@ -103,15 +154,17 @@
     const n = (href, label, count) => `<a href="${href}">${esc(label)}${count != null ? `<small>${count}</small>` : ""}</a>`;
     const bosses = Object.values(creatures).filter((c) => c.boss);
     $side.innerHTML =
-      `<h4>Start here</h4>${n("#/", "Home")}${n("#/page/start", "Getting started")}${n("#/page/controls", "Controls")}${n("#/page/testers", "Tester notes")}` +
+      `<h4>Start here</h4>${n("#/", "Home")}${n("#/page/start", "Getting started")}${n("#/page/controls", "Controls")}` +
+      `${n("#/page/progression", "Progression")}${n("#/page/weapons", "Weapons & combat")}${n("#/page/tanks", "Fish tanks & nets")}` +
+      `${n("#/page/building", "Building & decorating")}${n("#/page/testers", "Tester notes")}` +
       `<h4>The ocean</h4>${n("#/biomes", "Biomes", W.biomes.length)}${W.biomes.map((b) => n(`#/biome/${b.id}`, "  " + b.title)).join("")}` +
       `${n("#/spawning", "Spawning")}${n("#/blocks", "Blocks & walls", W.tiles.length)}${n("#/decor", "Decor", W.decor.length)}` +
-      `<h4>Creatures</h4>${n("#/creatures", "All creatures", Object.keys(creatures).length)}${n("#/bosses", "Bosses", bosses.length)}` +
+      `<h4>Creatures</h4>${n("#/creatures", "All creatures", Object.keys(creatures).length)}${n("#/bosses", "Bosses", bosses.length)}${n("#/bossdrops", "  Boss drops")}` +
       bosses.map((b) => n(`#/boss/${b.id}`, "  " + creatureName(b))).join("") +
-      `<h4>Items</h4>${n("#/items", "All items", Object.keys(items).length)}` +
+      `<h4>Items</h4>${n("#/items", "All items", Object.keys(items).length)}${n("#/weapons", "Weapons by class", Object.values(items).filter((i) => i.class === "Weapon").length)}` +
       classes.map((c) => n(`#/items/${c}`, "  " + plural(c), Object.values(items).filter((i) => i.class === c).length)).join("") +
       `${n("#/crafting", "Crafting", W.recipes.length)}${n("#/effects", "Status effects", W.buffs.length)}` +
-      `<h4>Game</h4>${n("#/player", "The player")}${n("#/systems", "World & systems", W.systems.length)}`;
+      `<h4>Game</h4>${n("#/player", "The player")}${n("#/systems", "World & systems", W.systems.length)}${n("#/calculator", "Damage calculator")}`;
   }
 
   // ------------------------------------------------------------------ pages
@@ -130,7 +183,9 @@
       feat("#/biomes", sprite((creatures.puffer || {}).img, 56), "Biomes", `${W.biomes.length} regions`) +
       feat("#/creatures", sprite((creatures.dolphin || {}).img, 64), "Creatures", `${Object.keys(creatures).length} entries`) +
       feat("#/bosses", sprite((bosses[0] || {}).img, 64, { animate: false }), "Bosses", `${bosses.length} so far`) +
-      feat("#/items/Weapon", sprite(anyItem("crab_lance") || (firstOf("Weapon") || {}).img, 48), "Weapons", "Swords, spears, launchers") +
+      feat("#/weapons", sprite(anyItem("turtle_launcher") || (firstOf("Weapon") || {}).img, 48), "Weapons", "Melee, ranged and misc") +
+      feat("#/bossdrops", sprite(anyItem("goliath_trophy") || anyItem("crab_relic"), 48), "Boss drops", "Every boss and its spoils") +
+      feat("#/page/tanks", sprite(anyItem("tank_medium"), 48), "Fish tanks & nets", "Catch and keep creatures") +
       feat("#/items/Armour", sprite(anyItem("crabplate_chestpiece") || (firstOf("Armour") || {}).img, 48), "Armour", "Sets and set bonuses") +
       feat("#/items/Tool", sprite(anyItem("crab_axe") || (firstOf("Tool") || {}).img, 48), "Tools", "Picks, shovels, gadgets") +
       feat("#/crafting", sprite(anyItem("anvil"), 48), "Crafting", `${W.recipes.length} recipes`) +
@@ -148,7 +203,16 @@
       h += `<table class="data"><tr><th>Key</th><th>Action</th></tr>` +
         pg.table.map(([k, a]) => `<tr><td>${k.split(" / ").map((x) => `<span class="kbd">${esc(x)}</span>`).join(" / ")}</td><td>${esc(a)}</td></tr>`).join("") + `</table>`;
     }
-    for (const s of pg.sections || []) h += `<h2>${esc(s.h)}</h2>` + s.p.map((p) => `<p>${esc(p).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`).join("");
+    if (pg.lead) h += `<p class="lead">${fmt(pg.lead)}</p>`;
+    if (pg.toc) h += `<div class="filters">${(pg.sections || []).map((s, i) => `<a class="tag" style="color:var(--accent)" href="#/page/${id}#s-${i}">${esc(s.h)}</a>`).join("")}</div>`;
+    (pg.sections || []).forEach((s, i) => {
+      h += `<h2 id="s-${i}">${esc(s.h)}</h2>` + (s.p || []).map((p) => `<p>${fmt(p)}</p>`).join("");
+      if (s.list) h += `<ul>${s.list.map((x) => `<li>${fmt(x)}</li>`).join("")}</ul>`;
+      if (s.table) h += `<table class="data"><tr>${s.table.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>` +
+        s.table.rows.map((r) => `<tr>${r.map((c) => `<td>${fmt(c)}</td>`).join("")}</tr>`).join("") + `</table>`;
+      if (s.items) h += `<div class="grid small">${s.items.filter((x) => items[x]).map((x) => thing(`#/item/${x}`, sprite(items[x].img, 40), items[x].name)).join("")}</div>`;
+      if (s.after) h += (s.after || []).map((p) => `<p>${fmt(p)}</p>`).join("");
+    });
     return h;
   };
 
@@ -187,13 +251,15 @@
       `<div class="loot-flow">${c.tiers.map(tier).join('<div class="loot-arrow">+</div>')}</div></div>`;
   }
 
+  const AFTER = { goliath: "the Dark Goliath" };
+  const afterTxt = (r) => (r.after ? `<br><small class="muted">after ${esc(AFTER[r.after] || titleCase(r.after))} is beaten</small>` : "");
   function spawnTable(rows) {
     return `<table class="data"><tr><th>Creature</th><th>Max</th><th>Where</th><th>Chance</th><th>Points</th><th>Class</th><th>When</th></tr>` +
       rows.map((r) => {
         const c = creatures[r.name];
         const members = c ? [r.name] : Object.values(creatures).filter((x) => x.group === r.name || x.id.startsWith(r.name + "_")).map((x) => x.id);
         return `<tr><td>${members.length === 1 ? creatureLink(members[0]) : `${esc(titleCase(r.name))} <small class="muted">(any of ${members.length})</small>`}</td>` +
-          `<td>${r.max}</td><td>${esc(r.habitat.replace(/_/g, " "))}</td><td>${pct(r.chance)}</td><td>${r.points}</td><td class="${r.class === "hostile" ? "bad" : "good"}">${esc(r.class)}</td><td>${r.when === "any" ? "always" : esc(r.when)}</td></tr>`;
+          `<td>${r.max}</td><td>${esc(r.habitat.replace(/_/g, " "))}</td><td>${pct(r.chance)}</td><td>${r.points}</td><td class="${r.class === "hostile" ? "bad" : "good"}">${esc(r.class)}</td><td>${r.when === "any" ? "always" : esc(r.when)}${afterTxt(r)}</td></tr>`;
       }).join("") + `</table>`;
   }
 
@@ -258,6 +324,19 @@
     render();
   });
 
+  /** Every attack's damage on a creature: [key, value] for each *damage / *_contact field, biggest first. */
+  const damageRows = (c) => Object.entries(c).filter(([k, v]) => typeof v === "number" && v > 0 && (/damage/.test(k) || /_contact$/.test(k)))
+    .sort((a, b) => b[1] - a[1]);
+  /** Damage you take from a hit: the hit minus half your defense, at least 1% of the hit (and 1). */
+  const taken = (hit, def) => Math.max(1, Math.round(Math.max(hit * 0.01, hit - def / 2)));
+  const DEFS = [0, 20, 40, 60];
+  function damageTable(c) {
+    const rows = damageRows(c);
+    if (!rows.length) return "";
+    return `<table class="data"><tr><th>Attack</th><th>Damage</th>${DEFS.map((d) => `<th>You take at ${d} defense</th>`).join("")}</tr>` +
+      rows.map(([k, v]) => `<tr><td>${esc(C.damage_labels[k] || titleCase(k.replace(/_damage/, "")))}</td><td><b>${num(v)}</b></td>${DEFS.map((d) => `<td>${taken(v, d)}</td>`).join("")}</tr>`).join("") +
+      `</table><p class="muted">Damage you take = the hit minus half your defense, but never less than 1% of the hit. "Second form" attacks are used once the boss changes form.</p>`;
+  }
   function creatureInfo(c) {
     const rows = [];
     const add = (k, v) => rows.push([k, v]);
@@ -265,8 +344,7 @@
     if (c.rarity) add("Rarity", rarity(c));
     add("Temper", c.disposition === "hostile" ? '<span class="bad">Hostile</span>' : c.disposition === "friendly" ? '<span class="good">Shy / friendly</span>' : "Passive - bites back");
     add("Life", num(c.hp));
-    for (const [k, l] of [["contact_damage", "Contact damage"], ["damage", "Bite damage"], ["pincer_damage", "Pincer damage"], ["slam_damage", "Slam damage"], ["grab_damage", "Grab damage"]])
-      if (c[k] != null) add(l, num(c[k]));
+    for (const [k, v] of damageRows(c)) add(`${C.damage_labels[k] || titleCase(k.replace(/_damage/, ""))} damage`, num(v));
     if (c.speed != null) add("Speed", num(c.speed));
     add("Weight", `${num(c.kg)} kg`);
     if (c.ai || c.behaviour) add("Behaviour", esc(titleCase(c.temper ? `${c.ai} (${c.temper})` : (c.ai || c.behaviour))));
@@ -280,7 +358,7 @@
     const drops = c.drops_all || [];
     if (!drops.length && !(c.drop_one || []).length) return `<p class="muted">Drops nothing.</p>`;
     let h = `<table class="data"><tr><th>Item</th><th>Amount</th><th>Chance</th></tr>` +
-      drops.map((d) => `<tr><td>${chip(d[0])}</td><td>${d[2] === d[3] ? d[2] : `${d[2]}-${d[3]}`}</td><td>${pct(d[1])}</td></tr>`).join("") + `</table>`;
+      drops.map((d) => `<tr><td>${chip(d[0])}</td><td>${d[2] === d[3] ? d[2] : `${d[2]}-${d[3]}`}</td><td>${pct(d[1])}${d[4] === "bonus" ? ' <small class="muted">(rolled on its own)</small>' : ""}</td></tr>`).join("") + `</table>`;
     if ((c.drop_one || []).length) h += `<h3>Plus exactly one of</h3><table class="data"><tr><th>Item</th><th>Chance</th></tr>` +
       c.drop_one.map((id) => `<tr><td>${chip(id)}</td><td>1 in ${c.drop_one.length} (${pct(1 / c.drop_one.length)})</td></tr>`).join("") + `</table>`;
     return h;
@@ -295,9 +373,11 @@
     if (!c) return P.missing();
     if (c.boss) return P.boss(id);
     const art = critter(c, 150, { fps: c.fps || 7 }) + (c.sheet_imgs || []).map((s) => sprite(s, 90)).join("");
-    let body = `<p class="lead">${esc(c.desc)}</p><h2>Drops</h2>${dropsBlock(c)}`;
+    let body = `<p class="lead">${esc(c.desc)}</p>`;
+    if (damageRows(c).length) body += `<h2>Damage</h2>${damageTable(c)}`;
+    body += `<h2>Drops</h2>${dropsBlock(c)}`;
     if (c.spawns) body += `<h2>Where it spawns</h2><table class="data"><tr><th>Zone</th><th>Where</th><th>Max at once</th><th>Chance</th><th>When</th></tr>` +
-      c.spawns.map((s) => { const [bid, u] = s.zone.split("."); return `<tr><td>${bid === "night" ? "Every surface" : `<a href="#/biome/${bid}">${esc(biomeName(bid))}</a>`}${u ? " underground" : ""}</td><td>${esc(s.habitat.replace(/_/g, " "))}</td><td>${s.max}</td><td>${pct(s.chance)}</td><td>${s.when === "any" ? "always" : esc(s.when)}</td></tr>`; }).join("") + `</table>`;
+      c.spawns.map((s) => { const [bid, u] = s.zone.split("."); return `<tr><td>${bid === "night" ? "Every surface" : `<a href="#/biome/${bid}">${esc(biomeName(bid))}</a>`}${u ? " underground" : ""}</td><td>${esc(s.habitat.replace(/_/g, " "))}</td><td>${s.max}</td><td>${pct(s.chance)}</td><td>${s.when === "any" ? "always" : esc(s.when)}${afterTxt(s)}</td></tr>`; }).join("") + `</table>`;
     const kin = Object.values(creatures).filter((x) => x.id !== c.id && x.bestiary === c.bestiary);
     if (kin.length) body += `<h2>Variants</h2><div class="grid small">${kin.map((x) => thing(`#/creature/${x.id}`, critter(x, 48), creatureName(x), rarity(x))).join("")}</div>`;
     return `${crumbs('<a href="#/creatures">Creatures</a>', `<a href="#/biome/${c.biome}">${esc(biomeName(c.biome))}</a>`, esc(creatureName(c)))}<h1>${esc(creatureName(c))}</h1>` +
@@ -308,7 +388,8 @@
   P.bosses = () => {
     const bosses = Object.values(creatures).filter((c) => c.boss).sort((a, b) => (a.boss_n || 99) - (b.boss_n || 99));
     return `${crumbs("Bosses")}<h1>Bosses</h1><p class="lead">The great guardians of the deep. Each sleeps somewhere in the world until you wake it.</p>` +
-      bosses.map((b) => `<a class="panel" href="#/boss/${b.id}" style="display:flex;gap:20px;align-items:center;color:inherit;text-decoration:none">${sprite(b.img, 140)}<div><h2 style="margin-top:0;border:0">#${b.boss_n || "?"} ${esc(creatureName(b))}</h2><p>${esc(b.desc)}</p><p>${rarity(b)}<span class="tag">${esc(biomeName(b.biome))}</span></p></div></a>`).join("");
+      bosses.map((b) => `<a class="panel" href="#/boss/${b.id}" style="display:flex;gap:20px;align-items:center;color:inherit;text-decoration:none">${sprite(b.img, 140)}<div><h2 style="margin-top:0;border:0">#${b.boss_n || "?"} ${esc(creatureName(b))}</h2><p>${esc(b.desc)}</p><p>${rarity(b)}<span class="tag">${esc(biomeName(b.biome))}</span></p><p>Life <b>${num(b.hp)}</b> · hits for <b>${(() => { const d = damageRows(b).map((x) => x[1]); return d.length ? `${Math.min(...d)}-${Math.max(...d)}` : "-"; })()}</b></p><p class="muted">Drops: ${(b.drops_all || []).concat((b.drop_one || []).map((x) => [x])).map((d) => esc(itemName(d[0]))).join(", ")}</p></div></a>`).join("") +
+      `<p><a href="#/bossdrops">Every boss's drops in one table &rarr;</a></p>`;
   };
   P.boss = (id) => {
     const c = creatures[id];
@@ -321,9 +402,11 @@
     let body = `<p class="lead">${esc(c.desc)}</p>`;
     if (g.where) body += `<h2>Where</h2><p>${esc(g.where)} <a href="#/biome/${c.biome}">${esc(biomeName(c.biome))}</a></p>`;
     if (g.summon) body += `<h2>Summoning</h2><ol>${g.summon.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
+    body += `<h2>Attacks & damage</h2>${damageTable(c)}`;
     if (g.phases) body += `<h2>The fight</h2>${g.phases.map((p) => `<div class="phase"><b>${esc(p.h)}</b><p>${esc(p.p)}</p></div>`).join("")}`;
-    const minions = Object.values(creatures).filter((x) => x.rarity === "hidden" && x.biome === c.biome && /knight|minion/.test(x.id));
-    if (minions.length) body += `<h2>Minions</h2><div class="grid">${minions.map((m) => thing(`#/creature/${m.id}`, (m.sheet_imgs || []).slice(0, 1).map((s) => sprite(s, 64)).join("") || sprite(m.img, 64), creatureName(m), `Life ${m.hp} · hits for ${m.contact_damage}`)).join("")}</div>`;
+    const MINIONS = { king_crabnaut: /knight|minion/, dead_swarm: /^(damned_fish|wrecked_mini|vengeful_snapper)$/ };
+    const minions = Object.values(creatures).filter((x) => x.rarity === "hidden" && x.biome === c.biome && MINIONS[id] && MINIONS[id].test(x.id));
+    if (minions.length) body += `<h2>Minions</h2><div class="grid">${minions.map((m) => thing(`#/creature/${m.id}`, (m.sheet_imgs || []).slice(0, 1).map((s) => sprite(s, 64)).join("") || sprite(m.img, 64), creatureName(m), `Life ${m.hp} · hits for ${(damageRows(m)[0] || [0, "-"])[1]}`)).join("")}</div>`;
     body += `<h2>Drops</h2>${dropsBlock(c)}`;
     if (g.tips) body += `<h2>Tips</h2><ul>${g.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
     return `${crumbs('<a href="#/bosses">Bosses</a>', esc(creatureName(c)))}<h1>${esc(creatureName(c))}</h1>` +
@@ -363,7 +446,12 @@
     if (it.dropped_by.length) {
       got = true;
       body += `<h3>Dropped by</h3><table class="data"><tr><th>Creature</th><th>Amount</th><th>Chance</th></tr>` +
-        it.dropped_by.map((d) => `<tr><td>${creatureLink(d.creature)}</td><td>${d.min === d.max ? d.min : `${d.min}-${d.max}`}</td><td>${d.one_of ? `1 in ${d.one_of.length} (one of ${d.one_of.map((x) => esc(itemName(x))).join(", ")})` : pct(d.chance)}</td></tr>`).join("") + `</table>`;
+        it.dropped_by.map((d) => `<tr><td>${creatureLink(d.creature)}</td><td>${d.min === d.max ? d.min : `${d.min}-${d.max}`}</td><td>${d.one_of ? `1 in ${d.one_of.length} (one of ${d.one_of.map((x) => esc(itemName(x))).join(", ")})` : pct(d.chance)}${d.bonus ? ' <small class="muted">(a bonus roll on top of the other drops)</small>' : ""}</td></tr>`).join("") + `</table>`;
+    }
+    if ((it.chests || []).length) {
+      got = true;
+      body += `<h3>Found in chests</h3><table class="data"><tr><th>Biome</th><th>Chest</th><th>Amount</th><th>Chance per chest</th></tr>` +
+        it.chests.map((c) => `<tr><td><a href="#/biome/${c.biome}">${esc(biomeName(c.biome))}</a></td><td>${esc(c.kind)}</td><td>${c.lo === c.hi ? c.lo : `${c.lo}-${c.hi}`}</td><td>${c.pct}%</td></tr>`).join("") + `</table>`;
     }
     if (it.source) { got = true; body += `<p>${esc(it.source)}</p>`; }
     if (!got) body += `<p class="muted">Found in the world or given at the start.</p>`;
@@ -382,6 +470,44 @@
     }
     return `${crumbs('<a href="#/items">Items</a>', `<a href="#/items/${it.class}">${esc(it.class)}</a>`, esc(it.name))}<h1>${esc(it.name)}</h1>` +
       `<div class="article"><div class="body">${body}</div>${infobox(it.name, art, statRows(it))}</div>`;
+  };
+
+  // ---------------- weapons by class
+  P.weapons = () => {
+    const all = Object.values(items).filter((i) => i.class === "Weapon");
+    const intro = {
+      Melee: "Up close: swords swing a wide slash in front of you, spears jab straight at the cursor, whips crack along their whole length, maces and harpoons fly out on a chain and come back, lances and fists punch out and snap back.",
+      Ranged: "From a distance: guns and launchers fire while you hold the button (most use ammo from the ammo slots or your bag), the Crabarang flies out and back, thrown spears are used up when thrown.",
+      Misc: "Everything else: Tidal weapons spend Tidal Charge (the blue orbs under your hearts) instead of ammo, explosives and utility throwables, and the god-mode test weapons.",
+    };
+    let h = `${crumbs('<a href="#/items">Items</a>', "Weapons by class")}<h1>Weapons by class</h1>` +
+      `<p class="lead">Every weapon, split into Melee, Ranged and Misc. <b>Use time</b> is the time between uses in seconds (lower is faster; Attack Speed bonuses shorten it); <b>per second</b> is how many uses that gives. Damage is before the target's defense; your damage bonuses (sets like Julium and Sea Leather) multiply it. See <a href="#/page/weapons">Weapons & combat</a> for how it all works.</p>` +
+      `<div class="filters">${["Melee", "Ranged", "Misc"].map((g) => `<a class="tag" style="color:var(--accent)" href="#/weapons#w-${g}">${g} (${all.filter((i) => weaponGroup(i) === g).length})</a>`).join("")}</div>`;
+    for (const g of ["Melee", "Ranged", "Misc"]) {
+      const list = all.filter((i) => weaponGroup(i) === g).sort((a, b) => (godOnly(a) - godOnly(b)) || ((a.damage || 0) - (b.damage || 0)));
+      h += `<h2 id="w-${g}">${g} <small class="muted">${list.length}</small></h2><p>${esc(intro[g])}</p>` +
+        `<table class="data"><tr><th></th><th>Weapon</th><th>Kind</th><th>Damage</th><th>Use time</th><th>Per second</th><th>Reach</th><th>Knockback</th><th>Notes</th><th>How to get</th></tr>` +
+        list.map((i) => `<tr><td>${sprite(i.img, 32)}</td><td><a href="#/item/${i.id}"><b>${esc(i.name)}</b></a></td><td>${esc(subType(i))}</td>` +
+          `<td>${i.damage != null ? num(i.damage) : "-"}</td><td>${useTime(i)}</td><td>${perSec(i)}</td>` +
+          `<td>${i.range != null ? `${Math.round(i.range / 8 * 10) / 10} tiles` : i.blast_tiles ? `${num(i.blast_tiles)} tile blast` : "-"}</td><td>${i.knockback != null ? num(i.knockback) : "-"}</td>` +
+          `<td class="muted">${weaponNotes(i)}</td><td>${howToGet(i)}</td></tr>`).join("") + `</table>`;
+    }
+    return h;
+  };
+
+  // ---------------- every boss's drops
+  P.bossdrops = () => {
+    const bosses = Object.values(creatures).filter((c) => c.boss).sort((a, b) => (a.boss_n || 99) - (b.boss_n || 99));
+    let h = `${crumbs('<a href="#/bosses">Bosses</a>', "Boss drops")}<h1>Boss drops</h1><p class="lead">What each boss drops when beaten, in the order you are meant to fight them. <b>Always</b> rows drop every time; <b>one of</b> rows give exactly one item from the list; <b>bonus</b> rows are rolled on their own, on top of everything else.</p>`;
+    for (const b of bosses) {
+      const g = (C.bosses || {})[b.id] || {};
+      h += `<div class="panel"><div style="display:flex;gap:16px;align-items:center">${sprite(b.img, 90, { animate: false })}<div><h2 style="margin:0;border:0"><a href="#/boss/${b.id}">#${b.boss_n || "?"} ${esc(creatureName(b))}</a></h2>` +
+        `<small class="muted">${esc(g.where || biomeName(b.biome))}</small>${g.summon ? `<p><b>Summon:</b> ${esc(g.summon[0])}</p>` : ""}</div></div>` +
+        `<table class="data"><tr><th>Item</th><th>Amount</th><th>Chance</th><th>Kind</th></tr>` +
+        (b.drops_all || []).map((d) => `<tr><td>${chip(d[0])}</td><td>${d[2] === d[3] ? d[2] : `${d[2]}-${d[3]}`}</td><td>${pct(d[1])}</td><td>${d[4] === "bonus" ? "Bonus" : d[1] >= 1 ? "Always" : "Chance"}</td></tr>`).join("") +
+        (b.drop_one || []).map((id) => `<tr><td>${chip(id)}</td><td>1</td><td>1 in ${b.drop_one.length}</td><td>One of</td></tr>`).join("") + `</table></div>`;
+    }
+    return h;
   };
 
   // ---------------- crafting
@@ -422,6 +548,72 @@
   };
   const sysBlock = (s) => `<details class="panel sys"><summary>${esc(s.name)}</summary><p>${esc(s.text)}</p><code>${esc(s.where)}</code></details>`;
 
+  // ---------------- damage calculator (the same steps as Game.damage / world.hurt_player)
+  /** Every creature attack with damage, for the "pick an attack" list (bosses first). */
+  const ATTACKS = Object.values(creatures).filter((c) => damageRows(c).length)
+    .sort((a, b) => (!!b.boss - !!a.boss) || ((a.boss_n || 99) - (b.boss_n || 99)) || creatureName(a).localeCompare(creatureName(b)))
+    .flatMap((c) => damageRows(c).map(([k, v]) => ({ id: c.id, crab: /crab/.test(c.id), boss: !!c.boss, v,
+      label: `${creatureName(c)}: ${C.damage_labels[k] || titleCase(k.replace(/_damage/, ""))} (${v})` })));
+  const gearWith = (k) => Object.values(items).filter((i) => i[k]).map((i) => `${esc(i.name)} ${i[k]}%`).join(", ");
+  P.calculator = () => {
+    const field = (id, label, val, extra = "") => `<label class="calc-f"><span>${label}</span><input id="${id}" type="number" min="0" step="1" value="${val}" ${extra}></label>`;
+    const tick = (id, label) => `<label class="calc-t"><input id="${id}" type="checkbox"> ${label}</label>`;
+    return `${crumbs("Damage calculator")}<h1>Damage calculator</h1>` +
+      `<p class="lead">Put in an attack's damage (or pick one), your defense and any damage reduction, and see exactly what each hit takes off you. It follows the game's own steps in the same order.</p>` +
+      `<div class="panel" id="calc"><div class="calc-grid">` +
+      `<label class="calc-f wide"><span>Pick an attack (optional)</span><select id="c-pick"><option value="">- type a number instead -</option>` +
+      ATTACKS.map((a, i) => `<option value="${i}">${esc(a.label)}</option>`).join("") + `</select></label>` +
+      field("c-hit", "Attack damage", 50) + field("c-def", "Your defense", 20) +
+      field("c-red", `Damage reduction % <small class="muted">(max 90)</small>`, 0, 'max="90"') + field("c-life", "Your max life", 100) +
+      field("c-block", "Block chance %", 0, 'max="100"') + field("c-dash", "Dash guard % (only while dashing)", 0, 'max="90"') +
+      `</div><div class="calc-ticks">${tick("c-guard", "Guarded (Isopod set, after a hit): halves the damage")}${tick("c-crab", "Crabulet and the attacker is a crab: -50% before defense")}${tick("c-dashing", "I'm dashing")}</div>` +
+      `<div id="c-out"></div></div>` +
+      `<h2>How a hit is worked out</h2><ol>` +
+      `<li><b>Crab resistance</b>: if the attacker is a crab and you wear the Crabulet, the hit is halved first.</li>` +
+      `<li><b>Defense</b>: half your defense comes off the hit, but you always take at least 1% of the hit (and at least 1).</li>` +
+      `<li><b>Guarded</b>: while the Isopod set's Guarded effect is on, what is left is halved.</li>` +
+      `<li><b>Damage reduction</b>: a percentage taken off what is left (capped at 90%). From: ${gearWith("absorb") || "-"}. They add up.</li>` +
+      `<li><b>Dash guard</b>: while you dash, another percentage off (capped at 90%). From: ${gearWith("dash_guard") || "-"}.</li>` +
+      `<li>Every hit that lands does at least <b>1</b>.</li>` +
+      `<li><b>Block</b>: a chance for the hit to do nothing at all. From: ${gearWith("block") || "-"}.</li></ol>` +
+      `<p class="muted">Defense comes from armour, the Iron Shield / Shell Buckler and set bonuses: see <a href="#/items/Armour">Armour</a>. God mode and Creature Tank mode take no damage at all.</p>`;
+  };
+  function calcRun() {
+    const box = document.getElementById("calc");
+    if (!box) return;
+    const v = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+    const on = (id) => document.getElementById(id).checked;
+    const hit = v("c-hit"), def = v("c-def"), red = Math.min(90, v("c-red")), life = Math.max(1, v("c-life"));
+    const block = Math.min(100, v("c-block")), dg = Math.min(90, v("c-dash"));
+    const steps = [];
+    let a = hit;
+    if (on("c-crab")) { a *= 0.5; steps.push(["Crabulet (crab attacker)", a]); }
+    let d = Math.max(Math.max(1, a * 0.01), a - def * 0.5);
+    steps.push([`Defense ${num(def)} (-${num(def / 2)}, floor ${num(Math.max(1, a * 0.01))})`, d]);
+    if (on("c-guard")) { d = Math.max(1, d * 0.5); steps.push(["Guarded (x0.5)", d]); }
+    if (red > 0) { d *= 1 - red / 100; steps.push([`Damage reduction ${num(red)}%`, d]); }
+    if (on("c-dashing") && dg > 0) { d *= 1 - dg / 100; steps.push([`Dash guard ${num(dg)}%`, d]); }
+    d = Math.max(1, d);
+    const avg = d * (1 - block / 100);
+    const hits = Math.ceil(life / d);
+    const r1 = (x) => Math.round(x * 10) / 10;
+    document.getElementById("c-out").innerHTML =
+      `<div class="calc-res"><div><small>Each hit takes</small><b>${r1(d)}</b></div><div><small>Share of the attack you take</small><b>${hit ? Math.round(d / hit * 100) : 0}%</b></div>` +
+      `<div><small>Hits to take you from ${num(life)} to 0</small><b>${hits}</b></div>` + (block ? `<div><small>Average a hit with ${num(block)}% block</small><b>${r1(avg)}</b></div>` : "") + `</div>` +
+      `<table class="data"><tr><th>Step</th><th>Damage after it</th></tr><tr><td>Attack</td><td>${r1(hit)}</td></tr>${steps.map(([k, x]) => `<tr><td>${k}</td><td>${r1(x)}</td></tr>`).join("")}<tr><td><b>Final (at least 1)</b></td><td><b>${r1(d)}</b></td></tr></table>`;
+  }
+  document.addEventListener("input", (e) => {
+    if (!e.target.closest || !e.target.closest("#calc")) return;
+    if (e.target.id === "c-pick" && e.target.value !== "") {
+      const a = ATTACKS[+e.target.value];
+      document.getElementById("c-hit").value = a.v;
+      document.getElementById("c-crab").disabled = !a.crab;
+      if (!a.crab) document.getElementById("c-crab").checked = false;
+    }
+    calcRun();
+  });
+  document.addEventListener("change", (e) => { if (e.target.closest && e.target.closest("#calc")) calcRun(); });
+
   // ---------------- search
   const index = [];
   for (const i of Object.values(items)) index.push({ name: i.name, text: i.desc, href: `#/item/${i.id}`, art: () => sprite(i.img, 40), kind: `Item · ${i.class}` });
@@ -431,6 +623,9 @@
   for (const t of W.tiles) index.push({ name: titleCase(t.name), text: t.desc, href: "#/blocks", art: () => "", kind: "Terrain" });
   for (const s of W.systems) index.push({ name: s.name, text: s.text, href: "#/systems", art: () => "", kind: "System" });
   for (const d of W.decor) index.push({ name: titleCase(d.name), text: d.desc, href: `#/decor/${d.kind || "other"}`, art: () => sprite(d.img, 40), kind: "Decor" });
+  index.push({ name: "Weapons by class", text: "melee ranged misc tidal use time weapons dps", href: "#/weapons", art: () => "", kind: "Guide" });
+  index.push({ name: "Damage calculator", text: "damage calculator defense reduction armour block hits", href: "#/calculator", art: () => "", kind: "Tool" });
+  index.push({ name: "Boss drops", text: "boss drops loot spoils trophies", href: "#/bossdrops", art: () => "", kind: "Guide" });
   for (const [id, pg] of Object.entries(C.pages)) index.push({ name: pg.title, text: JSON.stringify(pg), href: `#/page/${id}`, art: () => "", kind: "Guide" });
 
   P.search = (q) => {
@@ -459,6 +654,7 @@
     document.body.classList.remove("menu");
     const name = $page.querySelector("h1");
     document.title = (name && route ? name.textContent + " - " : "") + "Abyssal O-Fish-ial Wiki";
+    calcRun();
     if (anchor) { const el = document.getElementById(anchor); if (el) { el.scrollIntoView(); return; } }
     window.scrollTo(0, 0);
   }

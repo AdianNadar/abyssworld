@@ -7,7 +7,7 @@ World: clam_0 / clam_1 / clam_2 (assets/decor/clam/): a giant clam, 3 blocks wid
 on a 24x24 canvas, bottom aligned), closed / half open / open. Drawn by clam.gd, which adds the red
 pearl's glow in the open shell. Clams appear underground (every biome's caves and the Dark Caverns),
 20 across the world at once, once the Dark Goliath has been beaten for the first time.
-HUD: heart_deep (assets/ui/): the deep red heart of the life bar's Vital layer (life above the base 100)."""
+HUD: heart_deep (assets/ui/): the purple heart of the life bar's Vital layer (life above the base 100)."""
 import math
 
 from pixelkit import Canvas, ramp, shade
@@ -18,7 +18,7 @@ MANTLE = ramp("clam_mantle", "#22c4c0", dark=2, light=2)
 FLESH = ramp("clam_flesh", "#c4486a", dark=3, light=2)
 NACRE = ramp("clam_nacre", "#e6dcec", dark=2, light=1)
 PEARL = ramp("vital_pearl", "#e0203c", dark=3, light=2)
-DEEP_HEART = ramp("heart_deep", "#a01030", dark=3, light=3)
+DEEP_HEART = ramp("heart_deep", "#8a1ab0", dark=3, light=3)   # royal purple: never mistaken for a normal heart
 
 CW, CH = 24, 24          # canvas; the closed clam is the bottom 16 rows (2 blocks)
 
@@ -100,8 +100,8 @@ VITAL_PEARL = """
 
 
 def heart_deep(heart):
-    """The deep red heart of the Vital layer: darker and more crimson than a normal heart (heart()
-    in items.py), with a bright red rim of light and a gold glint so the two never look alike."""
+    """The purple heart of the Vital layer: a royal purple beside the normal red hearts (heart()
+    in items.py), with a bright rim of light and a gold glint so the two never look alike."""
     cv = heart(DEEP_HEART, shine=True)
     cv.set(9, 2, (255, 214, 120))                              # gold glint on the right lobe
     return cv
@@ -111,7 +111,7 @@ def items():
     return [
         dict(id="vital_pearl", name="Vital Pearl", type="consumable", heal=0, vital=1, glow=True,
              desc="A deep red pearl that beats like a heart. Use it to gain 10 max life for good (up to 10 pearls, "
-                  "+100). The extra life shows as deep red hearts and is lost first when you are hurt."),
+                  "+100). The extra life shows as purple hearts and is lost first when you are hurt."),
     ]
 
 

@@ -1,17 +1,18 @@
 extends Node2D
 ## The Narwhal King (boss, after the Dark Goliath; easier than the Voltwing). Summoned by killing
 ## a crowned Royal Narwhal Calf (world.creature_killed -> world.summon_big("narwhal_king")).
-## One side-on sprite (faces right) turned to its heading, mirrored when heading left.
+## One side-on sprite (faces right, 16 swim frames x 7 bend rows) eased round to its heading, mirrored when
+## heading left; its tail trails on a spring through the bend rows.
 ## Attacks, in turn:
 ##   joust   it lowers its tusk and draws back (JOUST_TELL s, the tusk glints), then charges in a
 ##           straight line through where you were at charge_speed, JOUSTS runs.
 ##   zigzag  it rushes in weaving left and right across its line to you (zig_speed), then
 ##           carries on past.
-##   icicles it holds still, points its tusk at you and flicks off `icicles` ice shards from the
-##           tip: they home in on you for icicle_home s, then fly straight.
+##   icicles it hangs back and raises `icicles` (3) ice crystals around you, crystal_dist px off;
+##           one after another they lock onto you and shoot across the screen on that slant.
 ## The tusk (a segment along its heading) hits for tusk_damage, the body for contact_damage.
 ## Swims through rock; every hit ignores walls. Far from you it swims faster (like the Voltwing).
-## Below def.phase2 of its health: faster charges, more icicles. Dies -> world.big_boss_defeated.
+## Below def.phase2 of its health: faster charges, crystals form and fly faster. Dies -> world.big_boss_defeated.
 
 var world: Node2D
 var player: Node2D
@@ -32,18 +33,31 @@ var _dir := Vector2.RIGHT              # heading
 var _lock := Vector2.RIGHT             # a charge's locked line
 var _runs := 0
 var _zig_side := 1.0
-var _icicles: Array = []               # {p, v, t, home}
+var _icicles: Array = []               # ice crystals {p, d, t, fire, v}
 var _thrown := 0
 var _tusk_cd := 0.0
 var _body_cd := 0.0
 var _lost := 0.0
+var _crystal: Texture2D                # narwhal_king_crystal.png (32 angles)
 var _trail: Array = []                 # ice glints left behind a charge: [pos, t]
 const INTRO := 1.4
 const DRIFT := 1.3
 const JOUST_TELL := 0.55
 const JOUSTS := 2
 const TUSK_FROM := 27.0                # px from the centre along the heading
-const TUSK_TO := 100.0
+const TUSK_TO := 114.0
+const TUSK_SHIFT := 7.0                # narwhal_king.py TUSK_EXTRA / 2: the frame is wider for the long tusk
+const TURN_EASE := 12.0                # how fast the drawn body swings round to its heading
+const TURN_ROWS := 3                   # narwhal_king.py TURN_ROWS: bend rows each way of the straight row
+const TAIL_K := 38.0                   # tail spring stiffness (how hard it is pulled in line behind the head)
+const TAIL_D := 8.0                    # tail damping (a little under critical: it whips past straight once)
+const TAIL_FULL := 0.55                # radians of head-tail lag drawn as the strongest bend
+var _ang := 0.0                        # drawn heading (eased toward _dir)
+var _tail := 0.0                       # the tail's heading, lagging _ang on a spring
+var _tail_v := 0.0
+var _ph := 0.0                         # swim cycle (frames), faster the faster it swims
+var _vel := Vector2.ZERO
+var _last := Vector2.ZERO
 const LOST_PX := 520.0
 
 
@@ -59,6 +73,8 @@ func setup(w: Node2D, d: Dictionary, at: Vector2, seed_v: int) -> void:
 	sprite = Sprite2D.new()
 	sprite.texture = d.tex
 	sprite.hframes = int(d.get("frames", 8))
+	sprite.vframes = int(d.get("vframes", 1))
+	sprite.offset = Vector2(TUSK_SHIFT, 0)
 	add_child(sprite)
 	fx = Node2D.new()
 	fx.top_level = true
@@ -73,6 +89,9 @@ func setup(w: Node2D, d: Dictionary, at: Vector2, seed_v: int) -> void:
 	add_child(light)
 	modulate.a = 0.0
 	_dir = (player.global_position - at).normalized()
+	_ang = _dir.angle()
+	_tail = _ang
+	_last = at
 	_face()
 
 
@@ -117,8 +136,37 @@ func _set_mode(m: String) -> void:
 
 
 func _face() -> void:
-	rotation = _dir.angle()
-	sprite.flip_v = _dir.x < 0.0                    # heading left: mirrored, not upside down
+	pass                                            # the drawn pose is set in _animate
+
+
+## Lively motion: the body swings round to its heading (mirrored at once when it heads left) and
+## its tail trails behind on a spring: the lag between head and tail picks a pre-drawn bend row
+## (narwhal_king.py curve: TURN_ROWS each way), so it arcs through turns, whips a little past
+## straight and settles. Flukes beat faster the faster it swims; it bobs gently when slow.
+func _animate(delta: float) -> void:
+	if delta > 0.0:
+		_vel = _vel.lerp((global_position - _last) / delta, 1.0 - exp(-10.0 * delta))
+	_last = global_position
+	var spd := _vel.length()
+	if mode != "dying":
+		_ang = lerp_angle(_ang, _dir.angle(), 1.0 - exp(-TURN_EASE * delta))
+	rotation = _ang
+	var left := cos(_ang) < 0.0
+	sprite.flip_v = left                                          # heading left: mirrored, not upside down
+	_tail_v += (angle_difference(_tail, _ang) * TAIL_K - _tail_v * TAIL_D) * delta
+	_tail += _tail_v * delta
+	var lag := angle_difference(_tail, _ang)                      # head turned past the tail: + = tail swung down
+	if absf(lag) > 1.2:                                           # never more than the strongest bend can show
+		_tail = _ang - signf(lag) * 1.2
+	var c := clampf(lag / TAIL_FULL, -1.0, 1.0) * TURN_ROWS
+	if left:
+		c = -c
+	var rows := int(def.get("vframes", 1))
+	sprite.position = Vector2(0, sin(_t * 2.3) * 1.5 * (1.0 - clampf(spd / 250.0, 0.0, 1.0)))
+	var fps := float(def.get("fps", 10))
+	_ph += delta * fps * clampf(0.55 + spd / 140.0, 0.55, 2.6)
+	var row := clampi(roundi(c) + TURN_ROWS, 0, rows - 1) if rows > 1 else 0
+	sprite.frame = row * sprite.hframes + int(_ph) % sprite.hframes
 
 
 func _far() -> float:
@@ -133,8 +181,6 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	_tusk_cd = maxf(0.0, _tusk_cd - delta)
 	_body_cd = maxf(0.0, _body_cd - delta)
-	var fast := mode in ["joust", "zigzag"] and _mt > JOUST_TELL
-	sprite.frame = int(_t * float(def.get("fps", 5)) * (2.0 if fast else 1.0)) % sprite.hframes
 	sprite.modulate = Color(2.0, 2.0, 2.0) if _flash > 0.0 else Color.WHITE
 	match mode:
 		"intro": _tick_intro(delta)
@@ -146,6 +192,7 @@ func _process(delta: float) -> void:
 	if mode != "intro" and mode != "dying":
 		_keep_in(delta)
 		_contact()
+	_animate(delta)
 	_tick_icicles(delta)
 	for g in _trail:
 		g[1] += delta
@@ -230,40 +277,54 @@ func _tick_zigzag(delta: float) -> void:
 		_set_mode("drift")
 
 
-# ------------------------------------------------------------------ icicles
+# ------------------------------------------------------------------ ice crystals
+## It hangs back and raises `icicles` great ice crystals out of the water around you (crystal_dist
+## px away, spread round you); each forms for crystal_form s, turning to aim at you, then one after
+## another they lock onto where you are and shoot across the screen on that slant.
 func _tick_throw(delta: float) -> void:
 	var to := player.global_position - global_position
 	_dir = _dir.slerp(to.normalized(), 1.0 - exp(-4.0 * delta))
-	_face()
-	if to.length() < 110.0:
+	if to.length() < 150.0:
 		global_position -= to.normalized() * 50.0 * delta
-	var n := int(def.get("icicles2" if p2 else "icicles", 4))
-	var every := 0.22
-	while _thrown < n and _mt > 0.5 + _thrown * every:
-		_thrown += 1
-		var spread := (_rng.randf() - 0.5) * 1.6
-		var v := _dir.rotated(spread) * float(def.get("icicle_speed", 150))
-		_icicles.append({"p": _tip(), "v": v, "t": 0.0, "home": float(def.get("icicle_home", 1.5))})
-		world.dust.puff(_tip(), v * 0.2, Color(0.8, 0.95, 1.0), 2)
-	if _thrown >= n and _mt > 0.5 + n * every + 0.4:
+	var n := int(def.get("icicles", 3))
+	if _thrown == 0 and _mt > 0.3:
+		_thrown = n
+		var base := _rng.randf() * TAU
+		var form := float(def.get("crystal_form", 0.85)) * (0.75 if p2 else 1.0)
+		var dist := float(def.get("crystal_dist", 150))
+		for i in n:
+			var a := base + TAU * float(i) / float(n) + _rng.randf_range(-0.35, 0.35)
+			var p: Vector2 = player.global_position + Vector2.from_angle(a) * dist * _rng.randf_range(0.9, 1.15)
+			var d := (player.global_position - p).normalized()
+			_icicles.append({"p": p, "d": d, "t": 0.0, "fire": form + float(i) * (0.22 if p2 else 0.3), "v": Vector2.ZERO})
+			world.dust.puff(p, Vector2(0, -12), Color(0.8, 0.95, 1.0), 3)
+	if _thrown > 0 and _icicles.is_empty() or _mt > 6.0:
 		_set_mode("drift")
 
 
 func _tick_icicles(delta: float) -> void:
 	var pp: Vector2 = player.global_position
-	var sp := float(def.get("icicle_speed", 150))
+	var sp := float(def.get("icicle_speed", 280)) * (1.2 if p2 else 1.0)
 	for ic in _icicles:
 		ic.t += delta
-		if ic.t < ic.home:                          # homing, then committed
-			var want: Vector2 = (pp - ic.p).normalized() * sp * 1.1
-			ic.v = (ic.v as Vector2).lerp(want, 1.0 - exp(-3.0 * delta))
+		if ic.t < ic.fire:                          # forming: turns to aim at you
+			ic.d = (ic.d as Vector2).slerp((pp - ic.p).normalized(), 1.0 - exp(-6.0 * delta))
+			continue
+		if ic.v == Vector2.ZERO:                    # launch: locked on where you are now
+			ic.d = (pp - ic.p).normalized()
+			ic.v = ic.d * sp
+			world.dust.puff(ic.p, -(ic.v as Vector2) * 0.15, Color(0.85, 0.97, 1.0), 3)
 		ic.p += ic.v * delta
-		if (ic.p as Vector2).distance_to(pp) < 7.0:
+		if ic.t - ic.fire < 0.05 or _rng.randf() < delta * 25.0:
+			_trail.append([ic.p - (ic.d as Vector2) * 14.0, 0.0])
+		var d: Vector2 = ic.d
+		var c := Geometry2D.get_closest_point_to_segment(pp, ic.p - d * 12.0, ic.p + d * 16.0)
+		if c.distance_to(pp) < 8.0:
 			world.hurt_player(float(def.get("icicle_damage", 38)), ic.p, self, false)
 			ic.t = 99.0
-			for i in 6:
-				world.dust.puff(ic.p, Vector2.from_angle(_rng.randf() * TAU) * 40.0, Color(0.85, 0.97, 1.0), 1)
-	_icicles = _icicles.filter(func(ic): return ic.t < 4.0)
+			for i in 8:
+				world.dust.puff(ic.p, Vector2.from_angle(_rng.randf() * TAU) * 50.0, Color(0.85, 0.97, 1.0), 1)
+	_icicles = _icicles.filter(func(ic): return ic.t < ic.fire + 2.4)
 
 
 # ------------------------------------------------------------------ contact
@@ -302,7 +363,7 @@ func _keep_in(delta: float) -> void:
 
 
 func _tick_dying(delta: float) -> void:
-	rotation += delta * (0.5 + _mt)
+	_ang += delta * (0.5 + _mt)
 	global_position += Vector2(0, 25) * delta
 	_flash = 0.05 if fmod(_mt, 0.2) < 0.08 else 0.0
 	if _rng.randf() < delta * 20.0:
@@ -325,12 +386,17 @@ func _draw_fx() -> void:
 	for g in _trail:                              # frost glitter left by a charge
 		var a := 1.0 - float(g[1]) / 0.6
 		fx.draw_circle(g[0], 1.5, Color(0.85, 0.97, 1.0, 0.8 * a))
-	for ic in _icicles:                           # ice shards: a pointed sliver with a pale trail
+	if _crystal == null:
+		_crystal = load("res://assets/creatures/narwhal_king_crystal.png")
+	var cs := float(_crystal.get_height())
+	for ic in _icicles:                           # ice crystals: a 32-angle sheet, never rotated
 		var p: Vector2 = ic.p
-		var d: Vector2 = (ic.v as Vector2).normalized()
-		var n := d.orthogonal()
-		fx.draw_line(p - d * 18.0, p, Color(0.7, 0.92, 1.0, 0.3), 3.0)
-		fx.draw_colored_polygon(PackedVector2Array([p + d * 7.0, p + n * 2.2, p - d * 6.0, p - n * 2.2]), Color(0.75, 0.93, 1.0))
-		fx.draw_line(p - d * 4.0, p + d * 6.0, Color(1, 1, 1, 0.95), 1.0)
-		if ic.t < ic.home:
-			fx.draw_circle(p, 4.5, Color(0.6, 0.9, 1.0, 0.25))
+		var d: Vector2 = ic.d
+		var k := clampf(ic.t / 0.35, 0.0, 1.0)      # fades in as it forms
+		if ic.v == Vector2.ZERO and ic.fire - ic.t < 0.35:   # about to fly: its path glints
+			fx.draw_line(p, p + d * 320.0, Color(0.75, 0.93, 1.0, 0.22 * (1.0 - (ic.fire - ic.t) / 0.35)), 2.0)
+		if ic.v == Vector2.ZERO:
+			fx.draw_circle(p, 9.0 + sin(ic.t * 18.0) * 1.5, Color(0.6, 0.9, 1.0, 0.18 * k))
+		var idx := posmod(roundi(d.angle() / (TAU / 32.0)), 32)
+		var at := Vector2(roundf(p.x - cs / 2.0), roundf(p.y - cs / 2.0))
+		fx.draw_texture_rect_region(_crystal, Rect2(at, Vector2(cs, cs)), Rect2(idx * cs, 0, cs, cs), Color(1, 1, 1, k))

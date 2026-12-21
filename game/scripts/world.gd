@@ -240,6 +240,7 @@ var _visitor := ""          # --visitor=<creature>: the smoke test spawns one be
 var _visitor_node: Node2D
 var edited := {}                    # cells changed since the world was built (saved; see save_state)
 var farm: Node2D                    # farm.gd: algae crust, kelp seed plots, bare mush, Algae Vats
+var tanks: Node2D                   # tanks.gd: fish tanks, nets and the creature in your net
 var deco_gone := {}                 # floor cells whose plants / coral / rubble were broken (saved)
 var built_frame := 0                 # process frame the world finished building ("New!" notices wait)
 var _built := false                 # false while generating (and applying a save)
@@ -315,6 +316,10 @@ func _ready() -> void:
 			_swarm_shot = a.substr(8)
 			biome = "wrecks"
 			full = false
+	if not Saves.preset.is_empty():             # a Preset World from the menu (presets.gd)
+		biome = str(Saves.preset.get("biome", "reef"))
+		full = bool(Saves.preset.get("full", false))
+		_start = str(Saves.preset.get("start", ""))
 	if Saves.active():          # a saved world: the full world from its seed, then its changes
 		full = true
 		biome = "reef"
@@ -324,7 +329,7 @@ func _ready() -> void:
 		_loading = false
 		get_tree().paused = false
 		return
-	if Game.count_item("coral_pickaxe") == 0 and Game.equip["hook"] == null:
+	if Game.count_item("coral_pickaxe") == 0 and Game.equip["hook"] == null and Saves.preset.is_empty():
 		Game.give_test_kit()    # game.tscn run directly: the dev kit
 	_build_world(1337)          # fixed seed = the same world every launch (R = random)
 	if _furntest:
@@ -735,6 +740,8 @@ func _build_world(seed_: int) -> void:
 	deco_gone.clear()
 	rng.seed = seed_
 	_seed0 = seed_
+	_frost_rng = null
+	chums.clear()
 	var B: Dictionary = BIOMES[biome]
 	var g := (ocean.texture as GradientTexture2D).gradient
 	for i in 3:
@@ -772,6 +779,9 @@ func _build_world(seed_: int) -> void:
 	farm.mush = Mat.PLANTMUSH
 	farm.soils = [Mat.SAND, Mat.GOLDSAND, Mat.HARDSAND, Mat.WRECKSAND, Mat.PLANTMUSH]
 	decor_back.add_child(farm)
+	tanks = preload("res://scripts/tanks.gd").new()       # fish tanks + nets (tanks.gd)
+	decor_front.add_child(tanks)
+	tanks.setup(self)
 	for n in creature_root.get_children():
 		n.queue_free()
 	for n in get_children():
@@ -858,6 +868,7 @@ func _build_world(seed_: int) -> void:
 	_place_gold()
 	_shape_terrain()
 	_place_sponges()
+	_lab_scrap()
 	_unbury_objects()
 	var save: Dictionary = Saves.world_save if Saves.active() else {}
 	await _step(0.86, "Restoring your changes..." if save.has("cells") else "Planting sponges...")
@@ -877,6 +888,7 @@ func _build_world(seed_: int) -> void:
 	_make_plankton()
 	respawn()
 	_spawn_npc(save)
+	tanks.respawn_residents()
 	_setup_lab()
 	if _start == "arena":
 		_start_at_arena()
@@ -913,7 +925,7 @@ func _build_world(seed_: int) -> void:
 				["julium_mace", 1], ["super_fish_juice", 20]]
 		if _start == "colossus_spoils":
 			bar = [["shell_slam", 1], ["spiky_mace", 1], ["julium_mace", 1], ["ultra_dummy", 2], ["large_dummy", 2],
-					["verdant_shell", 30], ["eld_fragment", 20], ["chain", 40], ["julium_bar", 10], ["resonant_crystal", 2]]
+					["verdant_shell", 50], ["chain", 40], ["julium_bar", 10], ["resonant_crystal", 2]]
 			for pair in [["verdant_helmet", "head"], ["verdant_plastron", "body"], ["verdant_tail", "legs"]]:
 				Game.equip[pair[1]] = {"id": pair[0], "n": 1}
 			Game.equip["acc1"] = {"id": "colossus_helm", "n": 1}
@@ -1008,7 +1020,7 @@ func _build_world(seed_: int) -> void:
 	elif _start == "minions":                    # minion_test.bat: the Goliath nest kit + every minion worn
 		_start_at_nest()
 		if not Saves.active():
-			for pair in [["ghost_charmer", "acc5"], ["crabulet", "acc6"], ["grouper_egg", "acc7"]]:
+			for pair in [["ghost_charmer", "acc5"], ["crabulet", "acc6"], ["grouper_egg", "acc7"], ["baby_narwhal", "acc4"]]:
 				Game.remove_item(pair[0], 1)
 				Game.equip[pair[1]] = {"id": pair[0], "n": 1}
 			Game.equip["potion"] = {"id": "fish_juice", "n": 20}
@@ -1026,8 +1038,21 @@ func _build_world(seed_: int) -> void:
 		_showcase()
 	elif _start == "julium":
 		_julium_kit()
+	elif _start == "paradise":
+		preload("res://scripts/paradise.gd").new().build(self)
+	elif _start == "midgame":
+		_midgame_kit()
+	elif _start == "weapons":
+		_weapons_start()
+	elif _start == "hermit":
+		_hermit_start()
+	elif _start == "aquarium":
+		preload("res://scripts/aquarium.gd").new().build(self)
+		_aquarium_kit()
 	elif _start != "":
 		_start_at_structure(_start)
+	if not Saves.preset.is_empty() and not Saves.active():
+		preload("res://scripts/presets.gd").apply(self, Saves.preset)
 	_setup_parallax()
 	explore.setup(self)
 	if save.has("map"):
@@ -1071,8 +1096,9 @@ func _gen_biome(seed_: int) -> void:
 	else:
 		_decorate()
 		_place_giant_kelp()
-		_make_hot_vent()
-		_make_seap_lab()
+		if not _start in ["paradise", "aquarium"]:   # Ocean Paradise / the Aquarium build their own there
+			_make_hot_vent()
+			_make_seap_lab()
 		_place_vents()
 	if biome != "wrecks":
 		_place_surface_chests()
@@ -1316,7 +1342,7 @@ func save_state() -> Dictionary:
 		if shape.has(c):
 			shapes.append_array([c.x, c.y, int(shape[c])])
 	return {"v": 1, "nat": NAT, "cells": cells, "shapes": shapes, "gone": deco_gone.keys(), "regrow": _regrow_save(), "objects": objs, "farm": farm.save(), "ropes": kelp_ropes, "chains": chains, "vault": vault_storage,
-			"pearls": _pearl_save(), "clams": _clam_save(), "nests": nests.map(func(n): return n.save() if is_instance_valid(n) else 0.0),
+			"pearls": _pearl_save(), "clams": _clam_save(), "tanks": tanks.save(), "nests": nests.map(func(n): return n.save() if is_instance_valid(n) else 0.0),
 			"statue_broken": statue_broken, "npc_name": npc.npc_name if is_instance_valid(npc) else "", "map": explore.seen.compress(FileAccess.COMPRESSION_ZSTD),
 			"map_size": explore.seen.size(), "w": W, "h": H}
 
@@ -1352,6 +1378,7 @@ func _apply_save(d: Dictionary) -> void:
 			shape[c] = sh[i + 2]
 	_pearl_load(d.get("pearls", {}))
 	_clam_load(d.get("clams", {}))
+	tanks.load_save(d.get("tanks", []))
 	var nt: Array = d.get("nests", [])
 	for i in mini(nt.size(), nests.size()):
 		nests[i].load_state(float(nt[i]))
@@ -1389,7 +1416,7 @@ func _apply_save(d: Dictionary) -> void:
 			var st: Array = od.storage
 			for i in mini(st.size(), o.storage.size()):
 				var s_ = st[i]
-				o.storage[i] = {"id": str(s_.id), "n": int(s_.n)} if s_ is Dictionary and Game.items.has(str(s_.get("id", ""))) else null
+				o.storage[i] = {"id": str(s_.id), "n": int(s_.n)} if Game._stack_ok(s_) else null   # (_stack_ok maps renamed ids)
 		if str(od.get("name", "")) != "":
 			o["name"] = str(od.name)
 		if od.get("off", false) and o.has("on"):
@@ -1409,7 +1436,7 @@ func _apply_save(d: Dictionary) -> void:
 	var vs: Array = d.get("vault", [])
 	for i in mini(vs.size(), vault_storage.size()):
 		var v_ = vs[i]
-		vault_storage[i] = {"id": str(v_.id), "n": int(v_.n)} if v_ is Dictionary and Game.items.has(str(v_.get("id", ""))) else null
+		vault_storage[i] = {"id": str(v_.id), "n": int(v_.n)} if Game._stack_ok(v_) else null
 	if _rope_layer:
 		_rope_layer.queue_redraw()
 	if d.get("statue_broken", false):
@@ -1488,7 +1515,8 @@ func _dormant(p: Vector2i, nodes: Array, t := -1.0) -> void:
 	for q in cells:
 		if not q in e.cells:
 			e.cells.append(q)
-	e.t = t if t >= 0.0 else maxf(float(e.t), _regrow_time(kelp))
+	var jul := live.any(func(n): return str(n.get_meta("dkind", "")) == "julium")
+	e.t = t if t >= 0.0 else maxf(float(e.t), randf_range(JULIUM_REGROW[0], JULIUM_REGROW[1]) if jul else _regrow_time(kelp))
 	_regrow[p] = e
 	deco_gone[p] = true
 
@@ -1549,6 +1577,7 @@ func _tick_regrow(delta: float) -> void:
 		if not _regrow_fits(e):
 			e.t = 60.0                                   # something is in the way: try again later
 			continue
+		_julium_grow(p, e)
 		var nodes: Array = []
 		var heap := false
 		for pair in e.nodes:
@@ -3223,6 +3252,9 @@ func voltwing_defeated(v: Node2D) -> void:
 	var one: Array = v.def.get("drop_one", [])          # exactly one of these, each as likely
 	if not one.is_empty():
 		spawn_drop(v.global_position, str(one[randi() % one.size()]), 1)   # truly random (not the world seed)
+	for e in v.def.get("chance_drops", []):              # [id, chance, n]: independent extra rolls
+		if randf() < float(e[1]):
+			spawn_drop(v.global_position, str(e[0]), int(e[2]))
 	voltwing = null
 	Game.end_boss()
 	Game.message("Voltwing has been defeated!", Color(0.7, 0.95, 1.0))
@@ -4142,10 +4174,13 @@ func _cull(delta: float) -> void:
 				continue
 			if n.get("travel_dir") != null and float(n.get("travel_dir")) != 0.0:
 				continue
-			if n.get("knights") != null or n.get("colour") != null or n.get("units") != null:   # boss fights: always active
+			if n.get("knights") != null or n.get("colour") != null or n.get("units") != null \
+					or n.has_method("is_boss"):               # boss fights: always active
 				continue
 			if n.has_meta("fleeing"):
 				continue                                  # leaving for a boss fight (_tick_boss_clear)
+			if _chill.has(n) or n.has_meta("netted"):
+				continue                                  # chilled (_tick_chill runs it) / in your net
 			var p: Vector2 = n.global_position
 			var ar = n.get("area")
 			if ar is Rect2:                               # fish school: its wander area
@@ -4323,6 +4358,8 @@ func _tick_gfx(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_tick_gfx(delta)
+	if _start == "weapons" and not Saves.active():
+		_weapons_tick(delta)
 	if show_hitboxes and _hb_node:
 		_hb_node.queue_redraw()
 	if Game.bound() != Game.buffs.has("evil_bind"):   # Evil Bind lasts exactly as long as the boss fight
@@ -4347,6 +4384,8 @@ func _process(delta: float) -> void:
 			_pod_t = rng.randf_range(45.0, 90.0)
 			_spawn_dolphin_pod()
 	_cull(delta)
+	_tick_chill(delta)
+	_tick_wavers(delta)
 	_tick_slow(delta)
 	_director_tick(delta)
 	_tick_icicles(delta)
@@ -4458,9 +4497,12 @@ func _process(delta: float) -> void:
 	_tick_primal(delta)
 	_tick_sundials(delta)
 	_tick_decoy(delta)
+	_chum_targets()
+	_tick_chum(delta)
 	_tick_goliath()
 	_tick_boss_clear(delta)
 	_tick_chest_label()
+	_tick_lab(delta)
 	if Game.life <= 0.0:
 		end_swarm()                                  # died: the swarm leaves
 		end_goliath()                                # and the Dark Goliath sinks back into the dark
@@ -5254,6 +5296,17 @@ func _covers(q: Vector2i, side: int) -> bool:
 
 
 ## Is the point (world px) inside solid ground, shapes included?
+## Rock as bosses see it: fish tank glass (tanks.cells) never stops or traps a boss.
+func boss_solid(c: Vector2i) -> bool:
+	return solid.has(c) and not (tanks != null and tanks.cells.has(c))
+
+
+func boss_point_solid(pt: Vector2) -> bool:
+	if tanks != null and tanks.cells.has(Vector2i((pt / TILE).floor())):
+		return false
+	return point_solid(pt)
+
+
 func point_solid(pt: Vector2) -> bool:
 	var c := Vector2i((pt / TILE).floor())
 	if not solid.has(c):
@@ -5331,6 +5384,8 @@ func _shape_terrain() -> void:
 
 ## Hammer hit: the next shape in the cycle. Returns false when the block can't be shaped.
 func hammer(p: Vector2i) -> bool:
+	if tanks.pick_up(p):                                # a hammer on a tank picks it up (when empty)
+		return true
 	if not solid.has(p) or protected.has(p) or no_build.has(p):
 		return false
 	if not int(solid[p]) in SHAPE_SOLIDS and not int(solid[p]) in [Mat.HULL, Mat.DECK, Mat.BEAM, Mat.GLASS, Mat.IRON, Mat.GOLD, Mat.GOLDPLATE, Mat.MARBLE,
@@ -5425,6 +5480,9 @@ func _light_box(x0: int, y0: int, x1: int, y1: int, m: int) -> Dictionary:
 
 
 func _paint_tile(p: Vector2i, d: int) -> void:
+	if tanks != null and tanks.cells.has(p):          # tank glass: drawn by tanks.gd as one piece
+		tiles.erase_cell(p)
+		return
 	if not solid.has(p):
 		tiles.erase_cell(p)
 		shape.erase(p)
@@ -5602,6 +5660,43 @@ func _object_cells(p: Vector2i, def: Dictionary) -> Array:
 	return cells
 
 
+## Why an object can't go at p ("" = it can): the checks place_object makes (also the big-furniture
+## placement ghost in interact.gd). Training dummies are swum through, so they may go over you.
+func place_check(p: Vector2i, def: Dictionary) -> String:
+	var cells := _object_cells(p, def)
+	var prect := Rect2(player.position - Vector2(4, 13), Vector2(8, 26))
+	for c in cells:
+		if not in_world(c):
+			return "Can't build here"
+		if objects.has(c):
+			return "Something's in the way"
+		if solid.has(c):
+			return "Blocks in the way"
+		if on_statue(c) or (no_build.has(c) and (def.get("door", false) or _nest_cells.has(c))):
+			return "Can't build here"       # the arena allows furniture and lights, but no doors; a nest nothing
+		if def.type == "furniture" and not def.has("fence") and not def.has("dummy") \
+				and Rect2(Vector2(c) * TILE, Vector2(TILE, TILE)).intersects(prect):
+			return "You're in the way"
+	if def.has("fence"):                             # fences and poles: decor, like a background wall
+		if not _fence_support(p):
+			return "Needs support"
+	elif def.get("hang", false):                     # chandeliers: under a ceiling, a chain or a rope
+		var hung := false
+		for dx in int(def.w):
+			var q := p + Vector2i(dx, -1)
+			if solid.has(q) or ropes.has(q):
+				hung = true
+		if not hung:
+			return "Needs a ceiling"
+	elif def.type == "furniture":
+		for dx in int(def.w):
+			if not solid.has(p + Vector2i(dx, 1)):
+				return "Needs flat ground"
+	elif not _support(p) and not ropes.has(p + Vector2i.UP):
+		return "Needs support"                       # lanterns also hang from the end of a chain or rope
+	return ""
+
+
 ## force: rebuilding a saved world (no checks against the player, the floor or the arena).
 ## Chest names (hud Name button): kept on the object, saved with it, shown over the chest while
 ## you are within CHEST_NAME_NEAR blocks (_tick_chest_label).
@@ -5666,38 +5761,91 @@ func _tick_chest_label() -> void:
 	_chest_label.visible = true
 
 
+var _wavers: Array = []                # placed flag / banner sprites (frame sheets)
+var _wave_t := 0.0
+const WAVE_FPS := 7.0
+
+
+var _bells: Array = []                 # placed Sunken Bell objects
+var _lures: Array = []                 # rung bells: {at, until (ms)} - passive fish drift over
+const BELL_R := 320.0
+const BELL_TIME := 15.0
+
+
+## Sunken Bell: a click rings it - it swings, sends out ripples and calls passive fish over.
+func tap_bell(p: Vector2i) -> bool:
+	if not objects.has(p) or not Game.items[objects[p].id].get("bell", false):
+		return false
+	var o: Dictionary = objects[p]
+	if float(o.get("bell_t", 99.0)) < 0.6:
+		return true                                    # still swinging hard from the last ring
+	o.bell_t = 0.0
+	var s: Sprite2D = o.sprite
+	var at: Vector2 = s.global_position + Vector2(s.texture.get_width() / float(s.hframes) / 2.0, 10.0)
+	_lures = _lures.filter(func(l): return l.at.distance_to(at) > 4.0)
+	_lures.append({"at": at, "until": Time.get_ticks_msec() + int(BELL_TIME * 1000.0)})
+	Game.popup.emit(at + Vector2(0, -16), "Dong!", Color(1.0, 0.88, 0.45))
+	for k in 3:
+		ripple(at, 36.0 + k * 20.0, k * 0.25, Color(1.0, 0.92, 0.6, 0.55))
+	return true
+
+
+func ripple(at: Vector2, radius: float, delay := 0.0, col := Color(1, 1, 1, 0.5)) -> void:
+	var r := Node2D.new()
+	r.set_script(preload("res://scripts/ripple.gd"))
+	r.position = at
+	r.r1 = radius
+	r.delay = delay
+	r.col = col
+	r.z_index = 6
+	decor_front.add_child(r)
+
+
+func _tick_bells(delta: float) -> void:
+	var keep: Array = []
+	for o in _bells:
+		var s = o.get("sprite")
+		if s == null or not is_instance_valid(s):
+			continue
+		keep.append(o)
+		var bt: float = float(o.get("bell_t", 99.0))
+		if bt > 6.0:
+			continue
+		bt += delta
+		o.bell_t = bt
+		var ang := 0.32 * sin(bt * 8.0) * exp(-bt * 0.7)
+		var n: int = s.hframes
+		s.frame = clampi(roundi((ang + 0.32) / 0.64 * float(n - 1)), 0, n - 1)
+	_bells = keep
+	var now := Time.get_ticks_msec()
+	_lures = _lures.filter(func(l): return now < int(l.until))
+
+
+func _tick_wavers(delta: float) -> void:
+	_tick_bells(delta)
+	_wave_t += delta
+	if _wave_t < 1.0 / WAVE_FPS:
+		return
+	_wave_t = 0.0
+	var keep: Array = []
+	for s in _wavers:
+		if is_instance_valid(s) and s.is_inside_tree():
+			s.frame = (s.frame + 1) % s.hframes
+			keep.append(s)
+	_wavers = keep
+
+
 func place_object(p: Vector2i, id: String, force := false) -> bool:
 	var def: Dictionary = Game.items[id]
+	if def.has("tank"):                                  # fish tanks: a box of glass (tanks.gd)
+		return tanks.place(p, def, force)
 	var cells := _object_cells(p, def)
-	var prect := Rect2(player.position - Vector2(4, 13), Vector2(8, 26))
-	for c in cells:
-		if not in_world(c) or objects.has(c):
-			return false
-		if force:
-			continue
-		if solid.has(c) or on_statue(c) or (no_build.has(c) and (def.get("door", false) or _nest_cells.has(c))):
-			return false                    # the arena allows furniture and lights, but no doors; a nest nothing
-		if def.type == "furniture" and not def.has("fence") and Rect2(Vector2(c) * TILE, Vector2(TILE, TILE)).intersects(prect):
-			return false
 	if force:
-		pass
-	elif def.has("fence"):                           # fences and poles: decor, like a background wall
-		if not _fence_support(p):
-			return false
-	elif def.get("hang", false):                     # chandeliers: under a ceiling, a chain or a rope
-		var hung := false
-		for dx in int(def.w):
-			var q := p + Vector2i(dx, -1)
-			if solid.has(q) or ropes.has(q):
-				hung = true
-		if not hung:
-			return false
-	elif def.type == "furniture":
-		for dx in int(def.w):
-			if not solid.has(p + Vector2i(dx, 1)):
+		for c in cells:
+			if not in_world(c) or objects.has(c):
 				return false
-	elif not _support(p) and not ropes.has(p + Vector2i.UP):
-		return false                                 # lanterns also hang from the end of a chain or rope
+	elif place_check(p, def) != "":
+		return false
 	var o := {"id": id, "nodes": [], "cells": cells, "origin": p, "open": false}
 	if def.get("vault", false):
 		o["storage"] = vault_storage                # every vault shares the world's one store
@@ -5746,6 +5894,15 @@ func place_object(p: Vector2i, id: String, force := false) -> bool:
 		decor_back.add_child(dm)
 		dm.setup(self, s, int(def.dummy))
 		o.nodes.append(dm)
+	if def.get("bell", false):                       # Sunken Bell: swing frames, rung by tap_bell
+		s.hframes = int(def.get("frames", 5))
+		s.frame = s.hframes / 2
+		o["bell_t"] = 99.0
+		_bells.append(o)
+	if def.has("wave"):                              # flags / banners: a frame sheet rippling (_tick_wavers)
+		s.hframes = int(def.wave)
+		s.frame = posmod(p.x * 3 + p.y, s.hframes)
+		_wavers.append(s)
 	if def.get("sundial", false):                    # the Sundial: its hand and glows (sundial.gd)
 		var dial := Node2D.new()
 		dial.set_script(load("res://scripts/sundial.gd"))
@@ -6178,6 +6335,8 @@ func _place_wreck_chests() -> void:
 ##   bonus     The Wrecks: a Ghost Pearl Fragment (always) and 25% a Fin Potion; elsewhere 50% one
 ##             of Glow Juice 1-2 (40%), Dynamite 2-4 (30%), Iron Spears 5-10 (30%).
 const UNDER_WEAPON := {"reef": "fish_skinner", "kelp": "kelp_lash", "arctic": "icecaster", "rocky": "burrowing_claws"}   # (rocky: an accessory)
+const FROSTBITE_CHANCE := 0.2          # an Arctic chest holds a Frostbite Ring
+var _frost_rng: RandomNumberGenerator = null
 const CHEST_ACC := [["swiftfin_band", 30], ["rubber_glove", 25], ["pocket_watch", 20], ["rusty_goggles", 15], ["tiny_glow", 10]]
 const SURFACE_ACC := [["dps_meter", 15]]            # surface chests only, on top of CHEST_ACC
 const WRECK_TREASURE := [["harpoon", 12], ["row_boat", 10], ["cutlass", 8]]
@@ -6249,6 +6408,12 @@ func fill_loot(st: Array, b: String, where := "under", at := Vector2i(-1, -1)) -
 		var gr := RandomNumberGenerator.new()          # its own rng: the world rng (and old saves) unchanged
 		gr.seed = _seed0 * 31 + at.x * 7919 + at.y
 		got.append(["gold_bar", gr.randi_range(1, 2)])  # The Wrecks underground: 1-2 gold bars
+	if b == "arctic":                                   # Frostbite Ring: Arctic chests only, its own rng
+		if _frost_rng == null:
+			_frost_rng = RandomNumberGenerator.new()
+			_frost_rng.seed = _seed0 * 53 + 4211
+		if _frost_rng.randf() < FROSTBITE_CHANCE:
+			got.append(["frostbite_ring", 1])
 	for i in mini(got.size(), st.size()):
 		st[i] = {"id": got[i][0], "n": int(got[i][1])}
 
@@ -6535,6 +6700,36 @@ func _make_seap_lab() -> void:
 	_cells["seap_lab"] = [Vector2i(lx + MAST, f - 1)]
 
 
+## Wreckage strewn over the seabed round the S.E.A.P. lab (decor kind lab_scrap, structures.py),
+## outside its own footprint. Own rng: the world's sequence is left alone.
+func _lab_scrap() -> void:
+	if not decor_defs.has("lab_scrap"):
+		return
+	var cell = null
+	for cs in _cells_all:
+		if (cs as Dictionary).has("seap_lab") and not cs.seap_lab.is_empty():
+			cell = cs.seap_lab[0]
+	if cell == null:
+		return
+	var lx: int = cell.x - MAST
+	var keep := rng.state
+	rng.seed = hash(Vector2i(lx, 7331))
+	var n := 0
+	for i in 60:
+		if n >= 14:
+			break
+		var dx := rng.randi_range(-27, 33)
+		if dx > -17 and dx < 23:                         # not under the lab itself
+			continue
+		var x := lx + dx
+		if x < 1 or x >= W - 1:
+			continue
+		var f := Vector2i(x, int(surface[x]))
+		if _put("lab_scrap", f):
+			n += 1
+	rng.state = keep
+
+
 func _setup_lab() -> void:
 	lab = {}
 	var cell = null
@@ -6582,8 +6777,157 @@ func _setup_lab() -> void:
 	light.texture_scale = 2.0
 	light.position = spr.position + Vector2(floorf(sz.x / 2.0), 30)
 	decor_back.add_child(light)
-	lab = {"cell": cell, "sprite": spr, "light": light, "lit": false, "lens": light.position}
+	var lamps: Array = []                              # blue ceiling lamps (red while the S.E.A.P. is corrupted)
+	for lc in [Vector2i(-10, -9), Vector2i(4, -9), Vector2i(9, -9), Vector2i(-7, -15), Vector2i(1, -15), Vector2i(15, -5)]:
+		var at := Vector2((lx + lc.x) * TILE + 4, (f + lc.y) * TILE)
+		var ll := PointLight2D.new()
+		ll.texture = _light_tex
+		ll.color = LAB_BLUE
+		ll.energy = 1.6
+		ll.texture_scale = 1.9
+		ll.position = at + Vector2(0, 6)
+		decor_back.add_child(ll)
+		lamps.append({"at": at, "light": ll})
+	if is_instance_valid(_lab_fx):
+		_lab_fx.queue_free()
+	_lab_fx = Node2D.new()                             # lamps, prompt, sky pulse, fight sparks (_draw_lab)
+	_lab_fx.z_index = 9
+	_lab_fx.draw.connect(_draw_lab)
+	add_child(_lab_fx)
+	if is_instance_valid(_lab_glow):
+		_lab_glow.queue_free()
+	_lab_glow = Node2D.new()                           # the lamps' coloured glow cones (additive, unshaded)
+	var gm := CanvasItemMaterial.new()
+	gm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	gm.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_lab_glow.material = gm
+	_lab_glow.z_index = 9
+	_lab_glow.draw.connect(_draw_lab_glow)
+	add_child(_lab_glow)
+	lab = {"cell": cell, "sprite": spr, "light": light, "lit": false, "lens": light.position, "lamps": lamps,
+			"pulse": 99.0, "arcs": [], "arc_t": 0.0, "red": false}
 	structures.append({"kind": "seap_lab", "biome": "reef", "c": cell})
+
+
+const LAB_BLUE := Color(0.15, 0.55, 1.0)
+const LAB_RED := Color(1.0, 0.1, 0.12)
+const LAB_PULSE := 2.8                 # s the red sky pulse lasts when the beacon powers up
+const LAB_NEAR := 6                    # tiles from the beacon's base: the prompt shows, taps work
+var _lab_fx: Node2D
+var _lab_glow: Node2D
+var _lab_label: Label
+
+
+## The lab each frame: the prompt at the beacon's base (with an Ocean's Bolt: summon; without:
+## needs electricity), lamps blue / red (red while the S.E.A.P. is corrupted), the sky pulse and
+## the electric crackle round the mast during the fight (blue, red in the second form).
+func _tick_lab(delta: float) -> void:
+	if lab.is_empty() or not is_instance_valid(_lab_fx):
+		return
+	lab.pulse = float(lab.pulse) + delta
+	var fighting: bool = is_instance_valid(big_boss) and str(big_boss.def.get("name", "")) == "seap"
+	var red: bool = fighting and bool(big_boss.p2)
+	if red != bool(lab.red):
+		lab.red = red
+		for l in lab.lamps:
+			l.light.color = LAB_RED if red else LAB_BLUE
+	if fighting:
+		lab.light.color = LAB_RED if red else LAB_BLUE
+		lab.light.energy = 1.2 + 0.4 * sin(lab.pulse * 14.0)
+		lab.arc_t = float(lab.arc_t) - delta
+		if lab.arc_t <= 0.0:                           # new crackling arcs off the lens and down the mast
+			lab.arc_t = 0.07
+			var arcs: Array = []
+			var lens: Vector2 = lab.lens
+			for i in 3:
+				var to := lens + Vector2(randf_range(-40, 40), randf_range(-30, 90))
+				var pts := PackedVector2Array([lens])
+				var n := 6
+				for j in range(1, n):
+					var q := lens.lerp(to, float(j) / n)
+					pts.append(q + Vector2(randf_range(-5, 5), randf_range(-5, 5)))
+				pts.append(to)
+				arcs.append(pts)
+			lab.arcs = arcs
+	else:
+		lab.arcs = []
+	# the prompt
+	if _lab_label == null:
+		_lab_label = Label.new()
+		_lab_label.add_theme_font_override("font", Game.font)
+		_lab_label.add_theme_font_size_override("font_size", 8)
+		_lab_label.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.1))
+		_lab_label.add_theme_constant_override("outline_size", 2)
+		_lab_label.z_index = 20
+		_lab_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(_lab_label)
+	var b: Vector2i = lab.cell
+	var base := Vector2(b.x * TILE + 4, b.y * TILE)
+	var show := not fighting and Game.boss.is_empty() and base.distance_to(player.global_position) <= LAB_NEAR * TILE + 8.0
+	_lab_label.visible = show
+	if show:
+		var has := Game.count_item("oceans_bolt") > 0
+		_lab_label.text = ("%s the beacon to summon S.E.A.P." % ("Tap" if Touch.active() else "Click")) if has \
+				else "Needs electricity"
+		_lab_label.add_theme_color_override("font_color", Color(0.6, 0.9, 1.0) if has else Color(1.0, 0.55, 0.5))
+		_lab_label.reset_size()
+		_lab_label.position = (base + Vector2(-_lab_label.size.x / 2.0, -26)).round()
+	_lab_fx.queue_redraw()
+	if is_instance_valid(_lab_glow) and (fighting or randf() < 0.2 or red != bool(lab.get("glow_red", false))):
+		lab.glow_red = red
+		_lab_glow.queue_redraw()
+
+
+## Each ceiling lamp throws a strong coloured cone of light down into the room (flickering a
+## little while the S.E.A.P. fights).
+func _draw_lab_glow() -> void:
+	var col := LAB_RED if lab.get("red", false) else LAB_BLUE
+	var flick := 1.0 if not lab.get("red", false) else 0.8 + 0.2 * sin(Time.get_ticks_msec() * 0.03)
+	for l in lab.get("lamps", []):
+		var at: Vector2 = l.at + Vector2(0, 2)
+		for k in 3:                                    # layered: wide and faint to narrow and bright
+			var w := 22.0 - k * 6.0
+			var h := 44.0 - k * 10.0
+			var a := (0.07 + k * 0.05) * flick
+			_lab_glow.draw_colored_polygon(PackedVector2Array([at + Vector2(-3 + k, 0), at + Vector2(3 - k, 0),
+					at + Vector2(w, h), at + Vector2(-w, h)]), Color(col.r, col.g, col.b, a))
+		_lab_glow.draw_circle(at, 4.0, Color(col.r, col.g, col.b, 0.55 * flick))
+		_lab_glow.draw_circle(at, 1.5, Color(1, 1, 1, 0.8))
+
+
+func _draw_lab() -> void:
+	var red: bool = lab.get("red", false)
+	var col := LAB_RED if red else LAB_BLUE
+	for l in lab.get("lamps", []):                     # ceiling lamps: a dark housing, a bright strip
+		var at: Vector2 = l.at
+		_lab_fx.draw_rect(Rect2(at + Vector2(-3, 0), Vector2(6, 2)), Color(0.12, 0.15, 0.2))
+		_lab_fx.draw_rect(Rect2(at + Vector2(-2, 1), Vector2(4, 1)), col.lightened(0.4))
+		_lab_fx.draw_circle(at + Vector2(0, 2), 5.0, Color(col.r, col.g, col.b, 0.12))
+	var lens: Vector2 = lab.get("lens", Vector2.ZERO)
+	var pt: float = lab.get("pulse", 99.0)
+	if pt < LAB_PULSE:                                 # the power-up: a red pulse fired up into the sky
+		var k := 1.0 - pt / LAB_PULSE
+		var top := lens.y - minf(pt * 900.0, 1400.0)
+		_lab_fx.draw_line(lens, Vector2(lens.x, top), Color(1.0, 0.2, 0.25, 0.25 * k), 18.0)
+		_lab_fx.draw_line(lens, Vector2(lens.x, top), Color(1.0, 0.45, 0.45, 0.7 * k), 5.0)
+		_lab_fx.draw_line(lens, Vector2(lens.x, top), Color(1, 0.9, 0.9, 0.9 * k), 1.0)
+		for i in 5:                                    # rings racing up the beam
+			var rt := pt - i * 0.18
+			if rt < 0.0:
+				continue
+			var y := lens.y - rt * 700.0
+			var w := 10.0 + rt * 14.0
+			var a := clampf(1.0 - rt / 1.6, 0.0, 1.0) * k
+			_lab_fx.draw_arc(Vector2(lens.x, y), w, 0, TAU, 20, Color(1.0, 0.3, 0.3, 0.6 * a), 2.0)
+		_lab_fx.draw_circle(lens, 10.0 + 6.0 * k, Color(1.0, 0.3, 0.3, 0.35 * k))
+	var arcs: Array = lab.get("arcs", [])
+	if not arcs.is_empty():                            # the fight: the mast crackles with electricity
+		var t: float = lab.pulse
+		_lab_fx.draw_circle(lens, 13.0 + 3.0 * sin(t * 20.0), Color(col.r, col.g, col.b, 0.18))
+		_lab_fx.draw_circle(lens, 6.0 + 2.0 * sin(t * 31.0), Color(col.r, col.g, col.b, 0.35))
+		for pts in arcs:
+			_lab_fx.draw_polyline(pts, Color(col.r, col.g, col.b, 0.45), 3.0)
+			_lab_fx.draw_polyline(pts, col.lightened(0.6), 1.0)
 
 
 ## Lights the beacon up (an Ocean's Bolt went in) or lets it die again (a faint red glow, pulsing).
@@ -6591,6 +6935,8 @@ func _lab_lit(on: bool) -> void:
 	if lab.is_empty():
 		return
 	lab.lit = on
+	if on:
+		lab.pulse = 0.0                                # fire the red pulse into the sky
 	lab.sprite.texture = load("res://assets/items/seap_beacon%s.png" % ("_lit" if on else ""))
 	lab.light.color = Color(0.4, 0.85, 1.0) if on else Color(1.0, 0.25, 0.3)
 	lab.light.energy = 1.4 if on else 0.35
@@ -6606,12 +6952,13 @@ func tap_lab_beacon(p: Vector2i) -> bool:
 	if absi(p.x - b.x) > 2 or p.y < b.y - 2 or p.y > b.y:
 		return false
 	var base := Vector2(b.x * TILE + 4, b.y * TILE)
-	if base.distance_to(player.global_position) > 6 * TILE + 8.0:
+	if base.distance_to(player.global_position) > LAB_NEAR * TILE + 8.0:
 		Game.popup.emit(player.global_position + Vector2(0, -16), "Too far away", Color(1.0, 0.8, 0.6))
 		return true
 	if is_instance_valid(big_boss) or not Game.boss.is_empty():
 		return true
 	if Game.count_item("oceans_bolt") <= 0:
+		Game.popup.emit(base + Vector2(0, -20), "Needs electricity", Color(1.0, 0.55, 0.5))
 		Game.message("The beacon is dead. It needs a jolt of electricity...", Color(0.6, 0.85, 1.0))
 		for i in 4:
 			dust.puff(base + Vector2(randf_range(-8, 8), -10), Vector2(randf_range(-20, 20), -20), Color(1.0, 0.5, 0.5), 1)
@@ -7177,13 +7524,75 @@ var _masks := {}                       # texture RID -> Image (alpha read per pi
 var show_hitboxes := false             # debug: F12 draws every target's hit shape
 
 
+## Fish schools and plankton swarms (fish_root children with hit_segment) along a-b: every player
+## projectile calls this so the small school fish take hits too.
+func hit_schools(a: Vector2, b: Vector2, dmg: float) -> void:
+	for sc in fish_root.get_children():
+		if sc.has_method("hit_segment"):
+			sc.hit_segment(a, b, dmg)
+
+
+## The same for a burst of radius r round `at` (four diameters through it).
+func hit_schools_circle(at: Vector2, r: float, dmg: float) -> void:
+	for k in 4:
+		var d := Vector2.from_angle(k * PI / 4.0) * r
+		hit_schools(at - d, at + d, dmg)
+
+
 func hit_body(c, a: Vector2, b: Vector2, pad := 0.0) -> bool:
+	if not tanks.hittable(c):
+		return false                                     # in a tank: only reachable from inside it
 	if _hit_body(c, a, b, pad):
 		if c.is_in_group("creatures") and not c.is_in_group("npcs"):
 			struck = c                                 # minions go for what you hit
 			struck_ms = Time.get_ticks_msec()
+			var fb := float(Game.stats().frostbite)
+			if fb > 0.0:
+				chill(c, fb)                             # Frostbite Ring
 		return true
 	return false
+
+
+# ------------------------------------------------------------------ chill (Frostbite Ring)
+## A chilled creature runs at CHILL_K speed: its own processing is switched off and the world runs
+## it with a shortened delta each frame, so every AI slows the same way (movement, attacks,
+## animation). Tinted frosty blue. Bosses are never chilled.
+const CHILL_K := 0.5
+const CHILL_TINT := Color(0.65, 0.85, 1.25)
+var _chill := {}                        # node -> ms it thaws
+
+
+func chill(c, secs: float) -> void:
+	if not is_instance_valid(c) or c.has_method("is_boss") or c.get("dead") == true:
+		return
+	if not _chill.has(c) and c is CanvasItem:
+		(c as CanvasItem).self_modulate = CHILL_TINT
+	_chill[c] = Time.get_ticks_msec() + int(secs * 1000.0)
+	_slow.erase(c)
+	c.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _tick_chill(delta: float) -> void:
+	if _chill.is_empty():
+		return
+	var now := Time.get_ticks_msec()
+	for c in _chill.keys():
+		if not is_instance_valid(c) or not c.is_inside_tree() or c.is_queued_for_deletion():
+			_chill.erase(c)
+			continue
+		if now >= int(_chill[c]) or c.get("dead") == true:
+			_chill.erase(c)
+			if c is CanvasItem:
+				(c as CanvasItem).self_modulate = Color.WHITE
+			c.process_mode = Node.PROCESS_MODE_INHERIT
+			continue
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+		if c.has_method("_process"):
+			c._process(delta * CHILL_K)
+		if c.has_method("_physics_process"):
+			c._physics_process(delta * CHILL_K)
+		if is_instance_valid(c) and c is CanvasItem and randf() < delta * 6.0:
+			dust.puff((c as Node2D).global_position, Vector2(0, -8), Color(0.8, 0.95, 1.0), 1)
 
 
 var struck: Node2D = null              # the last creature a player attack touched (minions focus it)
@@ -7444,7 +7853,90 @@ var _iframes := 0.0
 ## Creature attacks can't reach you through solid blocks: the line from `from` (the biting mouth,
 ## claw, sting...) to you must be open. `walls` false = world hazards (explosions, icicles) that
 ## already decide their own reach. The Dead Swarm's ghosts pass through rock, so they are exempt.
+var _zap_ms := 0
+
+
+# ------------------------------------------------------------------ Fish Food (chum.gd)
+var chums: Array = []
+const CHUM_DRIFT := 28.0               # px/s passive fish and schools drift toward a chum cloud
+
+
+func chum_cloud(at: Vector2) -> void:
+	var c := Node2D.new()
+	c.set_script(preload("res://scripts/chum.gd"))
+	decor_front.add_child(c)
+	c.setup(self, at)
+	chums.append(c)
+
+
+## A cloud is used up: everything aimed at it goes back to the player, then it goes.
+func chum_done(c: Node) -> void:
+	chums.erase(c)
+	for k in Game.live_creatures():
+		if is_instance_valid(k) and "player" in k and k.player == c:
+			k.player = player
+	c.queue_free()
+
+
+func _chum_of(c: Node) -> Node:
+	if c == null or not is_instance_valid(c) or not "player" in c:
+		return null
+	var p = c.get("player")
+	return p if p != null and p in chums else null
+
+
+## Hostiles near a cloud take it as their target (re-applied every decoy tick, after the boy's);
+## passive creatures and schools drift over to it every frame.
+func _chum_targets() -> void:
+	for ch in chums:
+		if not is_instance_valid(ch):
+			continue
+		for c in Game.live_creatures():
+			if not is_instance_valid(c) or c.is_in_group("npcs") or not "player" in c or c.get("def") == null:
+				continue
+			var d: Dictionary = c.def
+			if str(d.get("ai", "")) in DECOY_SKIP_AI or d.get("boss", false) or c.has_method("is_boss"):
+				continue
+			if not (str(d.get("disposition", "")) == "hostile" or (c.has_method("aggressive") and c.aggressive())):
+				continue
+			if c.global_position.distance_to(ch.global_position) < ch.PULL:
+				c.player = ch
+
+
+func _tick_chum(delta: float) -> void:
+	if chums.is_empty() and _lures.is_empty():
+		return
+	var spots: Array = []                              # [at, pull, stop]: chum clouds and rung bells
+	for ch in chums:
+		if is_instance_valid(ch):
+			spots.append([ch.global_position, ch.PULL, ch.RADIUS * 0.5])
+	for l in _lures:
+		spots.append([l.at, BELL_R, 18.0])
+	for sp in spots:
+		var at: Vector2 = sp[0]
+		var pull: float = sp[1]
+		for c in Game.live_creatures():
+			if not is_instance_valid(c) or c.is_in_group("npcs") or c.get("def") == null or c.has_method("is_boss"):
+				continue
+			if str(c.def.get("disposition", "")) == "hostile":
+				continue
+			var to: Vector2 = at - c.global_position
+			if to.length() < pull and to.length() > float(sp[2]):
+				var nxt: Vector2 = c.global_position + to.normalized() * CHUM_DRIFT * delta
+				if not point_solid(nxt):
+					c.global_position = nxt
+		for sc in fish_root.get_children():           # schools: their wander area slides over
+			var ar = sc.get("area")
+			if ar is Rect2 and (ar as Rect2).get_center().distance_to(at) < pull * 1.5:
+				var dv: Vector2 = (at - (ar as Rect2).get_center()).limit_length(CHUM_DRIFT * delta)
+				sc.set("area", Rect2((ar as Rect2).position + dv, (ar as Rect2).size))
+
+
 func hurt_player(amount: float, from: Vector2, src: Node = null, walls := true) -> void:
+	var ch := _chum_of(src)
+	if ch != null:
+		ch.bite()                                  # it was biting at a chum cloud
+		return
 	if _hit_npc(amount, from, src):
 		return                                     # the attack was aimed at the merfolk boy
 	if _iframes > 0.0 or Game.god():
@@ -7453,15 +7945,27 @@ func hurt_player(amount: float, from: Vector2, src: Node = null, walls := true) 
 		return                                     # a wall is in the way
 	if src != null and "def" in src and "crab" in str(src.def.get("name", "")):
 		amount *= 1.0 - clampf(float(Game.stats().crab_resist) / 100.0, 0.0, 1.0)   # Crabulet: -50%
-	if is_instance_valid(guardian) and guardian.blocks(from):
+	if is_instance_valid(guardian) and guardian.catch(from):
 		dust.puff(player.global_position + (from - player.global_position).normalized() * 20.0, Vector2.ZERO, Color(0.6, 1.0, 0.8), 4)
 		return                                     # the Turtle Guardian's shield took it
+	var blk := float(Game.stats().block)
+	if blk > 0.0 and randf() * 100.0 < blk:           # Shell Buckler: the hit glances off
+		_iframes = 0.4
+		Game.popup.emit(player.global_position + Vector2(0, -12), "Blocked!", Color(0.75, 1.0, 0.6))
+		dust.puff(player.global_position + (from - player.global_position).normalized() * 8.0, Vector2.ZERO, Color(0.7, 0.9, 0.5), 4)
+		return
+	var zap := float(Game.stats().storm_zap)
+	if zap > 0.0 and src != null and is_instance_valid(src) and src.is_in_group("creatures") \
+			and not src.is_in_group("npcs") and src.has_method("hurt") and Time.get_ticks_msec() >= _zap_ms:
+		_zap_ms = Time.get_ticks_msec() + 500                  # Storm Charm: a bolt onto whatever hit you
+		var b := Node2D.new()
+		b.set_script(preload("res://scripts/boltrain.gd"))
+		add_child(b)
+		b.setup(self, {"damage": zap, "radius": 14.0, "knockback": 40.0}, (src as Node2D).global_position)
 	var d := Game.damage(amount)
-	if is_instance_valid(guardian):
-		guardian.on_hit(from)
 	_iframes = 0.7 if d >= 5.0 else 0.25           # chip hits (swarms of small things) can't shield you from big ones
 	Game.popup.emit(player.global_position + Vector2(0, -12), str(int(d)), Color(1, 0.35, 0.35))
-	var kb := 1.0 - clampf(float(Game.stats().knockback_resist) / 100.0, 0.0, 1.0)   # Iron Plate: -50%
+	var kb := 1.0 - clampf(float(Game.stats().knockback_resist) / 100.0, 0.0, 1.0)   # Iron Shield: -50%
 	player.velocity = (player.velocity + (player.global_position - from).normalized() * 120.0 * kb).limit_length(200.0)   # hits stack, but never fling you into rock
 	player.flash(0.7)
 
@@ -7718,6 +8222,7 @@ func spawn_creature(d: Dictionary, p: Vector2, spawn_key := "") -> Node2D:
 		"jelly": path = "res://scripts/jellyfish.gd"
 		"spider": path = "res://scripts/sea_spider.gd"
 		"sand_worm": path = "res://scripts/sand_worm.gd"
+		"giant_hermit": path = "res://scripts/giant_hermit.gd"
 	c.set_script(load(path))
 	creature_root.add_child(c)
 	c.setup(self, d, p, rng.randi())
@@ -8880,7 +9385,9 @@ var _dark_was := false                # the Dark Caverns title card was shown (p
 var _dark_k := 0.0                    # eased 0..1: the player is in the Dark Caverns
 
 
-const JULIUM_CHANCE := 0.03        # per open darkstone floor cell in the caverns
+const JULIUM_CHANCE := 0.042       # per open darkstone floor cell in the caverns
+const JULIUM_TIERS := [0.2, 0.55]   # a new cluster is small below 0.2, tall below 0.55, else large (3 blocks)
+const JULIUM_REGROW := [480.0, 720.0]   # s: a mined cluster grows back (one size bigger if it fits)
 const JULIUM_HITS := 6.0           # tool power to break a julium cluster (Crab Axe: 2 hits, Julium Pickaxe: 1)
 const NO_CELL := Vector2i(-99999, -99999)
 var _julium_hits := {}             # floor cell -> power dealt so far
@@ -8889,16 +9396,69 @@ var _julium_hits := {}             # floor cell -> power dealt so far
 ## The floor cell of the julium cluster covering cell c (NO_CELL: none). A tall cluster
 ## covers the two cells above its floor.
 func julium_at(c: Vector2i) -> Vector2i:
-	for dy in [1, 2]:
+	for dy in [1, 2, 3]:
 		var f: Vector2i = c + Vector2i(0, dy)
 		if not deco.has(f) or not solid.has(f):
 			continue
 		for n in deco[f]:
 			if is_instance_valid(n) and str(n.get_meta("dkind", "")) == "julium" and n is Sprite2D:
-				if dy == 1 or (n as Sprite2D).texture.get_height() > TILE:
+				if (n as Sprite2D).texture.get_height() > (dy - 1) * TILE:
 					return f
 		return NO_CELL
 	return NO_CELL
+
+
+## Julium cluster growth levels by sprite height: 0 small (1 block), 1 tall (2), 2 large (3).
+func _julium_tier(h: float) -> int:
+	return 0 if h <= TILE else 1 if h <= 2 * TILE else 2
+
+
+func _julium_defs(tier: int) -> Array:
+	return decor_defs.get("julium", []).filter(func(d): return _julium_tier(float(d.h)) == tier)
+
+
+## A julium cluster of growth level `tier` on floor cell f (smaller if the larger won't fit).
+func _put_julium(f: Vector2i, tier: int) -> void:
+	if deco.has(f) or not solid.has(f) or solid.has(f + Vector2i.UP):
+		return
+	while tier > 0 and solid.has(f + Vector2i(0, -tier - 1)):
+		tier -= 1
+	var list := _julium_defs(tier)
+	if list.is_empty():
+		list = decor_defs.get("julium", [])
+	if list.is_empty():
+		return
+	_register(f, _place(list[rng.randi() % list.size()], f, true))
+
+
+## A mined julium cluster growing back: one level bigger when there is room above it.
+func _julium_grow(p: Vector2i, e: Dictionary) -> void:
+	var main: Sprite2D = null
+	for pair in e.nodes:
+		if is_instance_valid(pair[0]) and pair[0] is Sprite2D and str(pair[0].get_meta("dkind", "")) == "julium":
+			main = pair[0]
+	if main == null:
+		return
+	var tier := _julium_tier(main.texture.get_height())
+	if tier >= 2 or solid.has(p + Vector2i(0, -tier - 2)):
+		return
+	var list := _julium_defs(tier + 1)
+	if list.is_empty():
+		return
+	var d: Dictionary = list[randi() % list.size()]
+	main.texture = d.tex
+	main.position = Vector2(p.x * TILE + TILE / 2 - int(d.w) / 2, p.y * TILE - int(d.h) + 1)
+	main.set_meta("drop_n", ceili(float(d.h) / TILE))
+	for pair in e.nodes:
+		var n = pair[0]
+		if not is_instance_valid(n) or n == main:
+			continue
+		if n is Sprite2D:
+			n.texture = d.glow_tex
+			n.position = main.position
+		elif n is PointLight2D:
+			n.position = main.position + Vector2(d.w / 2.0, d.h / 2.0)
+			n.texture_scale = 0.35 + d.h / 120.0
 
 
 ## A tool hit on the julium cluster standing on floor cell f. Returns "" when it broke or
@@ -9045,7 +9605,8 @@ func _dark_dress(r: RandomNumberGenerator) -> void:
 			if not solid.has(c + Vector2i.UP) and not solid.has(c + Vector2i(0, -2)) and not used.has(c):
 				var k := r.randf()
 				if r.randf() < JULIUM_CHANCE and solid[c] == Mat.DARKSTONE and not solid.has(c + Vector2i(0, -3)):
-					_put("julium", c)                        # julium ore: only on darkstone, down here
+					var rt := r.randf()                       # julium ore: only on darkstone, down here
+					_put_julium(c, 0 if rt < JULIUM_TIERS[0] else 1 if rt < JULIUM_TIERS[1] else 2)
 				elif k < 0.06:
 					_put("stalag_dark", c)
 				elif k < 0.21:
@@ -9298,7 +9859,7 @@ func _unseal_nest() -> void:
 
 
 ## The Dark Goliath fight kit (test worlds, on top of the Dark Caverns kit): Julium armour worn
-## (the Crabplate set in the bag to swap), Iron Plate / Current Anklet / Fleeting Charm / Swiftfin
+## (the Crabplate set in the bag to swap), Iron Shield / Current Anklet / Fleeting Charm / Swiftfin
 ## Band worn, a hotbar of weapons from every class, 30 Fish Juice in the Potion slot and sand in
 ## the ammo slot. The Crab Axe and julium tools move to the bag.
 func _goliath_kit() -> void:
@@ -9360,6 +9921,130 @@ func _gold_kit() -> void:
 	Game.stats_changed.emit()
 
 
+## Fills the bag (bar first) and wears the given gear; ids missing from items.json are skipped.
+func _test_kit(bar: Array, bag: Array, wear: Dictionary) -> void:
+	var all := bar + bag
+	for i in Game.INV_SIZE:
+		Game.inv[i] = null
+		if i < all.size() and Game.items.has(all[i][0]):
+			Game.inv[i] = {"id": all[i][0], "n": mini(int(all[i][1]), int(Game.items[all[i][0]].get("stack", 999)))}
+	for slot in wear:
+		var v = wear[slot]
+		if Game.items.has(v[0]):
+			Game.equip[slot] = {"id": v[0], "n": int(v[1])}
+	Game.select(0)
+	Game.inventory_changed.emit()
+	Game.stats_changed.emit()
+
+
+const MID_WEAR := {"head": ["titanium_helmet", 1], "body": ["titanium_chestplate", 1], "legs": ["titanium_tail", 1],
+		"acc1": ["royal_scarf", 1], "acc2": ["shell_buckler", 1], "acc3": ["storm_charm", 1],
+		"acc4": ["frostbite_ring", 1], "acc5": ["depth_gauge", 1], "potion": ["super_fish_juice", 20]}
+
+## --start=midgame (midgame_test.bat): the mid-game batch - nets, tanks, fish food, the Sunken Bell, flags and
+## banners, Tide Regen Potions, the new accessories worn, with the stations and materials to craft them.
+func _midgame_kit() -> void:
+	if Saves.active():
+		return
+	_test_kit([["kelp_net", 1], ["reinforced_net", 1], ["fish_food", 30], ["tank_medium", 2], ["fishbowl", 2],
+			["sunken_bell", 2], ["titanium_pickaxe", 1], ["titanium_hammer", 1], ["titanium_spear", 1], ["tide_potion", 10]],
+			[["tank_small", 2], ["tank_large", 1], ["flag_red", 2], ["flag_blue", 2], ["flag_green", 2], ["flag_yellow", 2],
+			["flag_purple", 2], ["flag_black", 2], ["white_flag", 2], ["royal_flag", 2], ["banner_crab", 1], ["banner_swarm", 1],
+			["banner_goliath", 1], ["banner_voltwing", 1], ["banner_narwhal", 1], ["banner_colossus", 1], ["banner_seap", 1],
+			["titanium_torch", 30], ["giant_tusk", 2], ["glass_block", 999], ["kiln", 1], ["loom", 1], ["anvil", 1],
+			["blender", 1], ["kelp_rope", 99], ["kelp_fiber", 99], ["wood", 99], ["gold_bar", 40], ["titanium_bar", 40],
+			["fish_juice", 20], ["biog", 60], ["shining_pearl", 10], ["glass_bottle", 10], ["oceans_bolt", 2],
+			["verdant_shell", 30], ["iron_plate", 1], ["home_pearl", 1], ["reefrock", 200]], MID_WEAR)
+
+
+## --start=aquarium (aquarium_test.bat): everything for catching fish and keeping them in tanks.
+func _aquarium_kit() -> void:
+	if Saves.active():
+		return
+	_test_kit([["kelp_net", 1], ["reinforced_net", 1], ["fish_food", 50], ["fishbowl", 3], ["tank_small", 3],
+			["tank_medium", 3], ["tank_large", 2], ["titanium_hammer", 1], ["titanium_pickaxe", 1], ["sunken_bell", 2]],
+			[["glass_block", 999], ["glass_block", 999], ["kiln", 1], ["blender", 1], ["anvil", 1], ["loom", 1],
+			["fish_juice", 30], ["biog", 99], ["kelp_fiber", 99], ["kelp_rope", 99], ["titanium_bar", 40], ["chain", 40],
+			["gold_bar", 40], ["wood", 99], ["reefrock", 300], ["titanium_torch", 30], ["titanium_spear", 1],
+			["super_fish_juice", 10], ["home_pearl", 1]], MID_WEAR)
+
+
+## --start=hermit (hermit_test.bat): Rocky Reef test world, two Giant Hermit Crabs on the sand nearby and a
+## post-Goliath kit to fight them with.
+func _hermit_start() -> void:
+	if not Saves.active():
+		_test_kit([["royal_lance", 1], ["shell_slam", 1], ["piston_fist", 1], ["icebreaker", 1], ["crystal_pulser", 1],
+				["titanium_harpoon", 1], ["boltrain", 1], ["titanium_pickaxe", 1], ["fish_food", 20], ["reinforced_net", 1]],
+				[["super_fish_juice", 20], ["dash_potion", 5], ["home_pearl", 1], ["titanium_torch", 20], ["reefrock", 200]],
+				MID_WEAR)
+		Game.tide_max = maxi(Game.tide_max, 30)
+		Game.tide = float(Game.tide_top())
+	var made := 0
+	for dx in [110, -110, 160, -160, 210, -210, 260, -260]:
+		if made >= 2:
+			break
+		var x: float = player.global_position.x + dx
+		for dy in range(-40, 60, 4):
+			var p := Vector2(x, player.global_position.y + dy)
+			if not point_solid(p) and not point_solid(p + Vector2(18, 0)) and not point_solid(p - Vector2(18, 0)) \
+					and point_solid(p + Vector2(0, 26)):
+				spawn_creature(Game.creatures["giant_hermit"], p + Vector2(0, -2))
+				made += 1
+				break
+
+
+## --start=weapons (weapons_test.bat): every melee / gun effect to try - all swords (slashes, the Ray
+## Sweeper's rays), all spears (thrust streaks), the Kelp Lash whip, Crabarang, Piston Fist, Royal Lance
+## and the guns, with ammo. Training dummies stand on the seabed to the right; WEAPON_FISH target
+## fish are kept round you (the Ray Sweeper's rays only fire off creatures).
+const WEAPON_FISH := ["tang", "seabass", "blenny"]
+const WEAPON_FISH_N := 6
+var _wf_t := 0.0
+
+
+func _weapons_start() -> void:
+	if Saves.active():
+		return
+	_test_kit([["ray_sweeper", 1], ["cutlass", 1], ["fish_skinner", 1], ["gold_trident", 1], ["iron_spike", 1],
+			["kelp_lash", 1], ["crabarang", 1], ["turtle_launcher", 1], ["kelp_gun", 1], ["julium_gun", 1]],
+			[["crystal_cutter", 1], ["crystal_saber", 1], ["coral_spear", 1], ["mini_trident", 1], ["crab_lance", 1],
+			["julium_spear", 1], ["royal_lance", 1], ["piston_fist", 1], ["sand_launcher", 1], ["jaws_of_death", 1],
+			["icecaster", 1], ["crystal_pulser", 1], ["soul_resonance", 1], ["icebreaker", 1], ["boltrain", 1],
+			["seap_laser", 1], ["book_of_souls", 1], ["harpoon", 1], ["titanium_harpoon", 1], ["spiky_mace", 1],
+			["shell_slam", 1], ["kelp_fiber", 999], ["sand", 999], ["dummy", 4], ["large_dummy", 2], ["ultra_dummy", 1],
+			["super_fish_juice", 20], ["home_pearl", 1]], MID_WEAR)
+	Game.tide_max = 50                                  # the tidal weapons: a full Tidal Charge
+	Game.tide = float(Game.tide_top())
+	var base := Vector2i((player.global_position / TILE).floor())
+	for dx in [7, 11, 15, 19]:                          # dummies on the floor to the right
+		var c := Vector2i(base.x + dx, base.y - 6)
+		while not solid.has(c + Vector2i(0, 1)) and c.y < base.y + 30:
+			c.y += 1
+		place_object(c, "dummy" if dx < 15 else "large_dummy", true)
+
+
+func _weapons_tick(delta: float) -> void:
+	_wf_t -= delta
+	if _wf_t > 0.0 or not _built or not Game.boss.is_empty():
+		return
+	_wf_t = 2.0
+	var near := 0
+	for c in Game.live_creatures():
+		if is_instance_valid(c) and c.has_meta("weapon_fish"):
+			near += 1
+	for i in WEAPON_FISH_N - near:
+		var id: String = WEAPON_FISH[randi() % WEAPON_FISH.size()]
+		if not Game.creatures.has(id):
+			continue
+		for tries in 12:
+			var p: Vector2 = player.global_position + Vector2(randf_range(40, 140) * (1 if randf() < 0.7 else -1), randf_range(-50, 10))
+			if not point_solid(p):
+				var f = spawn_creature(Game.creatures[id], p)
+				if f:
+					f.set_meta("weapon_fish", true)
+				break
+
+
 ## --start=autostack (autostack_test.bat): the balanced weapons, the Julium Pickaxe, doors, blocks
 ## and stacks to sort. Beside spawn: two chests placed "by you" (Autostack uses them; each already
 ## holds one kind of item) and, further off, one generated chest (Autostack ignores it).
@@ -9403,7 +10088,7 @@ func _autostack_kit() -> void:
 
 
 ## --start=volt_items (volt_items_test.bat): the Voltwing's spoils and the new spears to try -
-## Ray Sweeper, Ocean's Boltrain, Julium Throwing Spears, Ray Wings worn, the Ray Saddle in the mount
+## Ray Sweeper, Ocean's Boltshot, Julium Throwing Spears, Ray Wings worn, the Ray Saddle in the mount
 ## slot, a Ray Whistle to call the (stronger) Voltwing, Fish Juice and the julium kit's armour.
 func _volt_items_kit() -> void:
 	if Saves.active():

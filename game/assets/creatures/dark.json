@@ -32,7 +32,14 @@
   "flip_cd": 0.3,
   "behind": 0.2,
   "turn_keep": 0.8,
-  "drops": [],
+  "drops": [
+   [
+    "depth_gauge",
+    0.02,
+    1,
+    1
+   ]
+  ],
   "desc": "Gulper eel: a long, thin black eel that is almost all mouth - a huge loose pouch of a jaw - with a whip of a tail ending in a glowing pink lure. It winds through the Dark Caverns; when it sees you it slides in and gulps, then backs off and comes again.",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"
@@ -77,7 +84,14 @@
    2,
    3
   ],
-  "drops": [],
+  "drops": [
+   [
+    "depth_gauge",
+    0.02,
+    1,
+    1
+   ]
+  ],
   "desc": "Lanternshark: a small, slim black shark whose belly and flanks are dotted with glowing blue lights. They hunt the Dark Caverns in twos and threes, picking you up from far off and coming back again and again.",
   "rarity": "common",
   "rarity_name": "Common"
@@ -115,7 +129,14 @@
   "flip_cd": 0.3,
   "behind": 0.25,
   "turn_keep": 0.5,
-  "drops": [],
+  "drops": [
+   [
+    "depth_gauge",
+    0.02,
+    1,
+    1
+   ]
+  ],
   "desc": "Loosejaw: a small black dragonfish, like a little barracuda, with a huge open lower jaw and a glowing red light under its eye. It hangs still in the dark, then darts in a straight line, snaps once and shoots on past.",
   "rarity": "common",
   "rarity_name": "Common"
@@ -157,7 +178,14 @@
   "flip_cd": 0.15,
   "behind": 0.1,
   "turn_keep": 0.85,
-  "drops": [],
+  "drops": [
+   [
+    "depth_gauge",
+    0.02,
+    1,
+    1
+   ]
+  ],
   "desc": "Strawberry squid: a small red squid speckled with glowing spots, one eye huge and one small. It keeps its distance; come within 3 tiles and it squirts a cloud of ink and jets away. The ink hurts while you are in it and leaves you Inked: your glow snuffed out for 3 s. Touching the squid hurts too.",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"
@@ -198,7 +226,14 @@
   "light_col": "bff8f0",
   "light_k": 1.0,
   "light_energy": 1.5,
-  "drops": [],
+  "drops": [
+   [
+    "depth_gauge",
+    0.02,
+    1,
+    1
+   ]
+  ],
   "desc": "Deep angler: a big-headed black anglerfish, its wide jaw full of needle teeth. The bright lure on its rod lights up the caverns all around it - follow the light and it lunges.",
   "rarity": "rare",
   "rarity_name": "Rare"
@@ -262,6 +297,12 @@
    [
     "grouper_egg",
     0.1,
+    1,
+    1
+   ],
+   [
+    "goliath_trophy",
+    1.0,
     1,
     1
    ]
@@ -337,7 +378,14 @@
    3,
    5
   ],
-  "drops": [],
+  "drops": [
+   [
+    "depth_gauge",
+    0.02,
+    1,
+    1
+   ]
+  ],
   "desc": "Alfonsino: small deep-red fish with enormous golden-ringed eyes, in schools of 3-5. Harmless until you hit one - then the whole school turns on you and bites.",
   "rarity": "common",
   "rarity_name": "Common"

@@ -46,8 +46,9 @@ func _process(delta: float) -> void:
 			world.dust.puff(global_position, Vector2.from_angle(randf() * TAU) * 30.0, Color(0.85, 0.97, 1.0), 1)
 		queue_free()
 		return
+	world.hit_schools(a, global_position, dmg)
 	for c in world.targets():
-		if not is_instance_valid(c) or c.is_in_group("npcs") or _hit.has(c):
+		if not is_instance_valid(c) or _hit.has(c):
 			continue
 		if world.hit_body(c, a, global_position, 4.0):
 			_hit[c] = true

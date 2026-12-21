@@ -604,6 +604,38 @@
   "rarity_name": "Common"
  },
  {
+  "name": "giant_hermit",
+  "category": "creature",
+  "file": "assets/creatures/giant_hermit.png",
+  "frames": 7,
+  "behaviour": "giant_hermit",
+  "drops": [
+   [
+    "crab_meat",
+    1.0,
+    3,
+    6
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "giant_hermit",
+  "disposition": "hostile",
+  "hp": 900,
+  "speed": 24,
+  "notice": 130,
+  "claw_damage": 40,
+  "roll_damage": 30,
+  "contact_damage": 12,
+  "shell_k": 0.1,
+  "fps": 6,
+  "reach": 26,
+  "found": "Rocky Reef sand, once the Dark Goliath is beaten",
+  "only_drops": true,
+  "desc": "Giant Hermit Crab: a hermit crab the size of a boulder, living in a barnacled conch with an anemone growing on it. It snaps a huge crusher claw at anything close; hurt it and it pulls into its shell (taking only a tenth of the damage), then rolls at you before popping back out. Found on the Rocky Reef's sand once the Dark Goliath is gone.",
+  "rarity": "rare",
+  "rarity_name": "Rare"
+ },
+ {
   "name": "rock_crab_large",
   "category": "creature",
   "file": "assets/creatures/rock_crab_large.png",

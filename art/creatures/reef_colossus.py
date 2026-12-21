@@ -747,19 +747,50 @@ def _parts():
     return p
 
 
+SIZE = 0.5                           # the whole boss is exported at half the drawn size (_half)
+
+
+def _half(cv):
+    """Halves a canvas, pixel-art style: each 2x2 block becomes one pixel, opaque when at least two
+    of its four are; its colour is the one most of them share, ties going to the darkest (so the
+    outline survives). Glow takes the block's brightest."""
+    px = cv.px
+    H, W = px.shape[0] // 2 * 2, px.shape[1] // 2 * 2
+    b = px[:H, :W].reshape(H // 2, 2, W // 2, 2, 4).transpose(0, 2, 1, 3, 4).reshape(H // 2, W // 2, 4, 4)
+    op = b[..., 3] > 0
+    rgb = b[..., :3].astype(np.int32)
+    eq = (rgb[:, :, :, None, :] == rgb[:, :, None, :, :]).all(-1) & op[:, :, :, None] & op[:, :, None, :]
+    lum = rgb.sum(-1)
+    score = np.where(op, eq.sum(-1) * 1000 - lum, -10 ** 9)
+    pick = score.argmax(-1)
+    out = np.take_along_axis(b, pick[..., None, None], 2)[:, :, 0, :].copy()
+    out[op.sum(-1) < 2] = 0
+    em = cv.emit[:H, :W].reshape(H // 2, 2, W // 2, 2).max(axis=(1, 3))
+    em[op.sum(-1) < 2] = 0
+    c = Canvas(W // 2, H // 2)
+    c.px[:] = out
+    c.emit[:] = em
+    return c
+
+
+def _hv(v):
+    return [round(float(x) * SIZE) for x in v]
+
+
 def build():
     p = _parts()
     out = {}
+    poses = [_pose(p, 0, 0.2, 0.8), _pose(p, 2, 0.9, 1.1, jaw=2), _pose(p, 1, -1.4, 0.6, jaw=4),
+             _pose(p, 0, tucked=0), _pose(p, 0, tucked=3), _pose(p, 0, tucked=6)]
+    poses = [_half(c) for c in poses]
     for k, cv in p.items():
         if k.startswith("_"):
             continue
         EXPORT[f"rc_{k}"] = DIR + f"{k}.png"
-        out[f"rc_{k}"] = cv
-    poses = [_pose(p, 0, 0.2, 0.8), _pose(p, 2, 0.9, 1.1, jaw=2), _pose(p, 1, -1.4, 0.6, jaw=4),
-             _pose(p, 0, tucked=0), _pose(p, 0, tucked=3), _pose(p, 0, tucked=6)]
-    rev = Canvas(360 * 2, 230 * 3)
+        out[f"rc_{k}"] = _half(cv)
+    rev = Canvas(180 * 2, 115 * 3)
     for i, c in enumerate(poses):
-        rev.paste(c, (i % 2) * 360, (i // 2) * 230)
+        rev.paste(c, (i % 2) * 180, (i // 2) * 115)
     out["reef_colossus_parts"] = rev
     barbs = Canvas(BARB_S * BARB_N, BARB_S)
     for i in range(BARB_N):
@@ -769,20 +800,22 @@ def build():
     EXPORT["rc_assembled"] = DIR + "assembled.png"
     out["rc_assembled"] = poses[0]
     entry = dict(name="reef_colossus", category="creature", file="assets/creatures/reef_colossus/assembled.png", frames=1,
-                 parts="assets/creatures/reef_colossus/", rig=RIG, shell_centre=[SCX, SCY], spin_frames=SPIN_N,
-                 head_frames=HEAD_FRAMES, head_pivot=list(HP), neck_pivot=list(NP),
+                 parts="assets/creatures/reef_colossus/", rig={k: _hv(v) for k, v in RIG.items()},
+                 shell_centre=_hv([SCX, SCY]), spin_frames=SPIN_N,
+                 head_frames=HEAD_FRAMES, head_pivot=_hv(HP), neck_pivot=_hv(NP),
                  flipper_frames=list(FLIP_A), rear_frames=list(REAR_A), tail_frames=list(TAIL_A),
-                 head_pt=[34, -4], mouth_pt=[62, 8], tail_pt=[-22, 0],
+                 head_pt=_hv([34, -4]), mouth_pt=_hv([62, 8]), tail_pt=_hv([-22, 0]),
                  behaviour="reef_colossus", ai="reef_colossus", disposition="hostile", boss=True,
                  boss_n=6, title="The Reef Colossus", biome="kelp", hp=14000, speed=47, boost_speed=255,
                  contact_damage=60, spin_damage=80, spin_speed=230, bounce_damage=85, slam_damage=90,
-                 slam_radius=255, wave_damage=50, wave_radius=94, plant_damage=40, plants=6, plants2=9, plant_bursts=2, barb_frames=BARB_N, suck_pull=110, suck_speed=145, bite_damage=110,
-                 phase2=0.35, head_r=22, tail_r=11,
+                 slam_radius=255, wave_damage=50, wave_radius=94, plant_damage=40, plants=6, plants2=9, plant_bursts=2, barb_frames=BARB_N, suck_pull=160, suck_speed=145, bite_damage=110,
+                 phase2=0.35, head_r=12, tail_r=7, neck_bite_damage=70, neck_reach=34,
                  found="Summoned with a Primal Kelp Fruit in the Kelp Forest (after the Dark Goliath)",
-                 drops=[["verdant_shell", 1.0, 14, 18], ["eld_fragment", 1.0, 6, 9]],
-                 chance_drops=[["sweet_leaves", 0.5, 1]], only_drops=True,
-                 desc="The Reef Colossus: a sea turtle so ancient a kelp forest grows on its shell. Its shell can't be "
-                      "hurt - only its head and tail. It pulls into its shell and spins along the seabed at you, or "
+                 drops=[["verdant_shell", 1.0, 20, 27], ["colossus_trophy", 1.0, 1, 1]],
+                 chance_drops=[["sweet_leaves", 0.5, 1], ["kelp_gun", 0.5, 1]], only_drops=True,
+                 desc="The Reef Colossus: a sea turtle so ancient a kelp forest grows on its shell. Every part of it can be hurt, "
+                      "but tucked in its shell it takes only a tenth of the damage. Get too close and its neck shoots "
+                      "out for a snapping bite. It pulls into its shell and spins along the seabed at you, or "
                       "ricochets off the floor and walls, every impact a shockwave; it rears up, raises its front "
                       "flippers and slams out a huge shockwave; it boosts straight at you, spits bursts of barbed "
                       "kelp blades, and charges with its jaws agape, sucking you in for a crushing bite. Below 35% health it is faster and spits more.")

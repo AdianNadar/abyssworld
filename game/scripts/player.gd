@@ -17,6 +17,9 @@ const PROBES: Array[Vector2] = [Vector2(0, 15), Vector2(0, -13), Vector2(7, 0), 
 	Vector2(6, 11), Vector2(-6, 11), Vector2(6, -9), Vector2(-6, -9)]
 
 @onready var sprite: AnimatedSprite2D = $Sprite
+var _hat: Sprite2D
+var _hat_path := ""
+var _heads := {}                       # anim -> [[x, y], ...] head anchors per frame
 
 var facing := 1.0
 var _dash_t := 0.0
@@ -76,6 +79,13 @@ func _ready() -> void:
 	add_child(_arm)
 	Game.stats_changed.connect(_on_stats)
 	_on_stats()
+	_hat = Sprite2D.new()                            # a worn hat (head item with `hat`): child of the sprite
+	_hat.visible = false
+	sprite.add_child(_hat)
+	var f := FileAccess.open("res://assets/characters/characters.json", FileAccess.READ)
+	if f:
+		for e in JSON.parse_string(f.get_as_text()):
+			_heads[StringName(str(e.name).trim_prefix("mer_"))] = e.get("heads", [])
 
 
 func _on_stats() -> void:
@@ -155,6 +165,33 @@ func _tick_rope(delta: float, dir: Vector2) -> bool:
 
 func flash(t: float) -> void:
 	_flash = t
+
+
+## Worn hats: the head item's `hat` texture sits on the head, following each frame's head anchor
+## (characters.json `heads`, the 7x7 head's top-left; mermaid.py), the flip and the sprite's tilt.
+func _process(_delta: float) -> void:
+	var it = Game.equip.get("head")
+	var hat: String = str(Game.items[it.id].get("hat", "")) if it != null and Game.items.has(it.id) else ""
+	if hat == "":
+		_hat.visible = false
+		return
+	if _hat_path != hat:
+		_hat_path = hat
+		_hat.texture = load(hat)
+	var hs: Array = _heads.get(sprite.animation, [])
+	if hs.is_empty():
+		_hat.visible = false
+		return
+	var h: Array = hs[sprite.frame % hs.size()]
+	var tw := float(_hat.texture.get_width())
+	var th := float(_hat.texture.get_height())
+	# hat centred over the head (x + 3.5), its bottom 2 px into the hair (y + 2); frames are 32 x 32, centred
+	var c := Vector2(float(h[0]) + 3.5 - 16.0, float(h[1]) + 2.0 - th / 2.0 - 16.0)
+	if sprite.flip_h:
+		c.x = -c.x
+	_hat.flip_h = sprite.flip_h
+	_hat.position = (c - Vector2(tw, th) / 2.0).round() + Vector2(tw, th) / 2.0
+	_hat.visible = true
 
 
 func _add_anim(frames: SpriteFrames, anim: StringName, tex: Texture2D, count: int, fps: float) -> void:
@@ -535,6 +572,9 @@ func _hook_point(s: float) -> Vector2:
 
 
 func fire_hook(target: Vector2, def: Dictionary) -> void:
+	var wn = get_parent()
+	if wn != null and wn.get("tanks") != null and wn.tanks.holding():
+		return                                           # a creature in your net: hands full
 	if not hook.is_empty():
 		unhook()                                         # second press lets go
 		return

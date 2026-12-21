@@ -1,0 +1,312 @@
+"""Goliath -> S.E.A.P. mid-game items (imported by items.py: run `py draw.py art/items/items.py`).
+
+  tide_potion     Tide Regen Potion: buff `tide_flow` 5 min, tide refills 20% faster (Game.tide_rate).
+                  Blender: 1 Shining Pearl + 1 Glass Bottle + 5 Kelp Fiber -> 2.
+  royal_scarf     Royal Fur Scarf (accessory, stat `cold_immune`): the cold never builds up
+                  (Game cold exposure). Loom: 8 Royal Sea Fur.
+  shell_buckler   Shell Buckler (accessory): the Iron Shield's stats + stat `block` 5 (% chance a hit
+                  is blocked outright, world.hurt_player). Anvil: Iron Shield + 10 Verdant Shell.
+  storm_charm     Storm Charm (accessory, stat `storm_zap`): a creature that hits you is struck by a
+                  lightning bolt (boltrain.gd, storm_zap damage). Anvil: Ocean's Bolt + 5 Titanium Bars.
+  frostbite_ring  Frostbite Ring (accessory, stat `frostbite` s): your hits chill creatures - they move
+                  and act at half speed for that long (world.chill). Arctic chests.
+  fish_food       Fish Food (throwable, kind `chum` -> thrown.gd -> world.chum_cloud / chum.gd): a red
+                  cloud that draws creatures (hostiles target it, passive fish drift over). Blender:
+                  1 Fish Juice + 2 Biog -> 5.
+  sunken_bell     Sunken Bell (furniture 2 x 3, `bell`, swing frames `frames`): click to ring
+                  (world.tap_bell): passive fish + schools within BELL_R drift to it for BELL_TIME s.
+                  Anvil: 10 Gold Bars + 4 Wood.
+  kelp_net / reinforced_net
+                  Nets (item type "net", `range` px, `max_size` px, `fly` cast sheet, `bag` look): art in
+                  aquarium_art.py; interact._use_net -> net_throw.gd -> tanks.gd. Loom / Anvil.
+  fishbowl / tank_small / tank_medium / tank_large
+                  Tanks (furniture `tank` = [w, h, hatch], fishbowl `bowl`): tanks.gd stamps protected
+                  glass with a hatch. Kiln: 20 / 50 / 100 / 200 Glass Blocks.
+  depth_gauge     Depth Gauge (accessory, stat `depth_gauge`): HUD readout of your depth and the zone
+                  you are in. 2% from every Dark Caverns creature.
+"""
+import math
+
+from pixelkit import Canvas, ramp, shade
+
+import flags as _flags   # art/items/flags.py: flags and boss banners
+import aquarium_art as _aqua   # art/items/aquarium_art.py: nets, tank glass / scenes / hatches
+import turtle_guns as _guns    # art/items/turtle_guns.py: Kelp Gun, Turtle Launcher, Julium Gun
+import sword_fx as _sfx        # art/items/sword_fx.py: slash / thrust effects, Ray Sweeper blade + rays
+
+tide = ramp("tide_potion", "#38d8c8", dark=2, light=2)
+fur = ramp("scarf_fur", "#e8eef4", dark=3, light=1)
+scarf = ramp("scarf_red", "#b02a3a", dark=2, light=2)
+gold = ramp("mg_gold", "#f0c040", dark=2, light=2)
+shell = ramp("mg_shell", "#6f8a3a", dark=2, light=2)
+iron = ramp("mg_iron", "#8a96a6", dark=2, light=2)
+volt = ramp("mg_volt", "#5ce0ff", dark=2, light=3)
+frost = ramp("mg_frost", "#9fd8ff", dark=2, light=2)
+brass = ramp("mg_brass", "#c89a40", dark=2, light=2)
+
+SCARF = """
+..aaaaaaa...
+.abbbbbbba..
+abcbcbcbcba.
+abbbbbbbbbba
+.aRRRRRRRa..
+..arrrrRa...
+.....aRra...
+.....aRra...
+.....arRa...
+.....aRra...
+.....afff...
+......fff...
+"""
+BUCKLER = """
+...aaaaaa...
+..abbbbbba..
+.abSSSSSSba.
+abSsSSSsSSba
+abSSSWSSSSba
+abSsSSSSsSba
+abSSSSSsSSba
+.abSSsSSSba.
+..abSSSSba..
+...abSSba...
+....abba....
+.....aa.....
+"""
+STORM = """
+....aaaa....
+...abbbba...
+..ab.W..ba..
+.ab..WW..ba.
+ab..WW....ba
+ab.WWWWW..ba
+ab....WW..ba
+ab...WW...ba
+.ab..W...ba.
+..ab.W..ba..
+...abbbba...
+....aaaa....
+"""
+RING = """
+....fWf.....
+...fWWWf....
+....fWf.....
+...aaaaa....
+..ab...ba...
+.ab.....ba..
+.ab.....ba..
+.ab.....ba..
+..ab...ba...
+...aaaaa....
+"""
+BELL_ANGLES = [-0.32, -0.16, 0.0, 0.16, 0.32]
+BELL_ICON = """
+aaaaaaaaaa
+a...gg...a
+a..gGGg..a
+a..gGGg..a
+a.gGGGGg.a
+a.gGWGGg.a
+agGGGGGGga
+a.gggggg.a
+a...gg...a
+a........a
+"""
+
+
+def bell_sheet():
+    """The Sunken Bell placed (2 x 3 tiles): a weathered wooden frame with a gold bell hanging from
+    its beam, pre-drawn at each swing angle (BELL_ANGLES); frame 2 is at rest."""
+    FW, FH = 18, 26
+    wood = ramp("bell_wood", "#6e5038", dark=2, light=2)
+    sheet = Canvas(FW * len(BELL_ANGLES), FH)
+    for f, ang in enumerate(BELL_ANGLES):
+        cv = Canvas(FW, FH)
+        for y in range(3, FH - 1):                       # posts
+            cv.set(1, y, wood[3])
+            cv.set(2, y, wood[1])
+            cv.set(FW - 3, y, wood[3])
+            cv.set(FW - 2, y, wood[1])
+        for x in range(0, FW):                           # the beam
+            cv.set(x, 2, wood[4] if x % 4 else wood[2])
+            cv.set(x, 3, wood[2])
+        for x in range(1, FW - 1):                       # the base
+            cv.set(x, FH - 2, wood[2])
+        cx, cy = FW / 2.0, 4.0                          # the pivot under the beam
+        ca, sa = math.cos(ang), math.sin(ang)
+        for y in range(4, FH - 2):                       # inverse-mapped: every pixel asks where it is on the bell
+            for x in range(0, FW):
+                dx, dy = x + 0.5 - cx, y + 0.5 - cy
+                px, py = dx * ca + dy * sa, -dx * sa + dy * ca
+                if py < 0 or py > 13:
+                    continue
+                hw = 0.9 if py < 2 else (1.4 + 0.3 * py if py < 11 else 5.2)
+                if abs(px) > hw:
+                    continue
+                lip = py >= 11
+                if lip:
+                    c = gold[1]
+                elif py > 5 and py < 6.5:
+                    c = gold[1]                          # a raised band
+                elif px < -hw * 0.35:
+                    c = gold[4]
+                elif px > hw * 0.4:
+                    c = gold[2]
+                else:
+                    c = gold[3]
+                cv.set(x, y, c)
+        kx, ky = cx - 13.5 * sa, cy + 13.5 * ca           # the clapper
+        cv.set(int(kx), int(ky), gold[0])
+        cv = shade.outline(cv, darken=3)
+        sheet.paste(cv, f * FW, 0)
+    return sheet
+
+
+TANK_ICON = """
+aaaa..aaaa
+a........a
+awwwwwwwwa
+awwwwFwwwa
+awwFwwwwwa
+awwwwwwwwa
+assssssssa
+aaaaaaaaaa
+"""
+BOWL_ICON = """
+...a..a...
+..a....a..
+.awwwwwwa.
+awwwFwwwwa
+awwwwwwwwa
+awFwwwwwwa
+.assssssa.
+..aaaaaa..
+"""
+
+
+FISH_FOOD = """
+....aa....
+...abba...
+..abbbba..
+.abRbbRba.
+.abbRbbba.
+.abbbbRba.
+..abRbba..
+...abba...
+....aa....
+"""
+GAUGE = """
+...aaaaaa...
+..abbbbbba..
+.abccccccba.
+abcc.W.cccba
+abcc.W.cccba
+abcc..WWccba
+abcccccc.cba
+abc.cccc.cba
+.abccccccba.
+..abbbbbba..
+...aaaaaa...
+"""
+
+
+def art(icon, shapes):
+    J = shapes["juice"]
+    jar = {"c": shapes["wood"][1], "k": shapes["pearl"][2], "g": shapes["glass"][2]}
+    return dict(_flags.art(icon), **_aqua.art(), **_guns.art(), **_sfx.art(), **{
+        "sunken_bell": icon(BELL_ICON, {"a": (110, 80, 56), "g": gold[1], "G": gold[3], "W": gold[4]}),
+        "sunken_bell_frames": bell_sheet(),
+        "fishbowl": icon(BOWL_ICON, {"a": (170, 220, 240), "w": (60, 130, 190), "F": (255, 150, 60), "s": (210, 190, 130)}),
+        "tank_small": icon(TANK_ICON, {"a": (170, 220, 240), "w": (60, 130, 190), "F": (255, 150, 60), "s": (210, 190, 130)}),
+        "tank_medium": icon(TANK_ICON, {"a": (150, 205, 235), "w": (50, 115, 180), "F": (120, 230, 140), "s": (210, 190, 130)}),
+        "tank_large": icon(TANK_ICON, {"a": (130, 190, 230), "w": (40, 100, 170), "F": (230, 90, 200), "s": (210, 190, 130)}),
+        "fish_food": icon(FISH_FOOD, {"a": (70, 40, 30), "b": (150, 80, 60), "R": (200, 40, 50)}),
+        "tide_potion": icon(J, dict(jar, R=tide[2], r=tide[1], W=tide[4]), glow={"W": 0.6, "R": 0.2}),
+        "royal_scarf": icon(SCARF, {"a": fur[0], "b": fur[3], "c": fur[2], "R": scarf[2], "r": scarf[1], "f": gold[3]}),
+        "shell_buckler": icon(BUCKLER, {"a": iron[0], "b": iron[2], "S": shell[2], "s": shell[1], "W": shell[4]}),
+        "storm_charm": icon(STORM, {"a": brass[0], "b": brass[3], "W": volt[4]}, glow={"W": 1.0}),
+        "frostbite_ring": icon(RING, {"a": frost[1], "b": frost[3], "f": frost[2], "W": (240, 252, 255)},
+                               glow={"W": 0.8, "f": 0.3}),
+        "depth_gauge": icon(GAUGE, {"a": brass[0], "b": brass[3], "c": (18, 40, 58), "W": (230, 245, 255)},
+                            glow={"W": 0.4}),
+    })
+
+
+def items():
+    return [
+        dict(id="tide_potion", name="Tide Regen Potion", type="consumable", heal=0, buff="tide_flow", buff_time=300,
+             glow=True,
+             desc="A swirling sea-green draught with a shining pearl dissolved in it. For 5 minutes your tide "
+                  "refills 20% faster."),
+        dict(id="fish_food", name="Fish Food", type="throwable", kind="chum", damage=0, fuse=1.2,
+             desc="A ball of fish juice and glowing biog. Throw it toward the cursor: it bursts into a red cloud "
+                  "of chum that hangs for 12 s. Hungry creatures nearby go for it instead of you, and passive fish "
+                  "drift over to feed - good for luring things into a net."),
+        dict(id="sunken_bell", name="Sunken Bell", type="furniture", w=2, h=3, bell=True,
+             sprite="assets/items/sunken_bell_frames.png", frames=len(BELL_ANGLES),
+             desc="A gold ship's bell in a weathered frame. Click it to ring it: passive fish and schools within "
+                  "40 blocks swim over to it for 15 seconds."),
+        dict(id="kelp_net", name="Kelp Net", type="net", range=80, max_size=20, fly="net_cast", bag="kelp",
+             desc="A hand net of knotted kelp. Click to cast it (10 blocks): it catches the first creature it "
+                  "touches, passive or hostile, up to small-fish size. While something is in your net you can't "
+                  "attack, mine or use anything else; click again to let it go (inside a tank to keep it)."),
+        dict(id="reinforced_net", name="Reinforced Net", type="net", range=130, max_size=36, fly="net_cast_steel", bag="steel",
+             desc="A kelp net rewoven around titanium wire and chain. Casts further (16 blocks) and holds "
+                  "creatures twice the size. Click again to let your catch go."),
+        dict(id="fishbowl", name="Large Fishbowl", type="furniture", w=5, h=5, tank=[5, 5, 1], bowl=True,
+             desc="Size: 5 wide x 5 tall (blocks). A round glass bowl with a sand mound, a little castle and "
+                  "weed inside. While placing, a ghost shows where it will sit. Get on top and press Enter (or "
+                  "click the hatch) to open it, swim in with a netted creature and let it go. Hammer it to pick "
+                  "it up when it's empty."),
+        dict(id="tank_small", name="Small Tank", type="furniture", w=6, h=4, tank=[6, 4, 2],
+             desc="Size: 6 wide x 4 tall (blocks), 2-wide hatch. A gravel-bed tank with moss balls and grass. "
+                  "While placing, a ghost shows where it will sit. Enter on top (or click the hatch) opens it; "
+                  "hammer it to pick it up when it's empty."),
+        dict(id="tank_medium", name="Medium Tank", type="furniture", w=10, h=6, tank=[10, 6, 3],
+             desc="Size: 10 wide x 6 tall (blocks), 3-wide hatch. A rock arch to swim through, kelp and a clam. "
+                  "While placing, a ghost shows where it will sit. Enter on top (or click the hatch) opens it; "
+                  "hammer it to pick it up when it's empty."),
+        dict(id="tank_large", name="Large Tank", type="furniture", w=16, h=8, tank=[16, 8, 4],
+             desc="Size: 16 wide x 8 tall (blocks), 4-wide hatch. A little coral reef inside - room for something "
+                  "with teeth. While placing, a ghost shows where it will sit. Enter on top (or click the hatch) "
+                  "opens it; hammer it to pick it up when it's empty."),
+        dict(id="royal_scarf", name="Royal Fur Scarf", type="accessory", slot="acc", cold_immune=1,
+             desc="A long scarf of Royal Sea Fur, gold-tipped. Wrapped up in it, the Arctic's cold never gets "
+                  "to you."),
+        dict(id="shell_buckler", name="Shell Buckler", type="accessory", slot="acc", defense=3, knockback_resist=50,
+             block=5,
+             desc="An Iron Shield faced with the Reef Colossus's shell. +3 defense, enemies knock you back half "
+                  "as far, and a 5% chance to block a hit completely."),
+        dict(id="storm_charm", name="Storm Charm", type="accessory", slot="acc", storm_zap=30, glow=True,
+             desc="An Ocean's Bolt caged in titanium, still crackling. Anything that hits you is struck by "
+                  "lightning for 30 damage."),
+        dict(id="frostbite_ring", name="Frostbite Ring", type="accessory", slot="acc", frostbite=2, glow=True,
+             desc="A ring of never-melting ice. Your hits chill creatures: they move and attack at half speed "
+                  "for 2 seconds."),
+        dict(id="depth_gauge", name="Depth Gauge", type="accessory", slot="acc", depth_gauge=1,
+             desc="A brass diver's gauge. Shows how deep you are and which waters you're in."),
+    ] + _flags.items() + _guns.items()
+
+
+def recipes():
+    return [
+        dict(output="tide_potion", count=2, inputs=[["shining_pearl", 1], ["glass_bottle", 1], ["kelp_fiber", 5]],
+             station="blender"),
+        dict(output="fish_food", count=5, inputs=[["fish_juice", 1], ["biog", 2]], station="blender"),
+        dict(output="sunken_bell", count=1, inputs=[["gold_bar", 10], ["wood", 4]], station="anvil"),
+        dict(output="kelp_net", count=1, inputs=[["kelp_fiber", 15], ["kelp_rope", 5]], station="loom"),
+        dict(output="reinforced_net", count=1, inputs=[["kelp_net", 1], ["titanium_bar", 6], ["chain", 10]],
+             station="anvil"),
+        dict(output="fishbowl", count=1, inputs=[["glass_block", 20]], station="kiln"),
+        dict(output="tank_small", count=1, inputs=[["glass_block", 50]], station="kiln"),
+        dict(output="tank_medium", count=1, inputs=[["glass_block", 100]], station="kiln"),
+        dict(output="tank_large", count=1, inputs=[["glass_block", 200]], station="kiln"),
+        dict(output="royal_scarf", count=1, inputs=[["royal_sea_fur", 8]], station="loom"),
+        dict(output="shell_buckler", count=1, inputs=[["iron_plate", 1], ["verdant_shell", 10]], station="anvil"),
+        dict(output="storm_charm", count=1, inputs=[["oceans_bolt", 1], ["titanium_bar", 5]], station="anvil"),
+    ] + _flags.recipes() + _guns.recipes()
+
+
+SOURCES = dict(_guns.SOURCES, **{
+    "frostbite_ring": "Found in chests in the Arctic Waters (surface and underground).",
+    "depth_gauge": "Dropped by every Dark Caverns creature (2%).",
+})

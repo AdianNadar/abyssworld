@@ -13,6 +13,8 @@ kind (where world.gd places it):
   bone_big      giant bones: a huge skull, a femur, a jawbone, great ribs (wrecks: bone cave)
   gold_pile     heaps of gold coins with glints (wrecks: treasure shrine)
   treasure      a goblet, a crown, a gem casket, glinting (wrecks: treasure shrine)
+  lab_scrap     wreckage round the S.E.A.P. lab: bent titanium plates, a dead probe, a cable coil,
+                a dented drum, a broken pipe, a snapped antenna, a sparking junction box
 """
 import math
 import random
@@ -36,6 +38,10 @@ gold = ramp("st_gold", "#d8a830", dark=3, light=2)
 gem = ramp("st_gem", "#e0306a", dark=2, light=2)
 wood = ramp("st_wood", "#6e5a46", dark=2, light=2)
 WHITE = (255, 255, 240)
+ti = ramp("st_titanium", "#5a7aa8", dark=3, light=2)                   # riveted blue steel (Mat.TIPLATE)
+rust = ramp("st_rust", "#8a5a3a", dark=2, light=1)
+cable = ramp("st_cable", "#2a3340", dark=1, light=2)
+LAB_GLOW = (120, 210, 255)
 
 
 def finish(cv, darken=3, light=True):
@@ -351,6 +357,97 @@ def casket():
     return finish(cv)
 
 
+# ------------------------------------------------------------------ S.E.A.P. lab scrap
+def bent_plate(seed, w=14):
+    rnd = random.Random(seed)
+    cv = Canvas(w + 2, 9)
+    kink = rnd.randint(4, w - 4)
+    for x in range(w):
+        y0 = 5 - (min(x, kink) * 0.0 + max(0, x - kink) * 0.45 * (1 if seed % 2 else 0.6))
+        for y in range(int(y0), int(y0) + 3):
+            cv.set(x + 1, y, ti[3] if y == int(y0) else ti[2])
+        if x % 5 == 2:
+            cv.set(x + 1, int(y0) + 1, ti[4])                # rivets
+        if rnd.random() < 0.18:
+            cv.set(x + 1, int(y0) + 2, rust[2])
+    return finish(cv)
+
+
+def dead_probe():
+    cv = Canvas(16, 11)
+    cv.ellipse(8, 6, 6, 4, ti[2])
+    cv.ellipse(8, 5, 5, 2.5, ti[3])
+    cv.ellipse(8, 6, 2, 2, (30, 34, 40))                    # the dark, dead eye
+    cv.set(9, 5, (70, 90, 110))
+    cv.line(2, 9, 0, 10, ti[1])                             # bent legs
+    cv.line(14, 9, 15, 10, ti[1])
+    cv.line(5, 10, 4, 10, ti[1])
+    cv.set(4, 3, rust[2])
+    cv.set(12, 7, rust[1])
+    return finish(cv)
+
+
+def cable_coil():
+    cv = Canvas(14, 6)
+    for i in range(3):
+        cv.ellipse(5 + i * 2, 3.5, 4, 2, cable[1 + i % 2])
+        cv.ellipse(5 + i * 2, 3.5, 2.5, 1, (0, 0, 0, 0))
+    cv.line(10, 3, 13, 4, cable[2])
+    cv.set(13, 4, (255, 200, 90))                           # bare copper end
+    return finish(cv)
+
+
+def drum():
+    cv = Canvas(10, 12)
+    cv.rect(1, 1, 8, 11, ti[2])
+    for x in range(1, 9):
+        cv.set(x, 1, ti[4])
+        cv.set(x, 4, ti[1])
+        cv.set(x, 8, ti[1])
+    cv.rect(1, 5, 8, 6, (220, 190, 60))                     # warning stripe
+    cv.set(3, 6, (30, 30, 30))
+    cv.set(6, 5, (30, 30, 30))
+    cv.set(7, 2, rust[2])
+    cv.set(8, 9, rust[1])
+    cv.set(6, 10, rust[2])
+    return finish(cv)
+
+
+def broken_pipe():
+    cv = Canvas(20, 7)
+    for x in range(1, 18):
+        for y in range(2, 6):
+            cv.set(x, y, ti[3] if y == 2 else (ti[1] if y == 5 else ti[2]))
+    for y in range(1, 7):                                   # a flange
+        cv.set(5, y, ti[4] if y < 3 else ti[2])
+    cv.ellipse(18, 3.5, 1.5, 2.2, (25, 28, 34))             # the open, jagged end
+    cv.set(17, 1, ti[2])
+    cv.set(18, 6, ti[2])
+    return finish(cv)
+
+
+def antenna():
+    cv = Canvas(9, 20)
+    cv.rect(2, 16, 6, 19, ti[2])
+    cv.line(4, 16, 4, 6, ti[3])
+    cv.line(4, 6, 7, 2, ti[3])                               # snapped and bent over
+    cv.line(2, 10, 6, 10, ti[2])
+    cv.set(7, 1, (255, 90, 80), emit=0.8)                    # a red light, still blinking
+    return finish(cv)
+
+
+def junction_box():
+    cv = Canvas(12, 10)
+    cv.rect(1, 1, 10, 9, ti[2])
+    cv.rect(2, 2, 8, 2, ti[3])
+    cv.rect(3, 5, 8, 8, (20, 24, 30))                        # the door hangs open
+    cv.set(5, 6, LAB_GLOW, emit=1.0)                         # sparks inside
+    cv.set(7, 5, (230, 250, 255), emit=1.0)
+    cv.set(6, 7, LAB_GLOW, emit=0.7)
+    cv.line(11, 3, 11, 9, ti[1])
+    return finish(cv)
+
+
 def build():
     items = {}
 
@@ -389,6 +486,14 @@ def build():
     add("goblet", goblet(), "treasure", "A golden goblet set with a ruby.")
     add("crown", crown(), "treasure", "A gold crown, its gems still bright.")
     add("casket", casket(), "treasure", "A gold-bound casket spilling glinting treasure.")
+    add("lab_plate_0", bent_plate(1), "lab_scrap", "A bent, riveted titanium plate torn off the S.E.A.P. lab.")
+    add("lab_plate_1", bent_plate(2, 18), "lab_scrap", "A bent, riveted titanium plate torn off the S.E.A.P. lab.")
+    add("lab_probe", dead_probe(), "lab_scrap", "A dead S.E.A.P. probe, its eye gone dark, half sunk in the sand.")
+    add("lab_cable", cable_coil(), "lab_scrap", "A coil of heavy lab cable with a bare copper end.")
+    add("lab_drum", drum(), "lab_scrap", "A dented titanium drum with a faded warning stripe.")
+    add("lab_pipe", broken_pipe(), "lab_scrap", "A snapped length of titanium pipe.")
+    add("lab_antenna", antenna(), "lab_scrap", "A snapped antenna, its red light still blinking.")
+    add("lab_box", junction_box(), "lab_scrap", "A burst junction box, still sparking blue inside.")
 
     manifest, out = [], {}
     for name, it in items.items():

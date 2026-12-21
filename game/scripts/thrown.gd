@@ -11,6 +11,7 @@ var _stuck := -1.0
 var radius := 28.0             # the cloud (item `radius`; Inkscreen 56)
 var linger := 1.0              # how long the cloud hangs, x (item `linger`; Inkscreen 2)
 var ink := false               # Inkscreen: a cloud of octopus ink, not sulphur smoke
+var chum := false              # Fish Food: bursts into a chum cloud (world.chum_cloud), no damage
 
 
 func setup(w: Node2D, def: Dictionary, from: Vector2, to: Vector2) -> void:
@@ -22,6 +23,7 @@ func setup(w: Node2D, def: Dictionary, from: Vector2, to: Vector2) -> void:
 	radius = float(def.get("radius", 28.0))
 	linger = float(def.get("linger", 1.0))
 	ink = def.get("id", "") == "inkscreen"
+	chum = def.get("kind", "") == "chum"
 	var d := (to - from)
 	vel = d.normalized() * clampf(d.length() * 2.2, 90.0, 190.0) + Vector2(0, -20)
 	z_index = 2
@@ -41,12 +43,16 @@ func _physics_process(delta: float) -> void:
 	var nxt := position + vel * delta
 	rotation += vel.x * delta * 0.05
 	var hit: bool = world.solid.has(Vector2i((nxt / 8.0).floor()))
-	if not hit:
+	if not hit and not chum:
 		for c in world.targets():
 			if world.hit_body(c, position, nxt, 2.0) and world.hits_open(position, c):
 				hit = true
 				break
 	if hit or fuse <= 0.0:
+		if chum:
+			world.chum_cloud(position)
+			queue_free()
+			return
 		world.explode(position, radius, dmg, true, 0.0, linger, ink)
 		queue_free()
 		return

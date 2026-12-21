@@ -323,12 +323,30 @@ def _finish_rod(cv):
     return o
 
 
+TI_TORCH = """
+...gGg..
+..gGWGg.
+..GWWWG.
+..gGWGg.
+..aBBBa.
+...aba..
+...aba..
+...cba..
+...aba..
+...aba..
+...aba..
+..aabba.
+"""
+
+
 def art(icon, shapes, outline, spear):
     g = {"a": ti[1], "b": ti[2], "c": ti[3]}
     gw = dict(g, w=wood[2], g=wood[1])
     arm = {"a": ti[1], "b": ti[3], "c": blue[3]}
     return {
         "titanium_bar": icon(shapes["bar"], {"a": ti[0], "b": ti[2], "c": ti[1], "W": ti[4]}),
+        "titanium_torch": icon(TI_TORCH, {"a": ti[1], "b": ti[3], "c": ti[2], "B": blue[2], "g": blue[2], "G": blue[4],
+                                          "W": (240, 252, 255)}, glow={"g": 0.6, "G": 1.0, "W": 1.0}),
         "titanium_pickaxe": icon(shapes["pick"], gw),
         "titanium_shovel": icon(shapes["shovel"], gw),
         "titanium_hammer": icon(shapes["hammer"], gw),
@@ -361,6 +379,9 @@ def art(icon, shapes, outline, spear):
 def items():
     st = " Titanium set (all three): +30 tide and you take 5% less damage."
     return [
+        dict(id="titanium_torch", name="Titanium Torch", type="light", light=4.0, place=True, light_col="bfe8ff",
+             desc="A titanium lamp post with a cold, bright lab light: far brighter than a Glow Patch, and steady. "
+                  "Place it on a surface or wall. Dig to pick back up."),
         dict(id="titanium_bar", name="Titanium Bar", type="material",
              desc="A bar of salvaged titanium plate from the S.E.A.P. probe: light, cold and nearly unbreakable."),
         dict(id="titanium_brick", name="Titanium Plate Bricks", type="block", tile=35,
@@ -422,6 +443,7 @@ def items():
 def recipes():
     A, F = "anvil", "furnace"
     return [
+        dict(output="titanium_torch", count=5, inputs=[["titanium_bar", 1], ["biog", 1]], station=A),
         dict(output="titanium_brick", count=20, inputs=[["titanium_bar", 1], ["sediment_rock", 20]], station=F),
         dict(output="titanium_brick_wall", count=4, inputs=[["titanium_brick", 1]], station="coral_shelf"),
         dict(output="titanium_helmet", count=1, inputs=[["titanium_bar", 10]], station=A),
@@ -442,6 +464,7 @@ def recipes():
 
 
 SOURCES = {
+    "titanium_torch": "Crafted: 1 Titanium Bar + 1 Biog -> 5 at the Anvil.",
     "titanium_bar": "Dropped by S.E.A.P. (50).",
     "thermal_gear": "Dropped by S.E.A.P.",
     "sea_jetpack": "Dropped by S.E.A.P. (25%).",

@@ -1,5 +1,5 @@
 extends Node2D
-## Ocean's Boltrain: one lightning bolt at the spot you aimed.
+## Ocean's Boltshot: one lightning bolt at the spot you aimed.
 ##   tell   (TELL s) charged bubbles spiral into a crackling orb SKY px above the spot, and a
 ##          reticle spins in on it
 ##   strike a thick forked bolt falls dead onto the spot: def.damage to every creature within
@@ -109,8 +109,9 @@ func _strike() -> void:
 		_arcs.append(_path(at, at + a * randf_range(14, 28), 4.0, 5.0))
 	for i in 14:
 		_sparks.append([at, Vector2.from_angle(randf_range(-PI, 0.0)) * randf_range(40, 120), randf_range(0.2, 0.45)])
+	world.hit_schools_circle(at, radius, dmg)
 	for c in world.targets():
-		if not is_instance_valid(c) or c.is_in_group("npcs"):
+		if not is_instance_valid(c):
 			continue
 		if world.hit_body(c, at, at, radius) and world.hits_open(at, c):
 			c.hurt(dmg * randf_range(0.95, 1.05), at + Vector2(0, -6), knock)

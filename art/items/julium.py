@@ -140,6 +140,137 @@ def dagger(outline):
     return outline(cv, darken=3)
 
 
+# ------------------------------------------------------------------ resprite (cooler crystal weapons)
+def _diag(n, shape):
+    """n x n canvas, shape(lx, ly) -> (colour, emit) or None sampled along the diagonal: +lx runs
+    from the bottom-left corner (butt) to the top-right (tip), ly across it."""
+    cv = Canvas(n, n)
+    c = n / 2
+    k = math.sqrt(0.5)
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            lx, ly = (dx - dy) * k, (dx + dy) * k
+            hit = shape(lx, ly)
+            if hit:
+                cv.set(x, y, hit[0], hit[1])
+    return cv
+
+
+def jspear(n, shaft=None):
+    """Julium Spear: a dusky julium shaft with glowing julium rings, a gem butt, a crystal collar
+    and a long faceted crystal blade (lit face, dark face, a white-hot ridge) with two swept-back
+    crystal barbs. n = 12 for the icon, held_n for the long held sprite."""
+    sh = shaft or jdark
+    L = n * 0.7071 - 0.6
+    big = n >= 16
+    Lb = max(5.0, 2 * L * (0.3 if big else 0.42))
+    W = 2.5 if big else 1.8
+    b0 = L - Lb
+
+    def f(lx, ly):
+        a = abs(ly)
+        if lx < -L + 2.0 and a < 1.5:                                  # gem butt
+            return (reso[4], 0.9) if a < 0.6 else (jul[3], 0.5)
+        if b0 - 1.6 <= lx < b0 and a < 2.0:                            # crystal collar
+            return (jul[4], 0.8) if a < 0.7 else (sh[3], 0.0)
+        if lx >= b0:
+            t = (lx - b0) / Lb
+            hw = W * (t / 0.3 if t < 0.3 else (1 - t) / 0.7) + 0.35
+            if a <= hw:
+                if a < 0.5 or t > 0.88:
+                    return (reso[4], 1.0)
+                return (jul[3], 0.55) if ly < 0 else (jul[1], 0.3)
+            if 0 <= lx - b0 <= 2.0 and W * 0.5 + 0.8 < a <= W * 0.5 + 0.8 + (2.0 - (lx - b0)) * 0.9:
+                return (jul[2], 0.4)                                   # barbs
+            return None
+        if a <= 0.8:                                                   # the shaft
+            if int((lx + L) * 0.85) % 6 == 0:
+                return (jul[2], 0.45)
+            return (sh[3], 0.0) if ly < 0 else (sh[1], 0.0)
+        return None
+    return _diag(n, f)
+
+
+def jmace_ball():
+    """Julium Mace ball (15 x 15): a faceted julium sphere (light catching the top-left facets)
+    bristling with eight crystal spikes, each with a lit and a dark face."""
+    S = 15
+    cv = Canvas(S, S)
+    c = S / 2
+    for y in range(S):
+        for x in range(S):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            d = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            if d <= 4.6:
+                sec = int((a + math.pi) / (math.tau / 8)) % 8
+                lit = dx + dy < -1.5
+                col = (reso[4], 0.9) if (lit and d < 2.4) else ((jul[3], 0.5) if sec % 2 == 0 else (jul[2], 0.35))
+                if d > 3.8:
+                    col = (jul[1], 0.25)
+                cv.set(x, y, col[0], col[1])
+                continue
+            for i in range(8):
+                sa = i / 8 * math.tau + 0.2
+                da = (a - sa + math.pi) % math.tau - math.pi
+                hw = 1.35 * (7.4 - d) / 3.0
+                if 4.0 < d <= 7.4 and abs(da) * d <= hw:
+                    cv.set(x, y, jul[4] if da < 0 else jul[1], 0.8 if da < 0 else 0.3)
+                    break
+    return cv
+
+
+def jpulser():
+    """Crystal Pulser (15 x 16): a tall resonant crystal flanked by two julium shards, cradled in
+    curling julium claws on a short gem-capped grip, glowing wave arcs either side."""
+    cv = Canvas(15, 16)
+    gems.shard(cv, 4, 10, 6, 1.4, jul, -1.6, emit=0.7)
+    gems.shard(cv, 10, 10, 6, 1.4, jul, 1.6, emit=0.7)
+    gems.shard(cv, 7, 11, 11, 2.4, reso, 0.0, emit=0.9)
+    for (x, y) in ((3, 11), (4, 12), (5, 12), (9, 12), (10, 12), (11, 11), (2, 10), (12, 10)):   # claws
+        cv.set(x, y, jdark[3] if y < 12 else jdark[2])
+    for x in range(5, 10):
+        cv.set(x, 12, jdark[2])
+        cv.set(x, 13, jdark[1])
+    for y in (13, 14):
+        cv.set(7, y, jdark[0] if y == 14 else jdark[2])
+    cv.set(7, 15, jul[4], 1.0)                                        # gem cap
+    for (x, y) in ((1, 3), (0, 4), (0, 5), (0, 6), (1, 7)):           # wave arcs
+        cv.set(x, y, reso[3], 0.9)
+        cv.set(14 - x, y, reso[3], 0.9)
+    return cv
+
+
+def jsaber():
+    """Crystal Saber (16 x 16): a curved crystal cutlass blade - lit face, dark face and a glowing
+    cutting edge along the outer curve - over a julium knuckle-bow guard with a gem, a wrapped
+    grip and a gem pommel."""
+    L = 16 * 0.7071 - 0.6
+
+    def f(lx, ly):
+        a = abs(ly)
+        if lx < -L + 1.6 and a < 1.3:
+            return (reso[4], 1.0) if a < 0.5 else (jul[3], 0.5)       # pommel gem
+        if -L + 1.6 <= lx < -2.6 and a <= 0.8:
+            return (jdark[2], 0.0) if int(lx * 1.4) % 2 else (jdark[1], 0.0)   # wrapped grip
+        if -L + 2.2 <= lx < -2.4 and 2.4 <= ly <= 3.2:
+            return (jdark[3], 0.0)                                     # knuckle bow
+        if -2.6 <= lx < -1.4 and a <= 3.2:
+            return (jul[4], 1.0) if a < 0.7 else (jdark[3], 0.0)      # guard + gem
+        if lx >= -1.4:
+            t = (lx + 1.4) / (L + 1.4)
+            mid = 1.4 * t * t                                          # the blade curves back
+            hw = 2.0 * (1 - t ** 2.6) + 0.3
+            o = ly - mid
+            if abs(o) <= hw:
+                if o < -hw + 0.8:
+                    return (reso[4], 1.0)                              # the glowing edge
+                return (jul[3], 0.55) if o < 0.2 else (jul[1], 0.3)
+        return None
+    return _diag(16, f)
+
+
 def art(icon, shapes, outline, spear, held_n):
     """name -> canvas, exported as assets/items/<name>.png. `shapes` = items.py's shared
     ascii art, `spear(n, blade, shaft, bind)` its spear drawer, `held_n` its held size."""
@@ -155,13 +286,12 @@ def art(icon, shapes, outline, spear, held_n):
         "julium_helmet": icon(shapes["helm"], armour),
         "julium_chestplate": icon(shapes["mail"], armour),
         "julium_tail": icon(shapes["greaves"], armour),
-        "julium_spear": spear(12, jul, jdark, jul),
-        "julium_spear_held": spear(held_n("julium_spear"), jul, jdark, jul),
-        "julium_mace": mace_ball(outline),
-        "crystal_pulser": pulser(outline),
+        "julium_spear": outline(jspear(12), darken=3),
+        "julium_spear_held": outline(jspear(held_n("julium_spear")), darken=3),
+        "julium_mace": outline(jmace_ball(), darken=3),
+        "crystal_pulser": outline(jpulser(), darken=3),
         "crystal_cutter": dagger(outline),
-        "crystal_saber": icon(SABER, {"a": jul[1], "W": reso[4], "c": jul[3], "g": jdark[2], "h": jdark[0]},
-                              glow={"W": 1.0, "c": 0.7, "a": 0.3}),
+        "crystal_saber": outline(jsaber(), darken=3),
         "ink_sack": icon(INK_SACK, {"a": sack[0], "b": sack[2], "c": sack[1], "W": sack[4], "i": inkr[2],
                                     "I": inkr[1]}),
         "inkscreen": icon(shapes["screen"], {"a": inkr[0], "b": inkr[2], "r": sack[2], "f": sack[1],

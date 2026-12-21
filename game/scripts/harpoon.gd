@@ -119,7 +119,7 @@ func _land() -> void:
 	_quake = 0.45
 	world._shake = maxf(world._shake, 0.4)
 	for c in world.targets():
-		if not is_instance_valid(c) or c.is_in_group("npcs"):
+		if not is_instance_valid(c):
 			continue
 		if world.hit_body(c, tip, tip, r):
 			c.hurt(float(def.quake_damage) * Game.damage_mult() * randf_range(0.9, 1.1), tip, float(def.knockback) * 0.7)

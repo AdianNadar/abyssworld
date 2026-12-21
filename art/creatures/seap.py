@@ -162,12 +162,12 @@ def build():
     entries = [
         dict(name="seap", category="creature", file="assets/creatures/seap/seap.png", frames=FRAMES, rows=2,
              behaviour="seap", ai="seap", disposition="hostile", boss=True, boss_n=7, title="S.E.A.P.",
-             biome="reef", hp=16000, speed=65, jet_speed=360, jet_speed2=430, contact_damage=55, claw_damage=85,
-             laser_damage=30, laser_damage2=42, laser_tick=0.2, laser_range=420, sweep=1.4, sweep2=2.2,
+             biome="reef", hp=16000, speed=65, jet_speed=360, jet_speed2=430, contact_damage=55, claw_damage=50, claw_damage2=60,
+             laser_damage=40, laser_damage2=52, laser_tick=0.2, laser_range=420, sweep=1.4, sweep2=2.2,
              probes=2, probe_cap=8, phase2=1.0 / 3.0, sockets=[list(s) for s in SOCKETS], eye=list(EYE),
              leg_reach=46, fps=4,
              found="Power the broken beacon in the titanium lab (Reef surface) with an Ocean's Bolt",
-             drops=[["titanium_bar", 1.0, 50, 50], ["thermal_gear", 1.0, 1, 1]],
+             drops=[["titanium_bar", 1.0, 50, 50], ["thermal_gear", 1.0, 1, 1], ["seap_trophy", 1.0, 1, 1]],
              chance_drops=[["sea_jetpack", 0.25, 1], ["seap_laser", 0.2, 1]], only_drops=True,
              desc="S.E.A.P.: a vast titanium probe that answered the lab's beacon, all riveted plate and one great "
                   "sensor eye. It walks the water on spider legs that fold away when it jets, zooming at you on "

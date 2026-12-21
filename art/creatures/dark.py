@@ -419,7 +419,7 @@ SPECIES = {
     "gulper_eel": (gulper_eel, GULP_SWIM + 1, dict(D, ai="eel", disposition="hostile", hp=80, speed=20, burst=72,
                    accel=110, turn=3.0, attack_turn=3.8, damage=26, notice=120, attack_range=10, attack_cooldown=1.8,
                    swim_frames=GULP_SWIM, bite_frame=GULP_SWIM, fps=5.0, body=[14, 3], body_off=4, mouth=20,
-                   climb=1.4, tilt=1.4, flip_cd=0.3, behind=0.2, turn_keep=0.8, drops=[],
+                   climb=1.4, tilt=1.4, flip_cd=0.3, behind=0.2, turn_keep=0.8, drops=[["depth_gauge", 0.02, 1, 1]],
                    desc="Gulper eel: a long, thin black eel that is almost all mouth - a huge loose pouch of a jaw - "
                         "with a whip of a tail ending in a glowing pink lure. It winds through the Dark Caverns; when it "
                         "sees you it slides in and gulps, then backs off and comes again.")),
@@ -427,14 +427,14 @@ SPECIES = {
                      accel=90, turn=3.0, attack_turn=3.6, damage=18, notice=140, attack_range=9, attack_cooldown=1.1,
                      give_up=300, chase_time=14.0, rest=4.0, swim_frames=LS_SWIM, bite_frame=LS_SWIM, fps=5.0,
                      body=[11, 3], body_off=0, mouth=13, climb=0.8, tilt=0.8, flip_cd=0.4, behind=0.25,
-                     turn_keep=0.62, pack=[2, 3], drops=[],
+                     turn_keep=0.62, pack=[2, 3], drops=[["depth_gauge", 0.02, 1, 1]],
                      desc="Lanternshark: a small, slim black shark whose belly and flanks are dotted with glowing blue "
                           "lights. They hunt the Dark Caverns in twos and threes, picking you up from far off and "
                           "coming back again and again.")),
     "loosejaw": (loosejaw, LJ_SWIM + 2, dict(D, ai="ambusher", disposition="hostile", hp=35, speed=12, burst=190,
                  accel=360, turn=3.2, damage=16, sight=130, attack_range=9, attack_cooldown=2.2, swim_frames=LJ_SWIM,
                  dash_frame=LJ_SWIM, bite_frame=LJ_SWIM + 1, fps=5.0, body=[11, 2], body_off=0, mouth=16, climb=0.9,
-                 tilt=0.9, flip_cd=0.3, behind=0.25, turn_keep=0.5, drops=[],
+                 tilt=0.9, flip_cd=0.3, behind=0.25, turn_keep=0.5, drops=[["depth_gauge", 0.02, 1, 1]],
                  desc="Loosejaw: a small black dragonfish, like a little barracuda, with a huge open lower jaw and a "
                       "glowing red light under its eye. It hangs still in the dark, then darts in a straight line, "
                       "snaps once and shoots on past.")),
@@ -442,7 +442,7 @@ SPECIES = {
                          burst=130, accel=220, turn=5.0, contact_damage=12, notice=110, ink_range=24, ink_cd=5.0,
                          flee_time=2.5, ink_life=2.0, ink_radius=14, ink_dps=8, inked_time=3.0,
                          swim_frames=SQ_SWIM, jet_frame=SQ_SWIM, fps=5.0, body=[8, 3], body_off=0, mouth=12,
-                         climb=1.4, tilt=1.2, flip_cd=0.15, behind=0.1, turn_keep=0.85, drops=[],
+                         climb=1.4, tilt=1.2, flip_cd=0.15, behind=0.1, turn_keep=0.85, drops=[["depth_gauge", 0.02, 1, 1]],
                          desc="Strawberry squid: a small red squid speckled with glowing spots, one eye huge and one "
                               "small. It keeps its distance; come within 3 tiles and it squirts a cloud of ink and jets "
                               "away. The ink hurts while you are in it and leaves you Inked: your glow snuffed out for "
@@ -451,7 +451,7 @@ SPECIES = {
                     accel=260, turn=2.5, damage=34, sight=110, attack_range=12, attack_cooldown=2.8,
                     swim_frames=ANG_SWIM, dash_frame=ANG_SWIM, bite_frame=ANG_SWIM + 1, fps=3.0, body=[9, 6],
                     body_off=0, mouth=14, climb=0.6, tilt=0.6, flip_cd=0.5, behind=0.3, turn_keep=0.6,
-                    light_col="bff8f0", light_k=1.0, light_energy=1.5, drops=[],
+                    light_col="bff8f0", light_k=1.0, light_energy=1.5, drops=[["depth_gauge", 0.02, 1, 1]],
                     desc="Deep angler: a big-headed black anglerfish, its wide jaw full of needle teeth. The bright "
                          "lure on its rod lights up the caverns all around it - follow the light and it lunges.")),
     "dark_goliath": ((lambda f: dark_grouper(f, 2.0)), GOL_SWIM + 3, dict(
@@ -459,7 +459,8 @@ SPECIES = {
         speed=20, lunge=250, contact_damage=30, gulp_damage=55, chomp_damage=75, rock_damage=32, suction=300,
         inked_time=1.0, phase2=0.5, found="Grouper nests (Dark Caverns)", body=[40, 17], mouth=44, swim_frames=GOL_SWIM, fps=2.5, front="assets/creatures/dark_goliath_front.png",
         drops=[["sea_leather", 1.0, 10, 20], ["fish_guts", 1.0, 80, 150], ["goliath_eye", 1.0, 1, 2],
-               ["tasty_egg", 1.0, 10, 15], ["grouper_egg", 0.1, 1, 1]], only_drops=True,
+               ["tasty_egg", 1.0, 10, 15], ["grouper_egg", 0.1, 1, 1],
+               ["goliath_trophy", 1.0, 1, 1]], only_drops=True,
         desc="The Dark Goliath: a giant grouper as big as King Crabnaut - the biggest thing in the sea - near-black, "
              "scarred, a row of glowing blue spots down each flank. It guards its eggs in the grouper nests of the "
              "Dark Caverns: break a clutch and its face fades out of the dark, staring at you, before it turns on "
@@ -477,7 +478,7 @@ SPECIES = {
     "alfonsino": (alfonsino, ALF_SWIM + 1, dict(D, ai="shoal", disposition="passive", hp=16, speed=18, burst=82,
                   accel=170, turn=5.0, damage=8, attack_range=7, attack_cooldown=1.1, anger_time=10.0, alert_range=120,
                   swim_frames=ALF_SWIM, bite_frame=ALF_SWIM, fps=6.0, body=[5, 3], body_off=0, mouth=8, climb=1.0,
-                  tilt=1.0, flip_cd=0.12, behind=0.12, turn_keep=0.85, pack=[3, 5], drops=[],
+                  tilt=1.0, flip_cd=0.12, behind=0.12, turn_keep=0.85, pack=[3, 5], drops=[["depth_gauge", 0.02, 1, 1]],
                   desc="Alfonsino: small deep-red fish with enormous golden-ringed eyes, in schools of 3-5. "
                        "Harmless until you hit one - then the whole school turns on you and bites.")),
 }

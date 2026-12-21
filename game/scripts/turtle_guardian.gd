@@ -1,10 +1,12 @@
 extends Node2D
 ## Verdant set (full Verdant armour): the Turtle Guardian. A small spectral turtle hovers above
-## you and nips anything that comes close (BITE damage every BITE_CD s within BITE_R px). When
-## you are hit while it is ready, it becomes a great green turtle-shell shield (turtle_shield.png,
-## 32 angles, 52 px across - art/items/colossus_items.py) on the side the
-## hit came from (SHIELD_T s): the shield keeps its place beside you, hits from within its arc
-## are blocked (world.hurt_player asks `blocks`), and creatures that touch it are pushed back.
+## you and nips anything that comes close (BITE damage every BITE_CD s within BITE_R px). When it
+## is ready and something hostile comes within WARN px, or a hit is about to land, it becomes a
+## great green turtle-shell shield (turtle_shield.png, 32 angles, 52 px across -
+## art/items/colossus_items.py) on that side (SHIELD_T s) and that hit is caught by it
+## (world.hurt_player asks `catch`). The shield is a real barrier: every hit from within its arc
+## is stopped, and creatures can't pass it - they are held outside it and lose the speed that
+## carried them in (bosses aren't moved, but their hits from that side are still stopped).
 ## The guardian is gone while the shield is up and comes back COOLDOWN s after it was raised.
 ## Made / freed by world._tick_guardian while the set is worn.
 
@@ -17,7 +19,8 @@ var _bite := 0.0
 var _t := 0.0
 const SHIELD_T := 3.0
 const COOLDOWN := 5.0
-const ARC := 1.1                      # radians either side of the shield's facing that it covers
+const ARC := 1.0                      # radians either side of the shield's facing that it covers
+const WARN := 26.0                    # a hostile this close raises the shield toward it
 const SHIELD_R := 24.0
 const BITE := 12.0
 const BITE_CD := 0.6
@@ -48,10 +51,18 @@ func blocks(from: Vector2) -> bool:
 	return absf(d.angle_to(_shield_dir)) < ARC
 
 
-## You were hit (the hit landed): raise the shield toward it if the guardian is ready.
-func on_hit(from: Vector2) -> void:
+## A hit is about to land from `from`: true if the shield stops it - it is already up on that
+## side, or the guardian is ready and raises it there now, catching this very hit.
+func catch(from: Vector2) -> bool:
+	if blocks(from):
+		return true
 	if not ready_now():
-		return
+		return false
+	raise(from)
+	return true
+
+
+func raise(from: Vector2) -> void:
 	_shield_dir = (from - player.global_position).normalized()
 	if _shield_dir == Vector2.ZERO:
 		_shield_dir = Vector2(player.facing, 0)
@@ -67,16 +78,31 @@ func _process(delta: float) -> void:
 	_cool = maxf(0.0, _cool - delta)
 	_bite = maxf(0.0, _bite - delta)
 	var pp: Vector2 = player.global_position
-	if _shield_t > 0.0:                            # creatures can't pass the shield
-		var c := pp + _shield_dir * SHIELD_R
+	if ready_now():                                # a hostile closing in: up goes the shield
 		for cr in Game.live_creatures():
-			if not is_instance_valid(cr) or cr.is_in_group("npcs") or cr.has_method("is_boss"):
+			if _hostile(cr) and cr.global_position.distance_to(pp) < WARN + _rad(cr):
+				raise(cr.global_position)
+				break
+	if _shield_t > 0.0:                            # a barrier: creatures are held outside its arc
+		for cr in Game.live_creatures():
+			if not is_instance_valid(cr) or cr.is_in_group("npcs") or cr.has_method("is_boss") \
+					or cr.is_in_group("allies") or not "def" in cr:
 				continue
-			var d: Vector2 = cr.global_position - c
-			var side := d.dot(_shield_dir.orthogonal())
-			if absf(side) < 28.0 and d.dot(_shield_dir) < 16.0 and d.dot(_shield_dir) > -8.0:
-				cr.global_position = c + _shield_dir * 16.0 + _shield_dir.orthogonal() * side
-	elif ready_now() and _bite <= 0.0:              # the guardian nips whatever gets close
+			var d: Vector2 = cr.global_position - pp
+			var keep := SHIELD_R + 6.0 + _rad(cr) * 0.5
+			if d.length() >= keep or absf(d.angle_to(_shield_dir)) > ARC + 0.25:
+				continue
+			var n := d.normalized() if d.length() > 0.5 else _shield_dir
+			cr.global_position = pp + n * keep
+			for v in ["velocity", "vel"]:                # lose the speed that carried it in
+				if v in cr and cr.get(v) is Vector2:
+					var cv: Vector2 = cr.get(v)
+					var into := cv.dot(-n)
+					if into > 0.0:
+						cr.set(v, cv + n * into * 1.6)
+			if randf() < delta * 6.0:
+				world.dust.puff(pp + n * (SHIELD_R + 2.0), n * 20.0, Color(0.5, 1.0, 0.7), 1)
+	if _shield_t <= 0.0 and ready_now() and _bite <= 0.0:              # the guardian nips whatever gets close
 		var g := pp + Vector2(0, -16)
 		for cr in world.targets():
 			if not is_instance_valid(cr) or cr.is_in_group("npcs") or cr.has_method("is_dummy"):
@@ -86,6 +112,16 @@ func _process(delta: float) -> void:
 				cr.hurt(BITE * Game.damage_mult(), g, 30.0)
 				break
 	queue_redraw()
+
+
+func _hostile(c) -> bool:
+	if not is_instance_valid(c) or c.is_in_group("npcs") or not "def" in c:
+		return false
+	return str(c.def.get("disposition", "")) == "hostile" or (c.has_method("aggressive") and c.aggressive())
+
+
+func _rad(c) -> float:
+	return float(c.hit_radius()) if c.has_method("hit_radius") else 8.0
 
 
 static var _tex_shield: Texture2D = null

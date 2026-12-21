@@ -81,6 +81,7 @@ func _process(delta: float) -> void:
 			_life += delta
 			var nxt := global_position + vel * delta
 			var stop: Vector2 = world.clip_to_solid(global_position, nxt)
+			world.hit_schools(global_position, stop, damage() * Game.damage_mult())
 			for c in world.targets():
 				if not is_instance_valid(c):
 					continue

@@ -2,15 +2,16 @@
 `py draw.py art/items/items.py`).
 
 The Voltwing always drops 1 Ocean's Bolt, plus exactly one of Ray Wings / Ray Sweeper / Voltray
-Saddle (1/3 each: creature `drop_one`, world.voltwing_defeated).
+Saddle (1/3 each: creature `drop_one`, world.voltwing_defeated), plus the Ocean's Boltshot 50% on top
+(`chance_drops`).
 
   oceans_bolt   Material: a captured bolt of living ocean lightning (later: powers a beacon).
   ray_wings     Accessory: stat `hover` (you hold still instead of sinking; player.gd) and +50% speed.
   ray_sweeper   Melee (style sword, 8 blocks, fast, low damage). Every creature a swing hits sends a
-                ray (ray_sweep.gd) sweeping straight from ray_reach blocks before it to ray_reach
+                ray (ray_sweep.gd) gathering ray_from blocks before it, then sweeping through to ray_past
                 past it, along the swing: ray_damage to each creature it crosses.
-  boltrain      Ocean's Boltrain (style boltrain, boltrain.gd): hold to strike the aimed spot once a
-                second. No recipe until the Spell Book exists (god mode only).
+  boltrain      Ocean's Boltshot (id/style still boltrain, boltrain.gd): hold to strike the aimed spot
+                once a second. 50% Voltwing drop.
   ray_mount     Mount (Ray Saddle): rides the manta ray sheet; fast, quick to accelerate
                 (`accel`), and sinks quickly when you let go (`sink`)."""
 from pixelkit import Canvas, ramp
@@ -107,17 +108,17 @@ def items():
              desc="A pair of the Voltwing's wings, light as water. You hold still instead of sinking, and swim 50% "
                   "faster."),
         dict(id="ray_sweeper", name="Ray Sweeper", type="weapon", style="sword", damage=22, range=64, cooldown=0.22,
-             knockback=35, ray_damage=60, ray_reach=5,
-             desc="A long crackling blade (8 blocks) that swings fast but hits lightly. Every creature it strikes "
-                  "calls a voltage ray that sweeps straight through it, from 5 blocks before it to 5 blocks past "
-                  "(along your swing), hitting hard: 60 damage to everything in its path. Best on foes that hold "
-                  "still. 22 damage."),
+             knockback=35, ray_damage=60, ray_from=10, ray_past=7, held="assets/items/ray_sweeper_held.png",
+             desc="A great crackling blade (8 blocks) that swings fast but hits lightly. Every creature it strikes "
+                  "calls a manta of living voltage: it gathers 10 blocks back along your swing, then a split second "
+                  "later sweeps straight through the creature and 7 blocks past it, hitting hard: 60 damage to "
+                  "everything in its path. Best on foes that hold still. 22 damage."),
         dict(id="ray_mount", name="Ray Saddle", type="mount", mount="manta_ray", speed=240, accel=3.0, sink=45,
              desc="A saddle that calls a ray to ride: fast, quick to get going, but it sinks fast as soon as you stop "
                   "swimming. Put it in the mount slot and press R."),
-        dict(id="boltrain", name="Ocean's Boltrain", type="weapon", style="boltrain", damage=120, cooldown=1.0,
+        dict(id="boltrain", name="Ocean's Boltshot", type="weapon", style="boltrain", damage=120, cooldown=1.0,
              range=320, radius=12, knockback=30, glow=True,
-             desc="An Ocean's Bolt bound into a spell book. Hold to call a lightning bolt down onto the exact spot "
+             desc="A crackling shard of the Voltwing's storm. Hold to call a lightning bolt down onto the exact spot "
                   "you aim at, once a second (up to 40 blocks away): 120 damage to anything right there. Aim true."),
     ]
 
@@ -128,7 +129,7 @@ def recipes():
 
 SOURCES = {
     "oceans_bolt": "Dropped by the Voltwing (boss): always 1.",
-    "boltrain": "Not craftable yet: Ocean's Bolt + a Spell Book (the Spell Book comes later). God mode only for now.",
+    "boltrain": "Dropped by the Voltwing (boss): 50%, on top of its other spoils.",
     "ray_wings": "Dropped by the Voltwing (boss): one of Ray Wings, Ray Sweeper or Ray Saddle (1/3 each).",
     "ray_sweeper": "Dropped by the Voltwing (boss): one of Ray Wings, Ray Sweeper or Ray Saddle (1/3 each).",
     "ray_mount": "Dropped by the Voltwing (boss): one of Ray Wings, Ray Sweeper or Ray Saddle (1/3 each).",

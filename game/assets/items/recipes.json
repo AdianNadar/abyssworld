@@ -637,7 +637,7 @@
   "name": "craft_iron_plate",
   "category": "recipe",
   "file": "assets/items/iron_plate.png",
-  "desc": "1x Iron Plate <- 20 Iron Bar (at Anvil)"
+  "desc": "1x Iron Shield <- 20 Iron Bar (at Anvil)"
  },
  {
   "output": "wood_helmet",
@@ -3651,7 +3651,7 @@
     5
    ],
    [
-    "eld_fragment",
+    "verdant_shell",
     3
    ],
    [
@@ -3663,7 +3663,7 @@
   "name": "craft_colossus_helm",
   "category": "recipe",
   "file": "assets/items/colossus_helm.png",
-  "desc": "1x Colossus's Helm <- 5 Julium Bar + 3 Eld Fragment + 1 Resonant Crystal (at Anvil)"
+  "desc": "1x Colossus's Helm <- 5 Julium Bar + 3 Verdant Shell + 1 Resonant Crystal (at Anvil)"
  },
  {
   "output": "shell_slam",
@@ -3674,7 +3674,7 @@
     20
    ],
    [
-    "eld_fragment",
+    "verdant_shell",
     8
    ]
   ],
@@ -3682,7 +3682,26 @@
   "name": "craft_shell_slam",
   "category": "recipe",
   "file": "assets/items/shell_slam.png",
-  "desc": "1x Shell Slam <- 20 Chain + 8 Eld Fragment (at Anvil)"
+  "desc": "1x Shell Slam <- 20 Chain + 8 Verdant Shell (at Anvil)"
+ },
+ {
+  "output": "titanium_torch",
+  "count": 5,
+  "inputs": [
+   [
+    "titanium_bar",
+    1
+   ],
+   [
+    "biog",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_titanium_torch",
+  "category": "recipe",
+  "file": "assets/items/titanium_torch.png",
+  "desc": "5x Titanium Torch <- 1 Titanium Bar + 1 Biog (at Anvil)"
  },
  {
   "output": "titanium_brick",
@@ -3921,5 +3940,861 @@
   "category": "recipe",
   "file": "assets/items/divers_console.png",
   "desc": "1x Diver's Console <- 1 Fish Scanner + 1 DPS Meter + 1 Pocket Watch (at Anvil)"
+ },
+ {
+  "output": "tide_potion",
+  "count": 2,
+  "inputs": [
+   [
+    "shining_pearl",
+    1
+   ],
+   [
+    "glass_bottle",
+    1
+   ],
+   [
+    "kelp_fiber",
+    5
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_tide_potion",
+  "category": "recipe",
+  "file": "assets/items/tide_potion.png",
+  "desc": "2x Tide Regen Potion <- 1 Shining Pearl + 1 Glass Bottle + 5 Kelp (at Blender)"
+ },
+ {
+  "output": "fish_food",
+  "count": 5,
+  "inputs": [
+   [
+    "fish_juice",
+    1
+   ],
+   [
+    "biog",
+    2
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_fish_food",
+  "category": "recipe",
+  "file": "assets/items/fish_food.png",
+  "desc": "5x Fish Food <- 1 Fish Juice + 2 Biog (at Blender)"
+ },
+ {
+  "output": "sunken_bell",
+  "count": 1,
+  "inputs": [
+   [
+    "gold_bar",
+    10
+   ],
+   [
+    "wood",
+    4
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_sunken_bell",
+  "category": "recipe",
+  "file": "assets/items/sunken_bell.png",
+  "desc": "1x Sunken Bell <- 10 Gold Bar + 4 Wood (at Anvil)"
+ },
+ {
+  "output": "kelp_net",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_fiber",
+    15
+   ],
+   [
+    "kelp_rope",
+    5
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_kelp_net",
+  "category": "recipe",
+  "file": "assets/items/kelp_net.png",
+  "desc": "1x Kelp Net <- 15 Kelp + 5 Kelp Rope (at Loom)"
+ },
+ {
+  "output": "reinforced_net",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_net",
+    1
+   ],
+   [
+    "titanium_bar",
+    6
+   ],
+   [
+    "chain",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_reinforced_net",
+  "category": "recipe",
+  "file": "assets/items/reinforced_net.png",
+  "desc": "1x Reinforced Net <- 1 Kelp Net + 6 Titanium Bar + 10 Chain (at Anvil)"
+ },
+ {
+  "output": "fishbowl",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    20
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_fishbowl",
+  "category": "recipe",
+  "file": "assets/items/fishbowl.png",
+  "desc": "1x Large Fishbowl <- 20 Glass (at Kiln)"
+ },
+ {
+  "output": "tank_small",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    50
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_tank_small",
+  "category": "recipe",
+  "file": "assets/items/tank_small.png",
+  "desc": "1x Small Tank <- 50 Glass (at Kiln)"
+ },
+ {
+  "output": "tank_medium",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    100
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_tank_medium",
+  "category": "recipe",
+  "file": "assets/items/tank_medium.png",
+  "desc": "1x Medium Tank <- 100 Glass (at Kiln)"
+ },
+ {
+  "output": "tank_large",
+  "count": 1,
+  "inputs": [
+   [
+    "glass_block",
+    200
+   ]
+  ],
+  "station": "kiln",
+  "name": "craft_tank_large",
+  "category": "recipe",
+  "file": "assets/items/tank_large.png",
+  "desc": "1x Large Tank <- 200 Glass (at Kiln)"
+ },
+ {
+  "output": "royal_scarf",
+  "count": 1,
+  "inputs": [
+   [
+    "royal_sea_fur",
+    8
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_royal_scarf",
+  "category": "recipe",
+  "file": "assets/items/royal_scarf.png",
+  "desc": "1x Royal Fur Scarf <- 8 Royal Sea Fur (at Loom)"
+ },
+ {
+  "output": "shell_buckler",
+  "count": 1,
+  "inputs": [
+   [
+    "iron_plate",
+    1
+   ],
+   [
+    "verdant_shell",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_shell_buckler",
+  "category": "recipe",
+  "file": "assets/items/shell_buckler.png",
+  "desc": "1x Shell Buckler <- 1 Iron Shield + 10 Verdant Shell (at Anvil)"
+ },
+ {
+  "output": "storm_charm",
+  "count": 1,
+  "inputs": [
+   [
+    "oceans_bolt",
+    1
+   ],
+   [
+    "titanium_bar",
+    5
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_storm_charm",
+  "category": "recipe",
+  "file": "assets/items/storm_charm.png",
+  "desc": "1x Storm Charm <- 1 Ocean's Bolt + 5 Titanium Bar (at Anvil)"
+ },
+ {
+  "output": "flag_red",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_red",
+  "category": "recipe",
+  "file": "assets/items/flag_red.png",
+  "desc": "1x Red Flag <- 6 Kelp Rope + 2 Wood (at Loom)"
+ },
+ {
+  "output": "flag_blue",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_blue",
+  "category": "recipe",
+  "file": "assets/items/flag_blue.png",
+  "desc": "1x Blue Flag <- 6 Kelp Rope + 2 Wood (at Loom)"
+ },
+ {
+  "output": "flag_green",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_green",
+  "category": "recipe",
+  "file": "assets/items/flag_green.png",
+  "desc": "1x Green Flag <- 6 Kelp Rope + 2 Wood (at Loom)"
+ },
+ {
+  "output": "flag_yellow",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_yellow",
+  "category": "recipe",
+  "file": "assets/items/flag_yellow.png",
+  "desc": "1x Yellow Flag <- 6 Kelp Rope + 2 Wood (at Loom)"
+ },
+ {
+  "output": "flag_purple",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_purple",
+  "category": "recipe",
+  "file": "assets/items/flag_purple.png",
+  "desc": "1x Purple Flag <- 6 Kelp Rope + 2 Wood (at Loom)"
+ },
+ {
+  "output": "flag_black",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_black",
+  "category": "recipe",
+  "file": "assets/items/flag_black.png",
+  "desc": "1x Black Flag <- 6 Kelp Rope + 2 Wood (at Loom)"
+ },
+ {
+  "output": "white_flag",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_fiber",
+    10
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_white_flag",
+  "category": "recipe",
+  "file": "assets/items/white_flag.png",
+  "desc": "1x White Flag <- 10 Kelp (at Loom)"
+ },
+ {
+  "output": "royal_flag",
+  "count": 1,
+  "inputs": [
+   [
+    "narwhal_crown",
+    1
+   ],
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_royal_flag",
+  "category": "recipe",
+  "file": "assets/items/royal_flag.png",
+  "desc": "1x Royal Flag <- 1 Narwhal King's Crown + 6 Kelp Rope + 2 Wood (at Loom)"
+ },
+ {
+  "output": "banner_crab",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "supercrab_plate",
+    2
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_crab",
+  "category": "recipe",
+  "file": "assets/items/banner_crab.png",
+  "desc": "1x King Crabnaut Banner <- 6 Kelp Rope + 2 Supercrab Plate (at Loom)"
+ },
+ {
+  "output": "banner_swarm",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "vengeful_ghost_pearl",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_swarm",
+  "category": "recipe",
+  "file": "assets/items/banner_swarm.png",
+  "desc": "1x Dead Swarm Banner <- 6 Kelp Rope + 1 Vengeful Ghost Pearl (at Loom)"
+ },
+ {
+  "output": "banner_goliath",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "sea_leather",
+    3
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_goliath",
+  "category": "recipe",
+  "file": "assets/items/banner_goliath.png",
+  "desc": "1x Dark Goliath Banner <- 6 Kelp Rope + 3 Sea Leather (at Loom)"
+ },
+ {
+  "output": "banner_voltwing",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "oceans_bolt",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_voltwing",
+  "category": "recipe",
+  "file": "assets/items/banner_voltwing.png",
+  "desc": "1x Voltwing Banner <- 6 Kelp Rope + 1 Ocean's Bolt (at Loom)"
+ },
+ {
+  "output": "banner_narwhal",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "royal_sea_fur",
+    3
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_narwhal",
+  "category": "recipe",
+  "file": "assets/items/banner_narwhal.png",
+  "desc": "1x Narwhal King Banner <- 6 Kelp Rope + 3 Royal Sea Fur (at Loom)"
+ },
+ {
+  "output": "banner_colossus",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "verdant_shell",
+    3
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_colossus",
+  "category": "recipe",
+  "file": "assets/items/banner_colossus.png",
+  "desc": "1x Reef Colossus Banner <- 6 Kelp Rope + 3 Verdant Shell (at Loom)"
+ },
+ {
+  "output": "banner_seap",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "titanium_bar",
+    3
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_seap",
+  "category": "recipe",
+  "file": "assets/items/banner_seap.png",
+  "desc": "1x S.E.A.P. Banner <- 6 Kelp Rope + 3 Titanium Bar (at Loom)"
+ },
+ {
+  "output": "flag_crab",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ],
+   [
+    "supercrab_plate",
+    2
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_crab",
+  "category": "recipe",
+  "file": "assets/items/flag_crab.png",
+  "desc": "1x King Crabnaut Flag <- 6 Kelp Rope + 2 Wood + 2 Supercrab Plate (at Loom)"
+ },
+ {
+  "output": "flag_swarm",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ],
+   [
+    "vengeful_ghost_pearl",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_swarm",
+  "category": "recipe",
+  "file": "assets/items/flag_swarm.png",
+  "desc": "1x Dead Swarm Flag <- 6 Kelp Rope + 2 Wood + 1 Vengeful Ghost Pearl (at Loom)"
+ },
+ {
+  "output": "flag_goliath",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ],
+   [
+    "sea_leather",
+    3
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_goliath",
+  "category": "recipe",
+  "file": "assets/items/flag_goliath.png",
+  "desc": "1x Dark Goliath Flag <- 6 Kelp Rope + 2 Wood + 3 Sea Leather (at Loom)"
+ },
+ {
+  "output": "flag_voltwing",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ],
+   [
+    "oceans_bolt",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_voltwing",
+  "category": "recipe",
+  "file": "assets/items/flag_voltwing.png",
+  "desc": "1x Voltwing Flag <- 6 Kelp Rope + 2 Wood + 1 Ocean's Bolt (at Loom)"
+ },
+ {
+  "output": "flag_narwhal",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ],
+   [
+    "royal_sea_fur",
+    3
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_narwhal",
+  "category": "recipe",
+  "file": "assets/items/flag_narwhal.png",
+  "desc": "1x Narwhal King Flag <- 6 Kelp Rope + 2 Wood + 3 Royal Sea Fur (at Loom)"
+ },
+ {
+  "output": "flag_colossus",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ],
+   [
+    "verdant_shell",
+    3
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_colossus",
+  "category": "recipe",
+  "file": "assets/items/flag_colossus.png",
+  "desc": "1x Reef Colossus Flag <- 6 Kelp Rope + 2 Wood + 3 Verdant Shell (at Loom)"
+ },
+ {
+  "output": "flag_seap",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    2
+   ],
+   [
+    "titanium_bar",
+    3
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_flag_seap",
+  "category": "recipe",
+  "file": "assets/items/flag_seap.png",
+  "desc": "1x S.E.A.P. Flag <- 6 Kelp Rope + 2 Wood + 3 Titanium Bar (at Loom)"
+ },
+ {
+  "output": "banner_red",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_red",
+  "category": "recipe",
+  "file": "assets/items/banner_red.png",
+  "desc": "1x Red Banner <- 6 Kelp Rope + 1 Wood (at Loom)"
+ },
+ {
+  "output": "banner_blue",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_blue",
+  "category": "recipe",
+  "file": "assets/items/banner_blue.png",
+  "desc": "1x Blue Banner <- 6 Kelp Rope + 1 Wood (at Loom)"
+ },
+ {
+  "output": "banner_green",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_green",
+  "category": "recipe",
+  "file": "assets/items/banner_green.png",
+  "desc": "1x Green Banner <- 6 Kelp Rope + 1 Wood (at Loom)"
+ },
+ {
+  "output": "banner_yellow",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_yellow",
+  "category": "recipe",
+  "file": "assets/items/banner_yellow.png",
+  "desc": "1x Yellow Banner <- 6 Kelp Rope + 1 Wood (at Loom)"
+ },
+ {
+  "output": "banner_purple",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_purple",
+  "category": "recipe",
+  "file": "assets/items/banner_purple.png",
+  "desc": "1x Purple Banner <- 6 Kelp Rope + 1 Wood (at Loom)"
+ },
+ {
+  "output": "banner_black",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_rope",
+    6
+   ],
+   [
+    "wood",
+    1
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_banner_black",
+  "category": "recipe",
+  "file": "assets/items/banner_black.png",
+  "desc": "1x Black Banner <- 6 Kelp Rope + 1 Wood (at Loom)"
+ },
+ {
+  "output": "white_banner",
+  "count": 1,
+  "inputs": [
+   [
+    "kelp_fiber",
+    10
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_white_banner",
+  "category": "recipe",
+  "file": "assets/items/white_banner.png",
+  "desc": "1x White Banner <- 10 Kelp (at Loom)"
+ },
+ {
+  "output": "royal_banner",
+  "count": 1,
+  "inputs": [
+   [
+    "narwhal_crown",
+    1
+   ],
+   [
+    "kelp_rope",
+    6
+   ]
+  ],
+  "station": "loom",
+  "name": "craft_royal_banner",
+  "category": "recipe",
+  "file": "assets/items/royal_banner.png",
+  "desc": "1x Royal Banner <- 1 Narwhal King's Crown + 6 Kelp Rope (at Loom)"
+ },
+ {
+  "output": "turtle_launcher",
+  "count": 1,
+  "inputs": [
+   [
+    "sand_launcher",
+    1
+   ],
+   [
+    "kelp_gun",
+    1
+   ],
+   [
+    "verdant_shell",
+    25
+   ],
+   [
+    "dynamite",
+    10
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_turtle_launcher",
+  "category": "recipe",
+  "file": "assets/items/turtle_launcher.png",
+  "desc": "1x Turtle Launcher <- 1 Sand Launcher + 1 Kelp Gun + 25 Verdant Shell + 10 Dynamite (at Anvil)"
+ },
+ {
+  "output": "julium_gun",
+  "count": 1,
+  "inputs": [
+   [
+    "julium_bar",
+    14
+   ],
+   [
+    "julium_crystal",
+    6
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_julium_gun",
+  "category": "recipe",
+  "file": "assets/items/julium_gun.png",
+  "desc": "1x Julium Gun <- 14 Julium Bar + 6 Julium Crystal (at Anvil)"
  }
 ]

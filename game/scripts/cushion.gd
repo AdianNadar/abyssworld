@@ -59,6 +59,7 @@ func pop(hit: bool) -> void:
 	world.dust.puff(position, Vector2(0, -6), Color(0.55, 0.75, 0.35), 6)
 	if not hit:
 		return
+	world.hit_schools_circle(position, RADIUS, DAMAGE * Game.damage_mult())
 	for c in world.targets():
 		if c == self or not is_instance_valid(c):
 			continue

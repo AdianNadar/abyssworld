@@ -86,7 +86,12 @@ def write_looks():
 
 def build():
     write_looks()
-    write_manifest("assets/characters/characters.json", [
+    poses = {"mer_idle": idle_cycle(8), "mer_swim": swim_cycle(8), "mer_ride": ride_cycle(6), "mer_cast": cast_cycle(),
+             "mer_drink": drink_cycle(4), "mer_sit": sit_cycle(4)}
+    m = Mermaid(look(), HEAD)
+    # per frame, the top-left of the 7x7 head (worn hats are drawn from it: player.gd _tick_hat)
+    heads = {k: [list(m._head_origin(p)) for p in ps] for k, ps in poses.items()}
+    entries = [
         {"name": "mer_idle", "category": "character", "file": "assets/characters/mer_idle.png", "frames": 8, "frame_size": [32, 32],
          "desc": "Player merfolk, idle: upright treading water. Tail wave, fluke flap, sculling arms, drifting hair. 7 fps."},
         {"name": "mer_swim", "category": "character", "file": "assets/characters/mer_swim.png", "frames": 8, "frame_size": [32, 32],
@@ -98,9 +103,11 @@ def build():
         {"name": "mer_drink", "category": "character", "file": "assets/characters/mer_drink.png", "frames": 4, "frame_size": [32, 32],
          "desc": "Player merfolk drinking fish juice: lifts the bottle, tips it, lowers it."},
         {"name": "mer_sit", "category": "character", "file": "assets/characters/mer_sit.png", "frames": 4, "frame_size": [32, 32],
-         "desc": "Player merfolk sitting on the Gold Throne: leaning back, tail laid forward over the seat, hands in the lap; a slow breath."}])
+         "desc": "Player merfolk sitting on the Gold Throne: leaning back, tail laid forward over the seat, hands in the lap; a slow breath."}]
+    for e in entries:
+        e["heads"] = heads[e["name"]]
+    write_manifest("assets/characters/characters.json", entries)
     lk = look()
-    m = Mermaid(lk, HEAD)
 
     def detail(cv):
         """HD only (no-op at 1x): tail scales, fin rays, hair strands - colours stay on each
@@ -111,9 +118,4 @@ def build():
         hd.ramp_shift(cv, lk.hair, lambda X, Y: (X - Y) % 4 == 0, -1)
         hd.ramp_shift(cv, lk.hair, lambda X, Y: (X - Y) % 4 == 2, 1)
         return cv
-    return {"mer_idle": [detail(m.frame(p)) for p in idle_cycle(8)],
-            "mer_swim": [detail(m.frame(p)) for p in swim_cycle(8)],
-            "mer_ride": [detail(m.frame(p)) for p in ride_cycle(6)],
-            "mer_cast": [detail(m.frame(p)) for p in cast_cycle()],
-            "mer_drink": [detail(m.frame(p)) for p in drink_cycle(4)],
-            "mer_sit": [detail(m.frame(p)) for p in sit_cycle(4)]}
+    return {k: [detail(m.frame(p)) for p in ps] for k, ps in poses.items()}

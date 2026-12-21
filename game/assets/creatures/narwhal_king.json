@@ -42,7 +42,8 @@
   "name": "narwhal_king",
   "category": "creature",
   "file": "assets/creatures/narwhal_king.png",
-  "frames": 8,
+  "frames": 16,
+  "vframes": 7,
   "behaviour": "narwhal_king",
   "ai": "narwhal_king",
   "disposition": "hostile",
@@ -58,12 +59,12 @@
   "contact_damage": 40,
   "tusk_damage": 65,
   "icicle_damage": 38,
-  "icicles": 4,
-  "icicles2": 6,
-  "icicle_speed": 150,
-  "icicle_home": 1.5,
+  "icicles": 3,
+  "icicle_speed": 280,
+  "crystal_dist": 150,
+  "crystal_form": 0.85,
   "phase2": 0.4,
-  "fps": 5,
+  "fps": 10,
   "body": [
    70,
    14
@@ -82,10 +83,28 @@
     1.0,
     12,
     16
+   ],
+   [
+    "antifreeze",
+    1.0,
+    5,
+    5
+   ],
+   [
+    "narwhal_crown",
+    0.1,
+    1,
+    1
+   ],
+   [
+    "baby_narwhal",
+    0.25,
+    1,
+    1
    ]
   ],
   "only_drops": true,
-  "desc": "The Narwhal King: a huge white narwhal with a gold crown and a spiral tusk of solid ice, come to avenge its calf. It fights like a jouster: it lowers its tusk, then charges straight through where you are; it weaves left and right as it rushes in; and it flicks icicles off its tusk that home in on you for a moment before flying straight. Its tusk hits much harder than its body. Below 40% health it charges faster and throws more icicles.",
+  "desc": "The Narwhal King: a huge white narwhal with a gold crown and a long spiral tusk plated in dark gold, come to avenge its calf. It fights like a jouster: it lowers its tusk, then charges straight through where you are; it weaves left and right as it rushes in; and it raises three great ice crystals out of the water around you that, one after another, shoot across at you on a slant. Its tusk hits much harder than its body. Below 40% health it charges faster and its crystals form and fly faster.",
   "rarity": "unique",
   "rarity_name": "Unique"
  }
