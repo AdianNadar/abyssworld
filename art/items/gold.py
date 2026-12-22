@@ -9,7 +9,7 @@
   gold_spear        Thrown, one use, 10 a craft: harder-hitting than the Iron Spear.
   gold_trident      (items.py: the old heirloom, now crafted) the Mini Trident made bigger and better.
   gold_plated       Gold Plated Block (Mat.GOLDPLATE, the wreck treasure shrines' block): 1 Gold Bar +
-                    20 of any rock -> 20 at the Furnace; 1 -> 4 walls. Shrine blocks drop it too.
+                    20 of any rock -> 20 at the Furnace; 1 -> 8 walls. Shrine blocks drop it too.
   gold furniture    the Gold set in furniture.py (made of Gold Plated Blocks, chests take gold bars).
   gold_throne       2 x 3: a gold throne with a red seat. Click / tap it within 3 blocks to sit
                     (world.sit); any move stands you up. Kelp Cushion + 15 Gold Bars, Workshop.
@@ -162,7 +162,7 @@ def recipes():
         dict(output="gold_chestplate", count=1, inputs=[["gold_bar", 25]], station=A),
         dict(output="gold_tail", count=1, inputs=[["gold_bar", 15]], station=A),
         dict(output="gold_plated", count=20, inputs=[["gold_bar", 1], ["any_rock", 20]], station=F),
-        dict(output="gold_plated_wall", count=4, inputs=[["gold_plated", 1]], station="coral_shelf"),
+        dict(output="gold_plated_wall", count=8, inputs=[["gold_plated", 1]], station="coral_shelf"),
         dict(output="gold_throne", count=1, inputs=[["kelp_cushion", 1], ["gold_bar", 15]], station="workshop"),
         dict(output="burst_statue", count=1, inputs=[["resonant_crystal", 1], ["sulphur", 15], ["gold_bar", 8], ["wood", 20]],
              station=A),

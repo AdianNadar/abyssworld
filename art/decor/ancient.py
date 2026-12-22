@@ -9,6 +9,10 @@ kinds (placed by world.gd _rocky_under):
   mussel         single mussels; stacked into clusters in the tunnels (hit one: the stack breaks)
   ancient_pillar tall fluted pillars standing behind the arena (background: never in the way), whole or broken
   ancient_lamp   marble braziers holding a pale glowing crystal (lit; arena and the way in)
+  ancient_merfolk  merfolk statues of the drowned city: a guardian with a trident, a crowned king
+                 holding a shell, a broken torso (lost-city ruins, world._ruin)
+  ruin_rubble    heaps of broken sandstone brick from the fallen parts of the ruins
+  gold_rubble    spilled gold coins among broken brick and a cracked gold plate (ruins only)
 All marble is whitish with grey veins, cracked and chipped; mussels are dark blue-black.
 """
 import random
@@ -23,6 +27,9 @@ marble = ramp("an_marble", "#d2cec4", dark=4, light=1, hue_shift=0.01)
 vein = ramp("an_vein", "#8a8c98", dark=2, light=1)
 moss = ramp("an_moss", "#6c7a5a", dark=2, light=1)
 mus = ramp("an_mussel", "#34406a", dark=2, light=3, hue_shift=0.02)
+sand = ramp("an_sandstone", "#c8a26c", dark=3, light=2)                 # Mat.SANDSTONE bricks
+gold = ramp("an_gold", "#d8a830", dark=3, light=2)
+WHITE = (255, 255, 240)
 M = marble[3]
 MD = marble[2]
 MDD = marble[1]
@@ -294,6 +301,88 @@ def lamp(seed):
     return finish(cv)
 
 
+# ------------------------------------------------------------------ the drowned city (lost-city ruins)
+def merfolk_statue(kind, seed):
+    """A marble merfolk on a fluted pedestal: "guardian" (trident), "king" (crown, shell), "broken"."""
+    rr = random.Random(seed)
+    cv = Canvas(22, 44)
+    pedestal(cv, 8, 34, 6, 10, rr)
+    if kind == "broken":                                  # only the tail and half a torso remain
+        cv.poly([(9, 34), (8, 28), (10, 22), (13, 22), (14, 28), (13, 34)], M)
+        cv.poly([(8, 34), (4, 36), (6, 31)], M)
+        cv.poly([(14, 34), (18, 36), (16, 31)], MD)
+        cv.rect(9, 17, 13, 21, M)
+        for x in range(9, 14):
+            for y in range(17, 17 + rr.randint(1, 3)):
+                cv.set(x, y, (0, 0, 0, 0))
+    else:
+        cv.poly([(9, 34), (8, 28), (9, 22), (13, 22), (14, 28), (13, 34)], M)   # tail
+        cv.poly([(8, 34), (4, 36), (6, 31)], M)                                  # fluke
+        cv.poly([(14, 34), (18, 36), (16, 31)], MD)
+        for y in (25, 28, 31):                                                   # scales
+            cv.line(10, y, 12, y, MD)
+        cv.rect(9, 13, 13, 21, M)                                                # torso
+        cv.line(10, 14, 10, 20, ML)
+        cv.ellipse(11, 9, 3, 3, M)                                               # head
+        cv.line(8, 9, 7, 15, MD)                                                 # hair
+        cv.line(14, 9, 15, 15, MD)
+        if kind == "guardian":
+            cv.line(17, 1, 17, 33, MDD)                                          # trident
+            for x in (15, 17, 19):
+                cv.line(x, 1, x, 4, MDD)
+            cv.line(15, 4, 19, 4, MDD)
+            cv.line(13, 15, 16, 12, M)                                           # arm to it
+            cv.line(9, 15, 7, 21, M)
+        else:                                                                    # king: crown + shell
+            for x in (8, 10, 12, 14):
+                cv.line(x, 4, x, 6, MD)
+            cv.line(8, 6, 14, 6, MD)
+            cv.ellipse(11, 18, 3, 2, ML)
+            cv.line(9, 15, 9, 18, M)
+            cv.line(13, 15, 13, 18, M)
+    veins(cv, rr, 3)
+    cracks(cv, rr, 2, 8, 14, 10, 30)
+    moss_spots(cv, rr, 6)
+    return finish(cv)
+
+
+def brick_heap(seed, w=16):
+    """Broken sandstone bricks piled where a wall or roof came down."""
+    rr = random.Random(seed)
+    cv = Canvas(w + 2, 10)
+    x = 1
+    while x < w - 2:
+        bw, bh = rr.randint(3, 5), rr.randint(2, 3)
+        y = 9 - bh - (rr.randint(0, 3) if 3 < x < w - 5 else 0)
+        cv.rect(x, y, x + bw - 1, y + bh - 1, sand[rr.randint(2, 3)])
+        cv.line(x, y, x + bw - 2, y, sand[4])
+        if rr.random() < 0.5:
+            cv.set(x + 1, y + bh - 1, sand[1])
+        x += bw - rr.randint(0, 1)
+    return finish(cv)
+
+
+def gold_heap(seed, w=18):
+    """Gold coins spilled through broken brick, a cracked gold plate sticking out, glints."""
+    rr = random.Random(seed)
+    cv = Canvas(w + 2, 11)
+    for x in range(1, w + 1):                                    # the coin spill
+        top = 9 - int(4 * max(0.0, 1 - abs(x - w / 2 - 1) / (w / 2)) ** 0.8)
+        for y in range(top, 10):
+            cv.set(x, y, gold[2 + (x * 3 + y * 5 + seed) % 3])
+    for _ in range(2):                                           # broken bricks through it
+        bx = rr.randint(1, w - 5)
+        cv.rect(bx, 7, bx + 3, 9, sand[3])
+        cv.line(bx, 7, bx + 2, 7, sand[4])
+    px = rr.randint(w // 3, w // 2)                              # a cracked gold plate, on edge
+    cv.poly([(px, 9), (px + 1, 2), (px + 5, 3), (px + 6, 9)], gold[3])
+    cv.line(px + 3, 3, px + 2, 8, gold[1])
+    for _ in range(3):
+        gx, gy = rr.randint(3, w - 2), rr.randint(6, 9)
+        cv.set(gx, gy, WHITE, emit=1.0)
+    return finish(cv)
+
+
 def build():
     items = {}
 
@@ -318,6 +407,17 @@ def build():
     add("pillar_bg_1", bg_pillar(104, False, 22), "ancient_pillar", "A fluted marble pillar on the arena's back wall.")
     add("pillar_bg_2", bg_pillar(110, True, 23), "ancient_pillar", "A broken pillar on the arena's back wall, snapped off partway up.")
     add("marble_lamp", lamp(24), "ancient_lamp", "An ancient marble brazier holding a pale glowing crystal: it still lights the arena.")
+    add("merfolk_statue_0", merfolk_statue("guardian", 31), "ancient_merfolk",
+        "A marble merfolk guardian of the drowned city, trident in hand.")
+    add("merfolk_statue_1", merfolk_statue("king", 32), "ancient_merfolk",
+        "A crowned merfolk king carved in marble, holding a shell to his chest.")
+    add("merfolk_statue_2", merfolk_statue("broken", 33), "ancient_merfolk",
+        "A broken merfolk statue: only the tail and half the body still stand.")
+    for i, w in enumerate((12, 16, 20)):
+        add(f"ruin_rubble_{i}", brick_heap(41 + i, w), "ruin_rubble", "Broken sandstone bricks from a fallen wall of the drowned city.")
+    for i, w in enumerate((14, 18, 24)):
+        add(f"gold_rubble_{i}", gold_heap(51 + i, w), "gold_rubble",
+            "Gold coins spilled through the broken bricks of a drowned city, a cracked gold plate among them.")
     for i in range(3):
         add(f"mussel_{i}", mussel(i), "mussel", "A blue-black mussel, one of a whole stack clinging to the tunnel rock.")
 

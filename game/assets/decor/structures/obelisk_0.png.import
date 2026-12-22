@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2qgmmcqm17b7"
-path="res://.godot/imported/shell_shovel.png-00159dfa932e09222bb83fcb2690fed9.ctex"
+uid="uid://diti2awvab1ad"
+path="res://.godot/imported/obelisk_0.png-7f5fb43e4cf3b8ac3828d0441f4bb9b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets_hd/items/shell_shovel.png"
-dest_files=["res://.godot/imported/shell_shovel.png-00159dfa932e09222bb83fcb2690fed9.ctex"]
+source_file="res://assets/decor/structures/obelisk_0.png"
+dest_files=["res://.godot/imported/obelisk_0.png-7f5fb43e4cf3b8ac3828d0441f4bb9b5.ctex"]
 
 [params]
 

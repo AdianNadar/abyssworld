@@ -151,7 +151,7 @@ func _physics_process(delta: float) -> void:
 		flip_h = _face < 0.0
 		if target and is_instance_valid(target) and world._hit_body(target, position, position + Vector2(_face * 14.0, -6.0), 5.0):
 			_leap = false
-			target.hurt(dmg * LEAP_K * Game.damage_mult(), position, 110.0)
+			target.hurt(maxf(1.0, roundf(dmg * LEAP_K * Game.damage_mult())), position, 110.0)
 			world.dust.puff(position + Vector2(_face * 14.0, -6.0), Vector2(_face * 20.0, -10.0), Color(0.9, 0.85, 1.0), 6)
 			world._shake = maxf(world._shake, 0.1)
 		if state == "walk":
@@ -174,7 +174,7 @@ func _physics_process(delta: float) -> void:
 	if _swing >= 0.3 and _swing - delta < 0.3 and target and is_instance_valid(target) \
 			and target.global_position.distance_to(position) < reach + 8.0:
 		var k := 1.0 if _combo > 0 else COMBO_K
-		target.hurt(dmg * k * Game.damage_mult(), position, 60.0 if _combo > 0 else 120.0)
+		target.hurt(maxf(1.0, roundf(dmg * k * Game.damage_mult())), position, 60.0 if _combo > 0 else 120.0)
 		world.dust.puff(position + Vector2(_face * 16.0, 0), Vector2(_face * 10.0, -4.0), Color(0.9, 0.85, 1.0), 4)
 	if _swing < 0.0 and _combo > 0 and target and is_instance_valid(target) \
 			and target.global_position.distance_to(position) < reach + 8.0:

@@ -48,7 +48,7 @@ func setup(save: Dictionary) -> void:
 		plots[p] = pl
 		_show(p, pl)
 	for c in world.solid:                            # crust on every open mush top
-		if world.solid[c] == mush and _open(c):
+		if world.solid[c] == mush and _open(c) and not world.bare_mush.has(c):
 			crust[c] = true
 			if _bare(c):
 				bare[c] = _sprout_time()
@@ -77,7 +77,7 @@ func _open(c: Vector2i) -> bool:
 
 
 func _bare(c: Vector2i) -> bool:
-	return not world.deco.has(c) and not plots.has(c) and not world._regrow.has(c) \
+	return not world.deco.has(c) and not plots.has(c) and not world._regrow.has(c) and not world.bare_mush.has(c) \
 			and not world.objects.has(c + Vector2i.UP)
 
 
@@ -97,7 +97,7 @@ func touch(c0: Vector2i) -> void:
 	for y in range(c0.y - 10, c0.y + 11):
 		for x in range(c0.x - 10, c0.x + 11):
 			var q := Vector2i(x, y)
-			var top: bool = world.solid.get(q, -1) == mush and _open(q)
+			var top: bool = world.solid.get(q, -1) == mush and _open(q) and not world.bare_mush.has(q)
 			if top:
 				if not crust.has(q) and not wait.has(q):
 					wait[q] = randf_range(CRUST_TIME[0], CRUST_TIME[1])

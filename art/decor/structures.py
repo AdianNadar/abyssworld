@@ -13,6 +13,12 @@ kind (where world.gd places it):
   bone_big      giant bones: a huge skull, a femur, a jawbone, great ribs (wrecks: bone cave)
   gold_pile     heaps of gold coins with glints (wrecks: treasure shrine)
   treasure      a goblet, a crown, a gem casket, glinting (wrecks: treasure shrine)
+  crate / frozen_crate  supply crates (kelp forager camp / arctic frozen expedition)
+  sled          an expedition sled (arctic: frozen expedition)
+  ice_throne    the Ice Palace throne
+  obelisk       rune-lit darkstone obelisks (dark: crystal grotto)
+  lure          glowing angler lures hanging from the roof (dark: lantern hall)
+  coral_altar   the Sunken Coral Temple altar (reef)
   lab_scrap     wreckage round the S.E.A.P. lab: bent titanium plates, a dead probe, a cable coil,
                 a dented drum, a broken pipe, a snapped antenna, a sparking junction box
 """
@@ -448,6 +454,138 @@ def junction_box():
     return finish(cv)
 
 
+# ------------------------------------------------------------------ new structure props (size-varied structures)
+steel = ramp("st_steel", "#8a96a6", dark=2, light=2)
+dkst = ramp("st_obelisk", "#3a3450", dark=2, light=2)
+rune = ramp("st_rune", "#5af0d8", dark=1, light=2)
+lure_g = ramp("st_lure", "#ffd86a", dark=2, light=2)
+cbrick = ramp("st_cbrick", "#a0627e", dark=2, light=2)
+cglow = {"pink": ramp("st_cpink", "#ff78c0", dark=1, light=2), "cyan": ramp("st_ccyan", "#70ffe6", dark=1, light=2)}
+
+
+def _crate_at(cv, ox, oy, w, h, frost):
+    cv.rect(ox, oy, ox + w - 1, oy + h - 1, wood[2])
+    for y in range(oy + 3, oy + h - 1, 3):
+        cv.line(ox + 1, y, ox + w - 2, y, wood[1])
+    cv.line(ox + 2, oy + 1, ox + w - 3, oy + h - 2, wood[3])
+    cv.rect(ox, oy, ox + 1, oy + h - 1, wood[1])
+    cv.rect(ox + w - 2, oy, ox + w - 1, oy + h - 1, wood[1])
+    cv.line(ox, oy, ox + w - 1, oy, wood[3])
+    if frost:
+        cv.line(ox, oy, ox + w - 1, oy, ice[4])
+        cv.line(ox + 1, oy + 1, ox + w - 2, oy + 1, ice[3])
+        for x in range(ox + 1, ox + w - 1, 3):
+            cv.set(x, oy + 2, ice[3])
+        cv.set(ox + w - 2, oy + h - 3, ice[4])
+        cv.set(ox + 2, oy + h - 4, ice[4])
+
+
+def crate(kind, frost=False):
+    if kind == 0:
+        cv = Canvas(12, 10)
+        _crate_at(cv, 0, 0, 12, 10, frost)
+    elif kind == 1:
+        cv = Canvas(15, 17)
+        _crate_at(cv, 0, 7, 12, 10, frost)
+        _crate_at(cv, 5, 0, 9, 8, frost)
+    else:
+        cv = Canvas(22, 10)
+        _crate_at(cv, 0, 0, 12, 10, frost)
+        _crate_at(cv, 12, 3, 9, 7, frost)
+    return finish(cv)
+
+
+def sled():
+    cv = Canvas(30, 13)
+    cv.line(1, 11, 25, 11, steel[3])                    # runners
+    cv.line(25, 11, 27, 9, steel[3])
+    cv.set(27, 8, steel[4])
+    for x in (5, 13, 21):
+        cv.line(x, 8, x, 10, wood[1])
+    cv.rect(3, 6, 24, 8, wood[2])                       # bed
+    cv.line(3, 6, 24, 6, wood[3])
+    cv.rect(6, 1, 20, 5, (120, 108, 88))                 # a canvas bundle, frozen
+    cv.line(6, 1, 20, 1, (156, 142, 116))
+    for x in (9, 16):
+        cv.line(x, 1, x, 5, (80, 64, 44))                # rope ties
+    cv.line(6, 1, 20, 1, ice[4])
+    cv.set(8, 2, ice[4])
+    cv.set(18, 2, ice[3])
+    cv.line(0, 6, 2, 6, wood[1])                        # pull handle
+    return finish(cv)
+
+
+def ice_throne():
+    cv = Canvas(24, 32)
+    cv.rect(5, 6, 18, 31, ice[3])                        # back
+    for i, x in enumerate((5, 8, 11, 14, 17)):
+        cv.line(x, 6, x + 1, 6 - (5 if i == 2 else 3 if i in (1, 3) else 1), ice[4])
+    cv.line(7, 8, 7, 19, ice[4])
+    cv.line(16, 8, 16, 19, ice[2])
+    cv.rect(1, 19, 22, 23, ice[4])                       # seat
+    cv.line(1, 23, 22, 23, ice[2])
+    cv.rect(2, 24, 6, 31, ice[2])
+    cv.rect(17, 24, 21, 31, ice[2])
+    cv.rect(0, 14, 2, 19, ice[3])                        # arm rests
+    cv.rect(21, 14, 23, 19, ice[3])
+    cv.ellipse(11, 4, 1, 1, (200, 245, 255), emit=1.0)   # a cold gem in the crest
+    cv.set(11, 11, ice[5], emit=0.6)
+    cv.set(12, 14, ice[5], emit=0.6)
+    return finish(cv)
+
+
+def obelisk(h):
+    w = 16
+    cv = Canvas(w, h)
+    for y in range(4, h - 5):
+        half = 2.5 + 3.0 * (y - 4) / (h - 9)
+        for x in range(round(w / 2 - half), round(w / 2 + half)):
+            cv.set(x, y, dkst[3] if x < w / 2 - half + 2 else dkst[2] if x < w / 2 + half - 2 else dkst[1])
+    for y in range(0, 4):                               # pyramidion
+        for x in range(round(w / 2 - y * 0.7 - 0.5), round(w / 2 + y * 0.7 + 0.5)):
+            cv.set(x, y, dkst[3])
+    cv.rect(1, h - 5, w - 2, h - 1, dkst[2])            # base step
+    cv.line(1, h - 5, w - 2, h - 5, dkst[3])
+    for y in range(9, h - 8, 5):                        # glowing rune bands
+        for x in range(w // 2 - 2, w // 2 + 2):
+            if (x * 3 + y) % 4:
+                cv.set(x, y, rune[2], emit=1.0)
+    cv.set(w // 2, 1, rune[3], emit=1.0)
+    cv.set(w // 2 - 1, 2, rune[2], emit=0.8)
+    return finish(cv)
+
+
+def lure(seed, length):
+    rnd = random.Random(seed)
+    cv = Canvas(11, length + 8)
+    ph = rnd.uniform(0, 6)
+    for y in range(length):
+        x = 5 + round(math.sin(y * 0.3 + ph) * 1.2)
+        cv.set(x, y, (46, 40, 64))
+    bx = 5 + round(math.sin(length * 0.3 + ph) * 1.2)
+    cv.ellipse(bx, length + 3, 3, 3, lure_g[2], emit=0.9)
+    cv.ellipse(bx, length + 3, 2, 2, lure_g[3], emit=1.0)
+    cv.set(bx - 1, length + 2, lure_g[4], emit=1.0)
+    return finish(cv, light=False)
+
+
+def coral_altar():
+    cv = Canvas(22, 24)
+    cv.rect(2, 13, 19, 23, cbrick[2])                   # coral brick block
+    cv.line(2, 13, 19, 13, cbrick[3])
+    for y in (17, 21):
+        cv.line(2, y, 19, y, cbrick[1])
+    for x, y in ((8, 14), (14, 14), (5, 18), (11, 18), (17, 18), (8, 22), (14, 22)):
+        cv.line(x, y, x, y + 2, cbrick[1])
+    cv.rect(0, 11, 21, 12, cbrick[3])                    # top slab
+    for i, (x, y) in enumerate(((5, 4), (8, 1), (11, 3), (14, 0), (17, 5))):    # glowing coral on top
+        g = cglow["pink" if i % 2 else "cyan"]
+        cv.line(11, 10, x, y, g[1], emit=0.6)
+        cv.set(x, y, g[3], emit=1.0)
+        cv.set(x + 1, y, g[2], emit=0.9)
+    return finish(cv)
+
+
 def build():
     items = {}
 
@@ -494,6 +632,16 @@ def build():
     add("lab_pipe", broken_pipe(), "lab_scrap", "A snapped length of titanium pipe.")
     add("lab_antenna", antenna(), "lab_scrap", "A snapped antenna, its red light still blinking.")
     add("lab_box", junction_box(), "lab_scrap", "A burst junction box, still sparking blue inside.")
+    for i in range(3):
+        add(f"crate_{i}", crate(i), "crate", "Old wooden supply crates left behind at an underground camp.")
+        add(f"frozen_crate_{i}", crate(i, True), "frozen_crate", "Supply crates of a lost expedition, frosted over in the Arctic underground.")
+    add("sled", sled(), "sled", "An expedition sled with a frozen canvas bundle still roped to it.")
+    add("ice_throne", ice_throne(), "ice_throne", "The throne of the Ice Palace, carved from blue ice, a cold gem glowing in its crest.")
+    for i, h in enumerate((30, 34, 38)):
+        add(f"obelisk_{i}", obelisk(h), "obelisk", "A darkstone obelisk carved with glowing runes, deep in a julium grotto.")
+    for i, n in enumerate((5, 9, 14, 20)):
+        add(f"lure_{i}", lure(i, n), "lure", "A glowing angler lure dangling from the roof of a lantern hall: something waits in the dark.")
+    add("coral_altar", coral_altar(), "coral_altar", "A coral brick altar crowned with glowing coral, in the Sunken Coral Temple.")
 
     manifest, out = [], {}
     for name, it in items.items():
@@ -510,7 +658,7 @@ def build():
     x = 2
     for k in items:
         c = out[k]
-        hang = items[k]["kind"].startswith("stal") or items[k]["kind"] == "moss_drape"
+        hang = items[k]["kind"].startswith("stal") or items[k]["kind"] in ("moss_drape", "lure")
         lin.paste(c, x, 2 if hang else H - 2 - c.h)
         x += c.w + 3
     out["structures_lineup"] = lin

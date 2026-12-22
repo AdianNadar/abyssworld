@@ -45,7 +45,7 @@
      "h": "Characters and worlds",
      "p": [
       "From the title screen press Play. First pick or create a character: give them a name and choose their hair, skin, tail and top colours (up to 5 characters). Then pick or create a world: give it a name and, if you like, a seed (up to 3 worlds). Any character can visit any world.",
-      "A new character carries a Coral Pickaxe, a Shell Shovel, a Home Pearl and a Sundial. Every new world has a starting chest beside the Tide Beacon with your Mini Trident, a Pocket Watch, 5 Fish Juice, 19 Coral, 10 Kelp and 5 Glow Patches.",
+      "A new character carries a Coral Pickaxe, a Coral Shovel, a Home Pearl and a Sundial. Every new world has a starting chest beside the Tide Beacon with your Mini Trident, a Pocket Watch, 5 Fish Juice, 19 Coral, 10 Kelp and 5 Glow Patches.",
       "The gear button at the top of the screen (or Esc) pauses the game and opens Settings: Save & Leave saves your world and character and returns to the title screen. Closing the window saves too. You always rejoin at the Tide Beacon."
      ]
     },
@@ -725,6 +725,80 @@
       "[[crumpler]]: crushes reefrock into Coral Blocks.",
       "[[algae_vat]]: grows algae.",
       "Fish tanks: see the Fish tanks & nets guide."
+     ]
+    }
+   ]
+  },
+  "structures": {
+   "title": "Generated structures",
+   "toc": true,
+   "lead": "Every world builds the same kinds of structures from its seed: landmarks on the seabed and ruins, camps and halls underground. Many hold a loot chest. Use this page to know what you've found.",
+   "sections": [
+    {
+     "h": "How they're placed",
+     "p": [
+      "Each biome's underground gets a number of placement trials, so bigger worlds have more structures. A structure with a loot chest keeps 30 blocks from others of its kind and 20 from other chest structures, so chests stay spread out. Structures without a chest are only atmosphere: they just need a few blocks of room.",
+      "The newer structures come in **small**, **medium** and **large** versions (roughly 45% / 35% / 20%), and about half of them roll a chest. None are placed on the crab arena, the hot vent, the S.E.A.P. lab or the grouper nests."
+     ]
+    },
+    {
+     "h": "On the seabed",
+     "list": [
+      "**The coral arch** (Beginner Reef): always just east of spawn. A tall coral arch lined with carved reef stone, a marble keystone with a coral lantern on a chain, blue banners, glowing coral along its top and a fish statue at each foot.",
+      "**S.E.A.P. lab** (Beginner Reef): a raised titanium lab far from spawn, on the side away from the hot vent. It never sits on a cave mouth. Its beacon summons S.E.A.P.",
+      "**Statues and pillars** (Beginner Reef, Kelp Forest, Rocky Reef): old merfolk and fish statues, and sandstone pillars, some of them broken.",
+      "**Sand castles** (Beginner Reef, Kelp Forest, The Wrecks): three small castles of sand, 4 to 6 blocks tall, with coloured flags on their towers.",
+      "**Kelp trees** (Kelp Forest): one large and one small tree with wooden trunks and plant-mush canopies. Nothing grows on the canopies.",
+      "**Overgrown cave** (Kelp Forest): a wide mouth in the seabed with a winding tunnel deep down to a chamber, every floor grown with kelp and leafy plants, moss hanging from the roof.",
+      "**Shipwrecks** (The Wrecks): sunken ships with loot chests, gold rubble and coin heaps scattered round them.",
+      "**Surface chests**: one or two loot chests on the seabed of every biome except The Wrecks."
+     ]
+    },
+    {
+     "h": "Beginner Reef underground",
+     "list": [
+      "**Reef-stone archway** and **glowing clearing** (a chest hung on chains).",
+      "**Sunken Coral Temple** (new; S / M / L): coral brick in a timber frame, coral doors, a coral table and chairs, blue banners, chains with coral lanterns and a glowing coral altar. M and L have an upper floor; L has a broken side gallery. Half have a Coral Platform, one in ten an Anvil, both usable."
+     ]
+    },
+    {
+     "h": "Kelp Forest underground",
+     "list": [
+      "**Overgrown crates** in the bubble caverns, and the **moss monster lair**: a winding burrow lined with moss rock.",
+      "**Underground forest** (new; S / M / L): a cavern of wooden trees with plant-mush canopies and undergrowth. L has a treehouse with a rope up to it.",
+      "**Forager's camp** (new; S / M / L): a deck platform with a fence, table and chair, a lantern on a rope, a green flag, fenced kelp plots on plant mush and supply crates."
+     ]
+    },
+    {
+     "h": "Rocky Reef underground",
+     "list": [
+      "**The crab arena** with King Crabnaut's statue, loose loot chests and ancient litter.",
+      "**Lost city ruins** (new; S / M / L): S is a pillared sandstone shrine with a merfolk statue. M is a temple whose corner fell in, propped up by a wooden scaffold. L is a temple between two two-storey houses joined by a fenced walkway. All have banners, flags, statues, gold rubble and broken brick.",
+      "**Wide openings** (new; S / M / L, no chest): broad galleries with hourglass rock columns and old marble pieces."
+     ]
+    },
+    {
+     "h": "Arctic Waters underground",
+     "list": [
+      "**Abandoned igloo** and **ice shrine**.",
+      "**Frozen expedition** (new; S / M / L): a timber hut with a pitched roof under snow-ice, ice grown over one corner, and a yard with a sled, frozen crates and a white flag. M adds a scaffold over a dig pit with a rope; L a second hut.",
+      "**Ice palace ruin** (new; S / M / L): a frost-brick throne hall with blue-ice walls, an ice throne, ice pillars and a glacial chandelier. M adds two spires; L two more and a roof gallery."
+     ]
+    },
+    {
+     "h": "The Wrecks underground",
+     "list": [
+      "**Bone cave**: bone walls and giant bones.",
+      "**Treasure shrine**: a wooden cage of gold-plated blocks on the cave floor.",
+      "**Buried ships** in the cavern halls."
+     ]
+    },
+    {
+     "h": "Dark Caverns",
+     "list": [
+      "**Grouper nests**: sealed chambers of Evil Nest Block around the Dark Goliath's eggs.",
+      "**Crystal grotto** (new; S / M / L, at most about 10 blocks tall): a rune-lit darkstone obelisk, the floor packed with julium (real ore, mineable) and crystals hanging from the roof. Some M and L ones hold a chest.",
+      "**Angler's lantern hall** (new; S / M / L, no chest): a low hall lit only by glowing lures hanging from its roof, with bones and stalagmites on the floor."
      ]
     }
    ]

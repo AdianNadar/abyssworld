@@ -179,11 +179,14 @@ func _process(delta: float) -> void:
 			if _timer <= 0.0:
 				var reach_p: Vector2 = global_position + _strike_dir * _f("reach", 34.0)
 				var q := Geometry2D.get_closest_point_to_segment(player.global_position, global_position, reach_p)
-				if q.distance_to(player.global_position) < 9.0 and world.line_open(global_position, player.global_position):
+				var hit: bool = q.distance_to(player.global_position) < 9.0 and world.line_open(global_position, player.global_position)
+				if hit:
 					world.hurt_player(_f("damage", 9.0), global_position)
+				if hit and player == world.player:      # a decoy (merfolk boy, chum) is bitten, never held
 					state = "grab"
 					_timer = _f("grab_time", 1.6)
 					_squeeze = 0.8
+					player.hold_at = player.global_position      # held where it caught you (no stale point to fly to)
 					player.held_by = self
 					player.struggle = 0.0
 				else:
@@ -198,13 +201,16 @@ func _process(delta: float) -> void:
 				_timer = _rng.randf_range(4.0, 8.0)
 		"grab":                                         # holds on and squeezes
 			frame = 2 if fmod(_t, 0.5) < 0.25 else 3
-			player.hold_at = global_position + normal * 14.0 + to_p.normalized() * 2.0
+			var want: Vector2 = global_position + normal * 14.0 + to_p.normalized() * 2.0
+			if not world.box_free(want, Vector2(4, 4)):
+				want = global_position                  # its hold point is in rock: pull to its body instead
+			world.player.hold_at = want
 			_squeeze -= delta
 			if _squeeze <= 0.0:
 				_squeeze = 0.8
 				world._iframes = 0.0
 				world.hurt_player(_f("grab_damage", 5.0), global_position)
-			if player.struggle >= 1.0 or _timer <= 0.0:
+			if world.player.struggle >= 1.0 or _timer <= 0.0 or world.player.held_by != self:
 				_let_go()
 		"flee", "swim":
 			_camo = move_toward(_camo, 0.0, delta * 2.0)
@@ -284,9 +290,10 @@ func _find_shelter(from: Vector2) -> void:
 
 
 func _let_go() -> void:
-	if player.held_by == self:
-		player.held_by = null
-		player.velocity += (player.global_position - global_position).normalized() * 90.0
+	var p: Node2D = world.player                       # (the real player, even if a decoy has its eye now)
+	if p.held_by == self:
+		p.held_by = null
+		p.velocity += (p.global_position - global_position).normalized() * 90.0
 	world.drop_attack(self)
 	_atk_cd = _f("attack_cooldown", 2.2) + 2.0
 	_flee()
@@ -457,8 +464,8 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 	Game.dealt(amount)                         # DPS Meter
 	Game.popup.emit(global_position + Vector2(0, -28), str(int(amount)), Color(1, 0.85, 0.3))
 	if hp <= 0.0:
-		if player.held_by == self:
-			player.held_by = null
+		if world.player.held_by == self:
+			world.player.held_by = null
 		world.drop_attack(self)
 		world.creature_died(self)
 		return true

@@ -190,18 +190,22 @@ func _process(delta: float) -> void:
 	has_target = false
 
 	# right-click opens / lights / toggles; so does left-click unless a tool is in hand (then it breaks)
-	var door_click: bool = (rmb_click or (lmb_click and (def == null or def.type != "tool"))) and cursor_ok
+	var door_any: bool = rmb_click or (lmb_click and (def == null or def.type != "tool"))
+	var door_click: bool = door_any and cursor_ok
 	if door_click and world.light_at(cursor):
 		pass                           # dynamite: click lights the fuse
 	elif door_click and world.farm.vat_click(cursor):
 		pass                           # Algae Vat: fill with kelp / check / empty
-	elif door_click and world.chest_storage(cursor) != null:
+	elif world.chest_storage(cursor) != null and (door_click or (door_any and world.chest_in_reach(cursor, player.global_position))):
+		# chests have their own reach (CHEST_REACH), past the held tool's
 		var hud = get_node_or_null("/root/GameRoot/HUD/Root")
 		if not world.chest_in_reach(cursor, player.global_position):
-			_say("Too far away")                  # chests open within 3 blocks, nothing in between
+			_say("Too far away")                  # chests open within CHEST_REACH blocks, nothing in between
 		elif hud:
 			var o: Dictionary = world.objects[cursor]
 			hud.open_chest(o.storage, o.origin, Game.items[o.id].display)
+	elif (lmb_click or rmb_click) and cursor_ok and world.tap_statue(mpos):
+		pass                           # the crab statue: a click with anything (or nothing) in hand wakes it
 	elif door_click and (world.toggle_door(cursor) or world.toggle_lamp(cursor) or world.tap_relic(cursor)
 			or world.tap_seat(cursor) or world.tap_burst(cursor) or world.tap_lab_beacon(cursor) or world.tap_bell(cursor) or world.tanks.tap(cursor)):
 		pass

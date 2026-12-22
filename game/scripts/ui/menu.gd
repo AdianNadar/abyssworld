@@ -430,7 +430,7 @@ func _screen_new_char() -> void:
 	_name_edit.text_submitted.connect(func(_t_): create.call())
 	_button("Create", Rect2(176, 246, 110, 28), create, p, true)
 	_button("Back", Rect2(296, 246, 104, 28), func(): show_screen("chars"), p)
-	_label("Starts with: Coral Pickaxe, Shell Shovel, Home Pearl.\nYour trident waits in the starting chest of every new world.",
+	_label("Starts with: Coral Pickaxe, Coral Shovel, Home Pearl.\nYour trident waits in the starting chest of every new world.",
 			Vector2(16, 216), 8, p, DIM).size = Vector2(390, 24)
 
 

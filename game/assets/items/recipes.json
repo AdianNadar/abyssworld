@@ -1,7 +1,7 @@
 [
  {
   "output": "sand_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "sand",
@@ -12,11 +12,11 @@
   "name": "craft_sand_wall",
   "category": "recipe",
   "file": "assets/items/sand_wall.png",
-  "desc": "4x Sand Wall <- 1 Sand (at Coral Platform)"
+  "desc": "8x Sand Wall <- 1 Sand (at Coral Platform)"
  },
  {
   "output": "hardsand_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "hardsand",
@@ -27,11 +27,11 @@
   "name": "craft_hardsand_wall",
   "category": "recipe",
   "file": "assets/items/hardsand_wall.png",
-  "desc": "4x Hardened Sand Wall <- 1 Hardened Sand (at Coral Platform)"
+  "desc": "8x Hardened Sand Wall <- 1 Hardened Sand (at Coral Platform)"
  },
  {
   "output": "coral_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "coral",
@@ -42,11 +42,11 @@
   "name": "craft_coral_wall",
   "category": "recipe",
   "file": "assets/items/coral_wall.png",
-  "desc": "4x Coral Wall <- 1 Coral (at Coral Platform)"
+  "desc": "8x Coral Wall <- 1 Coral (at Coral Platform)"
  },
  {
   "output": "reef_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "reefrock",
@@ -57,11 +57,11 @@
   "name": "craft_reef_wall",
   "category": "recipe",
   "file": "assets/items/reef_wall.png",
-  "desc": "4x Reef Rock Wall <- 1 Reef Rock (at Coral Platform)"
+  "desc": "8x Reef Rock Wall <- 1 Reef Rock (at Coral Platform)"
  },
  {
   "output": "cave_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "caverock",
@@ -72,11 +72,11 @@
   "name": "craft_cave_wall",
   "category": "recipe",
   "file": "assets/items/cave_wall.png",
-  "desc": "4x Cave Rock Wall <- 1 Cave Rock (at Coral Platform)"
+  "desc": "8x Cave Rock Wall <- 1 Cave Rock (at Coral Platform)"
  },
  {
   "output": "darkstone_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "darkstone",
@@ -87,11 +87,11 @@
   "name": "craft_darkstone_wall",
   "category": "recipe",
   "file": "assets/items/darkstone_wall.png",
-  "desc": "4x Darkstone Wall <- 1 Darkstone (at Coral Platform)"
+  "desc": "8x Darkstone Wall <- 1 Darkstone (at Coral Platform)"
  },
  {
   "output": "hull_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "wood",
@@ -102,7 +102,7 @@
   "name": "craft_hull_wall",
   "category": "recipe",
   "file": "assets/items/hull_wall.png",
-  "desc": "4x Hull Wall <- 1 Wood (at Coral Platform)"
+  "desc": "8x Hull Wall <- 1 Wood (at Coral Platform)"
  },
  {
   "output": "coral_pickaxe",
@@ -438,7 +438,7 @@
  },
  {
   "output": "glass_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "glass_block",
@@ -449,7 +449,7 @@
   "name": "craft_glass_wall",
   "category": "recipe",
   "file": "assets/items/glass_wall.png",
-  "desc": "4x Glass Wall <- 1 Glass (at Coral Platform)"
+  "desc": "8x Glass Wall <- 1 Glass (at Coral Platform)"
  },
  {
   "output": "gunpowder",
@@ -2515,7 +2515,7 @@
  },
  {
   "output": "frost_brick_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "frost_brick",
@@ -2526,7 +2526,7 @@
   "name": "craft_frost_brick_wall",
   "category": "recipe",
   "file": "assets/items/frost_brick_wall.png",
-  "desc": "4x Frost Rock Brick Wall <- 1 Frost Rock Bricks (at Coral Platform)"
+  "desc": "8x Frost Rock Brick Wall <- 1 Frost Rock Bricks (at Coral Platform)"
  },
  {
   "output": "mossy_brick",
@@ -2549,7 +2549,7 @@
  },
  {
   "output": "mossy_brick_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "mossy_brick",
@@ -2560,7 +2560,7 @@
   "name": "craft_mossy_brick_wall",
   "category": "recipe",
   "file": "assets/items/mossy_brick_wall.png",
-  "desc": "4x Mossy Rock Brick Wall <- 1 Mossy Rock Bricks (at Coral Platform)"
+  "desc": "8x Mossy Rock Brick Wall <- 1 Mossy Rock Bricks (at Coral Platform)"
  },
  {
   "output": "coral_brick",
@@ -2583,7 +2583,7 @@
  },
  {
   "output": "coral_brick_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "coral_brick",
@@ -2594,7 +2594,7 @@
   "name": "craft_coral_brick_wall",
   "category": "recipe",
   "file": "assets/items/coral_brick_wall.png",
-  "desc": "4x Coral Brick Wall <- 1 Coral Bricks (at Coral Platform)"
+  "desc": "8x Coral Brick Wall <- 1 Coral Bricks (at Coral Platform)"
  },
  {
   "output": "grave_brick",
@@ -2617,7 +2617,7 @@
  },
  {
   "output": "grave_brick_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "grave_brick",
@@ -2628,7 +2628,7 @@
   "name": "craft_grave_brick_wall",
   "category": "recipe",
   "file": "assets/items/grave_brick_wall.png",
-  "desc": "4x Grave Rock Brick Wall <- 1 Grave Rock Bricks (at Coral Platform)"
+  "desc": "8x Grave Rock Brick Wall <- 1 Grave Rock Bricks (at Coral Platform)"
  },
  {
   "output": "sandstone",
@@ -3436,7 +3436,7 @@
  },
  {
   "output": "gold_plated_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "gold_plated",
@@ -3447,7 +3447,7 @@
   "name": "craft_gold_plated_wall",
   "category": "recipe",
   "file": "assets/items/gold_plated_wall.png",
-  "desc": "4x Gold Plated Wall <- 1 Gold Plated Block (at Coral Platform)"
+  "desc": "8x Gold Plated Wall <- 1 Gold Plated Block (at Coral Platform)"
  },
  {
   "output": "gold_throne",
@@ -3724,7 +3724,7 @@
  },
  {
   "output": "titanium_brick_wall",
-  "count": 4,
+  "count": 8,
   "inputs": [
    [
     "titanium_brick",
@@ -3735,7 +3735,7 @@
   "name": "craft_titanium_brick_wall",
   "category": "recipe",
   "file": "assets/items/titanium_brick_wall.png",
-  "desc": "4x Titanium Plate Wall <- 1 Titanium Plate Bricks (at Coral Platform)"
+  "desc": "8x Titanium Plate Wall <- 1 Titanium Plate Bricks (at Coral Platform)"
  },
  {
   "output": "titanium_helmet",

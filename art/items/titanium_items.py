@@ -6,7 +6,7 @@ S.E.A.P. Laser (20%).
 
   titanium_bar       Material (S.E.A.P. only).
   titanium_brick     Titanium Plate Bricks (Mat.TIPLATE, the lab's block): 1 bar + 20 Sediment Rock
-                     -> 20 at the Furnace; 1 -> 4 walls at the Coral Platform.
+                     -> 20 at the Furnace; 1 -> 8 walls at the Coral Platform.
   titanium armour    Helmet 18 / Chestplate 25 / Tail 17 (= 60; Verdant 53). Set `titanium`: +30 tide
                      and 5% less damage taken (`absorb`).
   titanium tools     Pickaxe (tier 6), Shovel, Hammer; the Excavator Drill (a much faster pick).
@@ -445,7 +445,7 @@ def recipes():
     return [
         dict(output="titanium_torch", count=5, inputs=[["titanium_bar", 1], ["biog", 1]], station=A),
         dict(output="titanium_brick", count=20, inputs=[["titanium_bar", 1], ["sediment_rock", 20]], station=F),
-        dict(output="titanium_brick_wall", count=4, inputs=[["titanium_brick", 1]], station="coral_shelf"),
+        dict(output="titanium_brick_wall", count=8, inputs=[["titanium_brick", 1]], station="coral_shelf"),
         dict(output="titanium_helmet", count=1, inputs=[["titanium_bar", 10]], station=A),
         dict(output="titanium_chestplate", count=1, inputs=[["titanium_bar", 20]], station=A),
         dict(output="titanium_tail", count=1, inputs=[["titanium_bar", 15]], station=A),

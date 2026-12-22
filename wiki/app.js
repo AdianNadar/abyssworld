@@ -156,7 +156,7 @@
     $side.innerHTML =
       `<h4>Start here</h4>${n("#/", "Home")}${n("#/page/start", "Getting started")}${n("#/page/controls", "Controls")}` +
       `${n("#/page/progression", "Progression")}${n("#/page/weapons", "Weapons & combat")}${n("#/page/tanks", "Fish tanks & nets")}` +
-      `${n("#/page/building", "Building & decorating")}${n("#/page/testers", "Tester notes")}` +
+      `${n("#/page/building", "Building & decorating")}${n("#/page/structures", "Generated structures")}${n("#/page/testers", "Tester notes")}` +
       `<h4>The ocean</h4>${n("#/biomes", "Biomes", W.biomes.length)}${W.biomes.map((b) => n(`#/biome/${b.id}`, "  " + b.title)).join("")}` +
       `${n("#/spawning", "Spawning")}${n("#/blocks", "Blocks & walls", W.tiles.length)}${n("#/decor", "Decor", W.decor.length)}` +
       `<h4>Creatures</h4>${n("#/creatures", "All creatures", Object.keys(creatures).length)}${n("#/bosses", "Bosses", bosses.length)}${n("#/bossdrops", "  Boss drops")}` +

@@ -1043,7 +1043,7 @@ def recipes():
     for rock, brick in (("frost_rock", "frost_brick"), ("mossy_rock", "mossy_brick"), ("coralstone", "coral_brick"),
                         ("grave_rock", "grave_brick")):
         out.append(dict(output=brick, count=5, inputs=[[rock, 4], ["pebbles", 1]], station=S))
-        out.append(dict(output=brick + "_wall", count=4, inputs=[[brick, 1]], station=S))
+        out.append(dict(output=brick + "_wall", count=8, inputs=[[brick, 1]], station=S))
     out += [
         dict(output="sandstone", count=1, inputs=[["any_sand", 1], ["reefrock", 1]], station=S),
         dict(output="kelp_cushion", count=1, inputs=[["kelp_rope", 10]], station="loom"),

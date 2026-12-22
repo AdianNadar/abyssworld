@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bc7x1yevdjk3i"
-path="res://.godot/imported/shell_shovel.png-576751997451a3e1a8a3282596b6de50.ctex"
+uid="uid://cbaqsk2dvf4v0"
+path="res://.godot/imported/ice_throne_glow.png-2bb3104f7af75d8483a112ebe53ec56a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/shell_shovel.png"
-dest_files=["res://.godot/imported/shell_shovel.png-576751997451a3e1a8a3282596b6de50.ctex"]
+source_file="res://assets/decor/structures/ice_throne_glow.png"
+dest_files=["res://.godot/imported/ice_throne_glow.png-2bb3104f7af75d8483a112ebe53ec56a.ctex"]
 
 [params]
 

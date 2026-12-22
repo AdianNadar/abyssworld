@@ -344,20 +344,6 @@ def icon(art, key, glow=None):
     return _outline(cv, darken=3)
 
 
-SHOVEL = """
-........aaa.
-.......abbba
-.......bcccb
-.......bccb.
-......wabba.
-.....w..a...
-....w.......
-...w........
-..w.........
-.w..........
-gg..........
-gg..........
-"""
 EXCAVATOR = """
 ..aabbbbaa..
 .ab......ba.
@@ -1714,8 +1700,8 @@ SOURCES = {
     "neptune_wings": "Test kit only (not found in the world yet).",
     "loom": "Starting gear (also craftable by hand).",
     "kelp_fiber": "Break giant kelp (several hits) or cut small kelp in the Kelp Forest.",
-    "shell_shovel": "Starting gear.",
     "home_pearl": "Starting gear.",
+    "coral_shovel": "Starting gear (also craftable at the Coral Platform).",
     "pocket_watch": "Found in the starting chest beside the Tide Beacon.",
     "evil_pearl": "Starting gear.",
     "mini_trident": "Starting gear (in the starting chest beside the Tide Beacon).",
@@ -1923,19 +1909,20 @@ s..........s
 ..ssssssss..
 ............
 """
+# a safe: riveted body, hinges, gold combination dial, spoke handle
 IRON_VAULT = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba
-abWWWWWWWWWWWWba
-abWccccccccccWba
-abWc.aaaa..ccWba
-abWca.gg.a.ccWba
-abWcagGGga.hcWba
-abWca.gg.a.hcWba
-abWc.aaaa..ccWba
-abWccccccccccWba
-abWWWWWWWWWWWWba
-abbbbbbbbbbbbbba
+.aaaaaaaaaaaaaa.
+abWbbbbbbbbbbWba
+abaaaaaaaaaaaaba
+abaWWWWWWWWWWaba
+aGaWcaaaccccbaba
+abaWagGgachcbaba
+abaWaGWGahhhbaba
+abaWagGgachcbaba
+aGaWcaaaccccbaba
+abaWccccccccbaba
+abaaaaaaaaaaaaba
+abWbbbbbbbbbbWba
 aaaaaaaaaaaaaaaa
 .aa..........aa.
 """
@@ -2042,7 +2029,6 @@ def resonant_cluster(w, h, seed):
 def build():
     out = {}
     tool_icons = {
-        "shell_shovel": icon(SHOVEL, {"a": pearl[1], "b": pearl[2], "c": pearl[3], "w": wood[2], "g": wood[1]}),
         "coral_helmet": icon(HELM, {"a": coralp[1], "b": coralp[2], "c": coralp[3]}),
         "coral_chestplate": icon(MAIL, {"a": coralp[1], "b": coralp[2], "c": coralp[3]}),
         "coral_tail": icon(GREAVES, {"a": coralp[1], "b": coralp[2], "c": coralp[3]}),
@@ -2327,8 +2313,6 @@ def build():
         dict(id="hardsand_wall", name="Hardened Sand Wall", type="wall", wall=4, desc="Background wall."),
         dict(id="ice_wall", name="Ice Wall", type="wall", wall=9, desc="Background wall of frosted ice."),
         dict(id="hull_wall", name="Hull Wall", type="wall", wall=15, desc="Dark ship planking for a background wall."),
-        dict(id="shell_shovel", name="Shell Shovel", type="tool", power=1.0, soft_bonus=3.0, tier=1, reach=5, damage=4,
-             desc="Starter excavator. Very fast in sand, slow on rock. Right-click: dig walls."),
         dict(id="coral_helmet", name="Coral Helmet", type="armor", slot="head", defense=2, desc="+2 defense."),
         dict(id="coral_chestplate", name="Coral Chestplate", type="armor", slot="body", defense=3, desc="+3 defense."),
         dict(id="coral_tail", name="Coral Tail Guard", type="armor", slot="legs", defense=1, desc="+1 defense."),
@@ -2385,7 +2369,7 @@ def build():
         dict(id="harpoon", name="Harpoon", type="weapon", style="harpoon", damage=34, range=96, cooldown=1.1, knockback=60,
              desc="Thrown on a line toward the cursor (12 tiles), spears what it hits, then reels back in."),
         dict(id="fish_soul", name="Fish Soul", type="material", glow=True, desc="A pale, flickering soul. Dropped by ghostfish."),
-        dict(id="ghost_charmer", name="Ghost Charmer", type="accessory", slot="acc", ally="ghost_fish", ally_damage=10,
+        dict(id="ghost_charmer", name="Ghost Charmer", type="accessory", slot="acc", ally="ghost_fish", ally_damage=8,
              desc="A ghost fish swims with you and attacks nearby enemies."),
         dict(id="ghostly_curse", name="Ghostly Curse", type="accessory", slot="acc", curse=True,
              desc="Halves your max life. Creatures notice you from half as far. You turn translucent and glow (your light reaches 50% further)."),
@@ -2540,7 +2524,7 @@ def build():
              desc="One of King Crabnaut's arms, bent into a boomerang. Thrown toward the cursor, it spins out up to 19 tiles "
                   "until it strikes an enemy or a wall, then whirls back to your hand. One hit per throw; 0.5 s after the "
                   "catch before the next throw."),
-        dict(id="crabulet", name="Crabulet", type="accessory", slot="acc", crab_resist=50, ally="crab_knight", ally_damage=15,
+        dict(id="crabulet", name="Crabulet", type="accessory", slot="acc", crab_resist=50, ally="crab_knight", ally_damage=11,
              desc="Take 50% less damage from crabs. A Crab Knight follows you and fights whatever attacks you."),
         dict(id="crab_relic", name="Shiny Gold Relic", type="furniture", w=3, h=3, relic="You slayed King Crabnaut!",
              desc="A gleaming gold trophy of King Crabnaut. Place it (3 x 3) and tap it to remember your victory."),
@@ -2607,13 +2591,13 @@ def build():
              **{"desc": it["desc"]}) | {"name": it["id"], "display": it["name"]} for it in items])
     S = "coral_shelf"
     recipes = [
-        dict(output="sand_wall", count=4, inputs=[["sand", 1]], station=S),
-        dict(output="hardsand_wall", count=4, inputs=[["hardsand", 1]], station=S),
-        dict(output="coral_wall", count=4, inputs=[["coral", 1]], station=S),
-        dict(output="reef_wall", count=4, inputs=[["reefrock", 1]], station=S),
-        dict(output="cave_wall", count=4, inputs=[["caverock", 1]], station=S),
-        dict(output="darkstone_wall", count=4, inputs=[["darkstone", 1]], station=S),
-        dict(output="hull_wall", count=4, inputs=[["wood", 1]], station=S),
+        dict(output="sand_wall", count=8, inputs=[["sand", 1]], station=S),
+        dict(output="hardsand_wall", count=8, inputs=[["hardsand", 1]], station=S),
+        dict(output="coral_wall", count=8, inputs=[["coral", 1]], station=S),
+        dict(output="reef_wall", count=8, inputs=[["reefrock", 1]], station=S),
+        dict(output="cave_wall", count=8, inputs=[["caverock", 1]], station=S),
+        dict(output="darkstone_wall", count=8, inputs=[["darkstone", 1]], station=S),
+        dict(output="hull_wall", count=8, inputs=[["wood", 1]], station=S),
         dict(output="coral_pickaxe", count=1, inputs=[["coral", 8]], station=S),
         dict(output="swifterfin_band", count=1, inputs=[["swiftfin_band", 2]], station=S),
         dict(output="coral_helmet", count=1, inputs=[["coral", 10]], station=S),
@@ -2634,7 +2618,7 @@ def build():
         dict(output="furnace", count=1, inputs=[["charged_crystal", 3], ["reefrock", 15], ["biog", 5]], station=S),
         dict(output="fish_snack", count=1, inputs=[["fish_guts", 20]], station="furnace"),
         dict(output="glass_block", count=2, inputs=[["sand", 1]], station="furnace"),
-        dict(output="glass_wall", count=4, inputs=[["glass_block", 1]], station=S),
+        dict(output="glass_wall", count=8, inputs=[["glass_block", 1]], station=S),
         dict(output="gunpowder", count=1, inputs=[["sulphur", 1]], station="furnace"),
         dict(output="iron_bar", count=1, inputs=[["iron_ore", 4]], station="furnace"),
         dict(output="anvil", count=1, inputs=[["iron_bar", 8]], station=S),

@@ -111,7 +111,7 @@ func _vel_of(c) -> Vector2:
 
 
 func _hit(c, k := 1.0, knock := 60.0) -> void:
-	c.hurt(dmg * k * Game.damage_mult(), position, knock)
+	c.hurt(maxf(1.0, roundf(dmg * k * Game.damage_mult())), position, knock)
 
 
 func _pick_target(p: Vector2) -> void:

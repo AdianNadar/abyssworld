@@ -234,7 +234,7 @@ func reset_player() -> void:
 ## A brand-new character: the starting gear only (the trident, juice and building bits wait
 ## in the starting chest beside the Tide Beacon of every new world).
 func starter_kit() -> void:
-	for pair in [["coral_pickaxe", 1], ["shell_shovel", 1], ["home_pearl", 1], ["sundial", 1]]:
+	for pair in [["coral_pickaxe", 1], ["coral_shovel", 1], ["home_pearl", 1], ["sundial", 1]]:
 		add_item(pair[0], pair[1])
 
 
@@ -314,7 +314,7 @@ func tex(path: String) -> Texture2D:
 
 
 func give_test_kit() -> void:
-	for pair in [["mini_trident", 1], ["coral_pickaxe", 1], ["shell_shovel", 1], ["octo_arm", 1],
+	for pair in [["mini_trident", 1], ["coral_pickaxe", 1], ["coral_shovel", 1], ["octo_arm", 1],
 			["fish_juice", 5], ["home_pearl", 1], ["evil_pearl", 1], ["glow_lantern", 12], ["sand", 80],
 			["coralstone", 60], ["hardsand", 40], ["sand_wall", 60], ["kelp_fiber", 6], ["dolphin_mount", 1], ["loom", 1], ["deadmans_mining_kit", 1], ["fish_scanner", 1], ["dps_meter", 1],
 			["fish_juice", 10], ["pocket_watch", 1], ["iron_hammer", 1], ["sundial", 1], ["spiky_mace", 1],
@@ -378,7 +378,7 @@ var looks := {}
 signal look_changed
 
 
-const RENAMED := {"soul_resonation": "soul_resonance", "eld_fragment": "verdant_shell"}   # old item id -> new, for saves made before a rename
+const RENAMED := {"soul_resonation": "soul_resonance", "eld_fragment": "verdant_shell", "shell_shovel": "coral_shovel"}   # old item id -> new, for saves made before a rename
 
 
 func _stack_ok(st) -> bool:

@@ -45,6 +45,10 @@ var _face := 1.0
 const WIND := 0.3                  # claw hook attack: cocked back (frame 4), then hooked out (frame 5)
 const HOOK := 0.25
 const HOOK_REACH := 34.0
+const LEAP_MAX := 270.0            # leap speed cap (~7 blocks up): a knight jumps up at you swimming above it
+const LEAP_NEAR := 80.0            # sideways px you must be within for a leap
+var _leap_cd := 1.0
+var _air_hook := false             # this jump's claw swipe is still to come
 
 
 func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
@@ -171,10 +175,22 @@ func _walk(delta: float) -> void:
 		state = "attack"                                       # close: swing a claw at you
 		_st = 0.0
 		return
+	_leap_cd -= delta
+	var above := position.y - pp.y
+	if _leap_cd <= 0.0 and above > 24.0 and absf(pp.x - position.x) < LEAP_NEAR:
+		_leap_cd = _rng.randf_range(1.2, 2.2)                  # you're over it: leap up to your height
+		_jump = maxf(_jump, 0.6)
+		var vy := minf(sqrt(2.0 * G * (above + 10.0)), LEAP_MAX)
+		vel = Vector2(clampf((pp.x - position.x) * 2.0, -110.0, 110.0), -vy)
+		_air_hook = true
+		state = "air"
+		_st = 0.0
+		return
 	if _jump <= 0.0:                                           # hop at you
 		_jump = _rng.randf_range(_hop_every.x, _hop_every.y)
 		var px := pp.x - position.x
 		vel = Vector2(clampf(px * 1.4, -130.0, 130.0), -_rng.randf_range(150.0, 200.0))
+		_air_hook = true
 		state = "air"
 		_st = 0.0
 
@@ -193,6 +209,15 @@ func _air(delta: float) -> void:
 		vel.y = 0.0                                            # bumped its head
 	position.y += vel.y * delta
 	sprite.frame = 2
+	var d: Vector2 = player.global_position - position
+	if _air_hook and absf(d.x) < HOOK_REACH - 6.0 and absf(d.y) < 22.0:
+		_air_hook = false                                      # mid-jump claw swipe, once per jump
+		_face = signf(d.x) if d.x != 0.0 else _face
+		sprite.flip_h = _face < 0.0
+		world.hurt_player(float(def.contact_damage), global_position, self)
+		world.dust.puff(position + Vector2(_face * 22.0, 2.0), Vector2(_face * 10.0, -4.0), Color(0.75, 0.72, 0.68), 2)
+	if not _air_hook and _st < 0.9:
+		sprite.frame = 5                                       # the claw stays hooked out a moment
 	var s := _surface(position.x, position.y - HALF, 1.0)
 	if not is_nan(s) and position.y >= s - HALF and vel.y > 0.0:
 		position.y = s - HALF

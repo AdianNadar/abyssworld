@@ -37,6 +37,7 @@ const CLIMB_SPEED := 46.0
 var _flash := 0.0
 var held_by: Node2D = null      # an octopus holding on: pulled to hold_at; dash or struggle breaks free
 var hold_at := Vector2.ZERO
+const HOLD_PULL := 180.0       # px/s cap on the pull toward hold_at (a far hold point never flings you)
 var struggle := 0.0             # rises with each swim key tap while held
 # --- dolphin mount (R / click the whistle)
 var ride_speed := 165.0
@@ -276,7 +277,7 @@ func _physics_process(delta: float) -> void:
 			if _pressed("dash") and _dash_cd <= 0.0:
 				struggle += 1.0
 				_dash_cd = dash_cooldown * 0.5
-			var pull := (hold_at - global_position) * 9.0 + dir * 22.0
+			var pull := ((hold_at - global_position) * 9.0).limit_length(HOLD_PULL) + dir * 22.0
 			velocity = velocity.lerp(pull, 1.0 - exp(-10.0 * delta))
 			move_and_slide()
 			_animate(delta)
