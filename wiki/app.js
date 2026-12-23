@@ -418,7 +418,7 @@
     const list = Object.values(items).filter((i) => !cls || i.class === cls).sort((a, b) => a.name.localeCompare(b.name));
     let h = `${crumbs(cls ? `<a href="#/items">Items</a>` : "Items", ...(cls ? [esc(cls)] : []))}<h1>${cls ? esc(cls) : "All items"}</h1>`;
     if (cls === "Weapon" || cls === "Tool" || cls === "Armour" || cls === "Accessory") {
-      const cols = { Weapon: ["damage", "range", "cooldown", "knockback"], Tool: ["power", "tier", "reach", "damage"], Armour: ["slot", "defense", "set"], Accessory: [] }[cls];
+      const cols = { Weapon: ["damage", "range", "cooldown", "knockback"], Tool: ["power", "use_time", "tier", "reach", "damage"], Armour: ["slot", "defense", "set"], Accessory: [] }[cls];
       h += `<table class="data"><tr><th></th><th>Item</th>${cols.map((k) => `<th>${esc(C.stat_labels[k][0])}</th>`).join("")}<th>Effect</th></tr>` +
         list.map((i) => `<tr><td>${sprite(i.img, 32)}</td><td><a href="#/item/${i.id}"><b>${esc(i.name)}</b></a></td>${cols.map((k) => `<td>${i[k] != null ? (k === "range" ? `${Math.round(i[k] / 8 * 10) / 10} tiles` : esc(titleCase(String(i[k])))) : "-"}</td>`).join("")}<td class="muted">${esc(i.desc)}</td></tr>`).join("") + `</table>`;
       return h;

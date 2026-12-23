@@ -233,6 +233,12 @@ def art(icon, shapes):
 
 def items():
     return [
+        dict(id="biog_ball", name="Biog Ball", type="throwable", kind="biog_ball", light=1.8, glow_col="7dffd8",
+             desc="A ball of glowing biog bound in kelp rope. Throw it toward the cursor: it bounces and rolls to a stop, "
+                  "lighting the water round it for 1 min."),
+        dict(id="sticky_biog_ball", name="Sticky Biog Ball", type="throwable", kind="biog_ball", sticky=True, light=1.8,
+             glow_col="ff7ad8", desc="A biog ball smeared with blobfish gloop: it glows pink and sticks to the first block "
+                                    "it hits, lighting it for 1 min (it drops if that block is broken)."),
         dict(id="tide_potion", name="Tide Regen Potion", type="consumable", heal=0, buff="tide_flow", buff_time=300,
              glow=True,
              desc="A swirling sea-green draught with a shining pearl dissolved in it. For 5 minutes your tide "
@@ -289,7 +295,9 @@ def items():
 
 def recipes():
     return [
-        dict(output="tide_potion", count=2, inputs=[["shining_pearl", 1], ["glass_bottle", 1], ["kelp_fiber", 5]],
+        dict(output="biog_ball", count=3, inputs=[["biog", 5], ["kelp_rope", 5]], station="loom"),
+        dict(output="sticky_biog_ball", count=20, inputs=[["biog_ball", 20], ["gloop", 1]], station="loom"),
+        dict(output="tide_potion", count=1, inputs=[["green_juice", 1], ["shining_pearl", 3], ["starfish_arm", 1]],
              station="blender"),
         dict(output="fish_food", count=5, inputs=[["fish_juice", 1], ["biog", 2]], station="blender"),
         dict(output="sunken_bell", count=1, inputs=[["gold_bar", 10], ["wood", 4]], station="anvil"),

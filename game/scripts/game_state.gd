@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 ## Global game state (autoload "Game"): item database, inventory, equipment,
 ## stats (defense / regen / speed), life, and input bindings.
 
@@ -31,6 +31,7 @@ const BUFFS := {
 	"angel_sting": {"name": "Stung Cold", "good": false, "desc": "A sea angel's sting: 50% slower"},
 	"stung": {"name": "Stung", "good": false, "desc": "A ghost eel's sting: 3 damage per second", "dps": 3.0},
 	"venom": {"name": "Venom", "good": false, "desc": "A stonefish's sting: 3 damage per second", "dps": 3.0},
+	"regenerating": {"name": "Regenerating", "good": true, "desc": "Regeneration Potion: +0.7 life per second"},
 	"tide_flow": {"name": "Tide Flow", "good": true, "desc": "Tide Regen Potion: your tide refills 20% faster"},
 	"glowing": {"name": "Glowing", "good": true, "desc": "Glow Juice: your light shines twice as far"},
 	"sucked": {"name": "Sucked", "good": false, "desc": "A cookie cutter shark is stuck to you: you deal 20% less damage"},
@@ -350,7 +351,7 @@ func give_boss_kit() -> void:
 	for i in bar.size():
 		inv[i] = {"id": bar[i][0], "n": bar[i][1]}
 	for pair in [["kelp_lash", 1], ["fish_skinner", 1], ["coral_spear", 1], ["mini_trident", 1], ["fin_potion", 5],
-			["crab_delight", 5], ["fish_snack", 5], ["urchin_flesh", 10], ["dynamite", 10], ["sulphur_screen", 10],
+			["crab_delight", 5], ["fish_snack", 5], ["cooked_urchin", 10], ["dynamite", 10], ["sulphur_screen", 10],
 			["neptune_wings", 1], ["ghost_charmer", 1], ["fish_scanner", 1], ["burrowing_claws", 1],
 			["isopod_helmet", 1], ["isopod_chestplate", 1], ["isopod_tail", 1],
 			["iron_helmet", 1], ["iron_chestplate", 1], ["iron_tail", 1], ["home_pearl", 1]]:
@@ -854,6 +855,8 @@ func stats() -> Dictionary:
 		s.dash_recharge += 25.0                        # -20% recharge time
 		s.dash_range += 25.0
 		s.dash_speed += 30.0
+	if buffs.has("regenerating"):                      # Regeneration Potion
+		s.regen += 0.7
 	if buffs.has("juiced"):
 		s.speed += 15.0
 		s.regen *= 2.0

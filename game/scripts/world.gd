@@ -33,6 +33,10 @@ const MAT_DUST := [Color8(214, 200, 160), Color8(128, 108, 160), Color8(66, 92, 
 	Color8(70, 62, 92), Color8(92, 64, 74), Color8(236, 190, 60), Color8(150, 166, 182)]
 # mining: seconds with a power-1 tool, tool tier needed, item dropped
 const HARDNESS := [0.5, 1.5, 2.0, 3.0, 1.2, 0.5, 2.0, 2.2, 0.9, 1.4, 2.4, 0.5, 2.2, 0.5, 2.2, 1.0, 0.9, 1.4, 9.0, 9.0, 0.6, 3.0, 9.0, 0.6, 2.2, 3.0, 1.6, 2.2, 2.0, 1.5, 2.2, 1.6, 3.5, 9.0, 3.2, 3.0]
+## Block durability: HP = HARDNESS x HP_PER_HARD; a tool swing takes off its `power` (interact `_mine`).
+const HP_PER_HARD := 100.0
+func block_hp(m: int) -> float:
+	return float(HARDNESS[m]) * HP_PER_HARD
 const TIER := [1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 1, 2, 9, 1, 1, 2, 1, 1, 1, 1, 1, 1, 4, 9, 3, 2]   # 9: no tool can mine it yet
 const DROP := ["sand", "coral", "reefrock", "caverock", "hardsand", "sand", "mossy_rock", "sediment_rock", "pebbles",
 	"ice", "blue_ice", "silt", "frost_rock", "sand", "grave_rock", "wood", "wood", "wood", "", "", "glass_block", "iron_ore", "", "plant_mush", "frost_rock", "gold_plated", "",
@@ -1337,7 +1341,7 @@ func save_state() -> Dictionary:
 		objs.append({"id": o.id, "at": o.origin, "open": bool(o.get("open", false)), "held": bool(o.get("held", false)),
 				"off": not bool(o.get("on", true)),
 				"storage": null if vault else store, "vat": [int(o.get("vat_k", 0)), float(o.get("vat_t", 0.0))],
-				"name": str(o.get("name", "")), "placed": bool(o.get("placed", false))})
+				"name": str(o.get("name", "")), "placed": bool(o.get("placed", false)), "mount": str(o.get("mount", ""))})
 	var kelp_ropes: Array = []
 	var chains: Array = []
 	for c in ropes:
@@ -1415,6 +1419,10 @@ func _apply_save(d: Dictionary) -> void:
 		if not Game.items.has(id) or not place_object(at, id, true):
 			continue
 		var o: Dictionary = objects[at]
+		var mt := str(od.get("mount", ""))
+		if mt != "" and o.has("mount") and _mount_ok(at, mt):   # keep the side it was mounted on
+			o["mount"] = mt
+			_mount_light(o)
 		if bool(od.get("placed", not gen.has(at))):
 			o["placed"] = true
 		if o.has("storage") and od.get("storage") is Array:
@@ -3088,8 +3096,8 @@ func _break_statue() -> void:
 	for i in 7:                                                  # cracks across the stone
 		var c := Sprite2D.new()
 		c.texture = crack
-		c.hframes = 4
-		c.frame = 3
+		c.hframes = 6
+		c.frame = 5
 		c.centered = false
 		c.position = boss_statue.position + Vector2(rng.randf_range(2, sz.x - 10), rng.randf_range(sz.y * 0.2, sz.y - 10)).floor()
 		c.z_index = 1
@@ -5246,7 +5254,7 @@ func _decorate_rocky() -> void:
 			if kind == "":
 				continue
 			var list: Array = decor_defs[kind]
-			var d: Dictionary = list[rng.randi() % list.size()]
+			var d: Dictionary = _kelp_variety(list[rng.randi() % list.size()], p)
 			var nodes := _place(d, p, cave)
 			used[p] = true
 			_register(p, nodes)
@@ -5596,6 +5604,8 @@ func _refresh(c: Vector2i) -> void:
 		for x in range(c.x - R, c.x + R + 1):
 			var p := Vector2i(x, y)
 			_paint_tile(p, int(dist.get(p, LIGHT.size())))
+	if _built:
+		_remount_near(c)
 
 
 # =================================================================== digging & building
@@ -5704,6 +5714,8 @@ func break_wall(p: Vector2i) -> int:
 	wall.erase(p)
 	_paint_wall(p)
 	explore.cell_changed(p)
+	if _built:
+		_remount_near(p)
 	return r
 
 
@@ -6021,6 +6033,9 @@ func place_object(p: Vector2i, id: String, force := false) -> bool:
 			_patches.append({"l": l, "g": null, "ph": randf() * 100.0, "base": l.texture_scale})
 		decor_back.add_child(l)
 		o.nodes.append(l)
+		if def.type == "light":                        # torches / lanterns: floor, side block, ceiling or wall
+			o["mount"] = _light_mount(p, def)
+			_mount_light(o)
 		if def.get("flicker", false):                  # glow patch: a slow, uneven, living pulse
 			l.color = Color(0.45, 1.0, 0.8)
 			_patches.append({"l": l, "g": o.nodes[o.nodes.size() - 2] if o.nodes.size() > 2 else null,
@@ -6125,6 +6140,7 @@ func targets() -> Array:
 	return Game.targets()
 
 
+var biog_balls: Array = []           # thrown Biog Balls, oldest first (biog_ball.gd MAX)
 var cushions: Array = []             # floating Kelp Cushions, oldest first (cushion.gd MAX at once)
 var _dial_t := 0.0
 
@@ -7181,6 +7197,17 @@ func hit_at(p: Vector2i) -> bool:
 
 
 func throw_item(def: Dictionary, from: Vector2, to: Vector2) -> void:
+	if str(def.get("kind", "")) == "biog_ball":         # Biog Balls: thrown glowsticks (biog_ball.gd)
+		var bb := Sprite2D.new()
+		bb.set_script(preload("res://scripts/biog_ball.gd"))
+		decor_front.add_child(bb)
+		bb.setup(self, def, from, to)
+		biog_balls.append(bb)
+		while biog_balls.size() > bb.MAX:
+			var old = biog_balls.pop_front()
+			if is_instance_valid(old):
+				old.fade_out()
+		return
 	if str(def.get("kind", "")) == "cushion":           # Kelp Cushion: floats, bursts when hit (cushion.gd)
 		var cu := Sprite2D.new()
 		cu.set_script(preload("res://scripts/cushion.gd"))
@@ -7271,6 +7298,7 @@ func hit_rope(p: Vector2i) -> bool:
 		_remain(_chain_tex if rid == "chain" else _rope_tex, pos, Vector2(randf_range(-14, 14), randf_range(-8, 4)), randf_range(-3, 3),
 				randf_range(2.0, 4.0), randf_range(10, 18))
 		spawn_drop(pos, rid, 1)
+	_remount_near(Vector2i(p.x, sp.y + 1))          # a lantern hung from the rope's end
 	return true
 
 
@@ -7312,6 +7340,99 @@ func chest_empty(p: Vector2i) -> bool:
 	if not o.has("storage") or Game.items[o.id].get("vault", false):
 		return true
 	return o.storage.all(func(st): return st == null)
+
+
+## Light mounts (torches / lanterns, item type "light"): "floor" (stands on the block below), "left" /
+## "right" (a side block: the `wall_sprite` sconce from sconce_art.py, mirrored for "right"), "ceil"
+## (hangs from a block, chain or rope above), "back" (on a background wall only). A light keeps its
+## mount while that support stands; when it goes, `_remount_near` picks the next one, or pops the
+## light off as an item when nothing holds it.
+func _light_mount(p: Vector2i, def: Dictionary) -> String:
+	if solid.has(p + Vector2i.DOWN):
+		return "floor"
+	var l := solid.has(p + Vector2i.LEFT)
+	var r := solid.has(p + Vector2i.RIGHT)
+	if (l or r) and def.has("wall_sprite"):
+		if l and r:                                  # both: the one facing you
+			return "left" if player.position.x >= p.x * TILE + TILE / 2 else "right"
+		return "left" if l else "right"
+	if solid.has(p + Vector2i.UP) or ropes.has(p + Vector2i.UP):
+		return "ceil"
+	if wall.has(p):
+		return "back"
+	if l or r:                                       # a light with no sconce art: centred on the side
+		return "back"
+	return ""
+
+
+func _mount_ok(p: Vector2i, m: String) -> bool:
+	match m:
+		"floor": return solid.has(p + Vector2i.DOWN)
+		"left": return solid.has(p + Vector2i.LEFT)
+		"right": return solid.has(p + Vector2i.RIGHT)
+		"ceil": return solid.has(p + Vector2i.UP) or ropes.has(p + Vector2i.UP)
+		"back": return wall.has(p) or solid.has(p + Vector2i.LEFT) or solid.has(p + Vector2i.RIGHT)
+	return true                                      # "" = placed by the generator, left alone
+
+
+func _mount_light(o: Dictionary) -> void:
+	var def: Dictionary = Game.items[o.id]
+	var p: Vector2i = o.origin
+	var s: Sprite2D = o.sprite
+	var m := str(o.get("mount", ""))
+	var gp := "res://assets/items/%s_glow.png" % o.id
+	var at: Vector2
+	if (m == "left" or m == "right") and def.has("wall_sprite"):
+		s.texture = load("res://" + str(def.wall_sprite))
+		gp = "res://" + str(def.wall_sprite).replace(".png", "_glow.png")
+		s.centered = false
+		s.flip_h = m == "right"
+		var off := Vector2(float(def.wall_off[0]), float(def.wall_off[1]))
+		var lp := Vector2(float(def.wall_light[0]), float(def.wall_light[1]))
+		var tw := float(s.texture.get_width())
+		s.position = Vector2(p) * TILE + off
+		if m == "right":
+			s.position.x = (p.x + 1) * TILE - off.x - tw
+			lp.x = tw - lp.x
+		at = s.position + lp
+	else:
+		s.texture = def.world_tex
+		s.centered = true
+		s.flip_h = false
+		var th := float(s.texture.get_height())
+		s.position = Vector2(p) * TILE + Vector2(TILE / 2, TILE / 2)
+		if m == "floor":
+			s.position.y = (p.y + 1) * TILE - th / 2.0 + 1.0
+		elif m == "ceil":
+			s.position.y = p.y * TILE + th / 2.0 - 1.0
+		at = s.position
+	if o.has("glow") and is_instance_valid(o.glow):
+		var g: Sprite2D = o.glow
+		if ResourceLoader.exists(gp):
+			g.texture = load(gp)
+		g.centered = s.centered
+		g.flip_h = s.flip_h
+		g.position = s.position
+	if o.has("light") and is_instance_valid(o.light):
+		o.light.position = at
+
+
+## A block, wall or rope at c changed: lights on c or beside it re-mount or fall off.
+func _remount_near(c: Vector2i) -> void:
+	for d in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var q: Vector2i = c + d
+		if not objects.has(q):
+			continue
+		var o: Dictionary = objects[q]
+		if not o.has("mount") or _mount_ok(q, str(o.mount)):
+			continue
+		var m := _light_mount(q, Game.items[o.id])
+		if m == "":
+			var id := remove_object(q)
+			spawn_drop(Vector2(q) * TILE + Vector2(4, 4), id, 1)
+		else:
+			o["mount"] = m
+			_mount_light(o)
 
 
 func remove_object(p: Vector2i) -> String:
@@ -8542,7 +8663,7 @@ func _decorate() -> void:
 					_place_rubble(p, used)
 				continue
 			var list: Array = decor_defs[kind]
-			var d: Dictionary = list[rng.randi() % list.size()]
+			var d: Dictionary = _kelp_variety(list[rng.randi() % list.size()], p)
 			var span := int(ceil(d.w / float(TILE)))
 			if kind == "coral_big" or kind == "brain":
 				var ok := true
@@ -8667,6 +8788,23 @@ func solid_at(pos: Vector2) -> int:
 	return int(solid.get(Vector2i(floori(pos.x / TILE), floori(pos.y / TILE)), -1))
 
 
+## Wild short kelp comes in varieties: KELP_GLOW_K of it is rare glowing kelp, KELP_BROWN_K brown.
+## Picked by a hash of the cell (no rng draw), so older worlds keep the rest of their layout.
+const KELP_GLOW_K := 0.03
+const KELP_BROWN_K := 0.3
+
+
+func _kelp_variety(d: Dictionary, p: Vector2i) -> Dictionary:
+	if d.kind != "kelp":
+		return d
+	var h := float(absi((p.x * 73856093) ^ (p.y * 19349663)) % 1000) / 1000.0
+	var kind := "glow_kelp" if h < KELP_GLOW_K else ("kelp_brown" if h < KELP_GLOW_K + KELP_BROWN_K else "")
+	if kind == "" or not decor_defs.has(kind):
+		return d
+	var list: Array = decor_defs[kind]
+	return list[absi(p.x + p.y * 7) % list.size()]
+
+
 func mat_color(m: int) -> Color:
 	return MAT_DUST[m]
 
@@ -8688,8 +8826,10 @@ func _place(d: Dictionary, p: Vector2i, cave: bool) -> Array:
 	(decor_front if front else decor_back).add_child(s)
 	s.set_meta("dkind", str(d.kind))
 	var nodes: Array = [s]
-	if d.kind in ["kelp", "kelp_tall", "kelp_glow"]:         # glowing kelp still breaks to plain kelp
+	if d.kind in ["kelp", "kelp_tall", "kelp_glow", "kelp_brown", "glow_kelp"]:   # every kelp breaks to plain kelp
 		s.set_meta("drop", "kelp_fiber")
+		if d.kind == "glow_kelp":
+			s.set_meta("drop2", "glow_kelp_seed")             # rare wild glowing kelp: always a seed (farm.gd drops it for grown ones)
 	elif d.kind in ["sponge", "sponge_small"]:
 		s.set_meta("drop", "sponge")
 	elif d.kind == "julium":                                  # 1 Julium Crystal per block of height
@@ -8698,7 +8838,7 @@ func _place(d: Dictionary, p: Vector2i, cave: bool) -> Array:
 	elif str(d.kind).begins_with("coral") or d.kind == "brain":
 		s.set_meta("drop", "coral")
 		s.set_meta("drop_n", 2 if d.kind in ["coral_big", "brain"] else 1)
-	if d.glow and d.kind != "kelp_glow" and not str(d.kind).begins_with("ancient") and not d.kind in NO_BIOG:
+	if d.glow and not d.kind in ["kelp_glow", "glow_kelp"] and not str(d.kind).begins_with("ancient") and not d.kind in NO_BIOG:
 		s.set_meta("drop2", "biog")
 	if d.glow:
 		var g := Sprite2D.new()
@@ -8708,13 +8848,13 @@ func _place(d: Dictionary, p: Vector2i, cave: bool) -> Array:
 		g.material = _sway_mat(d.sway, true)
 		glow_layer.add_child(g)
 		nodes.append(g)
-		if (cave or p.y > surface[p.x] + 1 or rng.randf() < 0.15) and _lights < MAX_LIGHTS:
+		if (cave or d.kind == "glow_kelp" or p.y > surface[p.x] + 1 or rng.randf() < 0.15) and _lights < MAX_LIGHTS:
 			_lights += 1
 			var l := PointLight2D.new()
 			l.texture = _light_tex
 			l.texture_scale = 0.35 + d.h / 120.0
 			l.energy = 0.8
-			l.color = Color(1.0, 0.72, 0.9) if d.kind == "julium" else Color(0.5, 0.9, 1.0)
+			l.color = Color(1.0, 0.72, 0.9) if d.kind == "julium" else (Color(0.4, 1.0, 0.75) if d.kind == "glow_kelp" else Color(0.5, 0.9, 1.0))
 			l.position = s.position + Vector2(d.w / 2.0, d.h / 2.0)
 			decor_back.add_child(l)
 			nodes.append(l)
@@ -8991,7 +9131,7 @@ func _decorate_kelp() -> void:
 			if kind == "":
 				continue
 			var list: Array = decor_defs[kind]
-			var d: Dictionary = list[rng.randi() % list.size()]
+			var d: Dictionary = _kelp_variety(list[rng.randi() % list.size()], p)
 			var nodes := _place(d, p, cave)
 			used[p] = true
 			_register(p, nodes)
@@ -9471,7 +9611,7 @@ var _dark_k := 0.0                    # eased 0..1: the player is in the Dark Ca
 const JULIUM_CHANCE := 0.042       # per open darkstone floor cell in the caverns
 const JULIUM_TIERS := [0.2, 0.55]   # a new cluster is small below 0.2, tall below 0.55, else large (3 blocks)
 const JULIUM_REGROW := [480.0, 720.0]   # s: a mined cluster grows back (one size bigger if it fits)
-const JULIUM_HITS := 6.0           # tool power to break a julium cluster (Crab Axe: 2 hits, Julium Pickaxe: 1)
+const JULIUM_HITS := 250.0         # julium cluster HP: tool power per swing (Crab Axe 2 swings, Julium / Titanium Pickaxe 3, faster)
 const NO_CELL := Vector2i(-99999, -99999)
 var _julium_hits := {}             # floor cell -> power dealt so far
 
@@ -9549,7 +9689,7 @@ func _julium_grow(p: Vector2i, e: Dictionary) -> void:
 func hit_julium(f: Vector2i, def: Dictionary) -> String:
 	if int(def.get("tier", 0)) < 4:
 		return "Too hard: needs a Crab Axe or better"
-	_julium_hits[f] = float(_julium_hits.get(f, 0.0)) + float(def.get("power", 1.0)) * Game.mining_speed()
+	_julium_hits[f] = float(_julium_hits.get(f, 0.0)) + float(def.get("power", 1.0))
 	dust.puff(Vector2(f) * TILE + Vector2(4, -5), Vector2(0, -8), Color(0.98, 0.78, 0.92), 5)
 	if float(_julium_hits[f]) >= JULIUM_HITS:
 		_julium_hits.erase(f)
@@ -10774,7 +10914,7 @@ func _decorate_arctic() -> void:
 			if kind == "":
 				continue
 			var list: Array = decor_defs[kind]
-			var d: Dictionary = list[rng.randi() % list.size()]
+			var d: Dictionary = _kelp_variety(list[rng.randi() % list.size()], p)
 			used[p] = true
 			_register(p, _place(d, p, cave))
 	tips.sort_custom(func(a, b): return a.y > b.y)       # the deepest keel points shed ice chips

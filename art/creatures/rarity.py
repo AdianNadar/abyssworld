@@ -56,11 +56,23 @@ RARITY = {
 }
 
 
+# Drops shared by a whole family, added to each member's drop table here (every manifest passes
+# through tag()): [item, chance, min, max]. Every shark drops the Shark Fin Charm 2% of the time,
+# every starfish a Starfish Arm 35%.
+SHARKS = ["dogfish", "whitetip", "bull_shark", "nurse_shark", "greenland_shark", "greenland_shark_young",
+          "lemon_shark", "port_jackson", "hammerhead", "frilled_shark", "lanternshark", "cookie_cutter"]
+SHARED_DROPS = [(SHARKS, ["shark_fin_charm", 0.02, 1, 1]),
+                (["seastar", "seastar_glow"], ["starfish_arm", 0.35, 1, 1])]   # by name or Fishapedia group
+
+
 def tag(entries):
-    """Give every creature entry its rarity (+ a display name); returns the list."""
+    """Give every creature entry its rarity (+ a display name) and its family drops; returns the list."""
     for e in entries:
         if e.get("category", "creature") != "creature":
             continue
+        for names, drop in SHARED_DROPS:
+            if (e["name"] in names or e.get("group") in names) and not any(d[0] == drop[0] for d in e.get("drops", [])):
+                e["drops"] = list(e.get("drops", [])) + [list(drop)]
         r = RARITY.get(e["name"]) or RARITY.get(e.get("group", ""))
         if r is None:
             raise KeyError(f"creature {e['name']!r} has no rarity tier: add it to art/creatures/rarity.py")

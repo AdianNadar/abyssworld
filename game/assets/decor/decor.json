@@ -480,6 +480,78 @@
   "glow": false
  },
  {
+  "name": "kelp_brown_0",
+  "category": "decor",
+  "kind": "kelp_brown",
+  "desc": "Short brown kelp, 24px: a darker, deep-water variety. Breaks to kelp.",
+  "file": "assets/decor/kelp_brown_0.png",
+  "w": 13,
+  "h": 28,
+  "sway": 2.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "kelp_brown_1",
+  "category": "decor",
+  "kind": "kelp_brown",
+  "desc": "Short brown kelp, 32px: a darker, deep-water variety. Breaks to kelp.",
+  "file": "assets/decor/kelp_brown_1.png",
+  "w": 14,
+  "h": 36,
+  "sway": 2.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "kelp_brown_2",
+  "category": "decor",
+  "kind": "kelp_brown",
+  "desc": "Short brown kelp, 20px: a darker, deep-water variety. Breaks to kelp.",
+  "file": "assets/decor/kelp_brown_2.png",
+  "w": 12,
+  "h": 24,
+  "sway": 2.0,
+  "front": false,
+  "glow": false
+ },
+ {
+  "name": "glow_kelp_0",
+  "category": "decor",
+  "kind": "glow_kelp",
+  "desc": "Glowing kelp, 22px: rare, lights up the dark. Breaks to kelp and always drops a Glowing Kelp Seed.",
+  "file": "assets/decor/glow_kelp_0.png",
+  "w": 12,
+  "h": 25,
+  "sway": 2.0,
+  "front": false,
+  "glow": true
+ },
+ {
+  "name": "glow_kelp_1",
+  "category": "decor",
+  "kind": "glow_kelp",
+  "desc": "Glowing kelp, 30px: rare, lights up the dark. Breaks to kelp and always drops a Glowing Kelp Seed.",
+  "file": "assets/decor/glow_kelp_1.png",
+  "w": 15,
+  "h": 33,
+  "sway": 2.0,
+  "front": false,
+  "glow": true
+ },
+ {
+  "name": "glow_kelp_2",
+  "category": "decor",
+  "kind": "glow_kelp",
+  "desc": "Glowing kelp, 26px: rare, lights up the dark. Breaks to kelp and always drops a Glowing Kelp Seed.",
+  "file": "assets/decor/glow_kelp_2.png",
+  "w": 12,
+  "h": 29,
+  "sway": 2.0,
+  "front": false,
+  "glow": true
+ },
+ {
   "name": "seagrass_0",
   "category": "decor",
   "kind": "sand",

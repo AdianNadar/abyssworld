@@ -1,4 +1,4 @@
-extends RefCounted
+﻿extends RefCounted
 ## Preset worlds (main menu > Preset Worlds; Saves.start_preset). Nothing in them is ever saved,
 ## so every entry starts the world fresh from the current generator.
 ##   BOSSES  one per boss: its test world, you placed where it is summoned (the start in
@@ -20,7 +20,7 @@ const BOSSES := [
 		"bar": [["cutlass", 1], ["harpoon", 1], ["iron_spike", 1], ["coral_spear", 1], ["iron_spear", 99],
 			["dynamite", 10], ["iron_pickaxe", 1], ["glow_patch", 99], ["glow_juice", 10], ["fish_juice", 20]],
 		"bag": [["kelp_lash", 1], ["fish_skinner", 1], ["mini_trident", 1], ["sulphur_screen", 20], ["fin_potion", 5],
-			["fish_snack", 10], ["urchin_flesh", 20], ["fish_guts", 300], ["iron_shovel", 1], ["iron_hammer", 1],
+			["fish_snack", 10], ["cooked_urchin", 20], ["fish_guts", 300], ["iron_shovel", 1], ["iron_hammer", 1],
 			["kelp_cushion", 10]]}},
 	{"id": "swarm", "title": "The Dead Swarm", "sub": "The Wrecks at 10 PM - hold the Empty Ghost Pearl",
 		"biome": "wrecks", "start": "", "night": true, "kit": {

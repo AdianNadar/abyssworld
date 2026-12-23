@@ -9,6 +9,8 @@ extends Node2D
 ##    shows a seedling and grows into kelp in SEED_TIME s, MUSH_K x faster on mush. Cut grown
 ##    kelp drops kelp (1 in 10 also a seed) and goes back to a seedling that grows again; a cut
 ##    seedling gives its seed back; losing the floor ends the plot.
+##    A plot's kind `k` is the seed's `seed` (kelp / glow_kelp); SEED_ITEM gives the seed back.
+##    Wild glowing kelp always drops a Glowing Kelp Seed (world._place drop2); grown ones don't.
 ##  - Bare mush: an open mush top with nothing on it sprouts a random plant (VEG) at the same
 ##    mush speed (a plot of stage "veg"; cut, the mush is bare again). Generated decor that
 ##    regrows on mush also runs MUSH_K x faster (world._tick_regrow).
@@ -20,6 +22,16 @@ const SEED_TIME := [120.0, 300.0]            # = world.REGROW_KELP
 const CRUST_TIME := [60.0, 150.0]
 const VEG := ["leafy", "leafy_glow", "algae_clump", "kelp"]
 const SEED_CHANCE := 0.1                     # kelp seed per piece of kelp broken
+## Wild kelp: now and then a kelp (mostly green, some brown, rarely glowing) sprouts by itself on
+## bare open sand on the Reef / Kelp Forest surface, out of view, kept apart and capped (plot stage "wild").
+const WILD_EVERY := 30.0                     # s between sprouting rounds
+const WILD_TRIES := 6                        # spots tried per round (x W / 1600)
+const WILD_MAX := 40                         # wild sprouts alive at once (x W / 1600)
+const WILD_GAP := 3                          # tiles kept clear of other plants
+const WILD_BIOMES := ["reef", "kelp"]
+const WILD_GLOW := 0.03                      # = world.KELP_GLOW_K
+const WILD_BROWN := 0.3                      # = world.KELP_BROWN_K
+const SEED_ITEM := {"kelp": "kelp_seed", "glow_kelp": "glow_kelp_seed"}   # plot kind -> its seed item
 const FILL := 30                             # kelp to fill a vat
 const BREW := 360.0                          # 6 minutes
 const YIELD := 10                            # algae per brew
@@ -35,6 +47,7 @@ var vats: Array = []                         # vat object dicts
 var _tex_crust: Texture2D = preload("res://assets/items/farm/algae_crust.png")
 var _tex_seed: Texture2D = preload("res://assets/items/farm/kelp_seedling.png")
 var _t := 0.0
+var _wild_t := WILD_EVERY
 var _on := false
 
 
@@ -121,13 +134,13 @@ func take_crust(p: Vector2i) -> bool:
 
 
 # ------------------------------------------------------------------ planting
-func plant(cell: Vector2i) -> bool:
+func plant(cell: Vector2i, kind := "kelp") -> bool:
 	var f := cell + Vector2i.DOWN
 	if not world.in_world(cell) or world.solid.has(cell) or world.objects.has(cell) \
 			or not int(world.solid.get(f, -1)) in soils or world.shape.has(f) or world.deco.has(f) \
 			or plots.has(f) or world._regrow.has(f):
 		return false
-	var pl := {"s": "seed", "t": _grow_time(f), "k": "kelp", "i": -1, "nodes": []}
+	var pl := {"s": "seed", "t": _grow_time(f), "k": kind, "i": -1, "nodes": []}
 	plots[f] = pl
 	bare.erase(f)
 	_show(f, pl)
@@ -158,6 +171,9 @@ func _show(p: Vector2i, pl: Dictionary) -> void:
 		if defs.is_empty():
 			return
 		pl.nodes = world._place(defs[clampi(int(pl.i), 0, defs.size() - 1)], p, true)
+		for n in (pl.nodes if pl.s == "kelp" else []):   # seed-grown glowing kelp: no sure seed (wild ones keep it)
+			if n.has_meta("drop2") and str(n.get_meta("drop2")) == "glow_kelp_seed":
+				n.remove_meta("drop2")
 	world.deco[p] = pl.nodes.duplicate()
 
 
@@ -195,7 +211,7 @@ func bonemeal(cell: Vector2i) -> String:
 		f = cell
 	if not plots.has(f) or plots[f].s != "seed":
 		return "Use it on a growing kelp seedling"
-	var i := _tallest("kelp", f)
+	var i := _tallest(str(plots[f].k), f)
 	if i < 0:
 		return "No room above it to grow"
 	var pl: Dictionary = plots[f]
@@ -218,7 +234,7 @@ func cut(p: Vector2i) -> void:
 		if n.has_meta("drop"):
 			world.spawn_drop(at, str(n.get_meta("drop")), int(n.get_meta("drop_n", 1)))
 			if str(n.get_meta("drop")) == "kelp_fiber" and randf() < SEED_CHANCE:
-				world.spawn_drop(at + Vector2(0, -2), "kelp_seed", 1)
+				world.spawn_drop(at + Vector2(0, -2), SEED_ITEM.get(str(pl.k), "kelp_seed"), 1)
 		if n.has_meta("drop2"):
 			world.spawn_drop(at + Vector2(0, -2), str(n.get_meta("drop2")), 1)
 		if n is Sprite2D and n.get_parent() != world.glow_layer:
@@ -227,7 +243,7 @@ func cut(p: Vector2i) -> void:
 	pl.nodes = []
 	world.deco.erase(p)
 	if pl.s == "seed":
-		world.spawn_drop(at, "kelp_seed", 1)          # pulled up: the seed comes back
+		world.spawn_drop(at, SEED_ITEM.get(str(pl.k), "kelp_seed"), 1)   # pulled up: the seed comes back
 	elif pl.s == "kelp" and alive:
 		pl.s = "seed"                                # harvested: it grows again from the root
 		pl.t = _grow_time(p)
@@ -274,14 +290,15 @@ func _process(delta: float) -> void:
 		pl.t = float(pl.t) - step
 		if pl.t > 0.0:
 			continue
-		var i := _fit("kelp", p)
+		var i := _fit(str(pl.k), p)
 		if i < 0:
 			pl.t = 20.0                              # no room yet
 			continue
-		pl.s = "kelp"
+		pl.s = "kelp"                               # grown (pl.k says which kelp)
 		pl.i = i
 		_show(p, pl)
 		_puff(p)
+	_tick_wild(step)
 	for c in bare.keys():
 		if world.solid.get(c, -1) != mush or not _open(c) or not _bare(c):
 			bare.erase(c)
@@ -299,6 +316,57 @@ func _process(delta: float) -> void:
 		plots[c] = pl
 		_show(c, pl)
 		_puff(c)
+
+
+func _tick_wild(step: float) -> void:
+	_wild_t -= step
+	if _wild_t > 0.0:
+		return
+	_wild_t = WILD_EVERY
+	var k := float(world.W) / 1600.0
+	var alive := 0
+	for p in plots:
+		if plots[p].s == "wild":
+			alive += 1
+	var pc := Vector2i((world.player.global_position / 8.0).floor())
+	for i in ceili(WILD_TRIES * k):
+		if alive >= ceili(WILD_MAX * k):
+			return
+		var x := randi_range(2, world.W - 3)
+		if not str(world._biome_at(x)) in WILD_BIOMES:
+			continue
+		var f := _wild_floor(x)
+		if f.x < 0 or (absi(f.x - pc.x) < world.REGROW_FAR.x and absi(f.y - pc.y) < world.REGROW_FAR.y):
+			continue                                 # never pops up in view
+		var r := randf()
+		var kind := "glow_kelp" if r < WILD_GLOW else ("kelp_brown" if r < WILD_GLOW + WILD_BROWN else "kelp")
+		var d := _fit(kind, f)
+		if d < 0:
+			continue
+		var pl := {"s": "wild", "t": 0.0, "k": kind, "i": d, "nodes": []}
+		plots[f] = pl
+		_show(f, pl)
+		alive += 1
+
+
+## The open sand floor under column x near the seabed with room round it, else (-1, -1).
+func _wild_floor(x: int) -> Vector2i:
+	var none := Vector2i(-1, -1)
+	for y in range(world.surface[x] - 2, world.surface[x] + 3):
+		var f := Vector2i(x, y)
+		if not world.solid.has(f) or not _open(f):
+			continue
+		var m: int = int(world.solid[f])
+		if m == mush or not m in soils or world.shape.has(f) or world.protected.has(f) or world.no_build.has(f + Vector2i.UP) \
+				or world.objects.has(f + Vector2i.UP) or world._regrow.has(f):
+			return none
+		for dy in range(-1, 2):                     # kept apart from other plants
+			for dx in range(-WILD_GAP, WILD_GAP + 1):
+				var q := f + Vector2i(dx, dy)
+				if world.deco.has(q) or plots.has(q) or world._regrow.has(q):
+					return none
+		return f
+	return none
 
 
 func _puff(p: Vector2i) -> void:

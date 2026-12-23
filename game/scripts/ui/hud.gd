@@ -11,7 +11,7 @@ const Fishapedia = preload("res://scripts/ui/fishapedia.gd")
 const GodPanel = preload("res://scripts/ui/god_panel.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const ControlsPanel = preload("res://scripts/ui/controls_panel.gd")
-const BUFF_TEX := {"dashy": "buff_dashy", "tide_flow": "buff_tide_flow", "sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
+const BUFF_TEX := {"regenerating": "buff_regenerating", "dashy": "buff_dashy", "tide_flow": "buff_tide_flow", "sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
 	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting",
 	"venom": "debuff_venom", "glowing": "buff_glowing", "evil_bind": "debuff_evil_bind", "inked": "debuff_inked",
 	"frenzy": "debuff_frenzy", "burst": "debuff_burst", "jetting": "debuff_burst"}
@@ -1483,7 +1483,7 @@ func short(id: String) -> String:
 	var lines := ["%s  [%s]" % [d.display, _class_name(d)]]
 	var bits := []
 	match d.type:
-		"tool": bits.append("Power %.1f, tier %d" % [d.power, d.tier])
+		"tool": bits.append("Power %d, use %.2fs, tier %d" % [int(d.power), float(d.get("use_time", d.get("cooldown", 0.25))), d.tier])
 		"weapon":
 			if d.has("range"):
 				bits.append("%d dmg, reach %d" % [d.damage, int(d.range)])
@@ -1554,7 +1554,8 @@ func describe(id: String) -> String:
 	var d: Dictionary = Game.items[id]
 	var lines := [d.display, "[%s]" % _class_name(d)]
 	match d.type:
-		"tool": lines.append("Mining power %.1f  (x%.1f in sand)  tier %d" % [d.power, d.soft_bonus, d.tier])
+		"tool": lines.append("Mining power %d  (x%.1f in sand)  use time %.2fs  tier %d" % [int(d.power), d.soft_bonus,
+				float(d.get("use_time", d.get("cooldown", 0.25))), d.tier])
 		"weapon":
 			if d.has("range"):
 				lines.append("%d damage   reach %d   %.2fs" % [d.damage, int(d.range), d.cooldown])

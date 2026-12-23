@@ -7,6 +7,8 @@ kind (where world.gd places it):
   glow       bioluminescent accents (reef + caves)
   sand       small seabed details
   kelp       short kelp
+  kelp_brown short brown kelp (a share of wild kelp, world.gd _kelp_variety)
+  glow_kelp  rare glowing kelp (drops a Glowing Kelp Seed; grown from one in farm plots)
   cave       cave-floor glowing life
   brain      big brain-coral mounds (reef underground floors, now and then on the reef top)
 Giant kelp is assembled in-engine from segments (assets/decor/kelp/).
@@ -32,6 +34,19 @@ C = {   # vibrant reef colours: these must pop against the blue-dark terrain
 GLOW = {"cyan": R.crystal, "magenta": R.magenta, "blue": R.shroom, "green": R.toxic}
 kelp_r = ramp("kelp", "#6f9a32", dark=2, light=2)
 kelp_leaf = ramp("kelp_leaf", "#93b83e", dark=2, light=2)
+kelp_brown_r = ramp("kelp_brown", "#6a4a2a", dark=2, light=2)
+kelp_amber = ramp("kelp_amber", "#c89040", dark=2, light=2)
+glow_kelp_r = ramp("glow_kelp", "#3ae8b0", dark=2, light=2)
+
+
+def _glowing(cv, k=0.75):
+    """Mark every drawn pixel as glowing (world.gd lays the glow copy over the light map)."""
+    for y in range(cv.h):
+        for x in range(cv.w):
+            c = cv.get(x, y)
+            if c[3] > 0:
+                cv.set(x, y, c, emit=k)
+    return cv
 grass_r = ramp("seagrass", "#2fa87a", dark=2, light=2)
 grass2_r = ramp("seagrass2", "#62b84a", dark=2, light=2)
 shell_r = ramp("shell", "#f2c6b0", dark=2, light=2)
@@ -128,6 +143,12 @@ def build():
     # --- kelp / grass / small
     for i, h in enumerate((22, 30, 18)):
         add(f"kelp_{i}", D.kelp(kelp_r, i, h, bladder=C["yellow"]), "kelp", f"Short kelp, {h}px.", 2.0)
+    for i, h in enumerate((24, 32, 20)):            # world.gd _kelp_variety swaps ~30% of wild kelp to these
+        add(f"kelp_brown_{i}", D.kelp(kelp_brown_r, 10 + i, h, bladder=kelp_amber), "kelp_brown",
+            f"Short brown kelp, {h}px: a darker, deep-water variety. Breaks to kelp.", 2.0)
+    for i, h in enumerate((22, 30, 26)):            # ... and ~3% to this rare glowing kelp
+        add(f"glow_kelp_{i}", _glowing(D.kelp(glow_kelp_r, 20 + i, h, bladder=GLOW["cyan"])), "glow_kelp",
+            f"Glowing kelp, {h}px: rare, lights up the dark. Breaks to kelp and always drops a Glowing Kelp Seed.", 2.0)
     for i in range(4):
         add(f"seagrass_{i}", D.seagrass(grass_r if i % 2 else grass2_r, i, 4 + i), "sand",
             "Sea grass tuft. Some drawn in front of the player.", 1.2, front=i % 2 == 0)

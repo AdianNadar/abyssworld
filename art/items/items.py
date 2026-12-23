@@ -1,4 +1,4 @@
-"""Items: icons (12x12, drawn 2x in the UI), HUD art, mining cracks, spawn beacon,
+﻿"""Items: icons (12x12, drawn 2x in the UI), HUD art, mining cracks, spawn beacon,
 and the item database game/assets/items/items.json that the game loads.
 
 Block and wall icons are exported by art/tiles/sunken_terrain.py (same textures as the world).
@@ -30,6 +30,12 @@ import tidal as _tidal     # noqa: E402  (art/items/tidal.py: Shining Pearl, Tid
 import vital as _vital     # noqa: E402  (art/items/vital.py: Vital Pearl, giant clams, deep red heart)
 import trophies as _troph  # noqa: E402  (art/items/trophies.py: boss trophies)
 import midgame as _mid  # noqa: E402  (art/items/midgame.py: Goliath -> S.E.A.P. items)
+import sconce_art as _sconce  # noqa: E402  (art/items/sconce_art.py: wall-mounted lights)
+import potion_art as _potions  # noqa: E402  (art/items/potion_art.py: every bottled drink)
+import tool_art as _tools  # noqa: E402  (art/items/tool_art.py: every tool icon, one matching line)
+import armour_art as _armour  # noqa: E402  (art/items/armour_art.py: every armour set, themed)
+import material_art as _mats  # noqa: E402  (art/items/material_art.py: every material icon)
+import misc_art as _misc  # noqa: E402  (art/items/misc_art.py: accessories, gadgets, pets redrawn)
 from pixelkit.catalog import write_manifest
 
 EXPORT = {}
@@ -441,19 +447,49 @@ BEACON = """
 """
 
 
+CRACK_FRAMES = 6
+# crack branches from the strike point (3, 4): pixel paths in the order they open up
+CRACK_PATHS = [
+    [(3, 4), (2, 3), (1, 3), (0, 2)],                       # up-left to the edge
+    [(4, 4), (5, 3), (5, 2), (6, 1), (7, 0)],               # up-right to the corner
+    [(3, 5), (3, 6), (2, 7)],                               # down
+    [(4, 5), (5, 5), (6, 6), (7, 6)],                       # down-right
+    [(2, 4), (1, 5), (0, 5)],                               # left
+    [(5, 2), (4, 1), (4, 0)],                               # spur off the up-right branch
+    [(6, 6), (6, 7)],                                       # spur off the down-right branch
+    [(1, 3), (1, 2)],                                       # spur off the up-left branch
+]
+# how many pixels of each path show at each stage (stage 0 = the first hit)
+CRACK_GROW = [
+    [2, 2, 1, 0, 0, 0, 0, 0],
+    [3, 3, 2, 2, 0, 0, 0, 0],
+    [4, 4, 3, 3, 2, 0, 0, 0],
+    [4, 5, 3, 4, 3, 1, 0, 0],
+    [4, 5, 3, 4, 3, 2, 1, 1],
+    [4, 5, 3, 4, 3, 3, 2, 2],
+]
+
+
 def cracks():
-    rnd = random.Random(3)
+    """The generic block-breaking overlay (8x8, CRACK_FRAMES stages): dark cracks branching out
+    from a strike point, each with a faint pale lip below-right so it reads on dark rock and on
+    bright sand alike; the last two stages knock chips out of the corners."""
+    dark, lip = (8, 10, 18, 225), (215, 230, 255, 70)
     frames = []
-    segs = []
-    for f in range(4):
-        for _ in range(2 + f):
-            x, y = rnd.randrange(8), rnd.randrange(8)
-            dx, dy = rnd.choice([(1, 0), (0, 1), (1, 1), (1, -1)])
-            segs.append([(x + i * dx, y + i * dy) for i in range(rnd.randint(2, 4))])
+    for f in range(CRACK_FRAMES):
+        on = set()
+        for path, n in zip(CRACK_PATHS, CRACK_GROW[f]):
+            on.update(path[:n])
+        if f >= 4:
+            on.update([(0, 0), (7, 7)])                     # chipped corners
+        if f >= 5:
+            on.update([(1, 0), (0, 7), (6, 7)])
         cv = Canvas(8, 8)
-        for s in segs:
-            for (x, y) in s:
-                cv.set(x % 8, y % 8, (10, 12, 20, 200))
+        for (x, y) in on:                                   # the lip first, the dark crack over it
+            if 0 <= x + 1 < 8 and 0 <= y + 1 < 8 and (x + 1, y + 1) not in on:
+                cv.set(x + 1, y + 1, lip)
+        for (x, y) in on:
+            cv.set(x, y, dark)
         frames.append(cv)
     return frames
 
@@ -2227,6 +2263,12 @@ def build():
     for k, cv in _vital.art(icon, heart).items():
         EXPORT[k] = _vital.export_path(k)
         out[k] = cv
+    for k, cv in list(_tools.art(_outline).items()) + list(_armour.art(_outline).items()) + list(_mats.art(_outline).items()) + list(_misc.art(_outline).items()) + list(_potions.art(_outline).items()):   # tool_art.py, armour_art.py
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
+    for k, cv in _sconce.art(out).items():              # <light>_wall.png: mounted on a side block
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
     sponge_decor = []                                      # world sea sponges (decor kinds sponge / sponge_small)
     for k, (cv, kind, desc) in _sponge.decor().items():
         EXPORT[k] = f"game/assets/decor/sponge/{k}.png"
@@ -2327,9 +2369,9 @@ def build():
         dict(id="wood", name="Wood", type="material", desc="Waterlogged timber from the wrecks."),
         dict(id="iron_ore", name="Iron Ore", type="block", tile=21, desc="Rusty iron ore. Smelt 4 into an iron bar at the furnace."),
         dict(id="iron_bar", name="Iron Bar", type="material", desc="A bar of smelted iron."),
-        dict(id="iron_pickaxe", name="Iron Pickaxe", type="tool", power=3.2, soft_bonus=1.0, tier=3, reach=7, damage=7,
+        dict(id="iron_pickaxe", name="Iron Pickaxe", type="tool", power=70, use_time=0.22, soft_bonus=1.0, tier=3, reach=7, damage=7,
              desc="A heavy iron pick. Much more mining power than coral. Right-click: dig walls."),
-        dict(id="iron_shovel", name="Iron Shovel", type="tool", power=2.0, soft_bonus=3.5, tier=2, reach=6, damage=6,
+        dict(id="iron_shovel", name="Iron Shovel", type="tool", power=44, use_time=0.22, soft_bonus=3.5, tier=2, reach=6, damage=6,
              desc="An iron-bladed shovel. Rips through sand, silt and gravel. Right-click: dig walls."),
         dict(id="iron_spike", name="Iron Spike", type="weapon", damage=15, range=36, cooldown=0.34, knockback=90,
              desc="A short iron spike. A very quick jab toward the cursor, reaching a little further than a trident."),
@@ -2399,6 +2441,8 @@ def build():
              desc="+5 defense. Isopod set (all 3 pieces): when hit you are Guarded, taking 50% less damage for 2 s."),
         dict(id="sharkfin", name="Shark Fin", type="material",
              desc="A shark's dorsal fin. Mix it with Fish Juice in the Blender for a Fin Potion."),
+        dict(id="shark_fin_charm", name="Shark Fin Charm", type="accessory", slot="acc", dash_recharge=15,
+             desc="A shark's fin hung on a cord. Your dash recharges 15% faster. A rare drop from any shark."),
         dict(id="swiftfin_band", name="Swiftfin Band", type="accessory", slot="acc", speed=10, dash_range=10,
              desc="A band with a little silver fin. +10% swim speed and +10% dash distance."),
         dict(id="swifterfin_band", name="Swifterfin Band", type="accessory", slot="acc", speed=20, dash_range=20,
@@ -2412,18 +2456,25 @@ def build():
         dict(id="rusty_goggles", name="Rusty Goggles", type="accessory", slot="acc", zoom_out=50,
              desc="Old diving goggles, rusty but clear. Lets you zoom out further (=/- or Ctrl+wheel)."),
         dict(id="glow_juice", name="Glow Juice", type="consumable", heal=0, buff="glowing", buff_time=300, glow=True,
-             desc="Fish juice thick with biog. Glowing for 5 min: your light shines twice as far."),
+             desc="Green juice thick with biog. Glowing for 5 min: your light shines twice as far."),
         dict(id="frenzying_potion", name="Frenzying Potion", type="consumable", heal=0, buff="frenzy", buff_time=300,
              glow=True, desc="A churning red brew that drives every creature around you wild. Frenzy for 5 min (a "
                              "debuff): creatures spawn about 50% more."),
-        dict(id="fin_potion", name="Fin Potion", type="consumable", heal=0, buff="finned", buff_time=180,
-             desc="Finned for 3 min: you swim 20% faster, but creatures notice you from 10% further away."),
+        dict(id="fin_potion", name="Fin Potion", type="consumable", heal=0, buff="finned", buff_time=300,
+             desc="Finned for 5 min: you swim 20% faster, but creatures notice you from 10% further away."),
         dict(id="mussel", name="Mussel", type="material",
              desc="A raw mussel. Can't be eaten raw: cook it at the Furnace."),
         dict(id="cooked_mussel", name="Cooked Mussel", type="consumable", heal=5, sick_time=15,
-             desc="A mussel cooked open. Heals 5 life but leaves you Seasick for 15s."),
-        dict(id="urchin_flesh", name="Raw Urchin Flesh", type="consumable", heal=20, sick_time=10,
-             desc="Yellow urchin roe, eaten raw. Heals 20 life but leaves you Seasick for 10s."),
+             desc="Five mussels cooked open. Heals 5 life but leaves you Seasick for 15s."),
+        dict(id="urchin_flesh", name="Raw Urchin Flesh", type="material",
+             desc="Yellow urchin roe. Too raw to eat: cook it at the Furnace."),
+        dict(id="cooked_urchin", name="Cooked Urchin Flesh", type="consumable", heal=20, sick_time=30,
+             desc="Urchin roe cooked through. Heals 20 life but leaves you Seasick for 30s."),
+        dict(id="starfish_arm", name="Starfish Arm", type="material",
+             desc="A sea star's arm (it grows a new one). Starfish drop one 35% of the time. Blended with Fish "
+                  "Juice into a Regeneration Potion, or into a Tide Regen Potion."),
+        dict(id="regen_potion", name="Regeneration Potion", type="consumable", heal=0, buff="regenerating",
+             buff_time=300, desc="A starfish arm steeped in fish juice. Regenerating for 5 min: +0.7 life per second."),
         dict(id="kelp_rope", name="Kelp Rope", type="rope", place=True,
              desc="Pale braided kelp. Place it hanging from a block (or click a rope to extend it). Swim up or down "
                   "onto it to climb; left/right or dash lets go. Hit it a few times and the whole rope falls apart."),
@@ -2439,18 +2490,18 @@ def build():
              desc="Bioluminescent goo. Drops from anything that glows: glowing coral and plants, and glowing creatures."),
         dict(id="fish_guts", name="Fish Guts", type="material", desc="Slimy innards. Every fish drops one."),
         # coral gear and utility
-        dict(id="coral_hammer", name="Coral Hammer", type="tool", hammer=True, reach=5, cooldown=0.4, damage=5, power=1.0, soft_bonus=1.0, tier=1,
+        dict(id="coral_hammer", name="Coral Hammer", type="tool", hammer=True, reach=5, cooldown=0.4, damage=5, power=40, soft_bonus=1.0, tier=1,
              desc="Click a block to reshape it: full -> half block -> the four slopes -> full again. Shaped blocks "
                   "still take as long to mine as full ones. Right-click: dig walls."),
-        dict(id="wooden_hammer", name="Wooden Hammer", type="tool", hammer=True, reach=5, cooldown=0.35, damage=4, power=1.0, soft_bonus=1.0, tier=1,
+        dict(id="wooden_hammer", name="Wooden Hammer", type="tool", hammer=True, reach=5, cooldown=0.35, damage=4, power=35, soft_bonus=1.0, tier=1,
              desc="Click a block to reshape it: full -> half block -> the four slopes -> full again. Shaped blocks "
                   "still take as long to mine as full ones. Right-click: dig walls."),
-        dict(id="iron_hammer", name="Iron Hammer", type="tool", hammer=True, reach=7, cooldown=0.22, damage=8, power=1.0, soft_bonus=1.0, tier=1,
+        dict(id="iron_hammer", name="Iron Hammer", type="tool", hammer=True, reach=7, cooldown=0.22, damage=8, power=22, soft_bonus=1.0, tier=1,
              desc="A heavy iron hammer: reshapes blocks faster and from further away (full -> half -> four slopes -> "
                   "full). Right-click: dig walls."),
-        dict(id="coral_pickaxe", name="Coral Pickaxe", type="tool", power=2.0, soft_bonus=1.0, tier=2, reach=6, damage=5,
+        dict(id="coral_pickaxe", name="Coral Pickaxe", type="tool", power=60, use_time=0.3, soft_bonus=1.0, tier=2, reach=6, damage=5,
              desc="A coral-headed pick. Good on rock and stone, ordinary in sand. Right-click: dig walls."),
-        dict(id="coral_shovel", name="Coral Shovel", type="tool", power=1.3, soft_bonus=3.5, tier=1, reach=5, damage=4,
+        dict(id="coral_shovel", name="Coral Shovel", type="tool", power=32, use_time=0.25, soft_bonus=3.5, tier=1, reach=5, damage=4,
              desc="A coral-bladed shovel. Tears through sand, silt and gravel. Right-click: dig walls."),
         dict(id="mini_trident", name="Mini Trident", type="weapon", damage=11, range=31, cooldown=0.4, knockback=95,
              desc="Your first trident: coral prongs on a driftwood shaft. Click to thrust toward the cursor."),
@@ -2489,7 +2540,7 @@ def build():
              desc="Rich white meat from King Crabnaut and the giant sea spiders of the Arctic. Cook 3 at the Furnace into Crab Delight."),
         dict(id="crab_delight", name="Crab Delight", type="consumable", buff="snacked", buff_time=600,
              desc="A heap of cooked crab meat. Snacked for 10 min: +10% attack speed, damage and regeneration, +5% to everything else."),
-        dict(id="crab_axe", name="Crab Axe", type="tool", power=4.5, soft_bonus=1.2, tier=4, reach=8, damage=12,
+        dict(id="crab_axe", name="Crab Axe", type="tool", power=144, use_time=0.32, soft_bonus=1.2, tier=4, reach=8, damage=12,
              desc="An axe-head cut from King Crabnaut's shell. The most mining power and speed of any tool yet. Right-click: dig walls."),
         dict(id="crabplate_helmet", name="Crabplate Helmet", type="armor", slot="head", defense=8, set="crabplate",
              desc="+8 defense. Crabplate set (all 3 pieces): +5 defense and the Crabulet's knight does 20% more damage, but you swim 5% slower."),
@@ -2574,8 +2625,9 @@ def build():
             it["grip"] = THRUST[it["id"]][1]
     for it in items:
         it["icon"] = f"assets/items/{it['id']}.png"
+        it.update(_sconce.META.get(it["id"], {}))
         it["stack"] = it.get("stack") or {"block": 999, "wall": 999, "material": 999, "light": 99, "furniture": 99,
-                       "consumable": 99 if (it.get("buff") == "snacked" or it["id"] in ("cooked_mussel", "urchin_flesh")) else 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
+                       "consumable": 99 if (it.get("buff") == "snacked" or it["id"] in ("cooked_mussel", "cooked_urchin")) else 30, "rope": 999, "charge": 30, "throwable": 99}.get(it["type"], 1)
         it["class"] = item_class(it)
         if it["id"] in SOURCES or it["id"] in _night.SOURCES or it["id"] in _sponge.SOURCES or it["id"] in _tidal.SOURCES or it["id"] in _vital.SOURCES or it["id"] in _jul.SOURCES or it["id"] in _gol.SOURCES or it["id"] in _gold.SOURCES or it["id"] in _volt.SOURCES or it["id"] in _nar.SOURCES or it["id"] in _col.SOURCES or it["id"] in _ti.SOURCES or it["id"] in _troph.SOURCES or it["id"] in _mid.SOURCES:
             SOURCES.setdefault(it["id"], _night.SOURCES.get(it["id"]) or _sponge.SOURCES.get(it["id"])
@@ -2639,11 +2691,13 @@ def build():
         dict(output="isopod_helmet", count=1, inputs=[["isopod_husk", 10], ["iron_helmet", 1]], station="anvil"),
         dict(output="isopod_chestplate", count=1, inputs=[["isopod_husk", 10], ["iron_chestplate", 1]], station="anvil"),
         dict(output="isopod_tail", count=1, inputs=[["isopod_husk", 10], ["iron_tail", 1]], station="anvil"),
-        dict(output="glow_juice", count=1, inputs=[["biog", 20], ["fish_juice", 1]], station="blender"),
-        dict(output="frenzying_potion", count=1, inputs=[["fish_juice", 1], ["fish_soul", 1], ["glow_juice", 1]],
+        dict(output="glow_juice", count=1, inputs=[["biog", 20], ["green_juice", 1]], station="blender"),
+        dict(output="regen_potion", count=1, inputs=[["starfish_arm", 1], ["fish_juice", 1]], station="blender"),
+        dict(output="cooked_urchin", count=1, inputs=[["urchin_flesh", 1]], station="furnace"),
+        dict(output="frenzying_potion", count=1, inputs=[["fish_juice", 2], ["fish_soul", 1]],
              station="blender"),
-        dict(output="fin_potion", count=1, inputs=[["sharkfin", 1], ["fish_juice", 1]], station="blender"),
-        dict(output="cooked_mussel", count=1, inputs=[["mussel", 1]], station="furnace"),
+        dict(output="fin_potion", count=1, inputs=[["sharkfin", 3], ["fish_juice", 1]], station="blender"),
+        dict(output="cooked_mussel", count=1, inputs=[["mussel", 5]], station="furnace"),
         dict(output="crab_delight", count=1, inputs=[["crab_meat", 3]], station="furnace"),
         dict(output="crab_axe", count=1, inputs=[["supercrab_plate", 5], ["coral", 10]], station="anvil"),
         dict(output="crabplate_helmet", count=1, inputs=[["supercrab_plate", 8], ["coral", 16]], station="anvil"),
@@ -2673,8 +2727,8 @@ def build():
         {"name": "tide_orbs", "category": "ui", "file": "assets/ui/tide_5.png", "frames": 6,
          "desc": "Tidal Charge orbs under the hearts (tide_0..tide_5): one orb per 5 points, white when empty, "
                  "four shades to deep blue when full, each with a swirl; they pulse blue while the tide refills."},
-        {"name": "crack", "category": "fx", "file": "assets/fx/crack.png", "frames": 4,
-         "desc": "Mining progress overlay, 4 stages."},
+        {"name": "crack", "category": "fx", "file": "assets/fx/crack.png", "frames": CRACK_FRAMES,
+         "desc": "Block-breaking overlay: cracks branching from the strike point over 6 stages, shown only while a block is being mined."},
         {"name": "beacon", "category": "decor", "kind": "landmark", "file": "assets/decor/beacon.png",
          "desc": "Tide Beacon: spawn point. Glowing pearl on an ancient pedestal, light beam, rising sparkles.", "glow": True},
     ])

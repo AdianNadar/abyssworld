@@ -18,7 +18,7 @@
                     (ally "dark_grouper": ally.gd with art/creatures/dark.py's dark_grouper_ally.png).
   tasty_egg         Material: grouper roe, the Dark Goliath drops 10-15. Goes in Super Fish Juice.
   glass_bottle      Material: 1 Glass -> 3 bottles at the Kiln. Fish Juice and Green Juice need one.
-  green_juice       Consumable: 15 Kelp + a bottle (Blender). Does nothing but make you seasick for 60 s.
+  green_juice       Consumable: 10 Algae + a bottle (Blender). Does nothing but make you seasick for 60 s.
   super_fish_juice  Consumable: Tasty Egg + Fish Juice + Shark Fin + Green Juice (Blender). Heals 50,
                     Juiced, seasick like Fish Juice."""
 from pixelkit import Canvas, ramp, gems
@@ -152,7 +152,7 @@ def items():
         dict(id="glass_bottle", name="Glass Bottle", type="material",
              desc="An empty glass bottle. Juices are blended into them."),
         dict(id="green_juice", name="Green Juice", type="consumable", heal=0, sick_time=60,
-             desc="Fifteen kelp blended into a bottle. Does nothing but make you seasick for a minute. Goes into "
+             desc="Ten algae blended into a bottle. Does nothing but make you seasick for a minute. Goes into "
                   "Super Fish Juice."),
         dict(id="super_fish_juice", name="Super Fish Juice", type="consumable", heal=50, buff="juiced", buff_time=30,
              sick_time=60, glow=True,
@@ -185,7 +185,7 @@ def recipes():
         dict(output="sea_leather_chestplate", count=1, inputs=[["sea_leather", 8]], station=L),
         dict(output="sea_leather_tail", count=1, inputs=[["sea_leather", 6]], station=L),
         dict(output="glass_bottle", count=3, inputs=[["glass_block", 1]], station="kiln"),
-        dict(output="green_juice", count=1, inputs=[["kelp_fiber", 15], ["glass_bottle", 1]], station=B),
+        dict(output="green_juice", count=1, inputs=[["algae", 10], ["glass_bottle", 1]], station=B),
         dict(output="super_fish_juice", count=2,
              inputs=[["tasty_egg", 1], ["fish_juice", 1], ["sharkfin", 1], ["green_juice", 1]], station=B),
         dict(output="goliath_goggles", count=1, inputs=[["goliath_eye", 2], ["rusty_goggles", 1]], station=A),

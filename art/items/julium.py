@@ -309,15 +309,15 @@ def items():
         dict(id="julium_bar", name="Julium Bar", type="material",
              desc="A bar of forged julium, faintly glowing. Made at the Furnace from 4 Julium Crystals; worked at "
                   "the Anvil into the strongest gear there is."),
-        dict(id="julium_pickaxe", name="Julium Pickaxe", type="tool", power=6.0, soft_bonus=1.2, tier=5, reach=9,
+        dict(id="julium_pickaxe", name="Julium Pickaxe", type="tool", power=108, use_time=0.18, soft_bonus=1.2, tier=5, reach=9,
              damage=16,
              desc="A julium-headed pick, a tier above the Crab Axe: the only tool that can mine resonant crystals "
                   "(they ring out their light as they come loose). Right-click: dig walls."),
-        dict(id="julium_shovel", name="Julium Shovel", type="tool", power=3.0, soft_bonus=4.0, tier=3, reach=7,
+        dict(id="julium_shovel", name="Julium Shovel", type="tool", power=54, use_time=0.18, soft_bonus=4.0, tier=3, reach=7,
              damage=10,
              desc="A julium-bladed shovel: tears through sand, silt and gravel. Right-click: dig walls."),
         dict(id="julium_hammer", name="Julium Hammer", type="tool", hammer=True, reach=9, cooldown=0.15, damage=12,
-             power=1.0, soft_bonus=1.0, tier=1,
+             power=15, soft_bonus=1.0, tier=1,
              desc="A julium hammer: reshapes blocks quicker and from further away than iron (full -> half -> "
                   "four slopes -> full). Right-click: dig walls."),
         dict(id="julium_helmet", name="Julium Helmet", type="armor", slot="head", defense=12, set="julium",

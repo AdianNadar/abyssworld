@@ -217,7 +217,14 @@
   "flip_cd": 0.85,
   "behind": 0.3,
   "turn_keep": 0.62,
-  "drops": [],
+  "drops": [
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
+   ]
+  ],
   "desc": "Lemon shark: a sandy-yellow shark, a little smaller than a bull shark, that hunts the Kelp Forest at night just like one: spots you from far off, pursues, bites (30), swings round and comes again.",
   "rarity": "rare",
   "rarity_name": "Rare"
@@ -245,6 +252,12 @@
     1.0,
     5,
     10
+   ],
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
    ]
   ],
   "only_drops": true,
@@ -290,7 +303,14 @@
   "flip_cd": 0.6,
   "behind": 0.3,
   "turn_keep": 0.65,
-  "drops": [],
+  "drops": [
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
+   ]
+  ],
   "desc": "Port Jackson shark: a stout horn shark with a dark harness pattern and spined fins, nosing along the Rocky Reef seabed at night. Leave it be - but come too close and it bites (20).",
   "rarity": "uncommon",
   "rarity_name": "Uncommon"
@@ -365,6 +385,12 @@
     0.05,
     1,
     1
+   ],
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
    ]
   ],
   "desc": "Hammerhead: a rare night hunter over The Wrecks, longer and stronger than a bull shark, its flat hammer of a head sweeping the water. It hunts like a bull shark, only harder (46).",
@@ -394,6 +420,12 @@
    [
     "ghost_pearl_fragment",
     0.05,
+    1,
+    1
+   ],
+   [
+    "shark_fin_charm",
+    0.02,
     1,
     1
    ]
@@ -537,7 +569,14 @@
   "back_col": "#3e342e",
   "belly_col": "#8a7c6c",
   "fin_col": "#4a3e36",
-  "drops": [],
+  "drops": [
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
+   ]
+  ],
   "desc": "Frilled shark: a living fossil from the deep, really rare, up in every biome at night. Long and eel-like, it winds through the water with frilly red gills and a mouth full of tiny trident teeth. It hunts you down and its bite does a ton of damage (60).",
   "rarity": "super_rare",
   "rarity_name": "Super Rare"

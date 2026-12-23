@@ -1,4 +1,4 @@
-"""Melee swing effects + the Ray Sweeper's big blade and rays (imported by midgame.py -> items.py).
+﻿"""Melee swing effects + the Ray Sweeper's big blade and rays (imported by midgame.py -> items.py).
 
   slash_s / slash_m / slash_l   a sword's swing: a crescent sweeping down through the swing, bright
                    leading edge, fading tail, sparks. SLASH_ROWS rows of lean (-0.6 .. 0.6 rad,
@@ -7,6 +7,9 @@
   thrust_fx        a spear's jab: a speed streak trailing the tip and a star glint on it. SHOT_N
                    angles x THRUST_FRAMES frames (frame = angle * THRUST_FRAMES + f), the tip at
                    the centre. Tinted like the slashes.
+  dash_fx          the diver's dash: speed lines streaming behind,
+                   SHOT_N angles x DASH_FRAMES frames, DASH_S square, the diver at the centre.
+                   White; player.gd's dash_fx.gd tints it pale aqua (additive).
   ray_sweeper_held the Ray Sweeper drawn big for the hand (26 x 26 on the diagonal): a long steel
                    blade with crackling cyan edges and a lightning core over manta-wing quillons.
   ray_bolt         the Ray Sweeper's ray: a glowing manta of light, SHOT_N angles x RAY_FLAPS wing
@@ -137,6 +140,40 @@ def thrust_sheet():
         ang = i / SHOT_N * math.tau
         for f in range(THRUST_FRAMES):
             sheet.paste(_sample(S, ang, _thrust(f)), (i * THRUST_FRAMES + f) * S, 0)
+    return sheet
+
+
+DASH_FRAMES = 4
+DASH_S = 56
+# speed lines behind the diver: (side offset, start behind centre, length, brightness)
+DASH_LINES = [(-9.0, 12, 9, 0.45), (-5.0, 7, 17, 0.8), (-1.0, 14, 13, 0.7),
+              (2.0, 6, 22, 1.0), (6.0, 11, 12, 0.7), (9.5, 8, 7, 0.4)]
+
+
+def _dash(f):
+    """Frame f of the dash rush, pointing +x, the diver at the centre (kept clear)."""
+    k = f / (DASH_FRAMES - 1)
+    fade = 1.0 - 0.55 * k
+
+    def shape(lx, ly):
+        # the speed lines: slide back and shorten frame by frame, brightest at the front end
+        for off, start, L, b in DASH_LINES:
+            s0 = start + 3.0 * f
+            ln = L * (1.0 - 0.3 * k)
+            if -(s0 + ln) <= lx <= -s0 and abs(ly - off) < 0.6:
+                t = (lx + s0 + ln) / ln                             # 0 tail .. 1 front end
+                return _grey((50 + 205 * t) * b * fade)
+        return None
+    return shape
+
+
+def dash_sheet():
+    S = DASH_S
+    sheet = Canvas(S * SHOT_N * DASH_FRAMES, S)
+    for i in range(SHOT_N):
+        ang = i / SHOT_N * math.tau
+        for f in range(DASH_FRAMES):
+            sheet.paste(_sample(S, ang, _dash(f)), (i * DASH_FRAMES + f) * S, 0)
     return sheet
 
 
@@ -291,6 +328,7 @@ def rang_whirl():
 def art():
     out = {f"slash_{k}": slash_sheet(r) for k, r in SLASH_R.items()}
     out["thrust_fx"] = thrust_sheet()
+    out["dash_fx"] = dash_sheet()
     out["ray_bolt"] = ray_sheet()
     out["ray_sweeper_held"] = sweeper_held()
     out["kelp_whip_link"] = whip_links()

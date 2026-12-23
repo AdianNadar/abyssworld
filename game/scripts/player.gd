@@ -132,6 +132,19 @@ func _steam_fx() -> Node2D:
 	return _steam
 
 
+## Dash streaks + afterimages (dash_fx.gd), made on first dash.
+const DASH_FX := preload("res://scripts/dash_fx.gd")
+var _dfx: Node2D = null
+
+
+func _dash_fx() -> Node2D:
+	if _dfx == null or not is_instance_valid(_dfx):
+		_dfx = DASH_FX.new()
+		_dfx.player = self
+		add_child(_dfx)
+	return _dfx
+
+
 ## Rope climbing. Returns true while holding a rope (movement handled here).
 func _tick_rope(delta: float, dir: Vector2) -> bool:
 	var world: Node2D = get_parent()
@@ -248,6 +261,8 @@ func _physics_process(delta: float) -> void:
 		_animate(delta)
 		return
 	_dash_cd -= delta
+	if _dfx != null:                             # every path (rope, hook, held) keeps the dash fx fading
+		_dfx.tick(_dash_t > 0.0, delta)
 	_hook_cd -= delta
 	_jet_cd -= delta
 	_drink_t -= delta
@@ -294,6 +309,7 @@ func _physics_process(delta: float) -> void:
 		_dash_t = dash_time * _dash_range_k
 		_dash_cd = dash_cooldown * _dash_cd_k
 		bubbles.restart()
+		_dash_fx().start(d)
 
 	if Game.riding and _boat:
 		_row(delta, dir)

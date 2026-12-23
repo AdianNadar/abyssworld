@@ -186,6 +186,10 @@ def items():
         dict(id="kelp_seed", name="Kelp Seed", type="material", seed="kelp", is_ammo=True,
              desc="One in ten pieces of kelp you break drops one. Plant it on any sand or on plant mush and it "
                   "grows into kelp (4x faster on plant mush). Fits the ammo slots."),
+        dict(id="glow_kelp_seed", name="Glowing Kelp Seed", type="material", seed="glow_kelp", is_ammo=True,
+             desc="A seed that shines faintly. Wild glowing kelp (rare) always drops one; or make one from 20 biog "
+                  "and a kelp seed. Plant it on any sand or plant mush and it grows into glowing kelp, which lights "
+                  "up the dark. Fits the ammo slots."),
         dict(id="bone", name="Bone", type="material",
              desc="A bleached fish bone. Bonefish drop one now and then (1 in 20). Grind it by hand into "
                   "3 Bonemeal."),
@@ -205,6 +209,7 @@ def recipes():
     return [
         dict(output="green_cracker", count=1, inputs=[["algae", 20]], station=""),
         dict(output="bonemeal", count=3, inputs=[["bone", 1]], station=""),
+        dict(output="glow_kelp_seed", count=1, inputs=[["biog", 20], ["kelp_seed", 1]], station="coral_shelf"),
         dict(output="algae_vat", count=1, inputs=[["glass_block", 30], ["wood", 5]], station="kiln"),
         dict(output="plant_mush", count=1, inputs=[["algae", 20]], station="algae_vat"),
     ]

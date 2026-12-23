@@ -51,7 +51,7 @@
   "name": "buff_finned",
   "category": "ui",
   "file": "assets/ui/buff_finned.png",
-  "desc": "Finned buff (from a Fin Potion, 3 min): +20% swim speed; creatures notice you from 10% further away."
+  "desc": "Finned buff (from a Fin Potion, 5 min): +20% swim speed; creatures notice you from 10% further away."
  },
  {
   "name": "debuff_stung",
@@ -130,5 +130,11 @@
   "category": "ui",
   "file": "assets/ui/buff_tide_flow.png",
   "desc": "Tide Flow buff (Tide Regen Potion, 5 min): your tide refills 20% faster."
+ },
+ {
+  "name": "buff_regenerating",
+  "category": "ui",
+  "file": "assets/ui/buff_regenerating.png",
+  "desc": "Regenerating buff (Regeneration Potion, 5 min): +0.7 life per second."
  }
 ]

@@ -229,8 +229,8 @@ func _process(delta: float) -> void:
 				_start_swing()
 			elif lmb_click:
 				_say(why)
-	elif def.has("seed"):                              # kelp seed: plant on sand or plant mush
-		if lmb and cursor_ok and _cool <= 0.0 and world.farm.plant(cursor):
+	elif def.has("seed"):                              # kelp / glowing kelp seed: plant on sand or plant mush
+		if lmb and cursor_ok and _cool <= 0.0 and world.farm.plant(cursor, str(def.seed)):
 			Game.consume_selected()
 			_cool = 0.2
 			_start_swing()
@@ -410,7 +410,7 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 				if why != "" and Time.get_ticks_msec() - _no_tide_ms > 1500:
 					_no_tide_ms = Time.get_ticks_msec()     # (shares the "not enough tide" throttle)
 					_say(why)
-				_cool = 0.3 / Game.attack_speed()
+				_cool = use_time(def)
 				_start_swing()
 			return
 		var chest_far: bool = cursor_ok and world.chest_storage(cursor) != null \
@@ -479,6 +479,11 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 		_mine(def, cursor, true, delta)
 
 
+## Seconds between a tool's swings: its `use_time` (hammers: `cooldown`) cut by mining speed bonuses.
+static func use_time(def: Dictionary) -> float:
+	return maxf(0.04, float(def.get("use_time", def.get("cooldown", 0.25))) / Game.mining_speed())
+
+
 func _mine(def: Dictionary, cell: Vector2i, wall_mode: bool, delta: float) -> void:
 	var m: int = int(world.wall[cell]) % world.NAT if wall_mode else int(world.solid[cell])   # crafted walls are material + NAT
 	has_target = true
@@ -492,23 +497,28 @@ func _mine(def: Dictionary, cell: Vector2i, wall_mode: bool, delta: float) -> vo
 		target = cell
 		mining_wall = wall_mode
 		progress = 0.0
-	var hard: float = float(world.HARDNESS[m]) * (0.5 if wall_mode else 1.0)
+	# one swing every use_time (mining speed bonuses shorten it): power damage, x soft_bonus on soft
+	# ground, against the block's HP (walls half). The crack overlay shows progress = damage / HP.
+	if _cool > 0.0:
+		return
+	_cool = use_time(def)
+	var hp: float = world.block_hp(m) * (0.5 if wall_mode else 1.0)
 	var soft: bool = m in world.SOFT
-	var t: float = hard / (float(def.power) * (float(def.soft_bonus) if soft else 1.0) * Game.mining_speed())
-	progress += delta / maxf(t, 0.05)
-	if randf() < delta * 14.0:
-		world.dust.puff(centre_of(cell), Vector2(0, -6), world.mat_color(m), 1)
+	progress += float(def.power) * (float(def.get("soft_bonus", 1.0)) if soft else 1.0) / maxf(hp, 1.0)
+	world.dust.puff(centre_of(cell), Vector2(0, -6), world.mat_color(m), 2)
 	if progress >= 1.0:
 		if wall_mode:
 			var r: int = world.break_wall(cell)
 			if r >= 0:
+				world.dust.shatter(centre_of(cell), world.mat_color(r % world.NAT), true)   # a smaller, dimmer burst
 				if r >= world.NAT and world.WALL_DROP[r - world.NAT] != "":   # natural walls drop nothing
 					world.spawn_drop(centre_of(cell), world.WALL_DROP[r - world.NAT], 1)
 		else:
 			var got: int = world.break_tile(cell)
-			if got >= 0 and world.DROP[got] != "":
-				world.spawn_drop(centre_of(cell), world.DROP[got], 1)
-				world.dust.puff(centre_of(cell), Vector2(0, -10), world.mat_color(got), 8)
+			if got >= 0:
+				world.dust.shatter(centre_of(cell), world.mat_color(got))      # the block bursts into chips
+				if world.DROP[got] != "":
+					world.spawn_drop(centre_of(cell), world.DROP[got], 1)
 		_reset()
 
 
@@ -1354,8 +1364,8 @@ func _draw() -> void:
 		for c in group:
 			if c != target:
 				_box(c, Color(1, 1, 1, 0.3))
-	if progress > 0.0:
-		var fr := clampi(int(progress * 4.0), 0, 3)
+	if progress > 0.0:                                  # the crack overlay (6 stages; gone when you stop: _reset)
+		var fr := clampi(int(progress * 6.0), 0, 5)
 		draw_texture_rect_region(crack_tex, Rect2(Vector2(target) * world.TILE, Vector2(8, 8)),
 				Rect2(fr * 8, 0, 8, 8), Color(1, 1, 1, 0.5 if mining_wall else 0.9))
 

@@ -307,7 +307,7 @@ def main():
             if e.get("rarity_name"):
                 info.insert(0, f"**{e['rarity_name']}**")
             for k in ("kind", "type", "frames", "parallax", "variants", "disposition", "behaviour",
-                      "hp", "damage", "defense", "regen", "speed", "power", "tier", "stack"):
+                      "hp", "damage", "defense", "regen", "speed", "power", "use_time", "tier", "stack"):
                 if k in e:
                     info.append(f"{k}: {e[k]}")
             if e.get("sway"):

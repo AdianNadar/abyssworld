@@ -182,6 +182,12 @@
     0.5,
     1,
     1
+   ],
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
    ]
   ],
   "desc": "Young Greenland shark: a smaller, less aggressive version of the scarred giant, found mostly in the Arctic caves. It notices you only from close by and gives up sooner.",

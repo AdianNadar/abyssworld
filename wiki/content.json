@@ -1416,7 +1416,11 @@
   ],
   "power": [
    "Mining power",
-   ""
+   " / swing"
+  ],
+  "use_time": [
+   "Use time",
+   "s"
   ],
   "soft_bonus": [
    "Soft-ground bonus",

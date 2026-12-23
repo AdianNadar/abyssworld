@@ -34,7 +34,8 @@ EXPORT = {"buff_juiced": "game/assets/ui/buff_juiced.png",
           "debuff_frenzy": "game/assets/ui/debuff_frenzy.png",
           "debuff_burst": "game/assets/ui/debuff_burst.png",
           "buff_dashy": "game/assets/ui/buff_dashy.png",
-          "buff_tide_flow": "game/assets/ui/buff_tide_flow.png"}
+          "buff_tide_flow": "game/assets/ui/buff_tide_flow.png",
+          "buff_regenerating": "game/assets/ui/buff_regenerating.png"}
 REVIEW = list(EXPORT)
 W, H = 320, 180
 
@@ -509,6 +510,18 @@ def buff_tide_flow():
     return cv
 
 
+def buff_regenerating():
+    """Regenerating (Regeneration Potion): a red heart with a green plus and an up chevron."""
+    cv = _frame(True)
+    h = ramp("regen_icon", "#e83a56", dark=2, light=2)
+    g = ramp("regen_plus", "#5ce87a", dark=1, light=2)
+    heart = [".hh.hh.", "hhhhhhh", "hhHhhhh", "hhhhhhh", ".hhhhh.", "..hhh..", "...h..."]
+    _stamp(cv, heart, {"h": h[2], "H": h[4]}, 3, 6)
+    _stamp(cv, [".p.", "ppp", ".p."], {"p": g[3]}, 10, 10)
+    _stamp(cv, CHEV, {"y": (255, 226, 120)}, 13, 3)
+    return cv
+
+
 def build():
     write_manifest("assets/ui/hud_icons.json", [
         {"name": "buff_juiced", "category": "ui", "file": "assets/ui/buff_juiced.png",
@@ -528,7 +541,7 @@ def build():
         {"name": "debuff_vaporising", "category": "ui", "file": "assets/ui/debuff_vaporising.png",
          "desc": "Vaporising debuff: inside a vent opening, 25 damage per second."},
         {"name": "buff_finned", "category": "ui", "file": "assets/ui/buff_finned.png",
-         "desc": "Finned buff (from a Fin Potion, 3 min): +20% swim speed; creatures notice you from 10% further away."},
+         "desc": "Finned buff (from a Fin Potion, 5 min): +20% swim speed; creatures notice you from 10% further away."},
         {"name": "debuff_stung", "category": "ui", "file": "assets/ui/debuff_stung.png",
          "desc": "Stung debuff: a ghost eel's sting; 3 damage per second for 6 s."},
         {"name": "buff_guarded", "category": "ui", "file": "assets/ui/buff_guarded.png",
@@ -554,5 +567,7 @@ def build():
         {"name": "buff_dashy", "category": "ui", "file": "assets/ui/buff_dashy.png",
          "desc": "Dashing buff (Dash Potion, 5 min): dashes recharge 20% sooner, go 25% further and 30% faster."},
         {"name": "buff_tide_flow", "category": "ui", "file": "assets/ui/buff_tide_flow.png",
-         "desc": "Tide Flow buff (Tide Regen Potion, 5 min): your tide refills 20% faster."}])
+         "desc": "Tide Flow buff (Tide Regen Potion, 5 min): your tide refills 20% faster."},
+        {"name": "buff_regenerating", "category": "ui", "file": "assets/ui/buff_regenerating.png",
+         "desc": "Regenerating buff (Regeneration Potion, 5 min): +0.7 life per second."}])
     return {k: globals()[k]() for k in EXPORT}
