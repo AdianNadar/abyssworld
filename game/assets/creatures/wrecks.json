@@ -248,6 +248,12 @@
   ],
   "drops": [
    [
+    "snapper_glove",
+    0.03,
+    1,
+    1
+   ],
+   [
     "ghost_pearl_fragment",
     0.05,
     1,

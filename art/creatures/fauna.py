@@ -768,6 +768,7 @@ ROCKY = dict(biome="rocky")
 SPECIES.update({
     "lionfish": (lionfish, SWIM, dict(ROCKY, ai="", disposition="hostile", hp=45, damage=24, speed=42, aggro_range=110,
                  attack_range=14, attack_cooldown=0.8, contact_damage=22, swim_frames=SWIM, fps=5, body=[8, 5], tilt=0.25,
+                 drops=[["poison_quill", 0.2, 1, 1]],
                  desc="Lionfish: big, banded and venomous. Notices you from far off and charges; its spines hit very hard. "
                       "By night the stronger black scorpionfish take their place on the Rocky Reef.")),
     "clownfish": (clownfish, 2, dict(ROCKY, ai="school", disposition="friendly", hp=4,

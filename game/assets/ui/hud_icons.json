@@ -136,5 +136,11 @@
   "category": "ui",
   "file": "assets/ui/buff_regenerating.png",
   "desc": "Regenerating buff (Regeneration Potion, 5 min): +0.7 life per second."
+ },
+ {
+  "name": "buff_toxic",
+  "category": "ui",
+  "file": "assets/ui/buff_toxic.png",
+  "desc": "Toxic buff (Poison Potion, 5 min): anything that touches you is poisoned, 5 damage a second for 10 s."
  }
 ]

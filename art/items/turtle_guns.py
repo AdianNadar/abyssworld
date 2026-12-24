@@ -291,17 +291,17 @@ def items():
              desc="A gun grown from the Reef Colossus's own kelp. Hold to fire a rapid stream of small barbed kelp "
                   "darts (11 damage each, 10 a second). Uses 1 Kelp Fiber a shot."),
         dict(id="turtle_launcher", name="Turtle Launcher", type="weapon", style="gun", damage=49, cooldown=0.76,
-             knockback=120, ammo="kelp_fiber", speed=200, max_speed=380, range=520, volley=3, fan=0.55,
+             knockback=120, speed=200, max_speed=380, range=520, volley=3, fan=0.55,
              homing=6.0, seek=180, blast=26, blast_damage=34, shots=[f"turtle_missile_{c}" for c in COLS],
              blasts=[f"turtle_blast_{c}" for c in COLS], shot_size=22, hit_r=5, trail=[MISSILE[c][0] for c in COLS],
              desc="A great verdant-plated cannon. Every shot launches a fanned volley of three homing shell "
                   "missiles - emerald, crimson or gold - that curve onto their targets and explode (49 damage "
-                  "on a hit + 34 to everything in the blast). Uses 1 Kelp Fiber a volley."),
-        dict(id="julium_gun", name="Julium Gun", type="weapon", style="gun", damage=20, cooldown=0.22, knockback=40,
+                  "on a hit + 34 to everything in the blast). Needs no ammo."),
+        dict(id="julium_gun", name="Julium Gun", type="weapon", style="gun", damage=17, cooldown=0.22, knockback=40, ammo="ball",
              speed=520, range=320, pierce=1, spread=0.02, shots=["julium_shard"], shot_size=18, hit_r=3,
              trail=["#f2d4ea"],
-             desc="A crystal rifle of julium metal. Hold to fire glowing julium shards (20 damage each) that "
-                  "pierce through one creature into the next."),
+             desc="A crystal rifle of julium metal. Hold to fire ball ammo (Sand Balls, Snowballs, Crystal Shots) that "
+                  "pierces through one creature into the next: 17 damage plus the ammo's."),
     ]
 
 

@@ -11,7 +11,7 @@ const Fishapedia = preload("res://scripts/ui/fishapedia.gd")
 const GodPanel = preload("res://scripts/ui/god_panel.gd")
 const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 const ControlsPanel = preload("res://scripts/ui/controls_panel.gd")
-const BUFF_TEX := {"regenerating": "buff_regenerating", "dashy": "buff_dashy", "tide_flow": "buff_tide_flow", "sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
+const BUFF_TEX := {"toxic": "buff_toxic", "regenerating": "buff_regenerating", "dashy": "buff_dashy", "tide_flow": "buff_tide_flow", "sucked": "debuff_sucked", "anti_icing": "buff_anti_icing", "juiced": "buff_juiced", "finned": "buff_finned", "seasick": "debuff_seasick", "dark_lure": "debuff_dark_lure",
 	"snacked": "buff_snacked", "scalding": "debuff_scalding", "burned": "debuff_burned", "vaporising": "debuff_vaporising", "stung": "debuff_stung", "guarded": "buff_guarded", "angel_sting": "debuff_angel_sting",
 	"venom": "debuff_venom", "glowing": "buff_glowing", "evil_bind": "debuff_evil_bind", "inked": "debuff_inked",
 	"frenzy": "debuff_frenzy", "burst": "debuff_burst", "jetting": "debuff_burst"}
@@ -58,6 +58,9 @@ var _chill_tex: Texture2D
 var scanner_ui: Control       # Fish Scanner readout (under the minimap)
 var dps_ui: Control           # DPS Meter readout (under the scanner)
 var depth_ui: Control         # Depth Gauge readout (under the DPS meter)
+var swim_ui: Control          # Swimometer readout (under the Depth Gauge)
+var _swim_last := Vector2.INF
+var _swim_v := 0.0            # smoothed speed, px/s
 const ZONE_NAMES := {"reef": "Beginner Reef", "kelp": "Kelp Forest", "rocky": "Rocky Reef", "arctic": "Arctic Waters",
 	"wrecks": "The Wrecks", "dark": "Dark Caverns"}
 var effects: Control          # status effects (buffs, debuffs, cold) with time left under each
@@ -156,6 +159,7 @@ func _ready() -> void:
 	_build_scanner()
 	_build_dps()
 	_build_depth()
+	_build_swim()
 	_build_book()
 	fishapedia = Fishapedia.new(self)
 	add_child(fishapedia)
@@ -488,6 +492,38 @@ func _build_depth() -> void:
 	depth_ui.set_meta("view", c)
 
 
+## Swimometer: your speed in km/h (a block is half a metre), smoothed over about half a second.
+func _build_swim() -> void:
+	swim_ui = _panel(Rect2(494, 166, 140, 16))
+	swim_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var c := Control.new()
+	c.size = Vector2(140, 16)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		c.draw_string(Game.font, Vector2(5, 11), "Swimometer", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.7, 0.9, 1.0))
+		c.draw_string(Game.font, Vector2(76, 11), "%d km/h" % int(round(_swim_v / 16.0 * 3.6)), HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
+				Color(1.0, 0.85, 0.3)))
+	swim_ui.add_child(c)
+	swim_ui.set_meta("view", c)
+
+
+func _tick_swim(delta: float, slow: bool) -> void:
+	var w = Game.world
+	if w != null and is_instance_valid(w) and delta > 0.0:
+		var p: Vector2 = w.player.global_position
+		if _swim_last != Vector2.INF:
+			var v := p.distance_to(_swim_last) / delta
+			if v < 2000.0:                                 # (a warp is not a speed)
+				_swim_v = lerpf(_swim_v, v, clampf(delta * 4.0, 0.0, 1.0))
+		_swim_last = p
+	swim_ui.visible = float(Game.stats().get("swimometer", 0.0)) > 0.0 and not inv_open and not map_open and not fishapedia.visible
+	if swim_ui.visible:
+		swim_ui.position.y = scanner_ui.position.y + (34.0 if scanner_ui.visible else 0.0) + (18.0 if dps_ui.visible else 0.0) \
+				+ (18.0 if depth_ui.visible else 0.0)
+		if slow:
+			swim_ui.get_meta("view").queue_redraw()
+
+
 ## Minimap: a scroll under the hearts. Click / tap the map to open the world map; click the
 ## rod to roll it up out of the way (and again to unroll it). Remembered between sessions.
 const MAP_H := 72.0          # (84 before the Tidal Charge row moved it 12 px down)
@@ -588,7 +624,7 @@ func _build_equipment() -> void:
 		var row := 0 if i < 4 else 1
 		var n := 4 if row == 0 else 3
 		pos["acc%d" % (i + 1)] = Vector2((174 - (n * STEP - 2)) / 2 + (i - row * 4) * STEP, 140 + row * STEP)
-		ghosts["acc%d" % (i + 1)] = "pearl_charm"
+		ghosts["acc%d" % (i + 1)] = "healing_necklace"
 	for k in Game.EQUIP_SLOTS:
 		if str(k).begins_with("ammo"):
 			continue                              # (beside the bag: _build_hotbar_and_bag)
@@ -737,7 +773,7 @@ func _build_settings() -> void:
 	settings_btn.mouse_entered.connect(settings_btn.queue_redraw)
 	add_child(settings_btn)
 	_build_god_btn()
-	settings = _panel(Rect2(220, 14, 200, 332))
+	settings = _panel(Rect2(220, 2, 200, 356))
 	settings.visible = false
 	settings.z_index = 25
 	settings.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -759,6 +795,7 @@ func _build_settings() -> void:
 	rows.append(["Frame Rate", _cycle_gfx.bind("fps", ["auto", "max", "60", "30"])])
 	rows.append(["Effects", _cycle_gfx.bind("effects", ["high", "low"])])
 	rows.append(["Glow Lights", _cycle_gfx.bind("lights", ["all", "fewer"])])
+	rows.append(["Blood", _toggle_blood])
 	rows.append(["HD Art", _toggle_hd])
 	rows.append(["God Mode", _toggle_god_mode])
 	rows.append(["Save & Quit" if Saves.active() else "Quit Game", Saves.quit_game])
@@ -769,12 +806,15 @@ func _build_settings() -> void:
 			_god_row = b
 		if r[0] == "HD Art":
 			_hd_row = b
+		if r[0] == "Blood":
+			_blood_row = b
 		if r[0] in ["Frame Rate", "Effects", "Glow Lights"]:
 			_gfx_rows[r[0]] = b
 		y += 26.0
 	_sync_gfx()
 	_sync_god()
 	_sync_hd()
+	_sync_blood()
 	pause_overlay.move_to_front()
 
 
@@ -795,6 +835,21 @@ func _sync_gfx() -> void:
 	for nm in _gfx_rows:
 		var key: String = {"Frame Rate": "fps", "Effects": "effects", "Glow Lights": "lights"}[nm]
 		(_gfx_rows[nm] as Button).text = "%s: %s" % [nm, GFX_NAMES.get(str(Touch.cfg.get(key, "")), str(Touch.cfg.get(key, "")))]
+
+
+## Settings > Blood (on by default): kills leave blood in the water, or a faint glow from ghosts and
+## glowing creatures (world blood.gd); off turns both off.
+var _blood_row: Button
+
+
+func _toggle_blood() -> void:
+	Touch.set_cfg("blood", not bool(Touch.cfg.get("blood", true)))
+	_sync_blood()
+
+
+func _sync_blood() -> void:
+	if _blood_row:
+		_blood_row.text = "Blood: " + ("On" if bool(Touch.cfg.get("blood", true)) else "Off")
 
 
 ## HD art (test): Settings > HD Art switches between the 2x art (res://assets_hd) and the
@@ -2422,6 +2477,7 @@ func _process(delta: float) -> void:
 		depth_ui.position.y = scanner_ui.position.y + (34.0 if scanner_ui.visible else 0.0) + (18.0 if dps_ui.visible else 0.0)
 		if slow:
 			depth_ui.get_meta("view").queue_redraw()
+	_tick_swim(delta, slow)
 	if _book_flash > 0.0 or _book_was:                 # the "!" blinks; one more redraw once it stops
 		_book_flash = maxf(0.0, _book_flash - delta)
 		book.queue_redraw()

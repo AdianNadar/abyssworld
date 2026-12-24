@@ -487,7 +487,7 @@ SPECIES = {
     "red_snapper": (red_snapper, SNAP_SWIM + 1, dict(B, ai="shoal", disposition="passive", hp=16, speed=16, burst=78,
                 accel=160, turn=5.0, damage=7, attack_range=7, attack_cooldown=1.1, anger_time=11.0, alert_range=130,
                 swim_frames=SNAP_SWIM, bite_frame=SNAP_SWIM, fps=6.0, body=[6, 3], body_off=0, mouth=10, climb=1.0,
-                tilt=1.0, flip_cd=0.12, behind=0.12, turn_keep=0.85, pack=[5, 8], drops=[],
+                tilt=1.0, flip_cd=0.12, behind=0.12, turn_keep=0.85, pack=[5, 8], drops=[["snapper_glove", 0.03, 1, 1]],
                 desc="Red snapper: rosy red schooling fish with big eyes, common around the wrecks. Harmless in tight "
                      "schools - until you hit one. Then the whole school nearby turns on you and bites together, before "
                      "it calms down and regroups.")),

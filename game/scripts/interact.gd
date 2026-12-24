@@ -390,7 +390,7 @@ func _use_tool(def: Dictionary, lmb: bool, rmb: bool, delta: float, mpos: Vector
 		return
 	if lmb:
 		# rubble, placed objects and plants are handled right under the cursor
-		if cursor_ok and world.rubble.has(cursor):
+		if cursor_ok and (world.rubble.has(cursor) or world.coral and world.coral.has(cursor)):
 			if _cool <= 0.0:
 				world.break_rubble(cursor)
 				_cool = 0.15
@@ -657,7 +657,7 @@ func _smart_cells(def: Dictionary, cell: Vector2i) -> Array:
 func _use_weapon(def: Dictionary, lmb: bool) -> void:
 	_reset()
 	if lmb and _cool <= 0.0:
-		if cursor_ok and world.rubble.has(cursor):
+		if cursor_ok and (world.rubble.has(cursor) or world.coral and world.coral.has(cursor)):
 			world.break_rubble(cursor)
 		_thrust_len = float(def.cooldown) * 0.85 / Game.attack_speed()
 		_thrust = 1.0
@@ -1068,20 +1068,22 @@ func _use_launcher(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
 	if not lmb or _cool > 0.0:
 		return
 	_cool = float(def.cooldown) / Game.attack_speed()
-	var ammo := str(def.get("ammo", "sand"))
-	if Game.ammo_count(ammo) <= 0:
-		Game.popup.emit(player.global_position + Vector2(0, -14), "No " + str(Game.items[ammo].display), Color(0.9, 0.8, 0.6))
+	var ammo := Game.find_ammo(str(def.get("ammo", "ball")))
+	if ammo == "":
+		Game.popup.emit(player.global_position + Vector2(0, -14), "No " + Game.ammo_name(str(def.get("ammo", "ball"))), Color(0.9, 0.8, 0.6))
 		return
 	Game.use_ammo(ammo, 1)                    # ammo slots first, then the bag
+	def = Game.with_ammo(def, ammo)
+	var gc := Color(str(def.get("blob_col", "d9bc80")))
 	_thrust_len = 0.25
 	_thrust = 1.0
 	var muzzle: Vector2 = player.global_position + Vector2(0, 1) + _aim * 20.0
 	world.fire_sand(def, muzzle, mpos)
 	for k in 10:                                               # the muzzle blast: a cone of sand and a puff
 		var a := _aim.angle() + randf_range(-0.45, 0.45)
-		world.dust.puff(muzzle, Vector2.from_angle(a) * randf_range(30, 90), Color(0.9, 0.78, 0.5), 1)
-	world.dust.puff(muzzle, _aim * 8.0, Color(0.95, 0.88, 0.66), 6)
-	world.dust.puff(player.global_position + Vector2(0, -6), Vector2(0, -10), Color(0.85, 0.74, 0.5), 2)   # spill from the hopper
+		world.dust.puff(muzzle, Vector2.from_angle(a) * randf_range(30, 90), gc, 1)
+	world.dust.puff(muzzle, _aim * 8.0, gc.lightened(0.3), 6)
+	world.dust.puff(player.global_position + Vector2(0, -6), Vector2(0, -10), gc.darkened(0.1), 2)   # spill from the hopper
 	world._shake = maxf(world._shake, 0.18)
 	player.velocity -= _aim * 25.0                             # recoil
 
@@ -1098,12 +1100,15 @@ func _use_gun(def: Dictionary, lmb: bool, mpos: Vector2) -> void:
 	if not lmb or _cool > 0.0:
 		return
 	_cool = float(def.cooldown) / Game.attack_speed()
+	if def.has("tide_cost") and not Game.spend_tide(float(def.tide_cost)):
+		return                                             # tidal guns (Gulper Gun): not enough tide
 	if def.has("ammo"):
-		var ammo := str(def.ammo)
-		if Game.ammo_count(ammo) <= 0:
-			Game.popup.emit(player.global_position + Vector2(0, -14), "No " + str(Game.items[ammo].display), Color(0.9, 0.8, 0.6))
+		var ammo := Game.find_ammo(str(def.ammo))
+		if ammo == "":
+			Game.popup.emit(player.global_position + Vector2(0, -14), "No " + Game.ammo_name(str(def.ammo)), Color(0.9, 0.8, 0.6))
 			return
 		Game.use_ammo(ammo, 1)
+		def = Game.with_ammo(def, ammo)
 	var n := int(def.get("volley", 1))
 	var fan := float(def.get("fan", 0.0))
 	var spread := float(def.get("spread", 0.0))

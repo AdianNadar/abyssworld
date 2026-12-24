@@ -137,62 +137,110 @@ def _pick2(entries):
 
 
 def loot_tables():
-    """Chest loot straight from world.gd fill_loot's tables, with exact chances per biome and
-    chest kind (surface / underground / wreck)."""
+    """Chest loot straight from world.gd fill_loot's tables (the chest revamp), with the chance each
+    chest holds an item, per biome and chest kind (surface / underground / gold)."""
     wd = _read(os.path.join(GAME, "scripts", "world.gd"))
-    weapon = _gd_list(wd, "UNDER_WEAPON")
-    acc = _gd_list(wd, "CHEST_ACC")
-    surface_acc = _gd_list(wd, "SURFACE_ACC")
-    treasure = _gd_list(wd, "WRECK_TREASURE")
-    secondary = _gd_list(wd, "SECONDARY")
-    tertiary = _gd_list(wd, "TERTIARY")
-    bonus = _gd_list(wd, "BONUS")
-    ground = _gd_list(wd, "GROUND")
+    T = {k: _gd_list(wd, k) for k in ["SURFACE_LOOT", "UNDER_LOOT", "BIOME_ITEM", "GOLD_BIOME", "GOLD_EXCL", "POTION_LOOT",
+                                      "AMMO_LOOT", "FILL_LOOT", "GROUND", "CHEST_OF"]}
+    gold_k = float(re.search(r"const GOLD_CHEST_K := ([\d.]+)", wd).group(1))
     keep = re.search(r"const SURFACE_KEEP := Vector2i\((\d+), (\d+)\)", wd)
-    per_chunk = f"{keep.group(1)}-{keep.group(2)}" if keep else re.search(r"const SURFACE_CHESTS := (\d+)", wd).group(1)
+    per_chunk = f"{keep.group(1)}-{keep.group(2)}" if keep else "1-2"
 
     def row(i, p, lo=1, hi=1):
         return {"id": i, "pct": round(100 * p, 1), "lo": lo, "hi": hi}
 
-    def chest(b, where):
+    def one_of(table, share=1.0):
+        tot = sum(w for _, w in table)
+        return [row(i, share * w / tot) for i, w in table]
+
+    def juice(b, p, lo, hi):
+        sk = 0.3 if b == "dark" else 0.15
+        return [row("fish_juice", p * (1 - sk), lo, hi), row("super_fish_juice", p * sk, lo, hi)]
+
+    def potions(b, p, lo, hi):
+        a = 0.5 if b == "arctic" else 0.0
+        rows = one_of(T["POTION_LOOT"], p * (1 - a))
+        for r in rows:
+            r["lo"], r["hi"] = lo, hi
+        if a:
+            for r in rows:
+                if r["id"] == "anti_icing_juice":
+                    r["pct"] = round(r["pct"] + 100 * p * a, 1)
+        return rows
+
+    def merge(rows):
+        out = {}
+        for r in rows:
+            if r["id"] in out:
+                out[r["id"]]["pct"] = round(min(100.0, out[r["id"]]["pct"] + r["pct"]), 1)
+            else:
+                out[r["id"]] = dict(r)
+        return list(out.values())
+
+    def common(b):
+        fill = [row(e[0], 1 / len(T["FILL_LOOT"]), e[1], e[2]) for e in T["FILL_LOOT"]]
+        return [{"name": "Filler", "rule": "1 of these", "rows": fill},
+                {"name": "Ground", "rule": "always", "rows": [row(T["GROUND"].get(b, "sand"), 1.0, 20, 40)]}]
+
+    def surface(b):
+        extra = juice(b, 0.5, 1, 2) + ([row("anti_icing_juice", 0.5, 1, 2)] if b == "arctic" else [])
+        return [{"name": "Accessory", "rule": "1 of these", "rows": one_of(T["SURFACE_LOOT"])},
+                {"name": "Supplies", "rule": "always", "rows": [row("glow_patch", 1.0, 4, 8), row("iron_bar", 1.0, 2, 5)]},
+                {"name": "Extras", "rule": "each rolled", "rows": extra}] + common(b)
+
+    def under(b, gold):
+        bi = T["BIOME_ITEM"].get(b, [])
+        gk = 2 if gold else 1
         tiers = []
-        if b == "wrecks":
-            tt = sum(w for _, w in treasure)
-            tiers.append({"name": "Main prize", "rule": "1 of these", "rows":
-                          [row(i, 0.3 * w / tt) for i, w in treasure] + [row("fish_soul", 0.7, 2, 4)]})
+        if gold:
+            tiers.append({"name": "Gold prize", "rule": "1 of these", "rows": one_of(T["GOLD_EXCL"])})
+            tiers.append({"name": "Accessory", "rule": "1 of these", "rows": one_of(T["UNDER_LOOT"])})
+            if bi:
+                tiers.append({"name": "Biome item", "rule": "1 of these", "rows": one_of(bi)})
+            if b in T["GOLD_BIOME"]:
+                tiers.append({"name": "Gold chest special", "rule": "always", "rows": one_of(T["GOLD_BIOME"][b])})
         else:
-            pool = acc + surface_acc if where == "surface" else acc
-            at = sum(w for _, w in pool)
-            share = 0.7 if (where == "under" and b in weapon) else 1.0
-            rows = [row(weapon[b], 0.3)] if share < 1 else []
-            rows += [row(i, share * w / at) for i, w in pool]
+            rows = (one_of(bi, 0.3) if bi else []) + one_of(T["UNDER_LOOT"], 0.7 if bi else 1.0)
             tiers.append({"name": "Main prize", "rule": "1 of these", "rows": rows})
-        ws = [2 if where == "under" else 1] + [1] * (len(secondary) - 1)
-        p2 = _pick2([(e[0], w) for e, w in zip(secondary, ws)])
-        tiers.append({"name": "Supplies", "rule": "2 different", "rows": [row(e[0], p2[e[0]], e[1], e[2]) for e in secondary]})
-        p3 = _pick2([(e[0], 1) for e in tertiary])
-        tiers.append({"name": "Basics", "rule": "2 different", "rows":
-                      [row(ground.get(b, "sand") if e[0] == "ground" else e[0], p3[e[0]], e[1], e[2]) for e in tertiary]})
-        if b == "wrecks":
-            tiers.append({"name": "Extras", "rule": "each rolled", "rows": [row("ghost_pearl_fragment", 1.0), row("fin_potion", 0.25)]})
+        light = "sticky_biog_ball" if b in ("wrecks", "dark") else "biog_ball"
+        sup = [row(light, 1.0, 3 * gk, 6 * gk)]
+        am = T["AMMO_LOOT"].get(b, T["AMMO_LOOT"]["other"])
+        sup.append(row(am[0], 1.0, am[1] * gk, am[2] * gk))
+        if gold:
+            drinks = potions(b, 1.0, 1, 2) + juice(b, 1.0, 2, 4) + [row("super_fish_juice", 1.0, 1, 1)]
+            drink_rule = "5 potions + juice"
         else:
-            bt = sum(e[3] for e in bonus)
-            tiers.append({"name": "Bonus", "rule": "50%: 1 of these", "rows": [row(e[0], 0.5 * e[3] / bt, e[1], e[2]) for e in bonus]})
-        return tiers
+            drinks = juice(b, 0.5, 1, 3) + potions(b, 0.5, 1, 3)
+            drink_rule = "juice or a potion"
+        if b == "dark":
+            metal = [row("julium_bar", 1.0, 4, 6), row("gold_bar", 1.0, 4, 8), row("throwing_dynamite", 1.0, 3, 6)] if gold else \
+                [row("julium_bar", 0.4, 2, 3), row("gold_bar", 0.5, 1, 3), row("throwing_dynamite", 1.0, 1, 3)]
+        elif gold:
+            metal = [row("gold_bar", 1.0, 4, 8), row("iron_bar", 1.0, 6, 12), row("throwing_dynamite", 1.0, 3, 6)]
+        else:
+            metal = [row("iron_bar", 1.0, 2, 6), row("throwing_dynamite", 0.5, 1, 3)]
+        if b == "wrecks":
+            metal += [row("ghost_pearl_fragment", 1.0), row("fish_soul", 1.0, 2, 4)]
+        tiers += [{"name": "Supplies", "rule": "always", "rows": sup},
+                  {"name": "Drinks", "rule": drink_rule, "rows": merge(drinks)},
+                  {"name": "Bars & blasting", "rule": "each rolled", "rows": metal}]
+        return tiers + common(b)
 
     out = {}
-    for b in ["reef", "kelp", "rocky", "arctic", "wrecks"]:
-        box = "coral_chest" if b == "reef" else "wood_chest"
-        if b == "wrecks":
-            out[b] = [{"kind": "Wreck chests", "chest": box, "where":
-                       "Inside sunken ships (on the seabed and in the caverns below) and the underground structures of The Wrecks.",
-                       "tiers": chest(b, "under")}]
-            continue
-        out[b] = [
-            {"kind": "Surface chests", "chest": box, "where": f"{per_chunk} on the open seabed of the biome, at least 50 tiles apart.",
-             "tiers": chest(b, "surface")},
-            {"kind": "Underground chests", "chest": box, "where": "In the underground structures (treasure shrines, bone caves, clearings...)"
-             + (" and loose in the tunnels" if b == "rocky" else "") + ".", "tiers": chest(b, "under")}]
+    for b in ["reef", "kelp", "rocky", "arctic", "wrecks", "dark"]:
+        box = T["CHEST_OF"].get(b, "wood_chest")
+        kinds = []
+        if b not in ("wrecks", "dark"):
+            kinds.append({"kind": "Surface chests", "chest": "wood_chest",
+                          "where": f"{per_chunk} on the open seabed of the biome, at least 50 tiles apart.", "tiers": surface(b)})
+        where = {"wrecks": "Inside sunken ships (on the seabed and in the caverns below) and the underground structures.",
+                 "dark": "In the Dark Caverns' structures (crystal grottos, lantern halls)."}.get(
+            b, "In the underground structures" + (" and loose in the tunnels" if b == "rocky" else "") + ".")
+        kinds.append({"kind": "Underground chests", "chest": box, "where": where, "tiers": under(b, False)})
+        kinds.append({"kind": "Gold chests", "chest": "gold_chest",
+                      "where": f"{int(gold_k * 100)}% of underground chests" + (" (never in ships on the seabed)" if b == "wrecks" else "") + ".",
+                      "tiers": under(b, True)})
+        out[b] = kinds
     return out
 
 
@@ -289,10 +337,21 @@ def main():
             c["biome"] = c["spawns"][0]["zone"].split(".")[0] if c.get("spawns") else "reef"
 
     # ---------------------------------------------------------------- world bits
+    wd = _read(os.path.join(GAME, "scripts", "world.gd"))
+    hard = json.loads(re.search(r"const HARDNESS := (\[[^\]]*\])", wd).group(1))
+    tier = json.loads(re.search(r"const TIER := (\[[^\]]*\])", wd).group(1))
+    hp_k = float(re.search(r"const HP_PER_HARD := ([\d.]+)", wd).group(1))
+    mats = [m.lower() for m in re.findall(r"\w+", re.search(r"enum Mat \{([^}]*)\}", wd).group(1))]
+    soft = [m.lower() for m in re.findall(r"Mat\.(\w+)", re.search(r"const SOFT := \[([^\]]*)\]", wd).group(1))]
     tiles = []
-    for e in cat("tile"):
+    for i, e in enumerate(cat("tile")):
         t = {k: v for k, v in e.items() if not k.startswith("_") and k not in ("category", "file")}
         t["img"] = img(e["file"])
+        m = mats.index(e["name"]) if e["name"] in mats else i
+        if m < len(hard):
+            t["hp"] = int(hard[m] * hp_k)
+            t["tier"] = int(tier[m])
+            t["soft"] = e["name"] in soft
         tiles.append(t)
     decor = []
     for e in cat("decor"):

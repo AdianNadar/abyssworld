@@ -1,10 +1,16 @@
-"""Parallax background for the Sunken Gardens (each layer tiles horizontally, 480 wide).
+"""Parallax background for the Beginner Reef: 4 lit layers (480 wide, tile horizontally).
 
-  bg_far  : colossal silhouettes: giant coral trees, ruined merfolk towers with faint lit
-            windows, rock spires, drifting bioluminescent specks. Nearly water-coloured.
-  bg_mid  : big coral, broken columns & arches, kelp stands. Darker.
-  bg_near : closest layer, darkest: huge kelp stalks and coral heads framing the view.
-  rays    : sunlight shafts (additive in-game).
+  bg_far  : rolling hills lost in the haze, colossal tree corals, merfolk towers with faint lit
+            windows, rock spires and table-coral mesas.
+  bg_far2 : nearer hills carpeted in a coral forest: tree corals, sea fans, brain domes, table
+            corals, kelp and a ruined arch; faint glowing polyps.
+  bg_mid  : big coral heads, fans, broken columns, tube clusters, kelp stands; muted pink /
+            purple / orange coral tips and anemones catch the light.
+  bg_near : darkest framing layer: huge brain-coral heads, fans, kelp and branch corals.
+  rays    : sunlight shafts (additive in-game, legacy).
+Every layer is drawn flat, then lit by bg_kit.light (gradient, rim light, shaded undersides).
+The helpers below the imports (mounds, flat, kelp_silhouette, rim, specks) are shared with the
+other biome scripts.
 """
 import math
 import random
@@ -16,12 +22,16 @@ from pixelkit.catalog import write_manifest
 from pixelkit.decor import branch_coral, tree_coral
 from pixelkit.rig import capsule
 
+from art.backgrounds import bg_kit as K
+
 W, H = 480, 240
-EXPORT = {"bg_far": "game/assets/bg/bg_far.png", "bg_mid": "game/assets/bg/bg_mid.png",
-          "bg_near": "game/assets/bg/bg_near.png", "rays": "game/assets/bg/rays.png"}
+EXPORT = {"bg_far": "game/assets/bg/bg_far.png", "bg_far2": "game/assets/bg/bg_far2.png",
+          "bg_mid": "game/assets/bg/bg_mid.png", "bg_near": "game/assets/bg/bg_near.png",
+          "rays": "game/assets/bg/rays.png"}
 REVIEW = ["bg_stack"]
 
 
+# ------------------------------------------------------------------ shared helpers (other scripts)
 def mounds(cv, col, base, amps, seed):
     rnd = random.Random(seed)
     ph = [rnd.uniform(0, 6.28) for _ in amps]
@@ -37,64 +47,8 @@ def flat(s, col):
     return s
 
 
-def tower(cv, x, ground, w, h, col, win):
-    """Ruined merfolk tower: tapered body, domed cap (sometimes broken), lit windows."""
-    for y in range(ground - h, ground):
-        t = (ground - y) / h
-        half = w / 2 * (1 - 0.25 * t)
-        cv.rect(int(x - half), y, int(x + half), y, col)
-    dome_r = w / 2 * 0.8
-    cv.ellipse(x, ground - h, dome_r, dome_r * 0.9, col)
-    cv.rect(int(x), int(ground - h - dome_r * 1.6), int(x), int(ground - h - dome_r * 0.8), col)   # spire
-    for j in range(3, h - 4, 9):
-        for i in (-1, 1):
-            wx = int(x + i * w * 0.18)
-            cv.rect(wx, ground - j - 3, wx, ground - j - 1, win)
-
-
-def column(cv, x, ground, w, h, col, broken):
-    cv.rect(x, ground - h, x + w - 1, ground, col)
-    cv.rect(x - 1, ground - h - 2, x + w, ground - h - 1, col)         # capital
-    cv.rect(x - 1, ground - 2, x + w, ground, col)                      # base
-    if broken:
-        for i in range(w + 2):
-            cv.set(x - 1 + i, ground - h - 2, None)
-            if i % 2:
-                cv.set(x - 1 + i, ground - h - 1, None)
-
-
-def arch(cv, cx, ground, r_out, r_in, col, broken=True):
-    cy = ground - int(r_out * 0.9)
-    for y in range(cy - r_out, cy + 1):
-        for x in range(cx - r_out, cx + r_out + 1):
-            d = math.hypot(x - cx, y - cy)
-            if r_in <= d <= r_out and not (broken and x > cx + r_in * 0.3 and y < cy - r_in * 0.6):
-                cv.set(x, y, col)
-    cv.rect(cx - r_out, cy, cx - r_in, ground, col)                      # legs
-    cv.rect(cx + r_in, cy, cx + r_out, ground, col)
-
-
-def spire(cv, x, ground, w, h, col, seed):
-    rnd = random.Random(seed)
-    for y in range(ground - h, ground + 1):
-        t = (ground - y) / h
-        half = max(0.5, w / 2 * (1 - t) ** 0.8 + rnd.uniform(-0.6, 0.6))
-        cv.rect(int(x - half), y, int(x + half), y, col)
-
-
 def kelp_silhouette(cv, x, ground, h, col, seed, thick=1.0):
-    rnd = random.Random(seed)
-    ph = rnd.uniform(0, 6)
-    prev = (x, ground)
-    for i, t in enumerate(range(1, h, 2)):
-        p = (x + math.sin(t * 0.05 + ph) * 6 * t / h, ground - t)
-        capsule(cv, prev, p, 0.7 * thick, col)
-        if i % 4 == 0 and t > 6:
-            side = 1 if (i // 4) % 2 else -1
-            capsule(cv, p, (p[0] + side * 4 * thick, p[1] - 2 * thick), 0.8 * thick, col)
-        if i % 7 == 3:
-            cv.ellipse(p[0], p[1], 1.2 * thick, 1.2 * thick, col)             # float bladder
-        prev = p
+    K.kelp(cv, x, ground, h, col, seed, thick)
 
 
 def rim(cv, col):
@@ -106,90 +60,188 @@ def rim(cv, col):
 
 
 def specks(cv, n, col, seed, ymax):
+    K.specks(cv, n, col, seed, ymax)
+
+
+# ------------------------------------------------------------------ reef pieces
+def coral_tree(cv, x, ground, col, seed, size):
+    t = flat(tree_coral([col] * 5, seed, size), col).trim()
+    for o in (-W, 0, W):
+        cv.paste(t, int(x - t.w // 2 + o), int(ground - t.h + 4))
+
+
+def coral_branch(cv, x, ground, col, seed, size):
+    s = flat(branch_coral([col] * 5, seed, size), col).trim()
+    for o in (-W, 0, W):
+        cv.paste(s, int(x - s.w // 2 + o), int(ground - s.h + 3))
+
+
+def tubes(cv, x, ground, col, seed, n=5, h=16):
     rnd = random.Random(seed)
-    for _ in range(n):
-        x, y = rnd.randrange(W), rnd.randrange(4, ymax)
-        if not cv.get(x, y)[3]:
-            cv.set(x, y, col)
+    for i in range(n):
+        tx = x + (i - n / 2) * 3 + rnd.uniform(-1, 1)
+        th = h * rnd.uniform(0.5, 1.0)
+        cv.rect(int(tx), int(ground - th), int(tx) + 1, int(ground), col)
+        cv.rect(int(tx) - 1, int(ground - th), int(tx) + 2, int(ground - th) + 1, col)
+
+
+def layer_far():
+    c = (40, 40, 41)                              # draw colour (recoloured by light)
+    cv = Canvas(W, H)
+    hs = K.ridge(1, 74, [(1, 12), (2, 8), (5, 3)])
+    K.hills(cv, hs, c)
+    rnd = random.Random(2)
+    for i, x in enumerate((40, 180, 320, 440)):
+        coral_tree(cv, x, K.ground_y(hs, x), c, 20 + i, rnd.uniform(4.2, 5.4))
+    for x, h in ((112, 118), (365, 96), (250, 70)):
+        K.wrapx(K.tower, cv, x, K.ground_y(hs, x) + 4, 18, h, c)
+    for i, x in enumerate((215, 470)):
+        K.wrapx(K.pillar, cv, x, K.ground_y(hs, x) + 4, 16, 104 + i * 22, c, i, 0.5)
+    for x in (70, 290, 410):
+        K.wrapx(K.table, cv, x, K.ground_y(hs, x) + 2, 18, 22, c)
+    K.light(cv, c, (36, 82, 120), (20, 54, 90), (58, 112, 150), (18, 48, 82))
+    for x, h in ((112, 118), (365, 96), (250, 70)):              # faint lit windows
+        g = K.ground_y(hs, x) + 4
+        for j in range(6, h - 6, 10):
+            for s in (-1, 1):
+                cv.rect(int(x + s * 3), g - j - 3, int(x + s * 3), g - j - 2, (70, 150, 170))
+    K.specks(cv, 70, (80, 160, 190), 3, H - 90)
+    return cv
+
+
+def layer_far2():
+    c = (40, 40, 42)
+    cv = Canvas(W, H)
+    hs = K.ridge(4, 62, [(2, 9), (3, 6), (7, 2)])
+    K.hills(cv, hs, c)
+    rnd = random.Random(5)
+    K.wrapx(K.arch, cv, 300, K.ground_y(hs, 300) + 3, 30, 21, c, True)
+    for i, x in enumerate((60, 225, 410)):
+        coral_tree(cv, x, K.ground_y(hs, x), c, 40 + i, rnd.uniform(3.0, 3.8))
+    for i in range(5):
+        x = rnd.uniform(0, W)
+        K.wrapx(K.fan, cv, x, K.ground_y(hs, x) + 1, rnd.uniform(16, 24), c, 60 + i)
+    cp = (41, 40, 42)
+    for i in range(9):
+        x = rnd.uniform(0, W)
+        K.wrapx(K.brain, cv, x, K.ground_y(hs, x) + 3, rnd.uniform(8, 16), rnd.uniform(6, 10), cp)
+    for i in range(6):
+        x = rnd.uniform(0, W)
+        K.wrapx(K.table, cv, x, K.ground_y(hs, x) + 2, rnd.uniform(10, 18), rnd.uniform(10, 20), c)
+    for i in range(4):
+        x = rnd.uniform(0, W)
+        K.wrapx(K.kelp, cv, x, K.ground_y(hs, x) + 2, rnd.randint(70, 130), c, 80 + i, 1.2)
+    K.light(cv, c, (32, 76, 114), (20, 54, 86), (58, 110, 148), (16, 44, 74))
+    K.light(cv, cp, (50, 66, 112), (32, 46, 84), (84, 104, 150), (26, 38, 70))
+    K.dots_on(cv, 40, (60, 170, 170), 7, K.top_edge(cv))          # glowing polyps on the crests
+    K.dots_on(cv, 18, (150, 90, 150), 8, K.top_edge(cv))
+    return cv
+
+
+def layer_mid():
+    c = (40, 40, 43)
+    cv = Canvas(W, H)
+    hs = K.ridge(9, 48, [(2, 7), (4, 4), (9, 2)])
+    K.hills(cv, hs, c)
+    rnd = random.Random(10)
+    for x, h, br in ((120, 62, True), (136, 44, True), (420, 72, False), (438, 36, True)):
+        K.wrapx(K.column, cv, x, K.ground_y(hs, x) + 2, 7, h, c, br, x)
+    for i, x in enumerate((70, 300)):
+        coral_tree(cv, x, K.ground_y(hs, x), c, 140 + i, rnd.uniform(2.6, 3.2))
+    cp, ct = (41, 40, 43), (42, 40, 43)            # coloured corals get their own light
+    for i in range(8):
+        x = rnd.uniform(0, W)
+        K.wrapx(K.brain, cv, x, K.ground_y(hs, x) + 4, rnd.uniform(10, 20), rnd.uniform(7, 12), cp)
+    for i in range(3):
+        x = rnd.uniform(0, W)
+        K.wrapx(K.table, cv, x, K.ground_y(hs, x) + 2, rnd.uniform(14, 22), rnd.uniform(14, 24), ct)
+    for i in range(5):
+        x = rnd.uniform(0, W)
+        K.wrapx(K.fan, cv, x, K.ground_y(hs, x) + 1, rnd.uniform(18, 28), c, 160 + i)
+    for i in range(5):
+        x = rnd.uniform(0, W)
+        K.wrapx(tubes, cv, x, K.ground_y(hs, x) + 2, c, 170 + i, rnd.randint(4, 7), rnd.randint(12, 22))
+    for i in range(5):
+        x = rnd.uniform(0, W)
+        coral_branch(cv, x, K.ground_y(hs, x), c, 180 + i, rnd.uniform(1.1, 1.7))
+    for i, x in enumerate((20, 165, 385, 465)):
+        K.wrapx(K.kelp, cv, x, K.ground_y(hs, x) + 2, rnd.randint(100, 160), c, 190 + i, 1.7)
+    K.light(cv, c, (18, 46, 82), (8, 26, 50), (50, 102, 140), (5, 20, 40))
+    K.light(cv, cp, (62, 42, 100), (34, 24, 64), (110, 76, 150), (24, 16, 44))
+    K.light(cv, ct, (26, 78, 96), (14, 46, 62), (64, 140, 150), (10, 34, 46))
+    for y in range(H):                                          # brain-coral grooves on the purple domes
+        for x in range(W):
+            r, g, b, al = cv.get(x, y)
+            if al and r > g + 12 and math.sin(x * 0.9 + math.sin(y * 0.7) * 2.2) > 0.7:
+                cv.set(x, y, (int(r * 0.7), int(g * 0.7), int(b * 0.75)))
+    tops = K.top_edge(cv)
+    for i, col in enumerate(((150, 70, 110), (120, 70, 150), (170, 104, 70), (60, 140, 140))):
+        K.dots_on(cv, 34, col, 200 + i, tops)                    # coral tips catching the light
+    for i in range(10):                                         # anemone clumps on the hills
+        x = rnd.uniform(0, W)
+        g = K.ground_y(hs, x)
+        col = rnd.choice(((130, 60, 100), (70, 120, 130), (140, 100, 60)))
+        for k in range(5):
+            cv.set(int(x + k - 2) % W, g - 1 - (k % 2), col)
+    return cv
+
+
+def layer_near():
+    c = (40, 40, 44)
+    cv = Canvas(W, H)
+    hs = K.ridge(12, 26, [(3, 7), (6, 4), (11, 2)])
+    K.hills(cv, hs, c)
+    rnd = random.Random(13)
+    for i, x in enumerate((95, 300)):
+        coral_tree(cv, x, K.ground_y(hs, x) + 4, c, 90 + i, rnd.uniform(2.8, 3.6))
+    for i in range(5):
+        x = rnd.uniform(0, W)
+        K.wrapx(K.brain, cv, x, K.ground_y(hs, x) + 6, rnd.uniform(16, 26), rnd.uniform(10, 15), c)
+    for i in range(3):
+        x = rnd.uniform(0, W)
+        K.wrapx(K.fan, cv, x, K.ground_y(hs, x) + 2, rnd.uniform(26, 36), c, 120 + i)
+    for i, x in enumerate((30, 150, 255, 340, 450)):
+        K.wrapx(K.kelp, cv, x, K.ground_y(hs, x) + 2, rnd.randint(140, 220), c, 70 + i, 2.4)
+    K.light(cv, c, (12, 34, 62), (5, 16, 32), (30, 66, 100), (4, 12, 26))
+    K.dots_on(cv, 24, (90, 50, 80), 130, K.top_edge(cv))
+    return cv
 
 
 def build():
-    # ---------------- far: colossal, almost water-coloured
-    fc, fr = (14, 44, 76), (22, 60, 96)
-    far = Canvas(W, H)
-    mounds(far, fc, 70, [(1, 14), (2, 9), (5, 4)], 1)
-    rnd = random.Random(2)
-    for i, x in enumerate((40, 170, 300, 420)):
-        t = flat(tree_coral([fc] * 5, 20 + i, rnd.uniform(4.0, 5.2)), fc).trim()
-        far.paste(t, x - t.w // 2, H - 66 - t.h + 6)
-    for x, h in ((110, 120), (360, 96)):
-        tower(far, x, H - 62, 20, h, fc, (40, 110, 140))
-    for i, x in enumerate((250, 460)):
-        spire(far, x, H - 60, 26, 110 + i * 20, fc, i)
-    rim(far, fr)
-    specks(far, 60, (60, 150, 180), 3, H - 80)
-
-    # ---------------- mid: big coral, ruins, kelp stands
-    mc, mr = (9, 30, 56), (16, 46, 78)
-    mid = Canvas(W, H)
-    mounds(mid, mc, 52, [(2, 10), (3, 6), (7, 3)], 4)
-    for i, x in enumerate((60, 200, 330)):
-        t = flat(tree_coral([mc] * 5, 40 + i, rnd.uniform(2.6, 3.4)), mc).trim()
-        mid.paste(t, x - t.w // 2, H - 48 - t.h + 6)
-    arch(mid, 270, H - 44, 30, 20, mc)
-    for x, h, br in ((120, 60, True), (136, 44, True), (420, 70, False), (440, 38, True)):
-        column(mid, x, H - 46, 6, h, mc, br)
-    for i, x in enumerate((20, 160, 380, 465)):
-        kelp_silhouette(mid, x, H - 44, rnd.randint(90, 150), mc, 50 + i, thick=1.6)
-    for i in range(10):
-        s = flat(branch_coral([mc] * 5, 60 + i, rnd.uniform(1.0, 1.6)), mc).trim()
-        mid.paste(s, rnd.randrange(0, W - s.w), H - 46 - s.h + 4)
-    rim(mid, mr)
-    # faint coloured accents so the mid layer isn't monochrome
-    for i in range(7):
-        c = rnd.choice([(70, 36, 78), (78, 40, 60), (28, 70, 78)])
-        s = flat(branch_coral([c] * 5, 80 + i, 0.9), c).trim()
-        mid.paste(s, rnd.randrange(0, W - s.w), H - 44 - s.h + 3)
-
-    # ---------------- near: darkest framing layer
-    nc = (7, 21, 40)
-    near = Canvas(W, H)
-    mounds(near, nc, 26, [(3, 8), (5, 5), (9, 2)], 6)
-    for i, x in enumerate((30, 140, 250, 330, 440)):
-        kelp_silhouette(near, x, H - 22, rnd.randint(140, 220), nc, 70 + i, thick=2.4)
-    for i, x in enumerate((95, 200, 290, 400)):
-        t = flat(tree_coral([nc] * 5, 90 + i, rnd.uniform(2.6, 3.4)), nc).trim()
-        near.paste(t, x - t.w // 2, H - 24 - t.h + 6)
-
-    # ---------------- rays
-    rays = Canvas(320, 180)
+    far, far2, mid, near = layer_far(), layer_far2(), layer_mid(), layer_near()
+    rays = Canvas(320, 180)                                      # legacy ray texture (unused in game)
     rnd = random.Random(7)
     a = np.zeros((180, 320), np.float32)
     for i in range(5):
         x0, w = rnd.uniform(0, 320), rnd.uniform(8, 22)
+        xs = np.arange(320)
         for y in range(180):
-            fade = max(0.0, 1 - y / 150)
-            for x in range(320):
-                d = abs(((x - (x0 + y * 0.35)) + 160) % 320 - 160)
-                if d < w / 2:
-                    a[y, x] = max(a[y, x], fade * (0.55 if d < w / 4 else 0.3))
+            d = np.abs(((xs - (x0 + y * 0.35)) + 160) % 320 - 160)
+            a[y] = np.maximum(a[y], np.where(d < w / 2, max(0.0, 1 - y / 150) * np.where(d < w / 4, 0.55, 0.3), 0))
     rays.px[:, :, :3] = (150, 220, 255)
     rays.px[:, :, 3] = (np.ceil(a * 3) / 3 * 34).astype(np.uint8)
 
     write_manifest("assets/bg/bg.json", [
-        {"name": "bg_far", "category": "background", "file": "assets/bg/bg_far.png", "parallax": 0.1,
-         "desc": "Far layer: colossal tree corals, ruined merfolk towers with faint lit windows, rock spires, bioluminescent specks."},
-        {"name": "bg_mid", "category": "background", "file": "assets/bg/bg_mid.png", "parallax": 0.25,
-         "desc": "Mid layer: large coral trees, a broken stone arch, fallen columns, kelp stands, muted colour accents."},
-        {"name": "bg_near", "category": "background", "file": "assets/bg/bg_near.png", "parallax": 0.45,
-         "desc": "Near layer: darkest; giant kelp stalks and coral heads that frame the playfield."},
+        {"name": "bg_far", "category": "background", "file": "assets/bg/bg_far.png", "parallax": 0.08,
+         "desc": "Beginner Reef far layer: hazy rolling hills, colossal tree corals, merfolk towers with faint lit windows, rock spires and table-coral mesas."},
+        {"name": "bg_far2", "category": "background", "file": "assets/bg/bg_far2.png", "parallax": 0.18,
+         "desc": "Beginner Reef second layer: hills carpeted in a coral forest (tree corals, sea fans, brain domes, table corals, kelp) around a ruined arch, faint glowing polyps."},
+        {"name": "bg_mid", "category": "background", "file": "assets/bg/bg_mid.png", "parallax": 0.3,
+         "desc": "Beginner Reef mid layer: big coral heads, sea fans, broken columns, tube clusters and kelp; pink, purple and orange coral tips and anemones catch the light."},
+        {"name": "bg_near", "category": "background", "file": "assets/bg/bg_near.png", "parallax": 0.48,
+         "desc": "Beginner Reef near layer: darkest; huge brain-coral heads, sea fans, kelp and branch corals framing the playfield."},
         {"name": "rays", "category": "background", "file": "assets/bg/rays.png", "parallax": 0.0,
-         "desc": "Sunlight shafts, additive, sway slowly, fade out with depth."}])
+         "desc": "Sunlight shafts texture (legacy; the game draws rays with a shader)."}])
+    return {"bg_far": far, "bg_far2": far2, "bg_mid": mid, "bg_near": near, "rays": rays,
+            "bg_stack": stack((28, 92, 140), (10, 40, 80), [far, far2, mid, near])}
 
-    stack = Canvas(W, H)
-    stack.px[:, :, :3] = (20, 62, 100)
-    stack.px[:, :, 3] = 255
-    stack.paste(far, 0, -20)
-    stack.paste(mid, 0, 10)
-    stack.paste(near, 0, 40)
-    return {"bg_far": far, "bg_mid": mid, "bg_near": near, "rays": rays, "bg_stack": stack}
+
+def stack(top, bot, layers, offs=(-30, -6, 14, 40)):
+    """Review picture: the layers over a water gradient, as they sit at spawn."""
+    cv = Canvas(W, H)
+    for y in range(H):
+        cv.px[y, :, :3] = K.mix(top, bot, y / H)
+    cv.px[:, :, 3] = 255
+    for L, o in zip(layers, offs):
+        cv.paste(L, 0, o)
+    return cv

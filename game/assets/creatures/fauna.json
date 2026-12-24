@@ -423,7 +423,14 @@
   "file": "assets/creatures/lionfish.png",
   "frames": 6,
   "behaviour": "",
-  "drops": [],
+  "drops": [
+   [
+    "poison_quill",
+    0.2,
+    1,
+    1
+   ]
+  ],
   "biome": "rocky",
   "ai": "",
   "disposition": "hostile",

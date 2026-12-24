@@ -28,8 +28,9 @@ func _process(delta: float) -> void:
 	_full_cd -= delta
 	var to := player.global_position - global_position
 	var d := to.length()
-	var room := _t > 0.35 and d < 30.0 and Game.has_room(id)
-	if d < 30.0 and _t > 0.35 and not room and _full_cd <= 0.0:
+	var reach := 30.0 * (1.0 + float(Game.stats().pickup_range) / 100.0)   # Magnet: +50%
+	var room := _t > 0.35 and d < reach and Game.has_room(id)
+	if d < reach and _t > 0.35 and not room and _full_cd <= 0.0:
 		_full_cd = 1.0                               # full: it just drifts (no tug of war with the player)
 		var now := Time.get_ticks_msec()
 		if now - Game.full_msg_ms > 20000 or Game.full_msg_ms == 0:   # at most every 20 s, for all pickups

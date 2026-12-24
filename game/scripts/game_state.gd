@@ -31,6 +31,7 @@ const BUFFS := {
 	"angel_sting": {"name": "Stung Cold", "good": false, "desc": "A sea angel's sting: 50% slower"},
 	"stung": {"name": "Stung", "good": false, "desc": "A ghost eel's sting: 3 damage per second", "dps": 3.0},
 	"venom": {"name": "Venom", "good": false, "desc": "A stonefish's sting: 3 damage per second", "dps": 3.0},
+	"toxic": {"name": "Toxic", "good": true, "desc": "Poison Potion: anything that touches you is poisoned (5 damage a second for 10 s)"},
 	"regenerating": {"name": "Regenerating", "good": true, "desc": "Regeneration Potion: +0.7 life per second"},
 	"tide_flow": {"name": "Tide Flow", "good": true, "desc": "Tide Regen Potion: your tide refills 20% faster"},
 	"glowing": {"name": "Glowing", "good": true, "desc": "Glow Juice: your light shines twice as far"},
@@ -70,7 +71,8 @@ const NOT_FISH := ["dolphin", "penguin", "walrus", "walrus_calf", "narwhal", "li
 const BASE_STATS := {"defense": 0.0, "ink_resist": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0, "dash_speed": 100.0, "absorb": 0.0, "dash_guard": 0.0, "heat_immune": 0.0, "jetpack": 0.0,
 	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "dps_meter": 0.0, "hover": 0.0, "crab_resist": 0.0,
 	"knockback": 0.0, "zoom_out": 0.0, "minion_damage": 0.0, "cold_immune": 0.0, "block": 0.0, "storm_zap": 0.0, "frostbite": 0.0,
-	"depth_gauge": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
+	"depth_gauge": 0.0, "tide_bonus": 0.0, "tide_regen": 0.0, "pickup_range": 0.0, "attack_speed": 0.0, "swimometer": 0.0,
+	"metal_detector": 0.0}   # % bonuses from light_bonus on: % bonuses   # regen = life/second, speed = %, warmth = % cold resistance
 
 ## Cold (Arctic Waters). `cold` 0 = warm .. 1 = frozen. The world sets `cold_exposure` from
 ## the biome (0 elsewhere) and `cold_warmth` (0..1) near heat sources (the Tide Beacon).
@@ -324,7 +326,7 @@ func give_test_kit() -> void:
 	equip["hook"] = {"id": "octo_arm", "n": 1}       # ready on Q / R from the start
 	equip["mount"] = {"id": "dolphin_mount", "n": 1}
 	var i := 20
-	for id in ["coral_helmet", "coral_chestplate", "coral_tail", "pearl_charm", "current_anklet", "fleeting_charm", "neptune_wings",
+	for id in ["coral_helmet", "coral_chestplate", "coral_tail", "healing_necklace", "current_anklet", "fleeting_charm", "neptune_wings",
 			"ghostly_curse", "book_of_souls"]:
 		inv[i] = {"id": id, "n": 1}
 		i += 1
@@ -379,7 +381,7 @@ var looks := {}
 signal look_changed
 
 
-const RENAMED := {"soul_resonation": "soul_resonance", "eld_fragment": "verdant_shell", "shell_shovel": "coral_shovel"}   # old item id -> new, for saves made before a rename
+const RENAMED := {"pearl_charm": "healing_necklace", "soul_resonation": "soul_resonance", "eld_fragment": "verdant_shell", "shell_shovel": "coral_shovel"}   # old item id -> new, for saves made before a rename
 
 
 func _stack_ok(st) -> bool:
@@ -509,12 +511,12 @@ func is_night() -> bool:
 ## 6-8 PM and back out over 6-8 AM (two in-game hours each).
 func night_k() -> float:
 	var m := fmod(world_minutes, 1440.0)
-	if m >= 20 * 60 or m < 6 * 60:
+	if m >= 21 * 60 or m < 5 * 60:                   # darkness: fades in 7-9 PM, lifts 5-7 AM (dusk / dawn glow first)
 		return 1.0
-	if m >= 18 * 60:
-		return smoothstep(0.0, 1.0, (m - 18 * 60) / 120.0)
-	if m < 8 * 60:
-		return 1.0 - smoothstep(0.0, 1.0, (m - 6 * 60) / 120.0)
+	if m >= 19 * 60:
+		return smoothstep(0.0, 1.0, (m - 19 * 60) / 120.0)
+	if m < 7 * 60:
+		return 1.0 - smoothstep(0.0, 1.0, (m - 5 * 60) / 120.0)
 	return 0.0
 
 
@@ -630,6 +632,44 @@ func remove_item(id: String, n: int) -> void:
 
 
 ## Ammo: the ammo slots are used first, then the bag.
+## Ball-style ammo: a weapon's `ammo` is an item id or an ammo type (items with that `ammo_type`, e.g.
+## "ball": Sand Balls, Snowballs, Crystal Shots). find_ammo picks what to fire: the ammo slots in
+## order, then the bag in order. "" = none carried.
+func ammo_fits(id: String, spec: String) -> bool:
+	return id == spec or str(items.get(id, {}).get("ammo_type", "")) == spec
+
+
+func find_ammo(spec: String) -> String:
+	for k in ["ammo1", "ammo2", "ammo3"]:
+		var st = equip[k]
+		if st != null and int(st.n) > 0 and ammo_fits(str(st.id), spec):
+			return str(st.id)
+	for st in inv:
+		if st != null and int(st.n) > 0 and ammo_fits(str(st.id), spec):
+			return str(st.id)
+	return ""
+
+
+## A weapon def as fired with `ammo_id`: + the ammo's damage, and its look (launcher blob / gun pellet).
+func with_ammo(def: Dictionary, ammo_id: String) -> Dictionary:
+	var a: Dictionary = items.get(ammo_id, {})
+	if not a.has("ammo_damage"):
+		return def
+	var d := def.duplicate()
+	d.damage = float(def.damage) + float(a.ammo_damage)
+	if a.has("blob"):
+		d["blob"] = a.blob
+		d["blob_col"] = a.get("blob_col", "d9bc80")
+	if a.has("shot"):
+		d["shots"] = [a.shot]
+		d["trail"] = [a.get("shot_trail", "ffffff")]
+	return d
+
+
+func ammo_name(spec: String) -> String:
+	return str(items[spec].display) if items.has(spec) else spec.capitalize() + " ammo"
+
+
 func ammo_count(id: String) -> int:
 	var c := count_item(id)
 	for k in ["ammo1", "ammo2", "ammo3"]:
@@ -833,7 +873,7 @@ func stats() -> Dictionary:
 		var d: Dictionary = items[st.id]
 		if d.type in ["mount", "hook"]:
 			continue
-		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out", "ink_resist", "minion_damage", "hover", "absorb", "dash_guard", "heat_immune", "jetpack", "cold_immune", "block", "storm_zap", "frostbite", "depth_gauge"]:
+		for stat in ["defense", "regen", "speed", "warmth", "dash_range", "dash_recharge", "knockback_resist", "mining_speed", "mining_range", "light_bonus", "scanner", "dps_meter", "crab_resist", "knockback", "zoom_out", "ink_resist", "minion_damage", "hover", "absorb", "dash_guard", "heat_immune", "jetpack", "cold_immune", "block", "storm_zap", "frostbite", "depth_gauge", "tide_bonus", "tide_regen", "pickup_range", "attack_speed", "swimometer", "metal_detector"]:
 			if d.has(stat):
 				s[stat] += float(d[stat])
 	if wearing_set("crabplate"):                       # Crabplate set: +5 defense, 5% slower
@@ -889,7 +929,8 @@ func mining_speed() -> float:
 
 
 func attack_speed() -> float:
-	return 1.0 + (0.1 if buffs.has("snacked") else 0.0) + (0.05 if wearing_set("sea_leather") else 0.0)
+	return 1.0 + (0.1 if buffs.has("snacked") else 0.0) + (0.05 if wearing_set("sea_leather") else 0.0) \
+			+ float(stats().attack_speed) / 100.0           # Snapper Glove: +10%
 
 
 ## Zone effects (vent heat): shown while `on`, gone the moment you leave. dps 0 = keep the table's.
@@ -983,12 +1024,12 @@ const TITANIUM_TIDE := 30
 
 
 func tide_top() -> int:
-	return tide_max + (TITANIUM_TIDE if wearing_set("titanium") else 0)
+	return tide_max + (TITANIUM_TIDE if wearing_set("titanium") else 0) + int(stats().tide_bonus)   # Tidal Necklace
 
 
 ## Tidal Charge refill rate (points/s): 0.8 * max^0.65. Full refill takes 2.2 s at 5 max, 4.9 s at 50.
 func tide_rate() -> float:
-	return 0.8 * pow(float(tide_top()), 0.65) * (1.2 if buffs.has("tide_flow") else 1.0)   # Tide Regen Potion
+	return 0.8 * pow(float(tide_top()), 0.65) * ((1.2 if buffs.has("tide_flow") else 1.0) + float(stats().tide_regen) / 100.0)   # Tide Regen Potion, Tidal Necklace
 
 
 ## Spend `cost` tide on a tidal weapon use. False (nothing spent, the orbs flash) if there isn't
@@ -1209,6 +1250,21 @@ func damage(amount: float) -> float:
 
 
 ## True while the head, body and legs pieces of armour set `id` (item `set`) are all worn.
+## Bone armour set: +30% damage to the undead (UNDEAD by creature name; the Dead Swarm and its
+## blob count via is_swarm). Each undead hurt() multiplies what it takes by undead_k(self).
+const UNDEAD := ["ghostfish", "ghost_eel", "bonefish", "drowned_cutlass", "drowned_musket", "dead_swarm", "damned_fish", "wrecked_mini", "vengeful_snapper"]
+const BONE_UNDEAD_K := 1.3
+
+
+func undead_k(c) -> float:
+	if not wearing_set("bone") or not is_instance_valid(c):
+		return 1.0
+	if c.has_method("is_swarm"):
+		return BONE_UNDEAD_K
+	var d = c.get("def")
+	return BONE_UNDEAD_K if d is Dictionary and str(d.get("name", "")) in UNDEAD else 1.0
+
+
 func wearing_set(id: String) -> bool:
 	for sl in ["head", "body", "legs"]:
 		var st = equip.get(sl)

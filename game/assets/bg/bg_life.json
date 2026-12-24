@@ -1,0 +1,142 @@
+[
+ {
+  "name": "life_whale",
+  "category": "background",
+  "file": "assets/bg/life_whale.png",
+  "frames": 4,
+  "desc": "Background whale silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_whale_shark",
+  "category": "background",
+  "file": "assets/bg/life_whale_shark.png",
+  "frames": 4,
+  "desc": "Background whale shark silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_shark",
+  "category": "background",
+  "file": "assets/bg/life_shark.png",
+  "frames": 4,
+  "desc": "Background shark silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_manta",
+  "category": "background",
+  "file": "assets/bg/life_manta.png",
+  "frames": 4,
+  "desc": "Background manta silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_turtle",
+  "category": "background",
+  "file": "assets/bg/life_turtle.png",
+  "frames": 4,
+  "desc": "Background turtle silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_jelly",
+  "category": "background",
+  "file": "assets/bg/life_jelly.png",
+  "frames": 4,
+  "desc": "Background jelly silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_fish",
+  "category": "background",
+  "file": "assets/bg/life_fish.png",
+  "frames": 4,
+  "desc": "Background fish silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_tang",
+  "category": "background",
+  "file": "assets/bg/life_tang.png",
+  "frames": 4,
+  "desc": "Background tang silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_tuna",
+  "category": "background",
+  "file": "assets/bg/life_tuna.png",
+  "frames": 4,
+  "desc": "Background tuna silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_barracuda",
+  "category": "background",
+  "file": "assets/bg/life_barracuda.png",
+  "frames": 4,
+  "desc": "Background barracuda silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_dolphin",
+  "category": "background",
+  "file": "assets/bg/life_dolphin.png",
+  "frames": 4,
+  "desc": "Background dolphin silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_squid",
+  "category": "background",
+  "file": "assets/bg/life_squid.png",
+  "frames": 4,
+  "desc": "Background squid silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_seal",
+  "category": "background",
+  "file": "assets/bg/life_seal.png",
+  "frames": 4,
+  "desc": "Background seal silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_eagle_ray",
+  "category": "background",
+  "file": "assets/bg/life_eagle_ray.png",
+  "frames": 4,
+  "desc": "Background eagle ray silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "life_grouper",
+  "category": "background",
+  "file": "assets/bg/life_grouper.png",
+  "frames": 4,
+  "desc": "Background grouper silhouette (4 frames), tinted from the water colour; glides through the distance (bg_life.gd) for depth."
+ },
+ {
+  "name": "bg_haze",
+  "category": "background",
+  "file": "assets/bg/bg_haze.png",
+  "parallax": 0.05,
+  "desc": "Farthest layer for every biome: faint sea mounts and spires lost in the haze, tinted from the water."
+ },
+ {
+  "name": "fg_reef",
+  "category": "background",
+  "file": "assets/bg/fg_reef.png",
+  "parallax": 1.25,
+  "desc": "Soft foreground coral heads and kelp fronds passing in front of the seabed, darker than the water."
+ },
+ {
+  "name": "fg_kelp",
+  "category": "background",
+  "file": "assets/bg/fg_kelp.png",
+  "parallax": 1.25,
+  "desc": "Soft foreground kelp fronds passing in front of the seabed, darker than the water."
+ },
+ {
+  "name": "fg_rock",
+  "category": "background",
+  "file": "assets/bg/fg_rock.png",
+  "parallax": 1.25,
+  "desc": "Soft foreground rocks and weed passing in front of the seabed, darker than the water."
+ },
+ {
+  "name": "fg_ice",
+  "category": "background",
+  "file": "assets/bg/fg_ice.png",
+  "parallax": 1.25,
+  "desc": "Soft foreground ice shards passing in front of the seabed, darker than the water."
+ }
+]

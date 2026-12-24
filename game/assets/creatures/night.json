@@ -613,7 +613,14 @@
    4
   ],
   "clump": true,
-  "drops": [],
+  "drops": [
+   [
+    "biog_ball",
+    0.5,
+    1,
+    1
+   ]
+  ],
   "only_drops": true,
   "desc": "Moon jelly: a milky, softly glowing bell two blocks wide with four pink rings, drifting slowly in clumps of 3-4 through every biome at night. Passive, but touching one stings (6). Drops nothing.",
   "rarity": "common",

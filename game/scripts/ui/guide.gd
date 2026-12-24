@@ -68,10 +68,7 @@ static func used_in(id: String) -> Array:
 ## Small 1x icon (12px art stays 1:1; bigger furniture shrinks to fit).
 func _icon(id: String, p: Vector2, box := 12.0) -> void:
 	var tex: Texture2D = Game.items[id].tex
-	var ts := tex.get_size()
-	var k := minf(1.0, box / maxf(ts.x, ts.y))
-	var sz := (ts * k).round()
-	draw_texture_rect(tex, Rect2((p + (Vector2(box, box) - sz) / 2.0).round(), sz), false)
+	Slot.draw_fit(self, tex, p + Vector2(box, box) / 2.0, box * Slot.ICON_FILL + 2.0)
 
 
 func _text(s: String, p: Vector2, c := C_TEXT, sz := 8) -> void:

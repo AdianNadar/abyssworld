@@ -7,6 +7,10 @@ mat (which ground it spawns on, see world.gd RUBBLE_MAT):
   coral  broken coralstone and dead coral sticks   (coralstone)
   cave   dark cave-rock scree, the odd glinting crystal (cave rock)
   dark   black darkstone shards with tiny glowing chips (darkstone, the Dark Caverns)
+Living rubble (same mats, mixed in with the piles; regrows like all rubble):
+  brain coral mounds on sand / coral floors (Reef, Kelp Forest).
+Sea grass (mat "grass"): the swaying layer world._seagrass lays over everything, 3 shades x 1-4 blocks tall.
+  (bleached coral in The Wrecks is real decor now: reef_decor.py kind "bleached").
 Sizes: small (1 tile), medium and large (2 tiles wide).
 """
 import math
@@ -33,6 +37,113 @@ darkglow = ramp("rub_darkglow", "#5af0e0", dark=1, light=2)
 darkpink = ramp("rub_darkpink", "#e060f0", dark=1, light=2)
 
 SIZES = {"s": (8, 5), "m": (12, 6), "l": (16, 8)}
+BRAIN = [ramp("rub_brain_pink", "#e8789a", dark=3, light=2), ramp("rub_brain_yellow", "#e0c050", dark=3, light=2),
+         ramp("rub_brain_lime", "#9ac850", dark=3, light=2), ramp("rub_brain_teal", "#40b8a8", dark=3, light=2),
+         ramp("rub_brain_orange", "#e8904a", dark=3, light=2)]
+GRASS = [ramp("rub_grass", "#5aa040", dark=3, light=2), ramp("rub_grass2", "#7ab048", dark=3, light=2),
+         ramp("rub_grass3", "#3e8a54", dark=3, light=2)]
+BLEACH = ramp("rub_bleach", "#e4e8ec", dark=3, light=1)
+
+
+def brain_mound(size, seed, rmp=None):
+    """Brain coral: a low dome folded into meandering grooves."""
+    rnd = random.Random(seed)
+    rmp = rmp or BRAIN[rnd.randrange(len(BRAIN))]
+    w, h = {"s": (8, 5), "m": (12, 6), "l": (15, 8)}[size]
+    cv = Canvas(w, h + 1)
+    for y in range(h + 1):
+        for x in range(w):
+            dx, dy = (x + 0.5 - w / 2) / (w / 2), (y + 0.5 - (h + 0.6)) / h
+            if dx * dx + dy * dy <= 1.0:
+                cv.set(x, y, rmp[2])
+    ph, fr = rnd.uniform(0, 6), rnd.uniform(0.9, 1.3)
+    for y in range(h + 1):
+        for x in range(w):
+            if cv.get(x, y)[3] and abs(math.sin(x * fr + math.sin(y * 1.3 + ph) * 1.8 + y * 0.7)) < 0.38:
+                cv.set(x, y, rmp[0])
+    shade.light(cv, (-1, -1), hi=1, lo=1)
+    return shade.outline(cv, darken=3)
+
+
+def grass_clump(size, seed):
+    """Sea grass: a clump of long ribbon blades leaning with the current."""
+    rnd = random.Random(seed)
+    w, h = {"s": (7, 11), "m": (11, 14), "l": (15, 17)}[size]
+    cv = Canvas(w, h)
+    lean = rnd.uniform(-0.25, 0.25)
+    for i in range(3 + w // 3):
+        rmp = GRASS[rnd.randrange(len(GRASS))]
+        x0 = rnd.uniform(1, w - 2)
+        L = rnd.uniform(h * 0.55, h - 1)
+        bend = rnd.uniform(-1.2, 1.2)
+        for k in range(int(L)):
+            t = k / max(1.0, L)
+            x = x0 + (lean + bend * t) * k * 0.6
+            col = rmp[4] if t > 0.8 else (rmp[3] if t > 0.4 else rmp[2])
+            cv.set(int(round(min(max(x, 0), w - 1))), h - 1 - k, col)
+    return shade.outline(cv, darken=3)
+
+
+GRASS_SHADE = {"yellow": [ramp("sg_yellow", "#b4a848", dark=3, light=2), ramp("sg_yellow2", "#c8b858", dark=3, light=2)],
+               "green": [ramp("sg_green", "#4e9a40", dark=3, light=2), ramp("sg_green2", "#6aae48", dark=3, light=2)],
+               "brown": [ramp("sg_brown", "#8a6838", dark=3, light=2), ramp("sg_brown2", "#a07a40", dark=3, light=2)]}
+GRASS_TALL = {1: (6, 8), 2: (12, 16), 3: (19, 24), 4: (26, 31)}     # blocks tall -> blade length range (px)
+
+
+def seagrass(seed, shade, tall):
+    """Sea grass tuft: fine 1 px blades, long and loose, for the swaying grass layer (mat "grass")."""
+    rnd = random.Random(seed)
+    lo, hi = GRASS_TALL[tall]
+    h = hi + 1
+    w = 11
+    cv = Canvas(w, h)
+    lean = rnd.uniform(-0.12, 0.12)
+    for i in range(rnd.randint(4, 6) + tall):
+        rmp = GRASS_SHADE[shade][rnd.randrange(2)]
+        x0 = rnd.uniform(2, w - 3)
+        L = rnd.uniform(lo * 0.6, hi) if i else hi
+        bend = rnd.uniform(-0.35, 0.35) / max(1, tall * 0.6)
+        for k in range(int(L)):
+            t = k / L
+            x = x0 + (lean + bend * t * t) * k
+            col = rmp[1] if t < 0.2 else (rmp[2] if t < 0.65 else rmp[3])
+            cv.set(int(round(min(max(x, 0), w - 1))), h - 1 - k, col)
+    return cv
+
+
+def bleached(size, seed):
+    """Bleached coral: white staghorn branches and a pale brain chunk, dead but still standing."""
+    rnd = random.Random(seed)
+    w, h = {"s": (8, 10), "m": (13, 12), "l": (17, 14)}[size]
+    cv = Canvas(w, h)
+
+    def branch(x, y, a, L, d):
+        for k in range(int(L)):
+            xx, yy = int(round(x + math.cos(a) * k)), int(round(y + math.sin(a) * k))
+            if 0 <= xx < w and 0 <= yy < h:
+                cv.set(xx, yy, BLEACH[3] if k < L - 1 else BLEACH[4])
+                if d == 2 and 0 <= xx + 1 < w:
+                    cv.set(xx + 1, yy, BLEACH[2])            # thicker trunk
+        ex, ey = x + math.cos(a) * L, y + math.sin(a) * L
+        if d > 0:
+            for da in (-0.55, 0.5):
+                branch(ex, ey, a + da + rnd.uniform(-0.15, 0.15), L * 0.65, d - 1)
+    for i in range(1 if size == "s" else 2):
+        branch(w * (0.5 if size == "s" else 0.3 + 0.4 * i) + rnd.uniform(-1, 1), h - 1,
+               -math.pi / 2 + rnd.uniform(-0.3, 0.3), h * 0.45, 2)
+    if size != "m":                                                   # a pale brain chunk at its foot
+        bm = brain_mound("s", seed + 5, BLEACH)
+        cv.paste(bm, w - bm.w, h - bm.h)
+    shade.light(cv, (-1, -1), hi=1, lo=1)
+    return shade.outline(cv, darken=3)
+
+
+## mat -> [(painter, size)] mixed in with that mat's piles
+LIVING = {"sand": [(brain_mound, "s"), (brain_mound, "m")],
+          "coral": [(brain_mound, "m"), (brain_mound, "l")]}
+LIVING_DESC = {brain_mound: "Brain coral mound, its surface folded into grooves.",
+               grass_clump: "A clump of sea grass leaning in the current.",
+               bleached: "Bleached white coral: dead staghorn and brain coral, still standing."}
 
 
 def blob(cv, cx, cy, rx, ry, c, rnd, jag=0.12):
@@ -180,6 +291,28 @@ def build():
             entries.append(dict(name=name, category="decor", kind="rubble", mat=mat, size=sz,
                                 file=f"assets/decor/rubble/{name}.png", w=int(cv.w), h=int(cv.h),
                                 glow=bool((cv.emit > 0).any()), desc=DESCS[mat] + " Breaks in one hit, drops nothing."))
+    for mat, lst in LIVING.items():
+        for i, (fn, sz) in enumerate(lst):
+            name = f"rubble_{mat}_live_{i}"
+            cv = fn(sz, 900 + i * 37 + sum(map(ord, mat)))
+            out[name] = cv
+            EXPORT[name] = f"game/assets/decor/rubble/{name}.png"
+            entries.append(dict(name=name, category="decor", kind="rubble", mat=mat, size=sz,
+                                file=f"assets/decor/rubble/{name}.png", w=int(cv.w), h=int(cv.h), glow=False,
+                                desc=LIVING_DESC[fn] + " Breaks in one hit, drops nothing; grows back."))
+    for shade in GRASS_SHADE:
+        for tall in GRASS_TALL:
+            for v in range(3):
+                name = f"seagrass_{shade}_{tall}_{v}"
+                cv = seagrass(400 + tall * 53 + v * 17 + sum(map(ord, shade)), shade, tall)
+                out[name] = cv
+                EXPORT[name] = f"game/assets/decor/rubble/{name}.png"
+                entries.append(dict(name=name, category="decor", kind="rubble", mat="grass", size="s",
+                                    shade=shade, tall=tall, file=f"assets/decor/rubble/{name}.png",
+                                    w=int(cv.w), h=int(cv.h), glow=False,
+                                    desc=f"Sea grass ({shade}, {tall} block{'s' if tall > 1 else ''} tall): fine blades "
+                                         "swaying in the current, a layer over whatever else grows there. Thick in the "
+                                         "Kelp Forest, patches on Reef sand. Breaks in one hit, drops nothing; grows back."))
     write_manifest("assets/decor/rubble/rubble.json", entries)
     W = sum(c.w + 3 for c in out.values()) + 4
     lin = Canvas(W, 14)

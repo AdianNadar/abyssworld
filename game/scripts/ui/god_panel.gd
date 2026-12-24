@@ -1,4 +1,5 @@
-extends Control
+﻿extends Control
+const Slot = preload("res://scripts/ui/slot.gd")   # Slot.draw_fit: item icons
 ## God mode item browser (Settings > God Mode, then the star button): search every item and
 ## click / tap one to take 1 of it (into the bag; dropped at your feet if the bag is full).
 ## The grid is drawn in one pass and scrolled by hand (wheel, drag, or the scroll bar), so a
@@ -364,10 +365,7 @@ func _draw_grid() -> void:
 		grid.draw_rect(cr, Color(0.1, 0.28, 0.42) if hov else Color(0.05, 0.14, 0.26))
 		grid.draw_rect(cr, GOLD if hov else Color(0.2, 0.4, 0.55), false, 1.0)
 		var tex: Texture2D = Game.items[_shown[i]].tex
-		var ts := tex.get_size()
-		var k := minf(1.0, 18.0 / maxf(ts.x, ts.y))
-		var sz := (ts * k).round()
-		grid.draw_texture_rect(tex, Rect2((p + (cr.size - sz) / 2.0).floor(), sz), false)
+		Slot.draw_fit(grid, tex, p + cr.size / 2.0, Slot.ICON_FILL * maxf(cr.size.x, cr.size.y))
 	if _max_scroll() > 0.0:                        # scroll bar
 		grid.draw_rect(Rect2(grid.size.x - BAR_W, 0, BAR_W, grid.size.y), Color(0.02, 0.05, 0.11))
 		var br := _bar_rect()

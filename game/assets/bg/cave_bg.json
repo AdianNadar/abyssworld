@@ -1,0 +1,44 @@
+[
+ {
+  "name": "cave_reef",
+  "category": "background",
+  "file": "assets/bg/cave_reef.png",
+  "parallax": 0.6,
+  "desc": "Cave backdrop (reef): far and near rock formations, tiling both ways, tinted in game; shows through the natural cave walls in the open middle of caverns so big caves read as deep spaces."
+ },
+ {
+  "name": "cave_kelp",
+  "category": "background",
+  "file": "assets/bg/cave_kelp.png",
+  "parallax": 0.6,
+  "desc": "Cave backdrop (kelp): far and near rock formations, tiling both ways, tinted in game; shows through the natural cave walls in the open middle of caverns so big caves read as deep spaces."
+ },
+ {
+  "name": "cave_rocky",
+  "category": "background",
+  "file": "assets/bg/cave_rocky.png",
+  "parallax": 0.6,
+  "desc": "Cave backdrop (rocky): far and near rock formations, tiling both ways, tinted in game; shows through the natural cave walls in the open middle of caverns so big caves read as deep spaces."
+ },
+ {
+  "name": "cave_arctic",
+  "category": "background",
+  "file": "assets/bg/cave_arctic.png",
+  "parallax": 0.6,
+  "desc": "Cave backdrop (arctic): far and near rock formations, tiling both ways, tinted in game; shows through the natural cave walls in the open middle of caverns so big caves read as deep spaces."
+ },
+ {
+  "name": "cave_wrecks",
+  "category": "background",
+  "file": "assets/bg/cave_wrecks.png",
+  "parallax": 0.6,
+  "desc": "Cave backdrop (wrecks): far and near rock formations, tiling both ways, tinted in game; shows through the natural cave walls in the open middle of caverns so big caves read as deep spaces."
+ },
+ {
+  "name": "cave_dark",
+  "category": "background",
+  "file": "assets/bg/cave_dark.png",
+  "parallax": 0.6,
+  "desc": "Cave backdrop (dark): far and near rock formations, tiling both ways, tinted in game; shows through the natural cave walls in the open middle of caverns so big caves read as deep spaces."
+ }
+]

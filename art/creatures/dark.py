@@ -451,7 +451,7 @@ SPECIES = {
                     accel=260, turn=2.5, damage=34, sight=110, attack_range=12, attack_cooldown=2.8,
                     swim_frames=ANG_SWIM, dash_frame=ANG_SWIM, bite_frame=ANG_SWIM + 1, fps=3.0, body=[9, 6],
                     body_off=0, mouth=14, climb=0.6, tilt=0.6, flip_cd=0.5, behind=0.3, turn_keep=0.6,
-                    light_col="bff8f0", light_k=1.0, light_energy=1.5, drops=[["depth_gauge", 0.02, 1, 1]],
+                    light_col="bff8f0", light_k=1.0, light_energy=1.5, drops=[["depth_gauge", 0.02, 1, 1], ["metal_detector", 0.05, 1, 1]],
                     desc="Deep angler: a big-headed black anglerfish, its wide jaw full of needle teeth. The bright "
                          "lure on its rod lights up the caverns all around it - follow the light and it lunges.")),
     "dark_goliath": ((lambda f: dark_grouper(f, 2.0)), GOL_SWIM + 3, dict(

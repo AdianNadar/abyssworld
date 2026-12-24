@@ -391,7 +391,7 @@ def build():
                         behaviour="boss_crab", ai="boss_crab", biome="rocky", disposition="hostile", boss=True, boss_n=1,
                         title="King Crabnaut", hp=1900, contact_damage=10, pincer_damage=25, slam_damage=20,
                         slam_radius=40, speed=38, dash=150, colours=list(COLS), body=[26, 15],
-                        drops=[["supercrab_plate", 1.0, 5, 10], ["crab_meat", 1.0, 9, 9], ["crab_relic", 1.0, 1, 1]],
+                        drops=[["supercrab_plate", 1.0, 5, 10], ["crab_meat", 1.0, 9, 9], ["crab_relic", 1.0, 1, 1], ["crab_axe", 1.0, 1, 1]],
                         drop_one=["crab_lance", "sand_launcher", "crabulet", "crabarang"], only_drops=True,
                         parts="assets/creatures/crab_boss/",
                         desc="King Crabnaut: a colossal crab (12 x 8 blocks) wearing a little gold crown, sleeping in "

@@ -3,21 +3,28 @@
   "name": "kelp_far",
   "category": "background",
   "file": "assets/bg/kelp_far.png",
-  "parallax": 0.1,
-  "desc": "Kelp Forest far layer: hazy green wall of distant kelp with drifting motes."
+  "parallax": 0.08,
+  "desc": "Kelp Forest far layer: hazy rolling hills and mesas under a distant canopy of kelp in clumps and clearings, sun on the crowns."
+ },
+ {
+  "name": "kelp_far2",
+  "category": "background",
+  "file": "assets/bg/kelp_far2.png",
+  "parallax": 0.18,
+  "desc": "Kelp Forest second layer: rocky hills and outcrops, giant kelp clumps, bull kelp and sea palms."
  },
  {
   "name": "kelp_mid",
   "category": "background",
   "file": "assets/bg/kelp_mid.png",
-  "parallax": 0.25,
-  "desc": "Kelp Forest mid layer: thick olive kelp stands and boulders."
+  "parallax": 0.3,
+  "desc": "Kelp Forest mid layer: giant kelp, bull kelp with floats and streamers, feather boa kelp, sea palms, eelgrass meadows, boulders with anemones and urchins, a stone arch; kelp lit golden-olive."
  },
  {
   "name": "kelp_near",
   "category": "background",
   "file": "assets/bg/kelp_near.png",
-  "parallax": 0.45,
-  "desc": "Kelp Forest near layer: darkest kelp trunks and rocks framing the view."
+  "parallax": 0.48,
+  "desc": "Kelp Forest near layer: darkest; holdfast rocks, a few thick kelp trunks, feather boa kelp and eelgrass."
  }
 ]

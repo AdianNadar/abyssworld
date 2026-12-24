@@ -35,7 +35,8 @@ EXPORT = {"buff_juiced": "game/assets/ui/buff_juiced.png",
           "debuff_burst": "game/assets/ui/debuff_burst.png",
           "buff_dashy": "game/assets/ui/buff_dashy.png",
           "buff_tide_flow": "game/assets/ui/buff_tide_flow.png",
-          "buff_regenerating": "game/assets/ui/buff_regenerating.png"}
+          "buff_regenerating": "game/assets/ui/buff_regenerating.png",
+          "buff_toxic": "game/assets/ui/buff_toxic.png"}
 REVIEW = list(EXPORT)
 W, H = 320, 180
 
@@ -522,6 +523,19 @@ def buff_regenerating():
     return cv
 
 
+def buff_toxic():
+    """Toxic (Poison Potion): a green venom drop on a banded quill, with an up chevron."""
+    cv = _frame(True)
+    g = ramp("toxic_icon", "#6ad83a", dark=2, light=2)
+    q = ramp("toxic_quill", "#e8d8c8", dark=2, light=1)
+    for i in range(9):                                   # the quill, diagonal, banded red / cream
+        x, y = 4 + i, 14 - i
+        cv.set(x, y, (200, 60, 50, 255) if i % 3 == 1 else q[2])
+    _stamp(cv, DROP, {"#": g[0], "r": g[2], "h": g[4], "d": g[1]}, 3, 4)
+    _stamp(cv, CHEV, {"y": (255, 226, 120)}, 13, 3)
+    return cv
+
+
 def build():
     write_manifest("assets/ui/hud_icons.json", [
         {"name": "buff_juiced", "category": "ui", "file": "assets/ui/buff_juiced.png",
@@ -569,5 +583,7 @@ def build():
         {"name": "buff_tide_flow", "category": "ui", "file": "assets/ui/buff_tide_flow.png",
          "desc": "Tide Flow buff (Tide Regen Potion, 5 min): your tide refills 20% faster."},
         {"name": "buff_regenerating", "category": "ui", "file": "assets/ui/buff_regenerating.png",
-         "desc": "Regenerating buff (Regeneration Potion, 5 min): +0.7 life per second."}])
+         "desc": "Regenerating buff (Regeneration Potion, 5 min): +0.7 life per second."},
+        {"name": "buff_toxic", "category": "ui", "file": "assets/ui/buff_toxic.png",
+         "desc": "Toxic buff (Poison Potion, 5 min): anything that touches you is poisoned, 5 damage a second for 10 s."}])
     return {k: globals()[k]() for k in EXPORT}

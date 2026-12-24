@@ -21,5 +21,5 @@ func hit_radius() -> float:
 
 
 func hurt(amount: float, from: Vector2, knock: float) -> bool:
-	boss.blob_hurt(amount, from, knock)
+	boss.blob_hurt(amount * Game.undead_k(boss), from, knock)   # Bone armour vs the undead
 	return false

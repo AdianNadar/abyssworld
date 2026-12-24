@@ -76,13 +76,39 @@ func _draw_bin(c: Color) -> void:
 
 
 ## Icons up to 12px draw at 2x, bigger ones (furniture) fit at 1x.
+## Item icons fill ICON_FILL of the slot: the icon's visible pixels (empty margins ignored) are scaled
+## so their longer side is ICON_FILL x the slot (box + its 1 px frame), whatever the canvas size.
+const ICON_FILL := 0.75
+static var _used := {}          # texture -> its opaque rect in 1x pixels
+
+
+static func used_rect(tex: Texture2D) -> Rect2:
+	if _used.has(tex):
+		return _used[tex]
+	var r := Rect2(Vector2.ZERO, tex.get_size())
+	var hd := tex is HDTexture
+	var src: Texture2D = tex.inner if hd else tex
+	var img := src.get_image()
+	if img:
+		if img.is_compressed():
+			img.decompress()
+		var u := img.get_used_rect()
+		if u.size.x > 0 and u.size.y > 0:
+			var kk: float = tex.k if hd else 1.0
+			r = Rect2(Vector2(u.position) / kk, Vector2(u.size) / kk)
+	_used[tex] = r
+	return r
+
+
 static func draw_icon(ci: CanvasItem, tex: Texture2D, box: Rect2, mod := Color.WHITE) -> void:
-	var ts := tex.get_size()
-	var k := 2.0 if maxf(ts.x, ts.y) <= 14.0 else floorf(minf(box.size.x / ts.x, box.size.y / ts.y))
-	k = maxf(k, 1.0)
-	var sz := ts * k
-	var p := (box.position + (box.size - sz) / 2.0).round()
-	ci.draw_texture_rect(tex, Rect2(p, sz), false, mod)
+	draw_fit(ci, tex, box.get_center(), ICON_FILL * (maxf(box.size.x, box.size.y) + 2.0), mod)
+
+
+## An item icon centred on `at`, its visible pixels scaled so the longer side is `side` px.
+static func draw_fit(ci: CanvasItem, tex: Texture2D, at: Vector2, side: float, mod := Color.WHITE) -> void:
+	var u := used_rect(tex)
+	var sz := (u.size * (side / maxf(u.size.x, u.size.y))).round()
+	ci.draw_texture_rect_region(tex, Rect2((at - sz / 2.0).round(), sz), u, mod)
 
 
 var _press_at = null    # where a plain left press landed (a chest item is taken on release, if not dragged)

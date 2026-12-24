@@ -10,7 +10,7 @@ const DAMAGE := 40.0
 
 var world: Node2D
 var natural := true
-var id := "charged_crystal"       # or "dynamite": lit by right-click, 100 damage, blows up blocks
+var id := "charged_crystal"       # or "dynamite" / "packed_dynamite" (item blast_tiles): lit by right-click, blows up blocks
 var fuse := -1.0
 var sprite: Sprite2D
 var glow: Sprite2D
@@ -42,11 +42,16 @@ func setup(w: Node2D, from_vent: bool, item_id := "charged_crystal") -> void:
 	light.texture_scale = 0.5
 	light.color = Color(1.0, 0.55, 0.2)
 	light.energy = 0.9
-	if id == "dynamite":
+	if manual():
 		light.texture_scale = 0.25
 	light.position = Vector2(0, -5)
 	add_child(light)
 	w.charges.append(self)
+
+
+## Dynamite-style charges (the item has blast_tiles): lit by hand, blast and damage from the item.
+func manual() -> bool:
+	return Game.items.has(id) and Game.items[id].has("blast_tiles")
 
 
 func centre() -> Vector2:
@@ -79,8 +84,8 @@ func _process(delta: float) -> void:
 
 func _explode() -> void:
 	var c := centre()
-	if id == "dynamite":
-		var d: Dictionary = Game.items.dynamite
+	if manual():
+		var d: Dictionary = Game.items[id]
 		world.explode(c, float(d.blast_tiles) * 8.0 + 4.0, float(d.damage), false, float(d.blast_tiles))
 		world.charges.erase(self)
 		queue_free()

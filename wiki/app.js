@@ -102,7 +102,7 @@
   const perSec = (it) => (it.cooldown ? num(Math.round(10 / it.cooldown) / 10) : "-");
   function weaponNotes(it) {
     const n = [];
-    if (it.ammo) n.push(`Ammo: ${esc(itemName(it.ammo))}`);
+    if (it.ammo) n.push(`Ammo: ${items[it.ammo] ? esc(itemName(it.ammo)) : esc(titleCase(it.ammo)) + " ammo"}`);
     if (it.tide_cost) n.push(`${num(it.tide_cost)} tide a use`);
     if (it.tide_drain) n.push(`${num(it.tide_drain)} tide/s`);
     if (it.volley) n.push(`${it.volley} shots a volley`);
@@ -131,12 +131,13 @@
       else if (k === "speed" && it.type === "throwable") { label = "Throw speed"; v = num(v); }
       else if (k === "speed") v = `${v > 0 ? "+" : ""}${num(v)}%`;
       else if (k === "buff") v = `<a href="#/effects">${esc(titleCase(v))}</a>`;
-      else if (k === "ammo") v = chip(v);
+      else if (k === "ammo") v = items[v] ? chip(v) : `${esc(titleCase(v))} ammo`;
+      else if (["swimometer", "metal_detector", "depth_gauge", "dps_meter"].includes(k)) v = "Yes";
       else if (k === "set") v = `<a href="#/item/${esc(it.id)}#set">${esc(titleCase(v))}</a>`;
       else if (k === "ally") v = creatures[v] ? creatureLink(v) : esc(titleCase(v));
       else if (k === "slot") v = esc(titleCase(v === "acc" ? "accessory" : v));
       else if (typeof v === "boolean") v = v ? "Yes" : "No";
-      else if (typeof v === "number" && ["regen", "defense", "dash_range", "dash_recharge", "mining_speed", "mining_range", "light_bonus", "knockback_resist", "crab_resist"].includes(k)) v = `${v > 0 ? "+" : ""}${num(v)}${unit ? (unit.startsWith("%") ? unit : " " + unit) : ""}`;
+      else if (typeof v === "number" && ["regen", "defense", "dash_range", "dash_recharge", "mining_speed", "mining_range", "light_bonus", "knockback_resist", "crab_resist", "tide_bonus", "tide_regen", "pickup_range", "attack_speed", "ammo_damage"].includes(k)) v = `${v > 0 ? "+" : ""}${num(v)}${unit ? (unit.startsWith("%") ? unit : " " + unit) : ""}`;
       else v = `${num(v)}${unit ? " " + esc(unit) : ""}`;
       rows.push([label, v]);
     }
@@ -156,7 +157,7 @@
     $side.innerHTML =
       `<h4>Start here</h4>${n("#/", "Home")}${n("#/page/start", "Getting started")}${n("#/page/controls", "Controls")}` +
       `${n("#/page/progression", "Progression")}${n("#/page/weapons", "Weapons & combat")}${n("#/page/tanks", "Fish tanks & nets")}` +
-      `${n("#/page/building", "Building & decorating")}${n("#/page/structures", "Generated structures")}${n("#/page/testers", "Tester notes")}` +
+      `${n("#/page/building", "Building & decorating")}${n("#/page/mining", "Mining")}${n("#/page/potions", "Potions & food")}${n("#/page/world", "World & atmosphere")}${n("#/page/structures", "Generated structures")}${n("#/page/testers", "Tester notes")}` +
       `<h4>The ocean</h4>${n("#/biomes", "Biomes", W.biomes.length)}${W.biomes.map((b) => n(`#/biome/${b.id}`, "  " + b.title)).join("")}` +
       `${n("#/spawning", "Spawning")}${n("#/blocks", "Blocks & walls", W.tiles.length)}${n("#/decor", "Decor", W.decor.length)}` +
       `<h4>Creatures</h4>${n("#/creatures", "All creatures", Object.keys(creatures).length)}${n("#/bosses", "Bosses", bosses.length)}${n("#/bossdrops", "  Boss drops")}` +
@@ -235,7 +236,7 @@
     h += `<h2>Creatures</h2><div class="grid small">${b.creatures.map((cid) => { const c = creatures[cid]; return thing(`#/${c.boss ? "boss" : "creature"}/${cid}`, critter(c, 56), creatureName(c), rarity(c)); }).join("")}</div>`;
     for (const z of [id, id + ".under"]) if (zone(z)) h += `<h2>Spawns: ${z.endsWith(".under") ? "underground" : "surface"}</h2>` + spawnTable(zone(z));
     if (zone("night")) h += `<h2>Spawns: every surface at night</h2><p>From 8 PM to 6 AM these join the surface list above (hostile cap +50%, passive cap -70%).</p>` + spawnTable(zone("night"));
-    if (b.loot && b.loot.length) h += `<h2>Chest loot</h2><p>Every chest is filled the same way: <b>one main prize</b>, then <b>two different supplies</b>, then <b>two different basics</b>, then a <b>bonus</b> roll. The percentage is the chance a chest holds that item; the number is how many you get.</p>` + b.loot.map(lootDiagram).join("");
+    if (b.loot && b.loot.length) h += `<h2>Chest loot</h2><p>Chests match where they are: wooden on the surface, the biome\'s own chest underground, and 1 in 10 underground chests is a <b>gold chest</b> with far better loot. Each box below is one part of the chest: \"1 of these\" picks one, \"always\" gives every one, \"each rolled\" rolls each separately. The percentage is the chance a chest holds that item; the number is how many you get.</p>` + b.loot.map(lootDiagram).join("");
     if (b.systems_text.length) h += `<h2>About this biome</h2>` + b.systems_text.map((s) => `<div class="panel sys"><b>${esc(s.name)}</b><p>${esc(s.text)}</p></div>`).join("");
     return h;
   };
@@ -286,7 +287,8 @@
     return `${crumbs("Blocks & walls")}<h1>Blocks & walls</h1><p class="lead">Terrain is built from 8x8 blocks that join up with their neighbours. Walls sit behind blocks and can be dug out with right-click.</p>` +
       `<h2>Block items</h2><div class="grid small">${blockItems.map((i) => thing(`#/item/${i.id}`, sprite(i.img, 40), i.name, i.tier != null ? `tier ${i.tier}` : "")).join("")}</div>` +
       `<h2>Wall items</h2><div class="grid small">${wallItems.map((i) => thing(`#/item/${i.id}`, sprite(i.img, 40), i.name)).join("")}</div>` +
-      `<h2>Terrain materials</h2><table class="data"><tr><th></th><th>Material</th><th>About</th></tr>${W.tiles.map((t) => `<tr><td>${tileStrip(t)}</td><td><b>${esc(titleCase(t.name))}</b></td><td>${esc(t.desc)}</td></tr>`).join("")}</table>`;
+      `<h2>Terrain materials</h2><p><b>HP</b> is how much mining damage a block takes (walls take half); a tool mines blocks up to its <b>tier</b> (tier 9: nothing can mine it). Shovels hit <b>soft</b> ground harder. See <a href="#/page/mining">Mining</a>.</p>` +
+      `<table class="data"><tr><th></th><th>Material</th><th>HP</th><th>Tier</th><th>About</th></tr>${W.tiles.map((t) => `<tr><td>${tileStrip(t)}</td><td><b>${esc(titleCase(t.name))}</b>${t.soft ? ' <small class="muted">soft</small>' : ""}</td><td>${t.hp != null ? t.hp : "-"}</td><td>${t.tier != null ? (t.tier >= 9 ? "-" : t.tier) : "-"}</td><td>${esc(t.desc)}</td></tr>`).join("")}</table>`;
   };
 
   P.decor = (kind) => {
@@ -488,7 +490,7 @@
       h += `<h2 id="w-${g}">${g} <small class="muted">${list.length}</small></h2><p>${esc(intro[g])}</p>` +
         `<table class="data"><tr><th></th><th>Weapon</th><th>Kind</th><th>Damage</th><th>Use time</th><th>Per second</th><th>Reach</th><th>Knockback</th><th>Notes</th><th>How to get</th></tr>` +
         list.map((i) => `<tr><td>${sprite(i.img, 32)}</td><td><a href="#/item/${i.id}"><b>${esc(i.name)}</b></a></td><td>${esc(subType(i))}</td>` +
-          `<td>${i.damage != null ? num(i.damage) : "-"}</td><td>${useTime(i)}</td><td>${perSec(i)}</td>` +
+          `<td>${i.damage != null ? num(i.damage) + (i.ammo && !items[i.ammo] ? " + ammo" : "") : "-"}</td><td>${useTime(i)}</td><td>${perSec(i)}</td>` +
           `<td>${i.range != null ? `${Math.round(i.range / 8 * 10) / 10} tiles` : i.blast_tiles ? `${num(i.blast_tiles)} tile blast` : "-"}</td><td>${i.knockback != null ? num(i.knockback) : "-"}</td>` +
           `<td class="muted">${weaponNotes(i)}</td><td>${howToGet(i)}</td></tr>`).join("") + `</table>`;
     }

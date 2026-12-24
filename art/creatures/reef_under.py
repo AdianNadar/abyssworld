@@ -227,7 +227,7 @@ SPECIES = {
     "tang": (tang, TANG_SWIM + 1, dict(U, ai="shoal", disposition="passive", hp=14, speed=18, burst=80, accel=170,
              turn=5.0, damage=6, attack_range=7, attack_cooldown=1.1, anger_time=10.0, alert_range=120,
              swim_frames=TANG_SWIM, bite_frame=TANG_SWIM, fps=6.0, body=[5, 4], body_off=0, mouth=8, climb=1.0,
-             tilt=1.0, flip_cd=0.12, behind=0.12, turn_keep=0.85, pack=[3, 4], drops=[],
+             tilt=1.0, flip_cd=0.12, behind=0.12, turn_keep=0.85, pack=[3, 4], drops=[["snapper_glove", 0.03, 1, 1]],
              desc="Blue tang: royal-blue reef fish with a black palette mark and a yellow tail, in groups of 3-4. "
                   "Harmless until you hit one - then the whole group turns on you.")),
     "moray": (moray_head, 2, dict(U, ai="moray", disposition="hostile", hp=45, damage=14, reach=44, trigger=56,

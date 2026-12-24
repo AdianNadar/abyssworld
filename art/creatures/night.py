@@ -735,7 +735,7 @@ SPECIES = {
     "moon_jelly": (moon_jelly, MOON_FRAMES, dict(N, ai="jelly", disposition="passive", hp=20, speed=4, fps=1.4,
                 bell=[7, 4], root_w=6.0, contact_damage=6, tentacles=12, tentacle_len=9, oral_arms=4, sting_cd=0.9,
                 tentacle_col="#d8ecff", tentacle_tip="#f4faff", arm_col="#e8b8d8", arm_hi="#fff0fa",
-                light_col="#b8d8ff", pack=[3, 4], clump=True, drops=[], only_drops=True,
+                light_col="#b8d8ff", pack=[3, 4], clump=True, drops=[["biog_ball", 0.5, 1, 1]], only_drops=True,
                 desc="Moon jelly: a milky, softly glowing bell two blocks wide with four pink rings, drifting slowly in "
                      "clumps of 3-4 through every biome at night. Passive, but touching one stings (6). Drops nothing.")),
 }

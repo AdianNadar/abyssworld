@@ -117,6 +117,8 @@ func _land() -> void:
 		return
 	var r := float(def.get("quake_radius", 48))
 	_quake = 0.45
+	if world.amb:
+		world.amb.ring(tip, r)
 	world._shake = maxf(world._shake, 0.4)
 	for c in world.targets():
 		if not is_instance_valid(c):

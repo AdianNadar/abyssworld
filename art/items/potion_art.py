@@ -6,7 +6,7 @@ red wax seal = debuff.  The bottle shape tells which one:
   fish_juice        round flask (healing)              super_fish_juice  big round flask, gold neck band
   green_juice       plain straight jar (ingredient)     glow_juice        bulb bottle, glowing, sparkles
   fin_potion        cone flask with a fin mark          dash_potion       tall slim vial with speed streaks
-  tide_potion       wave-waisted bottle, pearl inside   regen_potion      heart-shaped bottle
+  tide_potion       wave-waisted bottle, pearl inside   regen_potion      heart-shaped bottle      poison_potion     onion flask, red quill bands in it
   anti_icing_juice  square bottle rimmed with frost     frenzying_potion  spiky bottle, red wax seal
 Also the cooked urchin (food, not bottled).
 """
@@ -22,6 +22,7 @@ FINJ = ramp("pot2_fin", "#2c8ce0", dark=3, light=2)
 DASHJ = ramp("pot2_dash", "#8ad8ff", dark=3, light=2)
 TIDEJ = ramp("pot2_tide", "#38d8c8", dark=3, light=2)
 REGENJ = ramp("pot2_regen", "#e8506e", dark=3, light=2)
+POISONJ = ramp("pot2_poison", "#7ad83a", dark=3, light=2)
 ICEJ = ramp("pot2_ice", "#8ee0ff", dark=3, light=2)
 FRENZYJ = ramp("pot2_frenzy", "#c82a2a", dark=3, light=2)
 WAX = ramp("pot2_wax", "#a8202c", dark=2, light=2)
@@ -184,6 +185,20 @@ def icons():
         ".xgllllgx.",
         "x..gggg..x",
     ], FRENZYJ, SEALED, 0.6, {"x": ((255, 90, 70, 255), 0.8)})
+    m["poison_potion"] = _bottle([
+        "....cc....",
+        "....cc....",
+        "....gg....",
+        "...gllg...",
+        "..glLlLg..",
+        "..gl*lLg..",
+        ".glllllqg.",
+        ".gllllqlg.",
+        "gllllwlllg",
+        "glllqllllg",
+        ".gllqllllg.",
+        "..gggggg..",
+    ], POISONJ, CAPPED, 0.4, {"q": ((230, 70, 60, 255),), "w": ((240, 230, 210, 255),)})
     m["cooked_urchin"] = draw([
         "..............",
         "....s..s..s...",

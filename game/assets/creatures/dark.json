@@ -238,6 +238,12 @@
     0.02,
     1,
     1
+   ],
+   [
+    "metal_detector",
+    0.05,
+    1,
+    1
    ]
   ],
   "desc": "Deep angler: a big-headed black anglerfish, its wide jaw full of needle teeth. The bright lure on its rod lights up the caverns all around it - follow the light and it lunges.",

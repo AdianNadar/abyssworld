@@ -1,0 +1,16 @@
+[
+ {
+  "name": "wreck_hills",
+  "category": "background",
+  "file": "assets/bg/wreck_hills.png",
+  "parallax": 0.05,
+  "desc": "The Wrecks farthest layer: murky rolling dunes with half-buried hull humps and mast stumps."
+ },
+ {
+  "name": "arctic_hills",
+  "category": "background",
+  "file": "assets/bg/arctic_hills.png",
+  "parallax": 0.05,
+  "desc": "Arctic Waters farthest layer: snow-capped seabed mounds and ice boulders under a pale rim light."
+ }
+]

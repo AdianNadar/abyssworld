@@ -128,6 +128,20 @@ def build():
     add("pillar_red", D.pillar_coral(C["red"], 1, 5, GLOW["cyan"]), "coral_big",
         "Pillar coral: upright fingers, some tips glow.", 0.2)
     add("pillar_blue", D.pillar_coral(C["blue"], 2, 4, GLOW["green"]), "coral_big", "Pillar coral, blue.", 0.2)
+    # --- bleached coral (The Wrecks): dull white copies of the reef coral, dead, no glow, drop nothing
+    bl = ramp("c_bleached", "#c4c0b4", dark=3, light=1)
+    bl2 = ramp("c_bleached2", "#b8b8b0", dark=3, light=1)
+    for i, big in enumerate([1.0, 1.2, 0.8]):
+        add(f"bleached_branch_{i}", D.branch_coral(bl if i % 2 == 0 else bl2, 10 + i, big), "bleached",
+            "Bleached staghorn coral: dead white branches. The Wrecks seabed. Drops nothing.")
+    add("bleached_fan", D.fan_coral(bl2, 1, 7), "bleached", "Bleached sea fan, a dull white lattice. Drops nothing.", 0.4)
+    add("bleached_brain", D.brain_coral(bl, 1, 9, 5), "bleached", "Bleached brain coral mound. Drops nothing.")
+    add("bleached_brain_s", D.brain_coral(bl2, 2, 7, 4), "bleached", "Small bleached brain coral. Drops nothing.")
+    add("bleached_tube", D.tube_coral(bl, 1, 3), "bleached", "Bleached tube coral cluster. Drops nothing.")
+    add("bleached_tree", D.tree_coral(bl, 3, 2.2, None, 0.0), "bleached_big",
+        "Large bleached tree coral, white and lifeless. The Wrecks seabed. Drops nothing.")
+    add("bleached_table", D.table_coral(bl2, 1, 3, 18), "bleached_big", "Bleached table coral: stacked white plates. Drops nothing.")
+    add("bleached_pillar", D.pillar_coral(bl, 1, 5), "bleached_big", "Bleached pillar coral: pale upright fingers. Drops nothing.")
     # --- whips
     add("whip_red", D.sea_whip(C["red"], 1, 4, 24, GLOW["magenta"]), "whip", "Sea whips: tall thin strands, strong sway.", 2.2)
     add("whip_yellow", D.sea_whip(C["yellow"], 2, 5, 18), "whip", "Short yellow sea whips.", 1.8)

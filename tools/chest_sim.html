@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Chest Simulator</title>
+<style>
+body{background:#0e1626;color:#dbe8f6;font:14px sans-serif;margin:20px}
+button{background:#1d3250;color:#dbe8f6;border:1px solid #3a5a86;padding:6px 10px;margin:2px;cursor:pointer;border-radius:4px}
+button.on{background:#3a5a86} button.gold{border-color:#d8a838;color:#ffd970}
+#out{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;max-width:760px}
+.s{width:84px;height:84px;background:#16243a;border:1px solid #2c4466;border-radius:6px;text-align:center;font-size:11px;position:relative}
+.s img{width:40px;height:40px;image-rendering:pixelated;margin-top:8px}
+.s .n{position:absolute;left:5px;top:3px;font-weight:bold}
+.s.acc{border-color:#d8a838}.s.new{border-style:dashed}
+small{color:#8aa}
+</style></head><body>
+<h3>Abyssal chest simulator <small>(tables at the top of tools/chest_sim.html: edit and refresh)</small></h3>
+<div id="kinds"></div>
+<button id="open" style="margin-top:8px;font-size:16px">Open chest</button>
+<button id="ten">Open 10 (counts)</button>
+<div id="out"></div>
+<script>
+// ---------------------------------------------------------------- loot tables (draft)
+// [id, weight] for picks, [id, min, max] for stacks. NEW marks items that don't exist yet.
+const NEW = ["healing_necklace", "tidal_necklace", "kelp_magnet", "swimometer"];
+const SURFACE_ACC = [["swiftfin_band",30],["rubber_glove",25],["dps_meter",15],["fish_scanner",15],["swimometer",15],["kelp_magnet",15]];
+const UNDER_ACC   = [["rusty_goggles",25],["healing_necklace",25],["tidal_necklace",20],["depth_gauge",15],["tiny_glow",5]];
+const BIOME_ITEM  = { reef:[["fish_skinner",1]], kelp:[["kelp_lash",1],["current_anklet",1]], rocky:[["burrowing_claws",1]],
+                      arctic:[["icecaster",1],["frostbite_ring",1]], wrecks:[["harpoon",12],["row_boat",10],["cutlass",8]], dark:[] };   // dark: special item still to decide
+const GOLD_BIOME = { dark:[["gulper_gun",1]] };   // gold chests: extra biome item
+const GOLD_EXCL   = [["current_anklet",35],["swifterfin_band",35],["tiny_glow",30]];   // gold chests only (Pearl Charm removed: the Healing Necklace replaces it)
+const POTIONS     = [["regen_potion",25],["glow_juice",20],["fin_potion",20],["poison_potion",15],["tide_potion",10],["anti_icing_juice",10]];
+const LIGHT = { surface:["glow_patch",4,8], under:["biog_ball",3,6], deep:["sticky_biog_ball",3,6] };
+const AMMO  = { arctic:["snowball",15,30], dark:["crystal_shot",10,20], other:["sand_ball",15,30] };
+const FILL  = [["kelp_rope",20,40],["cooked_mussel",3,8],["biog",10,25],["wood",4,10],["fish_guts",10,25]];
+const GROUND= { reef:"sand", kelp:"sand", rocky:"sediment_rock", arctic:"silt", wrecks:"sand", dark:"sand" };
+const CHESTS = [ // label, biome, where (surface|under|gold), chest item
+  ["Surface (any biome)","reef","surface","wood_chest"], ["Surface (Arctic)","arctic","surface","wood_chest"], ["Reef underground","reef","under","coral_chest"],
+  ["Kelp underground","kelp","under","mossy_chest"], ["Rocky underground","rocky","under","sandstone_chest"],
+  ["Arctic underground","arctic","under","frost_chest"], ["Wreck hull","wrecks","under","grave_chest"],
+  ["Dark Caverns","dark","under","glass_chest"], ["GOLD (Reef)","reef","gold","gold_chest"], ["GOLD (Arctic)","arctic","gold","gold_chest"],
+  ["GOLD (Dark Caverns)","dark","gold","gold_chest"] ];
+// ---------------------------------------------------------------- rolling
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), P=(l)=>{let t=l.reduce((s,e)=>s+e[1],0),r=Math.random()*t;for(const e of l){if((r-=e[1])<0)return e[0]}return l[0][0]};
+function pot(b){return b==="arctic" && Math.random()<0.5 ? "anti_icing_juice" : P(POTIONS)}   // Arctic: half the random potions are Anti-Icing
+function juice(n,b){return [Math.random()<(b==="dark"?0.3:0.15)?"super_fish_juice":"fish_juice", n]}   // 15% Super (Dark Caverns 30%)
+function roll(c){
+  const [_, b, where] = c, out = [];
+  const add=(id,n=1,acc=false)=>out.push({id,n,acc});
+  if (where==="surface") {
+    add(P(SURFACE_ACC),1,true);
+    add(LIGHT.surface[0], R(LIGHT.surface[1],LIGHT.surface[2]));
+    if (Math.random()<0.5) add(...juice(R(1,2),b));
+    if (b==="arctic" && Math.random()<0.5) add("anti_icing_juice", R(1,2));
+    add("iron_bar", R(2,5));
+  } else {
+    const gold = where==="gold";
+    if (gold) { add(P(GOLD_EXCL),1,true); add(P(UNDER_ACC),1,true); if (BIOME_ITEM[b].length) add(P(BIOME_ITEM[b]),1,true); if (GOLD_BIOME[b]) add(P(GOLD_BIOME[b]),1,true); }
+    else if (BIOME_ITEM[b].length && Math.random()<0.3) add(P(BIOME_ITEM[b]),1,true);
+    else add(P(UNDER_ACC),1,true);
+    const lt = (b==="wrecks"||b==="dark") ? LIGHT.deep : LIGHT.under;
+    add(lt[0], R(lt[1],lt[2]) * (gold?2:1));
+    if (gold) { for (let i=0;i<5;i++) add(pot(b), R(1,2)); add(...juice(R(2,4),b)); add("super_fish_juice", 1); }   // gold: always one Super Fish Juice on top
+    else if (Math.random()<0.5) add(...juice(R(1,3),b)); else add(pot(b), R(1,3));
+    const am = AMMO[b] || AMMO.other; add(am[0], R(am[1],am[2]) * (gold?2:1));
+    if (b==="dark") {                                   // Dark Caverns: julium + gold, never iron
+      if (gold) { add("julium_bar", R(4,6)); add("gold_bar", R(4,8)); }
+      else { if (Math.random()<0.4) add("julium_bar", R(2,3)); if (Math.random()<0.5) add("gold_bar", R(1,3)); }
+      add("throwing_dynamite", gold ? R(3,6) : R(1,3));
+    } else if (gold) { add("gold_bar", R(4,8)); add("iron_bar", R(6,12)); add("throwing_dynamite", R(3,6)); }
+    else { add("iron_bar", R(2,6)); if (Math.random()<0.5) add("throwing_dynamite", R(1,3)); }
+    if (b==="wrecks") { add("ghost_pearl_fragment",1); add("fish_soul", R(2,4)); }
+  }
+  const f = FILL.slice().sort(()=>Math.random()-0.5); add(...f[0].slice(0,1), R(f[0][1],f[0][2])); add(GROUND[b], R(20,40));
+  return out;
+}
+// ---------------------------------------------------------------- page
+const name=id=>id.replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+let cur=0; const kinds=document.getElementById("kinds");
+CHESTS.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c[0];if(c[2]==="gold")b.className="gold";
+  b.onclick=()=>{cur=i;[...kinds.children].forEach((x,j)=>x.classList.toggle("on",j===i));open1()};kinds.appendChild(b)});
+kinds.children[0].classList.add("on");
+function slot(it){const nw=NEW.includes(it.id);return `<div class="s ${it.acc?"acc":""} ${nw?"new":""}">${it.n>1?`<span class="n">${it.n}</span>`:""}
+  <img src="../game/assets/items/${it.id}.png" onerror="this.style.visibility='hidden'"><br>${name(it.id)}${nw?"<br><small>(new)</small>":""}</div>`}
+function open1(){const c=CHESTS[cur];document.getElementById("out").innerHTML=
+  `<div style="width:100%"><img src="../game/assets/items/${c[3]}.png" style="width:32px;image-rendering:pixelated;vertical-align:middle"> <b>${c[0]}</b></div>`+roll(c).map(slot).join("")}
+document.getElementById("open").onclick=open1;
+document.getElementById("ten").onclick=()=>{const c=CHESTS[cur],t={};for(let i=0;i<10;i++)for(const it of roll(c))t[it.id]=(t[it.id]||0)+it.n;
+  document.getElementById("out").innerHTML=`<div style="width:100%"><b>10 x ${c[0]}</b> (totals)</div>`+Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([id,n])=>slot({id,n})).join("")};
+open1();
+</script></body></html>

@@ -310,6 +310,9 @@ func _physics_process(delta: float) -> void:
 		_dash_cd = dash_cooldown * _dash_cd_k
 		bubbles.restart()
 		_dash_fx().start(d)
+		var wd = get_parent()
+		if wd.get("amb"):
+			wd.amb.burst(global_position - d.normalized() * 5.0, 6, 3.0, 18.0)
 
 	if Game.riding and _boat:
 		_row(delta, dir)

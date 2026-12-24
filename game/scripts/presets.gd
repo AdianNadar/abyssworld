@@ -15,7 +15,7 @@ const BOSSES := [
 	{"id": "crab", "title": "King Crabnaut", "sub": "Rocky Reef arena - hit the crab statue",
 		"biome": "rocky", "start": "arena", "kit": {
 		"head": "iron_helmet", "body": "iron_chestplate", "legs": "iron_tail",
-		"accs": ["iron_plate", "swiftfin_band", "current_anklet", "pearl_charm", "fleeting_charm", "fish_scanner"],
+		"accs": ["iron_plate", "swiftfin_band", "current_anklet", "healing_necklace", "fleeting_charm", "fish_scanner"],
 		"mount": "dolphin_mount", "hook": "octo_arm", "potion": ["fish_juice", 20],
 		"bar": [["cutlass", 1], ["harpoon", 1], ["iron_spike", 1], ["coral_spear", 1], ["iron_spear", 99],
 			["dynamite", 10], ["iron_pickaxe", 1], ["glow_patch", 99], ["glow_juice", 10], ["fish_juice", 20]],
@@ -26,7 +26,7 @@ const BOSSES := [
 		"biome": "wrecks", "start": "", "night": true, "kit": {
 		"head": "crabplate_helmet", "body": "crabplate_chestpiece", "legs": "crabplate_legs",
 		"accs": ["crabulet", "iron_plate", "current_anklet", "fleeting_charm", "swiftfin_band", "pocket_watch", "fish_scanner"],
-		"mount": "dolphin_mount", "hook": "octo_arm", "potion": ["fish_juice", 30], "ammo": [["sand", 999]],
+		"mount": "dolphin_mount", "hook": "octo_arm", "potion": ["fish_juice", 30], "ammo": [["sand_ball", 999]],
 		"bar": [["empty_ghost_pearl", 3], ["crab_lance", 1], ["crabarang", 1], ["sand_launcher", 1], ["harpoon", 1],
 			["book_of_souls", 1], ["icecaster", 1], ["iron_pickaxe", 1], ["glow_patch", 99], ["fish_juice", 30]],
 		"bag": [["cutlass", 1], ["iron_spear", 99], ["dynamite", 10], ["sulphur_screen", 20], ["fin_potion", 10],

@@ -751,6 +751,8 @@ func _tick_pop(_delta: float) -> void:
 		_flash = 0.3
 		_burst(position, 30, Color(1.0, 0.75, 0.9))
 		world.creature_killed(self)                          # the Vengeful Ghost Pearl drops here
+		if world.blood:
+			world.blood.shine(global_position, 40.0, world.GHOST_GLOW)
 		world.swarm_defeated()
 		queue_free()
 
@@ -774,6 +776,7 @@ func hit_radius() -> float:
 
 
 func hurt(amount: float, from: Vector2, _knock: float) -> bool:
+	amount *= Game.undead_k(self)          # Bone armour vs the undead
 	if phase in ["rise", "merge", "pop"] or (phase == "bare" and _pt < 0.8):
 		if phase != "pop":
 			Game.popup.emit(global_position + Vector2(0, -12), "Blocked", Color(0.7, 0.72, 0.78))

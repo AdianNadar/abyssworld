@@ -91,7 +91,14 @@
    3,
    4
   ],
-  "drops": [],
+  "drops": [
+   [
+    "snapper_glove",
+    0.03,
+    1,
+    1
+   ]
+  ],
   "desc": "Blue tang: royal-blue reef fish with a black palette mark and a yellow tail, in groups of 3-4. Harmless until you hit one - then the whole group turns on you.",
   "rarity": "common",
   "rarity_name": "Common"

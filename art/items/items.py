@@ -31,6 +31,8 @@ import vital as _vital     # noqa: E402  (art/items/vital.py: Vital Pearl, giant
 import trophies as _troph  # noqa: E402  (art/items/trophies.py: boss trophies)
 import midgame as _mid  # noqa: E402  (art/items/midgame.py: Goliath -> S.E.A.P. items)
 import sconce_art as _sconce  # noqa: E402  (art/items/sconce_art.py: wall-mounted lights)
+import gulper_art as _gulper  # noqa: E402  (art/items/gulper_art.py: Gulper Gun + its eel shot)
+import ammo_art as _ammo  # noqa: E402  (art/items/ammo_art.py: ball ammo icons, blobs, pellets)
 import potion_art as _potions  # noqa: E402  (art/items/potion_art.py: every bottled drink)
 import tool_art as _tools  # noqa: E402  (art/items/tool_art.py: every tool icon, one matching line)
 import armour_art as _armour  # noqa: E402  (art/items/armour_art.py: every armour set, themed)
@@ -1690,8 +1692,8 @@ SOURCES = {
     "bloop_cannon": "God mode only (a testing weapon).",
     "crabarang": "Dropped by King Crabnaut (one of his four special drops, 1 in 4).",
     "crab_relic": "Dropped by King Crabnaut.",
-    "fish_scanner": "Given at the start (testing kit).",
-    "dps_meter": "Surface loot chests (all biomes but The Wrecks).",
+    "fish_scanner": "Surface chests (and the testing kit).",
+    "dps_meter": "Surface chests.",
     "mermaid_scale": "Drops (always one) when you defeat the cursed merfolk boy who lives by the Tide Beacon.",
     "plant_mush": "Dig the green plant-mush deposits in the Kelp Forest underground.",
     "algae": "Breaking a plant mush block also drops its algae crust; an Algae Vat brews 30 kelp into 10; moss monsters drop 2-3.",
@@ -1722,8 +1724,8 @@ SOURCES = {
     "iron_ore": "Mine iron veins deep underground in every biome (needs a tier 2 pickaxe, e.g. the Coral Pickaxe).",
     "fish_soul": "Ghostfish drop (25%), The Wrecks.",
     "ghostly_curse": "Ghost pirate drop (5%), The Wrecks. You also start with one.",
-    "harpoon": "Chests in The Wrecks (one of three treasures, 1 in 6 chests).",
-    "cutlass": "Chests in The Wrecks (one of three treasures, 1 in 6 chests).",
+    "harpoon": "Chests in The Wrecks (the biome item: Harpoon, Row Boat or Cutlass, 30% of chests; always in gold chests).",
+    "cutlass": "Chests in The Wrecks (the biome item: Harpoon, Row Boat or Cutlass, 30% of chests; always in gold chests).",
     "book_of_souls": "God mode only for now.",
     "sulphur": "Hit the yellow sulphur deposits around a superhot vent (they grow back).",
     "isopod_husk": "Dropped by ghost lice (the big drifting isopods infesting the wrecks underground).",
@@ -1743,18 +1745,18 @@ SOURCES = {
     "mini_trident": "Starting gear (in the starting chest beside the Tide Beacon).",
     "dolphin_mount": "Starting gear.",
     "octo_arm": "Starting gear.",
-    "pearl_charm": "Test kit only (not found in the world yet).", "current_anklet": "Test kit only (not found in the world yet).",
-    "fish_skinner": "Underground chests of the Beginner Reef (20%).",
-    "burrowing_claws": "Loose chests in the Rocky Reef underground (20%).",
-    "kelp_lash": "Underground chests of the Kelp Forest (20%).",
-    "icecaster": "Underground chests of Arctic Waters (20%).",
-    "row_boat": "Chests in The Wrecks (one of three treasures, 1 in 6 chests).",
+    "current_anklet": "Kelp Forest underground chests (biome item) and gold chests.",
+    "fish_skinner": "Beginner Reef underground chests (30%, the biome item) and Reef gold chests.",
+    "burrowing_claws": "Rocky Reef underground chests (30%, the biome item) and Rocky gold chests.",
+    "kelp_lash": "Kelp Forest underground chests (biome item, shared with the Current Anklet) and Kelp gold chests.",
+    "icecaster": "Arctic Waters underground chests (biome item, shared with the Frostbite Ring) and Arctic gold chests.",
+    "row_boat": "Chests in The Wrecks (the biome item: Harpoon, Row Boat or Cutlass, 30% of chests; always in gold chests).",
     "ghost_pearl_fragment": "One in every wreck chest; 1 in 20 creatures of The Wrecks drop one.",
     "vengeful_ghost_pearl": "Dropped by The Dead Swarm (boss).",
-    "swiftfin_band": "Surface and underground chests (not in The Wrecks).",
-    "tiny_glow": "Surface and underground chests (not in The Wrecks). The rarest of the chest accessories.",
-    "rubber_glove": "Surface and underground chests (not in The Wrecks).",
-    "rusty_goggles": "Surface and underground chests (not in The Wrecks).",
+    "swiftfin_band": "Surface chests.",
+    "tiny_glow": "Underground chests (rare) and gold chests.",
+    "rubber_glove": "Surface chests.",
+    "rusty_goggles": "Underground chests.",
     "resonant_crystal": "Rare white crystal clusters deep underground; only the Julium Pickaxe mines them.",
 }
 
@@ -2068,7 +2070,6 @@ def build():
         "coral_helmet": icon(HELM, {"a": coralp[1], "b": coralp[2], "c": coralp[3]}),
         "coral_chestplate": icon(MAIL, {"a": coralp[1], "b": coralp[2], "c": coralp[3]}),
         "coral_tail": icon(GREAVES, {"a": coralp[1], "b": coralp[2], "c": coralp[3]}),
-        "pearl_charm": icon(CHARM, {"a": cord[2], "p": pearl[2], "P": pearl[3], "W": pearl[-1]}, glow={"W": 0.6}),
         "current_anklet": icon(ANKLET, {"a": R.gold[3], "b": R.crystal[4]}, glow={"b": 0.6}),
     }
     tool_icons |= {
@@ -2263,7 +2264,13 @@ def build():
     for k, cv in _vital.art(icon, heart).items():
         EXPORT[k] = _vital.export_path(k)
         out[k] = cv
-    for k, cv in list(_tools.art(_outline).items()) + list(_armour.art(_outline).items()) + list(_mats.art(_outline).items()) + list(_misc.art(_outline).items()) + list(_potions.art(_outline).items()):   # tool_art.py, armour_art.py
+    for k, cv in list(_tools.art(_outline).items()) + list(_armour.art(_outline).items()) + list(_mats.art(_outline).items()) + list(_misc.art(_outline).items()) + list(_potions.art(_outline).items()) + list(_ammo.art(_outline).items()) + list(_gulper.art(_outline).items()):   # tool_art.py, armour_art.py
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
+    for k, cv in _gulper.shots().items():               # the Gulper Gun's navy eel shot
+        EXPORT[k] = f"game/assets/items/{k}.png"
+        out[k] = cv
+    for k, cv in _ammo.shots(out).items():              # ball ammo as gun shots (same sprite x 16 angles)
         EXPORT[k] = f"game/assets/items/{k}.png"
         out[k] = cv
     for k, cv in _sconce.art(out).items():              # <light>_wall.png: mounted on a side block
@@ -2330,7 +2337,7 @@ def build():
 
     items = [
         # blocks: "tile" = Mat index in world.gd; hardness in seconds at tool power 1
-        dict(id="sand", name="Sand", type="block", tile=0, is_ammo=True, desc="Loose seabed sand. Also ammo for the Sand Launcher (fits the ammo slots)."),
+        dict(id="sand", name="Sand", type="block", tile=0, desc="Loose seabed sand. Roll it into Sand Balls at the Furnace for ball-ammo weapons."),
         dict(id="coralstone", name="Coral Block", type="block", tile=1, desc="Porous coral stone, crumpled from coral at the Crumpler. Breaks back into coral; mainly for Coral Bricks."),
         dict(id="reefrock", name="Reef Rock", type="block", tile=2, desc="Dense blue rock."),
         dict(id="caverock", name="Cave Rock", type="block", tile=3, desc="Hard dark stone from the depths."),
@@ -2358,7 +2365,12 @@ def build():
         dict(id="coral_helmet", name="Coral Helmet", type="armor", slot="head", defense=2, desc="+2 defense."),
         dict(id="coral_chestplate", name="Coral Chestplate", type="armor", slot="body", defense=3, desc="+3 defense."),
         dict(id="coral_tail", name="Coral Tail Guard", type="armor", slot="legs", defense=1, desc="+1 defense."),
-        dict(id="pearl_charm", name="Pearl Charm", type="accessory", slot="acc", regen=1.0, desc="+1 regeneration."),
+        dict(id="bone_helmet", name="Bone Helmet", type="armor", slot="head", defense=2, set="bone",
+             desc="+2 defense. Bone set: you deal 30% more damage to the undead (ghostfish, ghost eels, bonefish, drowned sailors, the Dead Swarm)."),
+        dict(id="bone_chestplate", name="Bone Ribcage", type="armor", slot="body", defense=3, set="bone",
+             desc="+3 defense. Bone set: you deal 30% more damage to the undead (ghostfish, ghost eels, bonefish, drowned sailors, the Dead Swarm)."),
+        dict(id="bone_tail", name="Bone Tail Guard", type="armor", slot="legs", defense=1, set="bone",
+             desc="+1 defense. Bone set: you deal 30% more damage to the undead (ghostfish, ghost eels, bonefish, drowned sailors, the Dead Swarm)."),
         dict(id="current_anklet", name="Current Anklet", type="accessory", slot="acc", speed=15,
              desc="+15% swim speed."),
         # weapons: range = thrust reach in px, cooldown in s, knockback in px/s
@@ -2473,6 +2485,11 @@ def build():
         dict(id="starfish_arm", name="Starfish Arm", type="material",
              desc="A sea star's arm (it grows a new one). Starfish drop one 35% of the time. Blended with Fish "
                   "Juice into a Regeneration Potion, or into a Tide Regen Potion."),
+        dict(id="poison_quill", name="Poison Quill", type="material",
+             desc="A banded, venomous lionfish spine. Lionfish drop one 20% of the time. Three go into a Poison Potion."),
+        dict(id="poison_potion", name="Poison Potion", type="consumable", heal=0, buff="toxic", buff_time=300,
+             desc="Lionfish venom steeped in fish juice. Toxic for 5 min: anything that touches you is poisoned for "
+                  "10s, taking 5 damage a second."),
         dict(id="regen_potion", name="Regeneration Potion", type="consumable", heal=0, buff="regenerating",
              buff_time=300, desc="A starfish arm steeped in fish juice. Regenerating for 5 min: +0.7 life per second."),
         dict(id="kelp_rope", name="Kelp Rope", type="rope", place=True,
@@ -2550,9 +2567,9 @@ def build():
              desc="+7 defense. Crabplate set (all 3 pieces): +5 defense and the Crabulet's knight does 20% more damage, but you swim 5% slower."),
         dict(id="crab_lance", name="Crab Lance", type="weapon", damage=48, range=73, cooldown=0.9, knockback=170,
              desc="King Crabnaut's great lance, tipped with a crab claw. A slow, heavy thrust that reaches 9 tiles."),
-        dict(id="sand_launcher", name="Sand Launcher", type="weapon", style="launcher", damage=20, cooldown=0.6,
-             ammo="sand", blast=20, speed=240,
-             desc="Fires a big blob of sand toward the cursor that bursts on whatever it hits: 20 damage to everything around it. Uses 1 Sand a shot."),
+        dict(id="sand_launcher", name="Sand Launcher", type="weapon", style="launcher", damage=15, cooldown=0.6,
+             ammo="ball", blast=20, speed=240,
+             desc="Lobs a big ball toward the cursor that bursts on whatever it hits, hurting everything around it: 15 damage plus the ammo's. Fires any ball ammo (Sand Balls, Snowballs, Crystal Shots), one a shot."),
         dict(id="jaws_of_death", name="Jaws of Death", type="weapon", style="jaws", damage=600, range=40, cooldown=1.5,
              knockback=0, bite_damage=1500, bite_cooldown=1.0, bite_size=40, bite_min=40, bite_max=400,
              desc="A staff crowned with megalodon teeth. Jabs like a spear (600 damage, 5 tiles). Click anywhere 5-50 tiles "
@@ -2692,6 +2709,10 @@ def build():
         dict(output="isopod_chestplate", count=1, inputs=[["isopod_husk", 10], ["iron_chestplate", 1]], station="anvil"),
         dict(output="isopod_tail", count=1, inputs=[["isopod_husk", 10], ["iron_tail", 1]], station="anvil"),
         dict(output="glow_juice", count=1, inputs=[["biog", 20], ["green_juice", 1]], station="blender"),
+        dict(output="bone_helmet", count=1, inputs=[["bone", 3]], station="coral_shelf"),
+        dict(output="bone_chestplate", count=1, inputs=[["bone", 5]], station="coral_shelf"),
+        dict(output="bone_tail", count=1, inputs=[["bone", 4]], station="coral_shelf"),
+        dict(output="poison_potion", count=1, inputs=[["poison_quill", 3], ["fish_juice", 1]], station="blender"),
         dict(output="regen_potion", count=1, inputs=[["starfish_arm", 1], ["fish_juice", 1]], station="blender"),
         dict(output="cooked_urchin", count=1, inputs=[["urchin_flesh", 1]], station="furnace"),
         dict(output="frenzying_potion", count=1, inputs=[["fish_juice", 2], ["fish_soul", 1]],

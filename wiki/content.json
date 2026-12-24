@@ -86,7 +86,7 @@
     {
      "h": "Night",
      "p": [
-      "Night lasts from 8 PM to 6 AM (about ten minutes). The sea fades to near pitch black from 7 PM and brightens again from 6 AM, so carry light. Night brings more and nastier hostile creatures, fewer peaceful ones, and night-only fish in every biome.",
+      "Night lasts from 8 PM to 6 AM. Dusk colours the sea from 3:30 PM and the dark falls from 7 to 9 PM; it lifts again from 5 to 7 AM through a pink and gold dawn. Carry light. Night brings more and nastier hostile creatures, fewer peaceful ones, and night-only fish in every biome. See <a href=\"#/page/world\">World & atmosphere</a>.",
       "Place your Sundial (a grand 2 x 4 monument) near home: its hand points to the hour, the moon glows at night and the sun glows at noon. Within 10 tiles of it the clock shows on your HUD.",
       "At noon (12 PM to 1 PM) sunfish turn into golden true sunfish. Don't touch one: its wave deals 600 damage."
      ]
@@ -449,7 +449,8 @@
     {
      "h": "Ammo",
      "p": [
-      "Guns and launchers need ammo: Sand for the Sand Launcher, Kelp Fiber for the Kelp Gun (1 a shot) and the Turtle Launcher (1 a volley). Ammo in the three ammo slots beside the bag is used first, then ammo from the bag. The Julium Gun needs no ammo."
+      "Guns and launchers need ammo. **Ball ammo** (made at the Furnace) fits the [[slingshot]], [[sand_launcher]] and [[julium_gun]] and adds its own damage: [[sand_ball]] +3 (1 Sand -> 3), [[snowball]] +4 (1 Sea Ice or Glacial Ice -> 3), [[crystal_shot]] +8 (10 Sand Balls + 1 Julium Crystal -> 10). The Kelp Gun uses Kelp Fiber (1 a shot); the Turtle Launcher needs no ammo. Ammo in the three ammo slots beside the bag is used first, then ammo from the bag.",
+      "The [[slingshot]] (5 Wood, Coral Platform) fires ball ammo for 3 + the ammo's damage and keeps firing while you hold the button. Tidal guns like the [[gulper_gun]] (Dark Caverns gold chests: 34 damage, 4 tide a shot, shots glance off a wall once) spend tide instead."
      ]
     },
     {
@@ -474,17 +475,22 @@
       "[[ray_sweeper]]: a big fast sword; each creature it hits calls a manta ray of lightning (60 damage) that sweeps along your swing.",
       "[[crabarang]]: flies out to the first enemy or wall and comes back to your hand. It hits once per throw.",
       "[[shell_slam]]: a turtle-shell mace whose every hit sends out a 120-damage quake.",
-      "[[icebreaker]]: a spinning ice drill that sprays piercing shards while you hold it."
+      "[[icebreaker]]: a spinning ice drill that sprays piercing shards while you hold it.",
+      "Explosives: [[dynamite]] (placed, right-click to light), [[throwing_dynamite]] (1 Dynamite + 1 Kelp Rope, Coral Platform: a short lob that lands on blocks and blows after 3 s) and [[packed_dynamite]] (4 Dynamite + 1 Titanium Bar, Anvil: 3x the blast)."
      ]
     },
     {
      "h": "Accessories that change combat",
      "list": [
+      "[[snapper_glove]]: +10% attack speed (3% from tangs and red snappers).",
+      "[[shark_fin_charm]]: dashes recharge 15% sooner (2% from every shark).",
       "[[shell_buckler]]: 5% chance to block a hit completely (+3 defense, half knockback).",
       "[[storm_charm]]: anything that hits you is struck by lightning for 30 damage.",
       "[[frostbite_ring]]: your hits chill creatures to half speed for 2 seconds (not bosses).",
       "[[dps_meter]]: shows your damage per second.",
-      "Minion accessories (Crabulet, Grouper Egg, Baby Narwhal, ghost fish) fight beside you and go for what you last hit."
+      "Minion accessories (Crabulet, Grouper Egg, Baby Narwhal, ghost fish) fight beside you and go for what you last hit.",
+      "Bone armour ([[bone_helmet]] set, Bone from bonefish): +30% damage to the undead (ghosts, bonefish, drowned sailors, the Dead Swarm).",
+      "[[poison_potion]]: anything that touches you is poisoned."
      ]
     }
    ],
@@ -724,7 +730,9 @@
       "Boss trophies and the Shiny Gold Relic: click for their message.",
       "[[crumpler]]: crushes reefrock into Coral Blocks.",
       "[[algae_vat]]: grows algae.",
-      "Fish tanks: see the Fish tanks & nets guide."
+      "Fish tanks: see the Fish tanks & nets guide.",
+      "Lights (torches, lanterns, Glow Patches): stand on a floor, mount on the side of a block as a wall sconce, hang from a ceiling, chain or rope, or sit on a background wall. If their block goes they re-mount or pop off as an item.",
+      "[[biog_ball]] (5 Biog + 5 Kelp Rope -> 3, Loom): a thrown glowstick that bounces and rolls, lit for 1 minute. [[sticky_biog_ball]] (20 balls + 1 Gloop -> 20): glows pink and sticks to the first block it hits. Jellyfish drop Biog Balls too."
      ]
     }
    ]
@@ -802,6 +810,342 @@
      ]
     }
    ]
+  },
+  "mining": {
+   "title": "Mining",
+   "toc": true,
+   "lead": "How blocks break: block HP, tool tiers, swings and the bonuses that speed it up.",
+   "sections": [
+    {
+     "h": "Swings, not a bar",
+     "p": [
+      "Hold the mouse on a block with a pickaxe, shovel or drill and you swing at it. Each swing deals the tool's **mining power** in damage; when the damage reaches the block's **HP** it breaks. Cracks spread across the block as it takes damage (six stages), and they vanish the moment you stop or switch to another block, so finish what you start.",
+      "Break time = swings needed (block HP / power, rounded up) x the tool's use time. Walls have half the HP of their block."
+     ]
+    },
+    {
+     "h": "Block HP and tiers",
+     "p": [
+      "Every material has a hardness: HP = hardness x 100 (sand 50, reefrock 200, iron ore 300, darkstone 350). A tool mines blocks up to its **tier** and nothing harder: coral tools reach tier 2 (iron ore needs an iron pickaxe, tier 3), the Crab Axe tier 4, julium tier 5, titanium tier 6. The full list with each block's HP and tier is on the <a href=\"#/blocks\">Blocks & walls</a> page."
+     ]
+    },
+    {
+     "h": "Tools",
+     "table": {
+      "cols": [
+       "Tool",
+       "Power / swing",
+       "Use time",
+       "Tier",
+       "Soft ground"
+      ],
+      "rows": [
+       [
+        "[[coral_pickaxe]]",
+        "60",
+        "0.3 s",
+        "2",
+        "-"
+       ],
+       [
+        "[[coral_shovel]]",
+        "32",
+        "0.25 s",
+        "1",
+        "x3.5"
+       ],
+       [
+        "[[iron_pickaxe]]",
+        "70",
+        "0.22 s",
+        "3",
+        "-"
+       ],
+       [
+        "[[iron_shovel]]",
+        "44",
+        "0.22 s",
+        "2",
+        "x3.5"
+       ],
+       [
+        "[[gold_pickaxe]]",
+        "114",
+        "0.3 s",
+        "3",
+        "-"
+       ],
+       [
+        "[[gold_shovel]]",
+        "62",
+        "0.25 s",
+        "2",
+        "x3.5"
+       ],
+       [
+        "[[crab_axe]]",
+        "144",
+        "0.32 s",
+        "4",
+        "x1.2"
+       ],
+       [
+        "[[julium_pickaxe]]",
+        "108",
+        "0.18 s",
+        "5",
+        "x1.2"
+       ],
+       [
+        "[[julium_shovel]]",
+        "54",
+        "0.18 s",
+        "3",
+        "x4"
+       ],
+       [
+        "[[titanium_pickaxe]]",
+        "120",
+        "0.15 s",
+        "6",
+        "x1.3"
+       ],
+       [
+        "[[titanium_shovel]]",
+        "54",
+        "0.15 s",
+        "3",
+        "x4.8"
+       ],
+       [
+        "[[excavator_drill]]",
+        "98",
+        "0.07 s",
+        "6",
+        "x1.5"
+       ]
+      ]
+     },
+     "after": [
+      "**Shovels** are weak on rock but multiply their power on soft ground (sand, hard sand, golden sand, silt, wreck sand and plant mush): the soft-ground bonus column."
+     ]
+    },
+    {
+     "h": "Going faster",
+     "list": [
+      "Everyone mines 10% faster than a tool's base use time.",
+      "Juiced (Fish Juice): +10% mining speed; Snacked: +5%.",
+      "The Julium set: +10% mining speed. Deadman's Mining Kit: +400%.",
+      "Smart mining (Settings > Controls) digs you a passage you fit through while you swim toward the block."
+     ]
+    },
+    {
+     "h": "Julium and crystals",
+     "p": [
+      "Julium clusters in the Dark Caverns take 250 damage and need a tier 4 tool (the Crab Axe breaks one in 2 swings, a Julium or Titanium Pickaxe in 3). They grow back on darkstone. Resonant crystals need tier 5 and ring when you break them."
+     ]
+    },
+    {
+     "h": "Break chips",
+     "p": [
+      "A broken block bursts into little chips of its colour that sink, settle on the floor and fade."
+     ]
+    }
+   ]
+  },
+  "potions": {
+   "title": "Potions & food",
+   "toc": true,
+   "lead": "Every drink and snack: what it does, how long it lasts and where it's made.",
+   "sections": [
+    {
+     "h": "Bottles and stoppers",
+     "p": [
+      "Every bottled drink has its own bottle shape. The stopper tells you what kind it is at a glance: a **cork** = healing or an ingredient, a **gold cap** = a buff, **red wax** = a debuff. Glass Bottles come from the Kiln (1 glass makes 3). Use a drink from the hotbar, or put a stack in the Potion slot and press **H** to quick-use it."
+     ]
+    },
+    {
+     "h": "Healing",
+     "table": {
+      "cols": [
+       "Item",
+       "Heals",
+       "Also",
+       "Made"
+      ],
+      "rows": [
+       [
+        "[[fish_juice]]",
+        "30",
+        "Juiced 30 s, then Seasick 60 s",
+        "Blender: 10 Fish Guts + 5 Coral + Glass Bottle"
+       ],
+       [
+        "[[super_fish_juice]]",
+        "50",
+        "Juiced 30 s, then Seasick 60 s",
+        "Blender: Tasty Egg + Fish Juice + Shark Fin + Green Juice (makes 2)"
+       ],
+       [
+        "[[cooked_mussel]]",
+        "5",
+        "Seasick 15 s",
+        "Furnace: 5 Mussels"
+       ],
+       [
+        "[[cooked_urchin]]",
+        "20",
+        "Seasick 30 s",
+        "Furnace: Raw Urchin Flesh"
+       ]
+      ]
+     },
+     "after": [
+      "Seasick stops you drinking more fish juice until it wears off. Raw Urchin Flesh can't be eaten raw any more."
+     ]
+    },
+    {
+     "h": "Buff potions (5 minutes)",
+     "table": {
+      "cols": [
+       "Item",
+       "Effect",
+       "Made at the Blender"
+      ],
+      "rows": [
+       [
+        "[[regen_potion]]",
+        "Regenerating: +0.7 life per second",
+        "Starfish Arm + Fish Juice"
+       ],
+       [
+        "[[tide_potion]]",
+        "Tide Flow: tide refills 20% faster",
+        "Green Juice + 3 Shining Pearls + Starfish Arm"
+       ],
+       [
+        "[[glow_juice]]",
+        "Glowing: your light shines twice as far",
+        "20 Biog + Green Juice"
+       ],
+       [
+        "[[fin_potion]]",
+        "Finned: +20% swim speed (creatures notice you 10% further off)",
+        "3 Shark Fins + Fish Juice"
+       ],
+       [
+        "[[poison_potion]]",
+        "Toxic: anything that touches you is poisoned, 5 damage a second for 10 s",
+        "3 Poison Quills + Fish Juice"
+       ],
+       [
+        "[[dash_potion]]",
+        "Dashing: dashes recharge 20% sooner, go 25% further and 30% faster",
+        "Giant Tusk + 10 Green Juice (makes 10)"
+       ],
+       [
+        "[[anti_icing_juice]]",
+        "Anti-Icing (8 minutes): the Arctic cold can't slow you",
+        "10 Antifreeze + Green Juice"
+       ],
+       [
+        "[[frenzying_potion]]",
+        "Frenzy (a debuff, red wax): about 50% more creatures spawn",
+        "2 Fish Juice + Fish Soul"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Snacks",
+     "table": {
+      "cols": [
+       "Item",
+       "Effect",
+       "Made"
+      ],
+      "rows": [
+       [
+        "[[fish_snack]]",
+        "Snacked 30 s",
+        "Furnace: 20 Fish Guts"
+       ],
+       [
+        "[[green_cracker]]",
+        "Snacked 60 s",
+        "20 Algae (no station)"
+       ],
+       [
+        "[[crab_delight]]",
+        "Snacked 10 minutes",
+        "Furnace: 3 Crab Meat"
+       ]
+      ]
+     },
+     "after": [
+      "Snacked: +5% speed, +10% regeneration, +5% defense, +10% attack speed and +5% mining speed."
+     ]
+    },
+    {
+     "h": "Ingredients",
+     "list": [
+      "[[green_juice]]: 10 Algae + a Glass Bottle at the Blender; the base of most potions.",
+      "[[starfish_arm]]: 35% from every starfish.",
+      "[[poison_quill]]: 20% from lionfish.",
+      "Shark fins come from sharks; Fish Souls from ghost creatures in The Wrecks."
+     ]
+    }
+   ]
+  },
+  "world": {
+   "title": "World & atmosphere",
+   "toc": true,
+   "lead": "Day and night, dawn and dusk, the light from the surface, the life in the distance and the Blood setting.",
+   "sections": [
+    {
+     "h": "Day, dawn and dusk",
+     "p": [
+      "A day lasts about 24 minutes. **Dawn** (5 to 10 AM) washes the sea purple-pink, then peach and gold. **Dusk** (3:30 to 9 PM) goes gold, deep orange, red-pink and purple before night. The Arctic glows pinker and The Wrecks a hazy rust. The colour lights the water, the rays, the seabed and everything in it.",
+      "The dark falls from 7 to 9 PM and lifts from 5 to 7 AM. Night creatures keep their own hours (8 PM to 6 AM)."
+     ]
+    },
+    {
+     "h": "Underground at night",
+     "p": [
+      "Caves are dark at any hour, so night doesn't change them, but only once you can no longer see the sea: while any open water above the seabed is in view, the night darkness stays."
+     ]
+    },
+    {
+     "h": "Light from the surface",
+     "p": [
+      "Sunbeams slant down to the seabed (ice lets light through), a drifting net of light ripples near the surface, and dancing patterns play over the sunlit tops of the seabed. At night the beams turn faint moonlight blue."
+     ]
+    },
+    {
+     "h": "Life in the distance",
+     "p": [
+      "The background is alive at three depths: whales, whale sharks, mantas, turtles, eagle rays, dolphins and seals glide far off; schools of fish, single fish and jellies swim through the middle distance; bigger fish and rays cross closer. The Rocky Reef's background ledges carry urchins, starfish, crabs, anemones and resting groupers."
+     ]
+    },
+    {
+     "h": "Bubbles and trails",
+     "p": [
+      "Bubbles seep from cracks, vents and giant clams; you breathe out every few seconds. Everything that swims leaves a trail sized to its body, and fast swimming near the seabed kicks up silt."
+     ]
+    },
+    {
+     "h": "Blood",
+     "p": [
+      "Kills leave a little blood in the water, more for bigger creatures; it drifts on the current, stretches into wisps and fades within about 7-20 seconds. Ghosts, the undead and glowing jellies leave a faint glow in their own colour instead. **Settings > Blood** turns both off (on by default)."
+     ]
+    },
+    {
+     "h": "Effects: Low",
+     "p": [
+      "Settings > Effects: Low hides the light rays, background layers and foreground, switches off the seabed light patterns and most bubbles and trails, and halves the blood: use it on slower phones."
+     ]
+    }
+   ]
   }
  },
  "biome_order": [
@@ -832,7 +1176,7 @@
    ]
   },
   "kelp": {
-   "summary": "A forest of towering multi-coloured kelp over golden sand, lit green and gold. Below it lies a sponge of bubble caverns overgrown with plants. Overgrown wooden crates sit in the bubbles, and winding moss monster lairs end in a den with a chest.",
+   "summary": "A forest of towering multi-coloured kelp over golden sand, lit green and gold. Below it lies a sponge of bubble caverns overgrown with plants. Overgrown wooden crates sit in the bubbles, and winding moss monster lairs end in a den with a chest. Most wild kelp is the classic green, about a third brown, and a rare few glow: glowing kelp lights the dark and drops a Glowing Kelp Seed (or craft one: 20 Biog + 1 Kelp Seed at the Coral Platform). New kelp sprouts by itself on bare Reef and Kelp Forest sand now and then.",
    "bg_prefix": "kelp_bg",
    "systems": [
     "Kelp Forest",
@@ -1373,7 +1717,9 @@
     "Marine snow",
     "Sediment puffs",
     "Parallax",
-    "Auto frame rate"
+    "Auto frame rate",
+    "Ambience",
+    "Blood"
    ]
   }
  ],
@@ -1809,6 +2155,38 @@
   "bell": [
    "Rings (lures fish)",
    ""
+  ],
+  "tide_bonus": [
+   "Tidal Charge",
+   ""
+  ],
+  "tide_regen": [
+   "Tide refill",
+   "% faster"
+  ],
+  "pickup_range": [
+   "Pickup range",
+   "%"
+  ],
+  "attack_speed": [
+   "Attack speed",
+   "%"
+  ],
+  "swimometer": [
+   "Shows your speed",
+   ""
+  ],
+  "metal_detector": [
+   "Ores & chests glow",
+   ""
+  ],
+  "ammo_damage": [
+   "Ammo damage",
+   ""
+  ],
+  "bounce": [
+   "Bounces off walls",
+   "times"
   ]
  },
  "damage_labels": {

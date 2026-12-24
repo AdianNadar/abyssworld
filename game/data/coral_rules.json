@@ -1,0 +1,303 @@
+{
+	"_about": "Coral placement tuning (scripts/coral.gd). The coral lab (--start=coral_lab) re-reads this file every time F8 rerolls the coral, so numbers can be tuned live. types = how often each type is picked into a patch community; families = colour family weights (warm / pale / cool) for the 2-3 colours a patch uses; density = chance per anchor in each pass; big/mid/small = pass weights; back/front = extra depth layers. lush = [low, high] of the lushness noise: below low only rare outliers grow, between low and high density ramps up, cores get the centrepieces and the back mass; warp = how much patch borders wiggle (cells); colony = chance a piece copies the type of a coral already beside it; outlier = small-coral chance on bare sand. Tiers: small (1 block) is laid first as a carpet, mid (2) over it, big (3-4) over those; each tier only avoids its own kind. small_spread = how much further than the rest the small carpet reaches into thin areas; mounts = chance multiplier per anchor kind (floor / wall / ceil). under_k = density multiplier underground (global, or per biome) - real cave systems are huge. surface_k = per-biome density multiplier on the surface. overlap = chance a piece may sit over a piece of another size tier (1 = always); type_cols = colours per type in a patch. Biome keys: max_size (largest piece), col_body (allowed body colours by label), glow_under / glow_surface override the global ones. The dark biome = Dark Caverns (darkstone only). roof = an extra pass of 1-block pieces on ceilings; a big / mid piece that can't fit cleanly falls back to a 1-block one. sand_k = chance multiplier on bare sand. Underground: under_big (big pieces x), big_patch (share of patches that are big-coral sections, big_patch_k x), colony_n (smaller same type + colour pieces round each big one), grottos (share of small enclosed caves, grotto_cells [min, max] open cells, that grow one type in one colour, grotto_density, grotto_glow x glow). under_mid = medium pieces x underground; mid_colony_n = small same-type pieces round a medium one (also when a big one falls back to medium); grotto_box = largest grotto [w, h]. bleach = bleached dead coral (shaders/bleach.gdshader, no glow, drops nothing); colony_surface = colonies on the surface too.",
+	"glow_surface": 0.03,
+	"glow_under": 0.3,
+	"patch_freq": 0.05,
+	"community": [
+		2,
+		3
+	],
+	"colours": [
+		2,
+		3
+	],
+	"biomes": {
+		"reef": {
+			"types": {
+				"brain": 4,
+				"staghorn": 4,
+				"table": 4,
+				"boulder": 4,
+				"cauliflower": 4,
+				"tube": 3,
+				"lettuce": 3,
+				"scroll": 3,
+				"galaxy": 3,
+				"flowerpot": 3,
+				"toadstool": 3,
+				"xenia": 3,
+				"mushroom": 3,
+				"anemone": 3,
+				"shelf": 2,
+				"seafan": 1.5,
+				"seawhip": 1.5,
+				"redwhip": 1,
+				"softtree": 1,
+				"black": 0.5,
+				"fire": 1
+			},
+			"under": {
+				"tube": 4,
+				"mushroom": 4,
+				"flowerpot": 3,
+				"anemone": 3,
+				"xenia": 3,
+				"lettuce": 2,
+				"shelf": 3,
+				"softtree": 3,
+				"galaxy": 1
+			},
+			"families": {
+				"warm": 1,
+				"pale": 1,
+				"cool": 1
+			},
+			"density": 0.938,
+			"big": 0.3,
+			"mid": 0.5,
+			"small": 1.0,
+			"back": 0.25,
+			"front": 0.12,
+			"roof": 0.5,
+			"under_k": 0.29,
+			"under_big": 1.908,
+			"big_patch": 0.3,
+			"big_patch_k": 2.5,
+			"colony_n": [
+				2,
+				4
+			],
+			"grottos": 0.85,
+			"grotto_density": 1.5,
+			"grotto_glow": 1.5,
+			"grotto_cells": [
+				12,
+				420
+			],
+			"under_mid": 1.3,
+			"mid_colony_n": [
+				0,
+				2
+			],
+			"grotto_box": [
+				36,
+				22
+			]
+		},
+		"rocky": {
+			"types": {
+				"seafan": 5,
+				"redwhip": 5,
+				"fire": 5,
+				"shelf": 4,
+				"boulder": 4,
+				"seawhip": 3,
+				"black": 3,
+				"softtree": 3,
+				"brain": 1,
+				"galaxy": 1,
+				"cauliflower": 1,
+				"anemone": 1
+			},
+			"under": {
+				"shelf": 4,
+				"softtree": 4,
+				"black": 3,
+				"tube": 3,
+				"anemone": 3
+			},
+			"families": {
+				"warm": 7,
+				"pale": 1.5,
+				"cool": 1.5
+			},
+			"density": 0.875,
+			"big": 0.35,
+			"mid": 0.5,
+			"small": 0.95,
+			"back": 0.3,
+			"front": 0.1,
+			"surface_k": 0.25,
+			"roof": 0.5,
+			"colony_n": [
+				1,
+				3
+			],
+			"grottos": 0.85,
+			"grotto_density": 1.5,
+			"grotto_glow": 1.5,
+			"grotto_cells": [
+				12,
+				420
+			],
+			"grotto_box": [
+				36,
+				22
+			]
+		},
+		"arctic": {
+			"types": {
+				"softtree": 5,
+				"staghorn": 4,
+				"seafan": 3,
+				"black": 3,
+				"anemone": 3,
+				"xenia": 2
+			},
+			"under": {
+				"anemone": 4,
+				"softtree": 4,
+				"staghorn": 3
+			},
+			"families": {
+				"pale": 7.5,
+				"warm": 2,
+				"cool": 0.5
+			},
+			"density": 0.5,
+			"big": 0.22,
+			"mid": 0.4,
+			"small": 0.8,
+			"back": 0.15,
+			"front": 0.06,
+			"roof": 0.35,
+			"colony_n": [
+				1,
+				2
+			],
+			"grottos": 0.85,
+			"grotto_density": 1.4,
+			"grotto_glow": 1.5,
+			"grotto_cells": [
+				12,
+				420
+			],
+			"grotto_box": [
+				36,
+				22
+			]
+		},
+		"dark": {
+			"types": {
+				"tube": 3,
+				"mushroom": 3,
+				"anemone": 3,
+				"xenia": 2,
+				"softtree": 2,
+				"black": 2,
+				"galaxy": 1,
+				"flowerpot": 2,
+				"seawhip": 1,
+				"redwhip": 1
+			},
+			"under": {
+				"tube": 3,
+				"mushroom": 3,
+				"anemone": 3,
+				"xenia": 2,
+				"softtree": 2,
+				"black": 2,
+				"galaxy": 1,
+				"flowerpot": 2,
+				"seawhip": 1,
+				"redwhip": 1
+			},
+			"families": {
+				"warm": 1,
+				"pale": 1,
+				"cool": 1
+			},
+			"col_body": [
+				"red",
+				"dark rust",
+				"rust",
+				"orange-brown",
+				"magenta",
+				"purple",
+				"violet",
+				"rose",
+				"indigo"
+			],
+			"max_size": 2,
+			"glow_under": 0.5,
+			"under_k": 0.6,
+			"density": 0.35,
+			"big": 0,
+			"mid": 0.3,
+			"small": 0.55,
+			"back": 0.08,
+			"front": 0.03,
+			"roof": 0.25
+		},
+		"wrecks": {
+			"bleach": true,
+			"types": {
+				"brain": 4,
+				"staghorn": 4,
+				"table": 4,
+				"boulder": 4,
+				"cauliflower": 3,
+				"tube": 3,
+				"lettuce": 3,
+				"scroll": 2,
+				"seafan": 3,
+				"softtree": 2,
+				"seawhip": 2,
+				"black": 1,
+				"fire": 2,
+				"galaxy": 2
+			},
+			"under": {
+				"tube": 3,
+				"shelf": 3,
+				"softtree": 3,
+				"seafan": 2,
+				"black": 2,
+				"brain": 2
+			},
+			"families": {
+				"warm": 1,
+				"pale": 1,
+				"cool": 1
+			},
+			"glow_surface": 0,
+			"glow_under": 0,
+			"density": 0.9,
+			"big": 0.5,
+			"mid": 0.6,
+			"small": 0.8,
+			"back": 0.25,
+			"front": 0.1,
+			"roof": 0.4,
+			"surface_k": 1.2,
+			"under_k": 0.2,
+			"colony_n": [
+				2,
+				4
+			],
+			"mid_colony_n": [
+				0,
+				2
+			],
+			"colony_surface": true
+		}
+	},
+	"lush_freq": 0.09,
+	"lush": [
+		0.3,
+		0.72
+	],
+	"warp": 5.0,
+	"colony": 0.75,
+	"outlier": 0.1,
+	"small_spread": 0.12,
+	"mounts": {
+		"floor": 1.35,
+		"wall": 0.7,
+		"ceil": 1.2
+	},
+	"under_k": 0.25,
+	"type_cols": 1,
+	"overlap": 0.15,
+	"sand_k": 0.3
+}

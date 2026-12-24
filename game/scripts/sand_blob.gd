@@ -1,4 +1,4 @@
-extends Sprite2D
+﻿extends Sprite2D
 ## Sand Launcher shot: a big blob of sand (14 px) fired toward the cursor. It sags a little as it
 ## flies and bursts on the first thing it touches: a block, creature, school fish, plankton, dummy,
 ## cushion or floating debris (or after 1.6 s): `damage` to
@@ -10,11 +10,13 @@ var dmg := 15.0
 var blast := 20.0
 var life := 1.6
 var spin := 0.0
+var _col := Color(0.85, 0.74, 0.5)
 
 
 func setup(w: Node2D, def: Dictionary, from: Vector2, to: Vector2) -> void:
 	world = w
-	texture = load("res://assets/fx/sand_blob.png")
+	texture = load("res://assets/" + str(def.get("blob", "fx/sand_blob.png")))   # per ammo (Game.with_ammo)
+	_col = Color(str(def.get("blob_col", "d9bc80")))
 	position = from
 	z_index = 3
 	dmg = float(def.damage) * Game.damage_mult()
@@ -31,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	position += vel * delta
 	rotation += spin * delta
 	if randf() < 0.8:                                          # a trail of sand
-		world.dust.puff(position + Vector2(randf_range(-4, 4), randf_range(-4, 4)), -vel * 0.08, Color(0.85, 0.74, 0.5), 1)
+		world.dust.puff(position + Vector2(randf_range(-4, 4), randf_range(-4, 4)), -vel * 0.08, _col, 1)
 	var hit: bool = life <= 0.0 or world.solid.has(Vector2i((position / world.TILE).floor())) or _touching(position - vel * delta, position)
 	if hit:
 		_burst()
@@ -69,6 +71,6 @@ func _burst() -> void:
 		if (d as Node2D).global_position.distance_to(position) < blast + 6.0:
 			d.hit(((d as Node2D).global_position - position).normalized())
 	for k in 22:
-		world.dust.puff(position, Vector2.from_angle(randf() * TAU) * randf_range(10, 60), Color(0.88, 0.76, 0.5), 2)
-	world.dust.puff(position, Vector2(0, -6), Color(0.95, 0.86, 0.62), 8)
+		world.dust.puff(position, Vector2.from_angle(randf() * TAU) * randf_range(10, 60), _col, 2)
+	world.dust.puff(position, Vector2(0, -6), _col.lightened(0.25), 8)
 	queue_free()

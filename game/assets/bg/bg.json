@@ -3,28 +3,35 @@
   "name": "bg_far",
   "category": "background",
   "file": "assets/bg/bg_far.png",
-  "parallax": 0.1,
-  "desc": "Far layer: colossal tree corals, ruined merfolk towers with faint lit windows, rock spires, bioluminescent specks."
+  "parallax": 0.08,
+  "desc": "Beginner Reef far layer: hazy rolling hills, colossal tree corals, merfolk towers with faint lit windows, rock spires and table-coral mesas."
+ },
+ {
+  "name": "bg_far2",
+  "category": "background",
+  "file": "assets/bg/bg_far2.png",
+  "parallax": 0.18,
+  "desc": "Beginner Reef second layer: hills carpeted in a coral forest (tree corals, sea fans, brain domes, table corals, kelp) around a ruined arch, faint glowing polyps."
  },
  {
   "name": "bg_mid",
   "category": "background",
   "file": "assets/bg/bg_mid.png",
-  "parallax": 0.25,
-  "desc": "Mid layer: large coral trees, a broken stone arch, fallen columns, kelp stands, muted colour accents."
+  "parallax": 0.3,
+  "desc": "Beginner Reef mid layer: big coral heads, sea fans, broken columns, tube clusters and kelp; pink, purple and orange coral tips and anemones catch the light."
  },
  {
   "name": "bg_near",
   "category": "background",
   "file": "assets/bg/bg_near.png",
-  "parallax": 0.45,
-  "desc": "Near layer: darkest; giant kelp stalks and coral heads that frame the playfield."
+  "parallax": 0.48,
+  "desc": "Beginner Reef near layer: darkest; huge brain-coral heads, sea fans, kelp and branch corals framing the playfield."
  },
  {
   "name": "rays",
   "category": "background",
   "file": "assets/bg/rays.png",
   "parallax": 0.0,
-  "desc": "Sunlight shafts, additive, sway slowly, fade out with depth."
+  "desc": "Sunlight shafts texture (legacy; the game draws rays with a shader)."
  }
 ]

@@ -33,6 +33,7 @@ const NO_NET := ["jellyfish.gd", "frilled_shark.gd", "octopus.gd", "sea_spider.g
 const HATCH_TIME := 0.45
 const ON_TOP := 3                        # tiles above the lid you can be to work the hatch
 const SCENE_FPS := 3.0
+const NPC_NET_FAR := 800.0                 # px (100 blocks): carry the boy further from his home in a net and he dies
 const REEL := 0.3                         # a catch travels from where it was netted to your hand
 const BAG_SIZES := [12, 20, 28, 40]       # aquarium_art.py net_bag_<kind>_<n>
 const TEX := "res://assets/items/%s.png"
@@ -194,10 +195,31 @@ func _tick_bag(delta: float) -> void:
 	_bag_net.visible = true
 	_bag_net.global_position = at.round()
 	catch.global_position = at                                # it travels with you (hidden)
+	if catch == world.npc and _catch_home != null and at.distance_to(_catch_home) > NPC_NET_FAR:
+		_npc_lost()
+		return
 	if catch.get("dead") == true:
 		catch = null
 		_bag_spr.visible = false
 		_bag_net.visible = false
+
+
+## The boy, netted and carried more than NPC_NET_FAR from his home: he dies (no drops), falls out of
+## the net and respawns by his beacon as usual.
+func _npc_lost() -> void:
+	var c := catch
+	catch = null
+	_bag_spr.visible = false
+	_bag_net.visible = false
+	for g in _catch_groups:
+		c.add_to_group(g)
+	c.remove_meta("netted")
+	c.visible = true
+	c.process_mode = Node.PROCESS_MODE_INHERIT
+	c.home = _catch_home
+	_catch_home = null
+	c._die(null, false, "%s couldn't survive so far from home...")
+	Game.inventory_changed.emit()
 
 
 # ------------------------------------------------------------------ tanks

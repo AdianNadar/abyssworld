@@ -1,7 +1,7 @@
 """The Narwhal King (boss, after the Dark Goliath) and its crowned calf -> narwhal_king.json.
 
-  royal_narwhal_calf  a small white narwhal calf wearing a little gold crown. Once the Dark
-                      Goliath is beaten, 1 in 4 narwhal pods has one swimming with it
+  royal_narwhal_calf  a small white narwhal calf wearing a little gold crown. 1 in 8 narwhal pods
+                      has one swimming with it (1 in 4 once the Dark Goliath is beaten)
                       (world._try_spawn). Killing it summons the Narwhal King (world.creature_killed).
   narwhal_king        a huge white narwhal (a little bigger than the Dark Goliath), a gold crown
                       and a long dark-gold plated spiral tusk. narwhal_king.gd: joust charges, zig-zag
@@ -342,7 +342,7 @@ def build():
              turn=1.4, damage=10, attack_range=8, attack_cooldown=1.8, anger_time=16.0, alert_range=220,
              swim_frames=SWIM, fps=3.5, body=[19, 4], body_off=-11, mouth=32, tilt=0.5, climb=0.5, flip_cd=1.2,
              behind=0.5, turn_keep=0.6, royal=True, drops=[],
-             found="With 1 in 4 narwhal pods in the Arctic, once the Dark Goliath is beaten",
+             found="With 1 in 8 narwhal pods in the Arctic (1 in 4 once the Dark Goliath is beaten)",
              desc="Royal narwhal calf: a snow-white narwhal calf wearing a little gold crown, swimming with its pod. "
                   "Harm it and its father, the Narwhal King, comes for you."),
         dict(name="narwhal_king", category="creature", file="assets/creatures/narwhal_king.png", frames=KING_SWIM, vframes=2 * TURN_ROWS + 1,

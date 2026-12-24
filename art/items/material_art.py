@@ -60,6 +60,8 @@ PEARL = ramp("mat2_pearl", "#f0ecf8", dark=3, light=1)
 INK = ramp("mat2_ink", "#5a2030", dark=2, light=2)
 INKB = ramp("mat2_inkblack", "#201828", dark=1, light=2)
 ROE = ramp("mat2_roe", "#f08a30", dark=3, light=2)
+VITALW = ramp("mat2_vital_pearl", "#c8243c", dark=3, light=2)
+HEARTR = ramp("mat2_vital_heart", "#f4eef2", dark=2, light=1)
 ROE_ORANGE = ramp("mat2_starfish", "#ff6a32", dark=3, light=2)
 SEAL = ramp("mat2_sealeather", "#2e5e66", dark=3, light=2)
 STITCH = ramp("mat2_stitch", "#d8c890", dark=1, light=1)
@@ -497,6 +499,18 @@ def materials2():
         "......ss......",
     ], {"s": (BIOG, -1, 0.8), "S": (BIOG, 2, 1.0), "l": (LEAF, 1, 0.4), "L": (LEAF, 3, 0.5)},
         {"+": ((200, 255, 230, 255), 1.0)})
+    m["poison_quill"] = draw([
+        ".........ww",
+        "........wq.",
+        ".......qw..",
+        "......wq...",
+        ".....rw....",
+        "....wr.....",
+        "...rw......",
+        "..wr.......",
+        ".rw........",
+        "rr.........",
+    ], {"w": (BONE, 1), "q": (BONE, -1), "r": (CRABRED, 0)}, {})
     m["starfish_arm"] = draw([
         "..........aa..",
         ".........aAAa.",
@@ -557,6 +571,8 @@ def materials2():
         "...ssssshss...",
         "....ssssss....",
     ], {"s": (SPONGE, 0), "h": (SPONGE, -3)})
+    m["vital_pearl"] = draw(orb(5.4, "wW", size=12, marks={(4, 4): 'H', (5, 4): 'h', (7, 4): 'h', (8, 4): 'h', (4, 5): 'h', (5, 5): 'h', (6, 5): 'h', (7, 5): 'h', (8, 5): 'h', (5, 6): 'h', (6, 6): 'h', (7, 6): 'h', (6, 7): 'h', (4, 2): '*', (3, 2): '*', (2, 3): '*', (9, 7): 'L', (8, 8): 'L', (7, 9): 'L', (9, 8): 'B', (8, 9): 'B'}),
+        {"w": (VITALW, 0), "W": (VITALW, 2), "h": (HEARTR, 1, 0.5), "H": (HEARTR, 3, 0.7)}, {"*": ((255, 196, 206, 255), 0.4), "L": ((236, 96, 120, 255),), "B": ((246, 140, 160, 255),)})
     m["shining_pearl"] = draw(orb(5.0, "pp", size=12, marks={
         (4, 4): "*", (5, 4): "*", (4, 5): "*", (7, 7): "P", (8, 6): "P", (7, 8): "P",
         (10, 1): "+", (10, 0): "+", (11, 1): "+", (9, 1): "+", (1, 10): "+"}),

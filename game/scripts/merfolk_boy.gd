@@ -259,7 +259,7 @@ func _take(amount: float, from: Vector2, knock: float, src: Node, by_player: boo
 	return false
 
 
-func _die(src: Node, by_player: bool) -> void:
+func _die(src: Node, by_player: bool, why := "") -> void:
 	dead = true
 	talking = false
 	_jab = -1.0
@@ -267,7 +267,11 @@ func _die(src: Node, by_player: bool) -> void:
 	var who := ""
 	if src != null and is_instance_valid(src) and src.get("def") != null:
 		who = str(src.def.get("title", "")) if src.def.has("title") else str(src.def.name).replace("_", " ").capitalize()
-	Game.message("%s was slain%s" % [npc_name, (" by a %s." % who) if who != "" else "..."], Color(0.9, 0.12, 0.12))
+	if why != "":
+		Game.message(why % npc_name, Color(0.9, 0.12, 0.12))
+	else:
+		Game.message("%s was slain%s" % [npc_name, (" by a %s." % who) if who != "" else "..."], Color(0.9, 0.12, 0.12))
+	world.bleed_from(self, 8.0)
 	world.spawn_remains(global_position, sprite, false)
 	if by_player:
 		world.roll_drops(def.get("drops", []), global_position)

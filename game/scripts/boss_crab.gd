@@ -374,6 +374,8 @@ func _tick_air(delta: float) -> void:
 func _land() -> void:
 	var big := state == "drop" or state == "leap"
 	world._shake = maxf(world._shake, 0.7 if big else 0.3)
+	if world.amb:
+		world.amb.ring(position + Vector2(0, gdir * R), 90.0 if big else 50.0)
 	for side in [-1.0, 1.0]:
 		world.dust.puff(position + Vector2(side * 30.0, gdir * R), Vector2(side * 20.0, -gdir * 6.0), Color(0.75, 0.72, 0.68), 10 if big else 5)
 	for leg in legs:
@@ -995,6 +997,7 @@ func _pop() -> void:
 	for k in 30:
 		world.dust.puff(global_position, Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(20, 70), Color(0.9, 0.92, 1.0), 2)
 	world.creature_killed(self)
+	world.bleed(global_position, 34.0)
 	world.boss_defeated()
 	queue_free()
 

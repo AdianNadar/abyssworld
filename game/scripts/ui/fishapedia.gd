@@ -1,4 +1,5 @@
-extends Control
+﻿extends Control
+const Slot = preload("res://scripts/ui/slot.gd")   # Slot.draw_fit: item icons
 ## Fishapedia: the bestiary. Every creature you have come within reach of (a quarter of a
 ## mermaid length, or it came that close to you) gets an entry. Colour / size variants share one
 ## (Game.bestiary_key). Top: % encountered. Left: the grid, grouped by biome, unseen ones as dark
@@ -345,9 +346,7 @@ func _draw_detail() -> void:
 			if not Game.items.has(dr[0]):
 				continue
 			var tex: Texture2D = Game.items[dr[0]].tex
-			var ts := tex.get_size()
-			var k := minf(1.0, 12.0 / maxf(ts.x, ts.y))
-			draw_texture_rect(tex, Rect2(Vector2(dx, y), (ts * k).round()), false)
+			Slot.draw_fit(self, tex, Vector2(dx + 6, y + 6), 11.0)
 			_text("%d%%" % int(round(float(dr[1]) * 100.0)), Vector2(dx + 13, y + 9), Color(0.75, 0.85, 0.95))
 			dx += 38.0
 			if dx > PANEL.end.x - 40:

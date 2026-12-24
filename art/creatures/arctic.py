@@ -524,7 +524,7 @@ SPECIES = {
                      "one: then the whole pod turns and charges with their spiral tusks until it cools off.")),
     "lions_mane": (jelly_bell, JELLY_FRAMES, dict(A, ai="jelly", disposition="passive", hp=40, speed=5, fps=1.1,
                 bell=[11, 6], contact_damage=9, tentacles=14, tentacle_len=62, oral_arms=5, sting_cd=0.7,
-                tentacle_col="#ffa066", tentacle_tip="#ffe2c4", arm_col="#c8483a", arm_hi="#f08a5a",
+                tentacle_col="#ffa066", tentacle_tip="#ffe2c4", arm_col="#c8483a", arm_hi="#f08a5a", drops=[["biog_ball", 1.0, 1, 3]],
                 desc="Lion's mane jellyfish: a glowing orange bell trailing tentacles twice your length. The bell pulses "
                      "it gently along; every tentacle sways on its own and lags behind turns. Bell and tentacles both "
                      "sting. Only the bell can be hurt; when it dies the tentacles go limp and drift down. At night "

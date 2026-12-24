@@ -714,6 +714,7 @@ func hit_radius() -> float:
 
 
 func hurt(amount: float, from: Vector2, knock: float) -> bool:
+	amount *= Game.undead_k(self)          # Bone armour vs the undead
 	hp -= amount
 	_hurt_flash = 0.12
 	_hp_show = 4.0

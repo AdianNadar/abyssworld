@@ -799,6 +799,70 @@
   "desc": "1x Glow Juice <- 20 Biog + 1 Green Juice (at Blender)"
  },
  {
+  "output": "bone_helmet",
+  "count": 1,
+  "inputs": [
+   [
+    "bone",
+    3
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_bone_helmet",
+  "category": "recipe",
+  "file": "assets/items/bone_helmet.png",
+  "desc": "1x Bone Helmet <- 3 Bone (at Coral Platform)"
+ },
+ {
+  "output": "bone_chestplate",
+  "count": 1,
+  "inputs": [
+   [
+    "bone",
+    5
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_bone_chestplate",
+  "category": "recipe",
+  "file": "assets/items/bone_chestplate.png",
+  "desc": "1x Bone Ribcage <- 5 Bone (at Coral Platform)"
+ },
+ {
+  "output": "bone_tail",
+  "count": 1,
+  "inputs": [
+   [
+    "bone",
+    4
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_bone_tail",
+  "category": "recipe",
+  "file": "assets/items/bone_tail.png",
+  "desc": "1x Bone Tail Guard <- 4 Bone (at Coral Platform)"
+ },
+ {
+  "output": "poison_potion",
+  "count": 1,
+  "inputs": [
+   [
+    "poison_quill",
+    3
+   ],
+   [
+    "fish_juice",
+    1
+   ]
+  ],
+  "station": "blender",
+  "name": "craft_poison_potion",
+  "category": "recipe",
+  "file": "assets/items/poison_potion.png",
+  "desc": "1x Poison Potion <- 3 Poison Quill + 1 Fish Juice (at Blender)"
+ },
+ {
   "output": "regen_potion",
   "count": 1,
   "inputs": [
@@ -3989,6 +4053,123 @@
   "category": "recipe",
   "file": "assets/items/divers_console.png",
   "desc": "1x Diver's Console <- 1 Fish Scanner + 1 DPS Meter + 1 Pocket Watch (at Anvil)"
+ },
+ {
+  "output": "slingshot",
+  "count": 1,
+  "inputs": [
+   [
+    "wood",
+    5
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_slingshot",
+  "category": "recipe",
+  "file": "assets/items/slingshot.png",
+  "desc": "1x Slingshot <- 5 Wood (at Coral Platform)"
+ },
+ {
+  "output": "sand_ball",
+  "count": 3,
+  "inputs": [
+   [
+    "sand",
+    1
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_sand_ball",
+  "category": "recipe",
+  "file": "assets/items/sand_ball.png",
+  "desc": "3x Sand Ball <- 1 Sand (at Furnace)"
+ },
+ {
+  "output": "snowball",
+  "count": 3,
+  "inputs": [
+   [
+    "ice",
+    1
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_snowball",
+  "category": "recipe",
+  "file": "assets/items/snowball.png",
+  "desc": "3x Snowball <- 1 Sea Ice (at Furnace)"
+ },
+ {
+  "output": "snowball",
+  "count": 3,
+  "inputs": [
+   [
+    "blue_ice",
+    1
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_snowball",
+  "category": "recipe",
+  "file": "assets/items/snowball.png",
+  "desc": "3x Snowball <- 1 Glacial Ice (at Furnace)"
+ },
+ {
+  "output": "crystal_shot",
+  "count": 10,
+  "inputs": [
+   [
+    "sand_ball",
+    10
+   ],
+   [
+    "julium_crystal",
+    1
+   ]
+  ],
+  "station": "furnace",
+  "name": "craft_crystal_shot",
+  "category": "recipe",
+  "file": "assets/items/crystal_shot.png",
+  "desc": "10x Crystal Shot <- 10 Sand Ball + 1 Julium Crystal (at Furnace)"
+ },
+ {
+  "output": "throwing_dynamite",
+  "count": 1,
+  "inputs": [
+   [
+    "dynamite",
+    1
+   ],
+   [
+    "kelp_rope",
+    1
+   ]
+  ],
+  "station": "coral_shelf",
+  "name": "craft_throwing_dynamite",
+  "category": "recipe",
+  "file": "assets/items/throwing_dynamite.png",
+  "desc": "1x Throwing Dynamite <- 1 Dynamite + 1 Kelp Rope (at Coral Platform)"
+ },
+ {
+  "output": "packed_dynamite",
+  "count": 1,
+  "inputs": [
+   [
+    "dynamite",
+    4
+   ],
+   [
+    "titanium_bar",
+    1
+   ]
+  ],
+  "station": "anvil",
+  "name": "craft_packed_dynamite",
+  "category": "recipe",
+  "file": "assets/items/packed_dynamite.png",
+  "desc": "1x Packed Dynamite <- 4 Dynamite + 1 Titanium Bar (at Anvil)"
  },
  {
   "output": "biog_ball",

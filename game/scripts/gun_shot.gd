@@ -15,6 +15,7 @@ var vel := Vector2.ZERO
 var dmg := 10.0
 var life := 1.0
 var pierce := 0
+var bounce := 0              # def.bounce: times it glances off rock before it pops
 var hit := {}
 var variant := 0
 var delay := 0.0
@@ -39,6 +40,7 @@ func setup(w: Node2D, d: Dictionary, from: Vector2, dir: Vector2, v: int, wait :
 	vel = dir.normalized() * float(d.get("speed", 300))
 	life = float(d.get("range", 300)) / maxf(1.0, float(d.get("max_speed", d.get("speed", 300))) * 0.8)
 	pierce = int(d.get("pierce", 0))
+	bounce = int(d.get("bounce", 0))
 	var tr: Array = d.get("trail", [])
 	if not tr.is_empty():
 		_trail = Color(str(tr[v % tr.size()]))
@@ -101,6 +103,16 @@ func _physics_process(delta: float) -> void:
 				position = b
 				_explode()
 				return
+	if world.point_solid(b) and bounce > 0 and life > 0.0:
+		bounce -= 1                                       # glance off: flip whichever way the rock is
+		var hx: bool = world.point_solid(Vector2(b.x, a.y))
+		var hy: bool = world.point_solid(Vector2(a.x, b.y))
+		if hx or not hy:
+			vel.x = -vel.x
+		if hy or not hx:
+			vel.y = -vel.y
+		world.dust.puff(a, Vector2.ZERO, _trail, 3)
+		return
 	if world.point_solid(b) or life <= 0.0:
 		position = b
 		if def.has("blast"):

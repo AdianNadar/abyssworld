@@ -33,6 +33,8 @@ func shatter(at: Vector2, col: Color, wall := false) -> void:
 			sz = Vector2(1, 1) if wall and randf() < 0.5 else Vector2(2, 1)
 		chips.append([at + off, v, 0.0, randf_range(0.9, 1.6), c, sz, false])
 	puff(at, Vector2(0, -10), col, 6 if wall else 10)
+	if world.amb:
+		world.amb.burst(at, 2 if wall else 4, 3.0, 16.0)   # trapped air escaping the broken block
 
 
 func puff(pos: Vector2, vel: Vector2, col: Color, n: int) -> void:

@@ -1,7 +1,10 @@
 """Accessory / gadget / pet icons redrawn (imported by items.py; overrides the older icons).
 Uses material_art.draw (part masks, bevel-shaded per part) and material_art.orb.
 
-  pearl_charm      a pearl hung on a cord loop          iron_plate     a round riveted iron shield
+  iron_plate       a round riveted iron shield
+  healing_necklace a ruby heart on a gold-beaded cord   tidal_necklace a teal tide gem in a silver wave setting
+  magnet           a red horseshoe magnet, steel tips    swimometer     a brass speed dial with a fin needle
+  snapper_glove    a red-scaled glove with snapper teeth metal_detector a search coil on a brass rod
   ghost_charmer    a ghost fish curled in a glass orb   ghostly_curse  a cracked fish skull in ghost wisps
   sulphur_screen   an ink sack bound round sulphur, fuse fleeting_charm a fast fish's tail on a cord
   neptune_wings    spread teal fin-wings trimmed in gold pocket_watch  brass watch, white face, chain
@@ -32,6 +35,8 @@ REDLENS = ramp("misc2_red_lens", "#ff4040", dark=3, light=2)
 BBALL = ramp("misc2_biog_ball", "#5ff0c8", dark=3, light=2)
 PBALL = ramp("misc2_sticky_ball", "#ff6ad0", dark=3, light=2)
 ROPE = ramp("misc2_ball_rope", "#b8c070", dark=3, light=1)
+TNT = ramp("misc2_tnt", "#d0302c", dark=3, light=2)
+CRATE = ramp("misc2_tnt_crate", "#7a4a2a", dark=3, light=2)
 WATER = ramp("misc2_water", "#8ad8ff", dark=2, light=2)
 FLAME = ramp("misc2_flame", "#5ce8ff", dark=2, light=2)
 STRAP = ramp("misc2_strap", "#5a4030", dark=3, light=2)
@@ -39,24 +44,99 @@ CHUM = ramp("misc2_chum", "#a8404a", dark=3, light=2)
 REDLEAF = ramp("misc2_red_leaf", "#c84a3a", dark=3, light=2)
 TOOTH = ramp("misc2_tooth", "#f0ecdc", dark=2, light=1)
 FASTFIN = ramp("misc2_fast_fin", "#7ab8e0", dark=3, light=2)
+RUBY = ramp("misc2_ruby", "#e83a5a", dark=3, light=2)
+TIDEGEM = ramp("misc2_tide_gem", "#3ad8d0", dark=3, light=2)
+SILVER = ramp("misc2_silver", "#b8c4d0", dark=3, light=2)
+MAGRED = ramp("misc2_magnet", "#d8302c", dark=3, light=2)
+SNAP = ramp("misc2_snapper", "#e0503a", dark=3, light=2)
+COIL = ramp("misc2_coil", "#3a4a5a", dark=3, light=2)
 
 
 def icons():
     m = {}
-    m["pearl_charm"] = draw([
-        "...cccccc.....",
-        "..c......c....",
-        ".c........c...",
-        ".c........c...",
-        "..c......c....",
-        "...c....c.....",
-        "....cGGc......",
-        "....pppp......",
-        "...p*ppPp.....",
-        "...pppppP.....",
-        "...ppppPP.....",
-        "....pPPP......",
-    ], {"c": (CORD, 0), "G": (GOLD, 0), "p": (PEARL, 0, 0.3), "P": (PEARL, -2)}, {"*": (WHITE,)})
+    m["healing_necklace"] = draw([
+        "...cGcGcGc....",
+        "..c.......c...",
+        ".G.........G..",
+        ".c.........c..",
+        "..G.......G...",
+        "...c.....c....",
+        "....cGGGc.....",
+        "...rr.rr......",
+        "..rR*rrrr.....",
+        "..rrrrrrr.....",
+        "...rrrrr......",
+        "....rrr.......",
+        ".....r........",
+    ], {"c": (CORD, 0), "G": (GOLD, 1), "r": (RUBY, 0, 0.35), "R": (RUBY, 2, 0.5)}, {"*": (WHITE, 0.6)})
+    m["tidal_necklace"] = draw([
+        "...cscscsc....",
+        "..c.......c...",
+        ".s.........s..",
+        ".c.........c..",
+        "..s.......s...",
+        "...c.....c....",
+        "....cSSSc.....",
+        "...SttttS.....",
+        "..St*tttTS....",
+        "..SttttTTS....",
+        "..SSttTTSS....",
+        "...SS..SS.....",
+    ], {"c": (CORD, 0), "s": (SILVER, 1), "S": (SILVER, 0), "t": (TIDEGEM, 0, 0.6), "T": (TIDEGEM, -2, 0.5)},
+        {"*": (WHITE, 0.9)})
+    m["magnet"] = draw([
+        "...mmmmmmm....",
+        "..mmMMMMMmm...",
+        ".mmM.....mmm..",
+        ".mm.......mm..",
+        ".mm.......mm..",
+        ".mm.......mm..",
+        ".mm.......mm..",
+        ".ss.......ss..",
+        ".ss.......ss..",
+        ".SS.......SS..",
+    ], {"m": (MAGRED, 0), "M": (MAGRED, 2), "s": (SILVER, 1), "S": (SILVER, -1)})
+    m["swimometer"] = draw([
+        ".....bb.......",
+        "...bbbbbb.....",
+        "..bffffffb....",
+        ".bfk.f.kffb...",
+        ".bf.....Nfb...",
+        "bfk....N.kfb..",
+        "bf....N...fb..",
+        "bf...o....fb..",
+        "bbbbbbbbbbbb..",
+        ".bBBBBBBBBb...",
+    ], {"b": (BRASS, 0), "B": (BRASS, -2), "f": (FACE, 0)},
+        {"k": ((40, 50, 70, 255),), "N": ((230, 60, 50, 255),), "o": ((40, 50, 70, 255),)})
+    m["snapper_glove"] = draw([
+        "....tt.tt.....",
+        "...gggggg.....",
+        "..gGgGgGgg....",
+        "..gggggggg.tt.",
+        "..gGgGgGggggg.",
+        "..ggggggggggg.",
+        "..gGgGgGgggg..",
+        "..ggggggggg...",
+        "...gggggggg...",
+        "...wwwwwwww...",
+        "...WWWWWWWW...",
+    ], {"g": (SNAP, 0), "G": (SNAP, 2), "w": (CORD, 0), "W": (CORD, -2)}, {"t": (TOOTH[1],)})
+    m["metal_detector"] = draw([
+        "..........hh..",
+        ".........hH...",
+        "........rr....",
+        ".......rr.....",
+        "......rr......",
+        ".....rr.......",
+        "....rr........",
+        "...rr.........",
+        ".cccccc.......",
+        "cCyyyyCc......",
+        "cCyyyyCc......",
+        ".cccccc.......",
+    ], {"h": (STRAP, 0), "H": (STRAP, 2), "r": (BRASS, 0), "c": (COIL, 0), "C": (COIL, 2)},
+        {"y": ((110, 255, 170, 255), 0.7)})
     m["iron_plate"] = draw(orb(6.4, "ri", "f", ring=2.2, size=14, marks={
         (6, 6): "b", (7, 6): "b", (6, 7): "b", (7, 7): "b", (6, 1): "o", (11, 6): "o", (6, 12): "o",
         (1, 7): "o", (3, 3): "o", (10, 3): "o", (3, 10): "o", (10, 10): "o"}),
@@ -127,10 +207,8 @@ def icons():
         {"b": (BRASS, 0), "f": (FACE, 0)}, {"h": ((40, 30, 30, 255),), "m": ((40, 30, 30, 255),)})
     # put a crown + chain ring on the watch
     m["pocket_watch"] = _top(m["pocket_watch"], BRASS)
-    m["home_pearl"] = draw(orb(5.4, "pp", "q", ring=1.6, size=12, marks={
-        (5, 4): "w", (6, 4): "w", (7, 5): "w", (7, 6): "w", (6, 7): "w", (5, 7): "w", (4, 6): "w",
-        (5, 5): "W", (6, 6): "W", (3, 3): "*"}),
-        {"p": (PEARL, 0, 0.3), "q": (WARP, -1, 0.5), "w": (WARP, 2, 0.9)}, {"W": (WHITE, 1.0), "*": (WHITE,)})
+    m["home_pearl"] = draw(orb(5.4, "pq", size=12, marks={(6, 2): 's', (5, 3): 's', (6, 3): 'S', (7, 3): 's', (3, 4): 's', (4, 4): 's', (5, 4): 's', (6, 4): 'S', (7, 4): 's', (8, 4): 's', (9, 4): 's', (4, 5): 's', (5, 5): 's', (6, 5): 's', (7, 5): 's', (8, 5): 's', (5, 6): 's', (6, 6): 's', (7, 6): 's', (4, 7): 's', (5, 7): 's', (7, 7): 's', (8, 7): 's', (4, 8): 's', (8, 8): 's', (3, 3): '*'}),
+        {"p": (PEARL, 0, 0.2), "q": (PEARL, 2, 0.2), "s": (WARP, 0, 0.8), "S": (WARP, 3, 1.0)}, {"*": (WHITE,)})
     m["crabulet"] = draw([
         "...cccccc.....",
         "..c......c....",
@@ -173,6 +251,48 @@ def icons():
     STICKY = [r.replace("..b", ".gb", 1) if i in (1, 7) else r for i, r in enumerate(BALL)] + ["....g....."]
     m["sticky_biog_ball"] = draw(STICKY, {"b": (PBALL, 0, 0.8), "B": (PBALL, 2, 1.0), "d": (PBALL, -1, 0.6),
                                           "r": (ROPE, 0), "g": (GLOOP, 1, 0.3)}, {"*": (WHITE, 1.0)})
+    m["throwing_dynamite"] = draw([
+        "......f.....",
+        ".....f+.....",
+        "....f.......",
+        "...ttttt....",
+        "..tTTtTTt...",
+        "..tTttTtt...",
+        "..rrrrrrr...",
+        "..tTttTtt...",
+        "..tTttTtt...",
+        "..rrrrrrr...",
+        "..tTttTtt...",
+        "..ttttttt...",
+    ], {"t": (TNT, 0), "T": (TNT, 2), "r": (ROPE, 0), "f": (ROPE, -2)}, {"+": ((255, 220, 120, 255), 1.0)})
+    m["packed_dynamite"] = draw([
+        ".........f+.....",
+        "........f.......",
+        ".cccccccccccccc.",
+        ".ssssssssssssss.",
+        ".cTTTTTTTTTTTTc.",
+        ".cwwwTwTTwTwwwc.",
+        ".cTwTTwwTwTTwTc.",
+        ".cTwTTwTwwTTwTc.",
+        ".cTwTTwTTwTTwTc.",
+        ".cTTTTTTTTTTTTc.",
+        ".ssssssssssssss.",
+        ".cccccccccccccc.",
+    ], {"c": (CRATE, 0), "T": (TNT, 0), "s": (TI, 1)}, {"w": ((240, 236, 226, 255),), "f": ((90, 70, 40, 255),),
+                                                         "+": ((255, 220, 120, 255), 1.0)})
+    m["slingshot"] = draw([
+        "..........www",
+        ".........wW.b",
+        "........wW..b",
+        ".......wW...b",
+        "wwwwwwwW....b",
+        "WWWWWWWw....b",
+        "wwwwwwwW....b",
+        ".......wW...b",
+        "........wW..b",
+        ".........wW.b",
+        "..........www",
+    ], {"w": (CRATE, 0), "W": (CRATE, 2), "b": (ROPE, 1)}, {})
     m["tiny_glow"] = draw([
         "..ww......ww..",
         ".wWWw....wWWw.",

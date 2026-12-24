@@ -32,6 +32,7 @@ const DEFAULTS := {
 	"fps": "auto",             # frame rate cap: auto | 30 | 60 | max (the screen's refresh rate)
 	"effects": "high",         # high | low (low: no light rays or parallax layers)
 	"lights": "all",           # all | fewer (fewer: creatures don't glow)
+	"blood": true,             # Settings > Blood: kills leave blood in the water (blood.gd)
 	"v": 3,                    # settings version (2: fixed move stick by default; 3: auto frame rate)
 }
 

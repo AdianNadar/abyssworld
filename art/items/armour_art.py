@@ -162,6 +162,24 @@ def coral():
     return shade(h, rp, hov), shade(c, rp, cov), shade(t, rp, tov)
 
 
+BONEA = ramp("arm_bone", "#e6dcc4", dark=3, light=1)
+BONEDK = (70, 58, 48, 255)
+
+
+def bone():
+    """Bone set: a fish-skull helm with dark eye sockets, a ribcage chest, a vertebra tail."""
+    rp = {"shell": BONEA, "spike": BONEA, "trim": BONEA, "plate": BONEA, "pauldron": BONEA, "fin": BONEA, "slit": BONEA}
+    h = helmet(top=2)
+    for x, top in ((3, 1), (6, 0), (9, 1)):                       # little bone crests
+        h.setdefault((x, top), "spike")
+    hov = {(x, y): BONEDK for (x, y) in ((4, 4), (5, 4), (8, 4), (9, 4), (4, 5), (9, 5))}   # eye sockets
+    c = chest()
+    cov = _rows(c, "plate", 2, BONEDK, 1)                          # gaps between the ribs
+    t = tail()
+    tov = _rows(t, "plate", 3, BONEA[1], 1)                        # vertebra joints
+    return shade(h, rp, hov), shade(c, rp, cov), shade(t, rp, tov)
+
+
 def wood():
     rp = {"shell": WOODARM, "trim": CORD, "plate": WOODARM, "pauldron": WOODARM, "fin": WOODARM, "slit": WOOD}
     h = helmet(top=1)
@@ -340,6 +358,7 @@ def titanium():
 SETS = {
     "coral": (coral, ("coral_helmet", "coral_chestplate", "coral_tail")),
     "wood": (wood, ("wood_helmet", "wood_chestplate", "wood_tail")),
+    "bone": (bone, ("bone_helmet", "bone_chestplate", "bone_tail")),
     "iron": (iron, ("iron_helmet", "iron_chestplate", "iron_tail")),
     "isopod": (isopod, ("isopod_helmet", "isopod_chestplate", "isopod_tail")),
     "crabplate": (crabplate, ("crabplate_helmet", "crabplate_chestpiece", "crabplate_legs")),

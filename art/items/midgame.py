@@ -24,6 +24,14 @@
                   glass with a hatch. Kiln: 20 / 50 / 100 / 200 Glass Blocks.
   depth_gauge     Depth Gauge (accessory, stat `depth_gauge`): HUD readout of your depth and the zone
                   you are in. 2% from every Dark Caverns creature.
+  Chest accessories (icons in misc_art.py; loot in world.fill_loot):
+  healing_necklace  +0.5 regeneration (replaced the Pearl Charm). Underground chests.
+  tidal_necklace    stat `tide_bonus` 10 (Game.tide_top) + `tide_regen` 5 (% faster refill). Underground chests.
+  magnet            stat `pickup_range` 50 (% further pickup reach, pickup.gd). Surface chests.
+  swimometer        stat `swimometer`: HUD readout of your speed (hud swim_ui). Surface chests.
+  snapper_glove     stat `attack_speed` 10 (%, Game.attack_speed). Tang / red snapper 3%.
+  metal_detector    stat `metal_detector`: ores, julium and chests on screen glow through the dark
+                    (metal_detector.gd). Deep anglers 5%.
 """
 import math
 
@@ -233,6 +241,35 @@ def art(icon, shapes):
 
 def items():
     return [
+        dict(id="gulper_gun", name="Gulper Gun", type="weapon", style="gun", damage=34, cooldown=0.5, knockback=40,
+             tide_cost=4, speed=230, range=380, bounce=1, spread=0.03, shots=["gulper_shot"], shot_size=26, hit_r=5,
+             trail=["#4a6ae0"],
+             desc="A julium-trimmed gun with a gulper's gaping jaw for a muzzle. Hold to fire navy ghost-gulpers "
+                  "(34 damage, 4 tide each) that glance off a wall once before they burst. Found in gold chests in "
+                  "the Dark Caverns."),
+        dict(id="slingshot", name="Slingshot", type="weapon", style="gun", damage=3, cooldown=0.75, knockback=20,
+             ammo="ball", speed=280, range=200, spread=0.04, shots=["sand_ball_shot"], shot_size=14, hit_r=4,
+             desc="A forked stick and a kelp band. Hold to keep firing ball ammo (Sand Balls, Snowballs, Crystal "
+                  "Shots) toward the cursor: 3 damage plus the ammo's. Slow, but it fires by itself."),
+        dict(id="sand_ball", name="Sand Ball", type="material", is_ammo=True, ammo_type="ball", ammo_damage=3,
+             blob="items/sand_ball.png", blob_col="d9bc80", shot="sand_ball_shot", shot_trail="e8d4a0",
+             desc="A packed ball of wet sand: ball ammo for the Sand Launcher and Julium Gun, +3 damage. "
+                  "Fits the ammo slots."),
+        dict(id="snowball", name="Snowball", type="material", is_ammo=True, ammo_type="ball", ammo_damage=4,
+             blob="items/snowball.png", blob_col="e8f4ff", shot="snowball_shot", shot_trail="f0f8ff",
+             desc="A hard-packed ball of sea ice: ball ammo for the Sand Launcher and Julium Gun, +4 damage. "
+                  "Fits the ammo slots."),
+        dict(id="crystal_shot", name="Crystal Shot", type="material", is_ammo=True, ammo_type="ball", ammo_damage=8,
+             glow=True, blob="items/crystal_shot.png", blob_col="f2b0e4", shot="crystal_shot_shot", shot_trail="f2d4ea",
+             desc="A sand ball studded with julium crystal: ball ammo for the Sand Launcher and Julium Gun, +8 "
+                  "damage. Fits the ammo slots."),
+        dict(id="throwing_dynamite", name="Throwing Dynamite", type="throwable", kind="dynamite", blast_tiles=4.5,
+             damage=100, desc="A bundle of dynamite sticks with a short fuse, lit as you throw it. It only goes a "
+                              "little way and lands on whatever block it hits, then explodes after 3s wherever it "
+                              "is: 100 damage, blowing up every block it can reach (they drop as items)."),
+        dict(id="packed_dynamite", name="Packed Dynamite", type="charge", place=True, blast_tiles=13.5, damage=300,
+             desc="Four crates of TNT bound in titanium. Place it, then right-click it: it pulses for 3s and "
+                  "explodes three times as big as Dynamite, for 300 damage, blowing up every block it can reach."),
         dict(id="biog_ball", name="Biog Ball", type="throwable", kind="biog_ball", light=1.8, glow_col="7dffd8",
              desc="A ball of glowing biog bound in kelp rope. Throw it toward the cursor: it bounces and rolls to a stop, "
                   "lighting the water round it for 1 min."),
@@ -290,11 +327,32 @@ def items():
                   "for 2 seconds."),
         dict(id="depth_gauge", name="Depth Gauge", type="accessory", slot="acc", depth_gauge=1,
              desc="A brass diver's gauge. Shows how deep you are and which waters you're in."),
+        dict(id="healing_necklace", name="Healing Necklace", type="accessory", slot="acc", regen=0.5, glow=True,
+             desc="A ruby heart on a gold-beaded cord, warm to the touch. +0.5 life regeneration."),
+        dict(id="tidal_necklace", name="Tidal Necklace", type="accessory", slot="acc", tide_bonus=10, tide_regen=5,
+             glow=True,
+             desc="A tide gem set in a silver wave. +10 Tidal Charge and your tide refills 5% faster."),
+        dict(id="magnet", name="Magnet", type="accessory", slot="acc", pickup_range=50,
+             desc="A heavy horseshoe magnet. Loose items are drawn to you from 50% further away."),
+        dict(id="swimometer", name="Swimometer", type="accessory", slot="acc", swimometer=1,
+             desc="A brass dial with a fin for a needle. Shows how fast you're swimming."),
+        dict(id="snapper_glove", name="Snapper Glove", type="accessory", slot="acc", attack_speed=10,
+             desc="A glove of red snapper scale, studded with its teeth. +10% attack speed."),
+        dict(id="metal_detector", name="Metal Detector", type="accessory", slot="acc", metal_detector=1, glow=True,
+             desc="A search coil on a brass rod, pinging softly. Ores, julium and chests on screen glow so you "
+                  "can see them even in the dark."),
     ] + _flags.items() + _guns.items()
 
 
 def recipes():
     return [
+        dict(output="slingshot", count=1, inputs=[["wood", 5]], station="coral_shelf"),
+        dict(output="sand_ball", count=3, inputs=[["sand", 1]], station="furnace"),
+        dict(output="snowball", count=3, inputs=[["ice", 1]], station="furnace"),
+        dict(output="snowball", count=3, inputs=[["blue_ice", 1]], station="furnace"),
+        dict(output="crystal_shot", count=10, inputs=[["sand_ball", 10], ["julium_crystal", 1]], station="furnace"),
+        dict(output="throwing_dynamite", count=1, inputs=[["dynamite", 1], ["kelp_rope", 1]], station="coral_shelf"),
+        dict(output="packed_dynamite", count=1, inputs=[["dynamite", 4], ["titanium_bar", 1]], station="anvil"),
         dict(output="biog_ball", count=3, inputs=[["biog", 5], ["kelp_rope", 5]], station="loom"),
         dict(output="sticky_biog_ball", count=20, inputs=[["biog_ball", 20], ["gloop", 1]], station="loom"),
         dict(output="tide_potion", count=1, inputs=[["green_juice", 1], ["shining_pearl", 3], ["starfish_arm", 1]],
@@ -315,6 +373,14 @@ def recipes():
 
 
 SOURCES = dict(_guns.SOURCES, **{
-    "frostbite_ring": "Found in chests in the Arctic Waters (surface and underground).",
-    "depth_gauge": "Dropped by every Dark Caverns creature (2%).",
+    "frostbite_ring": "Arctic Waters underground chests (biome item, shared with the Icecaster) and Arctic gold chests.",
+    "depth_gauge": "Underground chests, and dropped by every Dark Caverns creature (2%).",
+    "healing_necklace": "Found in underground chests.",
+    "tidal_necklace": "Found in underground chests.",
+    "magnet": "Found in surface chests.",
+    "gulper_gun": "Dark Caverns gold chests.",
+    "swifterfin_band": "Crafted from 2 Swiftfin Bands, or found in gold chests.",
+    "swimometer": "Found in surface chests.",
+    "snapper_glove": "Dropped by tangs and red snappers (3%).",
+    "metal_detector": "Dropped by deep anglers in the Dark Caverns (5%).",
 })

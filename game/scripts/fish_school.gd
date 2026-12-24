@@ -86,6 +86,11 @@ func _hit_fish(f: Dictionary, from: Vector2, dmg: float) -> void:
 	Game.popup.emit(n.global_position + Vector2(0, -6), str(int(dmg)), Color(1, 0.85, 0.3))
 	if f.hp <= 0.0:
 		world.dust.puff(n.global_position, Vector2(0, -6), Color(0.95, 0.9, 1.0), 6)
+		var fr := Vector2(n.texture.get_size()) / Vector2(maxi(1, n.hframes), maxi(1, n.vframes)) if n.texture else Vector2(8, 8)
+		if "ghost" in str(def.get("name", "")):
+			world.blood.shine(n.global_position, maxf(fr.x, fr.y) * 0.4, world.GHOST_GLOW)
+		else:
+			world.bleed(n.global_position, maxf(fr.x, fr.y) * 0.4, f.vel * 0.2)
 		world.roll_drops(def.get("drops", []), n.global_position)
 		world.spawn_remains(n.global_position, n, false)
 		n.queue_free()
