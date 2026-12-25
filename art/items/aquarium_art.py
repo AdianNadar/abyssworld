@@ -389,6 +389,25 @@ def scene(kind, w, h, seed):
             cv.set(W - 6, top[W - 6] - 2, (240, 236, 245))
             _pebbles(cv, rng, top, 14)
             _shell(cv, 28, top[28])
+        elif kind == "tank_giant":                                      # the showcase tank: a whole reef floor
+            top = _sand(cv, rng, 7, 1.0, [(30, 5, 22), (W * 0.5, 4, 26), (W - 34, 6, 24)])
+            for (rx, ry, rw, rh) in ((24, 4, 12, 7), (36, 1, 6, 4), (W * 0.55, 3, 10, 6), (W - 30, 5, 14, 8)):
+                _rock(cv, int(rx), top[int(rx)] - ry, rw, rh)
+            _arch(cv, int(W * 0.3), top[int(W * 0.3)] + 1, 22, 18)
+            cols = [PINK, ORANGE, PURPLE]
+            for i, bx in enumerate(range(8, W - 8, 19)):
+                if i % 3 == 0:
+                    _branch_coral(cv, bx, top[bx], 14 + (i * 5) % 12, cols[i % 3], rng)
+                elif i % 3 == 1:
+                    _brain(cv, bx, top[bx], 4 + i % 3, cols[(i + 1) % 3])
+                else:
+                    _strand(cv, bx, top[bx], 30 + (i * 13) % 40, KELPG, ph + i * 0.9, 3.0, leafy=True)
+            for i, tx in enumerate(range(14, W - 6, 23)):
+                _tuft(cv, tx, top[tx] - 1, 5, GREEN, ph + i)
+            _pebbles(cv, rng, top, 60)
+            for sx in (50, 120, 190):
+                _shell(cv, sx, top[sx])
+            _star(cv, 160, top[160] - 1)
         else:                                                           # tank_large: a coral reef
             top = _sand(cv, rng, 5, 0.7, [(20, 4, 16), (W - 22, 3, 14)])
             _rock(cv, 18, top[18] - 3, 9, 5)
@@ -411,7 +430,8 @@ def scene(kind, w, h, seed):
 
 
 TANKS = {"fishbowl": (5, 5, 1, True), "tank_small": (6, 4, 2, False), "tank_medium": (10, 6, 3, False),
-         "tank_large": (16, 8, 4, False)}
+         "tank_large": (16, 8, 4, False),
+         "tank_giant": (32, 18, 6, False)}   # showcase only (creature gallery, gallery.gd): no item makes it
 
 
 def art():

@@ -24,6 +24,14 @@ var _bg: ColorRect
 var _overlay: Sprite2D
 var _add: CanvasItemMaterial
 var drawn := 0                 # lights stamped last frame (crash breadcrumbs)
+# Only lights near the view are checked each frame: `_near` is rebuilt from every light every
+# RESCAN frames, or as soon as the view moves NEAR_PAD / 2 from where it was built (perf: the
+# world has thousands of decor glows and checking them all every frame cost ~4.5 ms on a PC).
+const RESCAN := 15
+const NEAR_PAD := 320.0        # px round the lit area; moving lights get this long to come into range
+var _near: Array = []
+var _near_c := Vector2(INF, INF)
+var _rescan := 0
 
 
 func setup(w: Node2D) -> void:
@@ -66,6 +74,10 @@ func _on_node_added(n: Node) -> void:
 	if not is_instance_valid(world) or not world.is_ancestor_of(n) or is_ancestor_of(n):
 		return
 	if n is PointLight2D:
+		if n.has_meta("lm"):
+			return                          # moved (world region grouping): already registered
+		n.set_meta("lm", true)
+		_near.append(n)                     # a flash made this frame shows this frame
 		n.editor_only = true                # out of the renderer entirely (not just muted): the lightmap draws it
 		n.range_item_cull_mask = 0
 		_lights.append(n)
@@ -97,16 +109,28 @@ func _process(_delta: float) -> void:
 	var origin := Vector2(o) * T
 	var k := float(PX) / T
 	var area := Rect2(origin, Vector2(sz) / k)
+	# the short list of lights near the view
+	_rescan -= 1
+	if _rescan <= 0 or area.get_center().distance_to(_near_c) > NEAR_PAD * 0.5:
+		_rescan = RESCAN
+		_near_c = area.get_center()
+		var wide := area.grow(NEAR_PAD + 256.0)
+		_near.clear()
+		var q := 0
+		while q < _lights.size():
+			var l = _lights[q]
+			if not is_instance_valid(l):
+				_lights[q] = _lights[_lights.size() - 1]
+				_lights.pop_back()
+				continue
+			q += 1
+			if wide.has_point(l.global_position):
+				_near.append(l)
 	# gather the lights that can reach the view
 	var live: Array = []
-	var i := 0
-	while i < _lights.size():
-		var l = _lights[i]
+	for l in _near:
 		if not is_instance_valid(l):
-			_lights[i] = _lights[_lights.size() - 1]
-			_lights.pop_back()
 			continue
-		i += 1
 		if not l.enabled or l.energy <= 0.0 or l.texture == null or not l.is_visible_in_tree():
 			continue
 		var gs: Vector2 = l.global_transform.get_scale()
@@ -138,6 +162,9 @@ func _process(_delta: float) -> void:
 		s.scale = Vector2.ONE * (l.texture_scale * absf(l.global_transform.get_scale().x) * k)
 		var col: Color = l.color
 		var en: float = l.energy * LIGHT_K
+		var lp = l.get_parent()
+		if lp is CanvasItem and lp.modulate.a < 1.0:
+			en *= lp.modulate.a                    # a creature fading in / out: its light fades with it
 		s.modulate = Color(col.r * en, col.g * en, col.b * en, 1.0)
 	drawn = live.size()
 

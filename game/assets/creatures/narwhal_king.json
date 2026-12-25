@@ -36,7 +36,12 @@
   "found": "With 1 in 8 narwhal pods in the Arctic (1 in 4 once the Dark Goliath is beaten)",
   "desc": "Royal narwhal calf: a snow-white narwhal calf wearing a little gold crown, swimming with its pod. Harm it and its father, the Narwhal King, comes for you.",
   "rarity": "super_rare",
-  "rarity_name": "Super Rare"
+  "rarity_name": "Super Rare",
+  "niche": "young",
+  "eco_size": 4,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "young"
  },
  {
   "name": "narwhal_king",
@@ -106,6 +111,11 @@
   "only_drops": true,
   "desc": "The Narwhal King: a huge white narwhal with a gold crown and a long spiral tusk plated in dark gold, come to avenge its calf. It fights like a jouster: it lowers its tusk, then charges straight through where you are; it weaves left and right as it rushes in; and it raises three great ice crystals out of the water around you that, one after another, shoot across at you on a slant. Its tusk hits much harder than its body. Below 40% health it charges faster and its crystals form and fly faster.",
   "rarity": "unique",
-  "rarity_name": "Unique"
+  "rarity_name": "Unique",
+  "niche": "none",
+  "eco_size": 5,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  }
 ]

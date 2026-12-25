@@ -155,6 +155,27 @@ func damage_text(d: Dictionary) -> String:
 	return t if t != "" else "-"
 
 
+const EATS_WORD := {"fish": "fish", "crab": "crabs", "snail": "snails", "urchin": "urchins", "starfish": "starfish",
+	"jelly": "jellies", "shrimp": "shrimp", "octopus": "octopus", "squid": "squid", "anemone": "anemones"}
+
+
+## What it hunts (Living Ocean diets) and whether it grazes the seabed.
+func eats_text(d: Dictionary) -> String:
+	var out: Array = []
+	var e = d.get("eats")
+	if e is Dictionary:
+		for k in e.get("kinds", []):
+			out.append(str(EATS_WORD.get(str(k), str(k))))
+		if int(e.get("fish_max", 9)) <= 1 and "fish" in out:
+			out[out.find("fish")] = "small fish"
+	if d.get("graze", false):
+		out.append("algae on the seabed")
+	if out.is_empty():
+		return ""
+	var t := ", ".join(out)
+	return t.substr(0, 1).to_upper() + t.substr(1)
+
+
 ## Debuffs its hits leave on you.
 func inflicts_text(d: Dictionary) -> String:
 	var out: Array = []
@@ -176,7 +197,7 @@ func inflicts_text(d: Dictionary) -> String:
 static func display_name(k: String) -> String:
 	const NAMES := {"reef_fish": "Reef Fish", "urchin_float": "Floating Urchin", "crab": "Kelp Crab",
 		"lions_mane": "Lion's Mane Jelly", "drowned_cutlass": "Drowned Cutlass", "drowned_musket": "Drowned Musketeer",
-		"octopus": "Red Octopus"}
+		"octopus": "Red Octopus", "lanternjaw": "Lanternfish"}
 	return NAMES.get(k, k.replace("_", " ").capitalize())
 
 
@@ -316,6 +337,9 @@ func _draw_detail() -> void:
 	var inf := inflicts_text(d)
 	if inf != "":
 		rows.append(["Inflicts", inf])
+	var eats := eats_text(d)
+	if eats != "":
+		rows.append(["Eats", eats])
 	var found := found_text(d)
 	if found != "":
 		rows.append(["Found", found])

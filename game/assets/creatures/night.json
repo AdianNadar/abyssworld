@@ -25,7 +25,12 @@
   "drops": [],
   "desc": "Flashlight fish: little black fish that only come out at night, each with a bright light organ under its eye. Their schools twinkle over the Beginner Reef in the dark.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "glassy_sweeper",
@@ -53,7 +58,12 @@
   "drops": [],
   "desc": "Glassy sweeper: deep-bodied coppery fish with a glassy sheen. They hide in reef caves by day and drift out in big, tight schools at night.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "soldierfish",
@@ -81,7 +91,12 @@
   "drops": [],
   "desc": "Soldierfish: bright red night fish with huge dark eyes, cruising the reef in small groups after dark.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "sculpin",
@@ -101,7 +116,26 @@
   "drops": [],
   "desc": "Sculpin: a big-headed, mottled ambush fish that comes up onto the Kelp Forest floor at night. Alone and bad-tempered: it notices you as far off as a spikefin does and bites hard (16).",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "crab",
+    "shrimp",
+    "fish"
+   ],
+   "r": 60,
+   "ambush": true,
+   "max": 1
+  },
+  "layer": [
+   1,
+   5
+  ]
  },
  {
   "name": "woolly_sculpin",
@@ -121,7 +155,26 @@
   "drops": [],
   "desc": "Woolly sculpin: the sculpin's shaggy Arctic cousin, olive-grey with pale blotches and tufts all over its head. Out on the Arctic floor at night; just as aggressive (16).",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "crab",
+    "shrimp",
+    "fish"
+   ],
+   "r": 60,
+   "max": 1,
+   "ambush": true
+  },
+  "layer": [
+   1,
+   5
+  ]
  },
  {
   "name": "icefish",
@@ -149,7 +202,24 @@
   ],
   "desc": "Icefish: a pale, see-through Arctic fish with a flat duck-bill snout - its blood has no red in it and never freezes. Aggressive at night (it notices you from a medium distance). Drops 2-3 antifreeze.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "krill",
+    "fish"
+   ],
+   "r": 110,
+   "max": 1
+  },
+  "layer": [
+   3,
+   12
+  ]
  },
  {
   "name": "leafy_seadragon",
@@ -179,13 +249,22 @@
   "only_drops": true,
   "desc": "Leafy seadragon: a super rare night visitor to the Kelp Forest, its body hung with leaf-shaped fins so it looks like a drifting piece of kelp. It hides in the kelp and slips away when you come close. 30% chance to leave Dragon Kelp, which calls one to ride.",
   "rarity": "super_rare",
-  "rarity_name": "Super Rare"
+  "rarity_name": "Super Rare",
+  "niche": "small",
+  "eco_size": 3,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   1,
+   6
+  ]
  },
  {
   "name": "lemon_shark",
   "category": "creature",
   "file": "assets/creatures/lemon_shark.png",
-  "frames": 8,
+  "frames": 13,
   "behaviour": "hunter",
   "biome": "kelp",
   "ai": "hunter",
@@ -203,15 +282,21 @@
   "give_up": 400,
   "chase_time": 20.0,
   "rest": 5.0,
-  "swim_frames": 6,
-  "bite_frame": 6,
-  "fps": 5.0,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 42
+  },
+  "fps": 8.0,
   "body": [
-   30,
+   32,
    7
   ],
   "body_off": -2,
-  "mouth": 34,
+  "mouth": 38,
   "climb": 0.6,
   "tilt": 0.6,
   "flip_cd": 0.85,
@@ -227,49 +312,122 @@
   ],
   "desc": "Lemon shark: a sandy-yellow shark, a little smaller than a bull shark, that hunts the Kelp Forest at night just like one: spots you from far off, pursues, bites (30), swings round and comes again.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "shark",
+  "eco_size": 5,
+  "eco_class": "hostile",
+  "eco_pts": 4,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish",
+    "octopus"
+   ],
+   "r": 180,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    4
+   ],
+   "max": 4
+  },
+  "layer": [
+   2,
+   10
+  ]
  },
  {
-  "name": "seastar_glow",
+  "name": "blacktip_reef_shark",
   "category": "creature",
-  "file": "assets/creatures/seastar_glow.png",
-  "frames": 4,
-  "behaviour": "drift",
+  "file": "assets/creatures/blacktip_reef_shark.png",
+  "frames": 13,
+  "behaviour": "hunter",
   "biome": "rocky",
-  "ai": "drift",
-  "disposition": "friendly",
-  "hp": 15,
-  "speed": 6,
-  "swim_frames": 4,
-  "fps": 1.6,
+  "ai": "hunter",
+  "disposition": "hostile",
+  "hp": 150,
+  "speed": 30,
+  "burst": 104,
+  "accel": 80,
+  "turn": 2.6,
+  "attack_turn": 3.1,
+  "damage": 24,
+  "notice": 150,
+  "attack_range": 10,
+  "attack_cooldown": 0.85,
+  "give_up": 360,
+  "chase_time": 16.0,
+  "rest": 4.0,
+  "pack": [
+   1,
+   2
+  ],
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 36
+  },
+  "fps": 8.5,
   "body": [
-   6,
+   28,
    6
   ],
+  "body_off": -2,
+  "mouth": 33,
+  "climb": 0.6,
+  "tilt": 0.6,
+  "flip_cd": 0.8,
+  "behind": 0.3,
+  "turn_keep": 0.62,
   "drops": [
    [
-    "biog",
-    1.0,
-    5,
-    10
-   ],
-   [
-    "starfish_arm",
-    0.35,
+    "shark_fin_charm",
+    0.02,
     1,
     1
    ]
   ],
-  "only_drops": true,
-  "desc": "Glowing sea star: a rare night drifter over the Rocky Reef, softly lit teal. The only sea star out after dark. Drops 5-10 biog.",
-  "rarity": "rare",
-  "rarity_name": "Rare"
+  "when": "night",
+  "desc": "Blacktip reef shark: a small, quick sandy-grey shark with every fin dipped in black. Ones and twos patrol the Rocky Reef after dark, hunting the reef fish, and they come for you too (24).",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "shark",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish",
+    "octopus"
+   ],
+   "r": 160,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    4
+   ],
+   "max": 3
+  },
+  "layer": [
+   3,
+   12
+  ]
  },
  {
   "name": "port_jackson",
   "category": "creature",
   "file": "assets/creatures/port_jackson.png",
-  "frames": 8,
+  "frames": 13,
   "behaviour": "grouper",
   "biome": "rocky",
   "ai": "grouper",
@@ -289,15 +447,21 @@
   "chase_time": 8.0,
   "rest": 4.0,
   "bottom": true,
-  "swim_frames": 6,
-  "bite_frame": 6,
-  "fps": 4.0,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 30
+  },
+  "fps": 6.5,
   "body": [
-   22,
+   24,
    6
   ],
   "body_off": -1,
-  "mouth": 26,
+  "mouth": 28,
   "climb": 0.6,
   "tilt": 0.5,
   "flip_cd": 0.6,
@@ -313,7 +477,24 @@
   ],
   "desc": "Port Jackson shark: a stout horn shark with a dark harness pattern and spined fins, nosing along the Rocky Reef seabed at night. Leave it be - but come too close and it bites (20).",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "shark",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "urchin",
+    "crab"
+   ],
+   "r": 120,
+   "max": 3
+  },
+  "layer": [
+   1,
+   5
+  ]
  },
  {
   "name": "scorpionfish",
@@ -339,15 +520,28 @@
   ],
   "tilt": 0.25,
   "drops": [],
-  "desc": "Black scorpionfish: at night these replace the Rocky Reef's lionfish - bigger, blacker and meaner. Spots you from far off and charges; its spines hit even harder (30).",
+  "desc": "Black scorpionfish: at night these replace the Rocky Reef's lionfish - bigger, blacker and meaner - and they lurk in its tunnels day and night. Spots you from far off and charges; its spines hit even harder (30).",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 60,
+   "ambush": true,
+   "max": 2
+  }
  },
  {
   "name": "hammerhead",
   "category": "creature",
   "file": "assets/creatures/hammerhead.png",
-  "frames": 8,
+  "frames": 13,
   "behaviour": "hunter",
   "biome": "wrecks",
   "ai": "hunter",
@@ -365,15 +559,21 @@
   "give_up": 460,
   "chase_time": 26.0,
   "rest": 4.0,
-  "swim_frames": 6,
-  "bite_frame": 6,
-  "fps": 5.0,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 50
+  },
+  "fps": 8.0,
   "body": [
-   38,
+   40,
    8
   ],
   "body_off": -2,
-  "mouth": 44,
+  "mouth": 46,
   "climb": 0.65,
   "tilt": 0.6,
   "flip_cd": 0.8,
@@ -395,7 +595,32 @@
   ],
   "desc": "Hammerhead: a rare night hunter over The Wrecks, longer and stronger than a bull shark, its flat hammer of a head sweeping the water. It hunts like a bull shark, only harder (46).",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "shark",
+  "eco_size": 5,
+  "eco_class": "hostile",
+  "eco_pts": 4,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish",
+    "octopus"
+   ],
+   "r": 180,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    4
+   ],
+   "max": 4
+  },
+  "layer": [
+   12,
+   28
+  ]
  },
  {
   "name": "cookie_cutter",
@@ -432,7 +657,16 @@
   ],
   "desc": "Cookie cutter shark: a small brown shark with a glowing belly, uncommon over The Wrecks at night. It darts at you to latch on: kill it before it reaches you, or it sticks to you for 10 s (Sucked: you deal 20% less damage), then dies and falls off.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   14,
+   32
+  ]
  },
  {
   "name": "bat_ray",
@@ -460,7 +694,16 @@
   "drops": [],
   "desc": "Bat ray: a big grey-black ray with glowing white eyes, flapping slowly through the upper water of every biome at night. It never comes for you, but its stinger hurts (14) if you swim into it - and hit it, and it hunts you down (18).",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "giant",
+  "eco_size": 4,
+  "eco_class": "defensive",
+  "eco_pts": 3,
+  "prey_kind": "giant",
+  "layer": [
+   10,
+   24
+  ]
  },
  {
   "name": "midnight_snapper",
@@ -483,7 +726,16 @@
   "drops": [],
   "desc": "Midnight snapper: an inky blue-black snapper with a glowing amber eye, out in every biome at night. Very aggressive: it chases you down and keeps on biting.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "layer": [
+   3,
+   12
+  ]
  },
  {
   "name": "highhat",
@@ -525,13 +777,22 @@
   "drops": [],
   "desc": "High-hat: a little black-and-white striped drum fish with a towering first dorsal, schooling in twos and threes in every biome at night. Like red snappers: hit one and they all turn on you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "shoal",
+  "eco_size": 2,
+  "eco_class": "defensive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   2,
+   8
+  ]
  },
  {
   "name": "frilled_shark",
   "category": "creature",
   "file": "assets/creatures/frilled_shark.png",
-  "frames": 4,
+  "frames": 5,
   "behaviour": "frilled",
   "biome": "night",
   "ai": "frilled",
@@ -552,6 +813,12 @@
   "swim_frames": 2,
   "bite_frame": 2,
   "fps": 4.0,
+  "jaws": {
+   "open": 2,
+   "wide": 3,
+   "snap": 4,
+   "open_at": 36
+  },
   "body": [
    12,
    4
@@ -579,7 +846,32 @@
   ],
   "desc": "Frilled shark: a living fossil from the deep, really rare, up in every biome at night. Long and eel-like, it winds through the water with frilly red gills and a mouth full of tiny trident teeth. It hunts you down and its bite does a ton of damage (60).",
   "rarity": "super_rare",
-  "rarity_name": "Super Rare"
+  "rarity_name": "Super Rare",
+  "niche": "shark",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 4,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish",
+    "octopus"
+   ],
+   "r": 150,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    4
+   ],
+   "max": 3
+  },
+  "layer": [
+   8,
+   24
+  ]
  },
  {
   "name": "moon_jelly",
@@ -624,7 +916,16 @@
   "only_drops": true,
   "desc": "Moon jelly: a milky, softly glowing bell two blocks wide with four pink rings, drifting slowly in clumps of 3-4 through every biome at night. Passive, but touching one stings (6). Drops nothing.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "jelly",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "jelly",
+  "layer": [
+   14,
+   32
+  ]
  },
  {
   "name": "urchin_glow",
@@ -637,9 +938,9 @@
   "disposition": "friendly",
   "hp": 25,
   "speed": 0,
-  "radius": 6.5,
-  "spike_len": 17.8,
-  "spikes": 30,
+  "radius": 3.25,
+  "spike_len": 8.9,
+  "spikes": 24,
   "spike_col": "#3ab0c0",
   "tip_col": "#c0fff4",
   "contact_damage": 23,
@@ -674,6 +975,11 @@
   "only_drops": true,
   "desc": "Glowing sea urchin: a rare-ish night urchin of the Rocky Reef, its shell and spines lit teal. Like every urchin at night it creeps toward you. Drops 5-10 biog.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  }
 ]

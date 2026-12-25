@@ -1,0 +1,218 @@
+[
+ {
+  "name": "sunfish",
+  "category": "creature",
+  "file": "assets/creatures/sunfish.png",
+  "frames": 6,
+  "behaviour": "cruise",
+  "true_form": "assets/creatures/sunfish_true.png",
+  "corona": "assets/creatures/sun_corona.png",
+  "corona_frames": 8,
+  "looks": [
+   {
+    "file": "assets/creatures/sunfish_small.png",
+    "w": 0.21,
+    "k": 0.65,
+    "true": "assets/creatures/sunfish_small_true.png",
+    "corona": "assets/creatures/sun_corona_small.png"
+   },
+   {
+    "file": "assets/creatures/sunfish_small_bitten.png",
+    "w": 0.06,
+    "k": 0.65,
+    "true": "assets/creatures/sunfish_small_true.png",
+    "corona": "assets/creatures/sun_corona_small.png"
+   },
+   {
+    "file": "assets/creatures/sunfish_small_bitten2.png",
+    "w": 0.03,
+    "k": 0.65,
+    "true": "assets/creatures/sunfish_small_true.png",
+    "corona": "assets/creatures/sun_corona_small.png"
+   },
+   {
+    "file": "assets/creatures/sunfish.png",
+    "w": 0.35,
+    "k": 1.0,
+    "true": "assets/creatures/sunfish_true.png",
+    "corona": "assets/creatures/sun_corona.png"
+   },
+   {
+    "file": "assets/creatures/sunfish_bitten.png",
+    "w": 0.1,
+    "k": 1.0,
+    "true": "assets/creatures/sunfish_true.png",
+    "corona": "assets/creatures/sun_corona.png"
+   },
+   {
+    "file": "assets/creatures/sunfish_bitten2.png",
+    "w": 0.05,
+    "k": 1.0,
+    "true": "assets/creatures/sunfish_true.png",
+    "corona": "assets/creatures/sun_corona.png"
+   },
+   {
+    "file": "assets/creatures/sunfish_large.png",
+    "w": 0.14,
+    "k": 1.45,
+    "true": "assets/creatures/sunfish_large_true.png",
+    "corona": "assets/creatures/sun_corona_large.png"
+   },
+   {
+    "file": "assets/creatures/sunfish_large_bitten.png",
+    "w": 0.04,
+    "k": 1.45,
+    "true": "assets/creatures/sunfish_large_true.png",
+    "corona": "assets/creatures/sun_corona_large.png"
+   },
+   {
+    "file": "assets/creatures/sunfish_large_bitten2.png",
+    "w": 0.02,
+    "k": 1.45,
+    "true": "assets/creatures/sunfish_large_true.png",
+    "corona": "assets/creatures/sun_corona_large.png"
+   }
+  ],
+  "biome": "reef",
+  "ai": "cruise",
+  "disposition": "friendly",
+  "hp": 120,
+  "speed": 9,
+  "band": "upper",
+  "swim_frames": 6,
+  "fps": 4,
+  "body": [
+   18,
+   17
+  ],
+  "true_damage": 600,
+  "true_wave": 150,
+  "desc": "Ocean sunfish: rare, enormous and slow, a grey disc sculling its tall fins high in the water column with a goofy look on its face. Small, medium or large, and many carry old shark bites. At noon (12-1 PM) every sunfish becomes a true sunfish: a blazing golden sun, its bites healed, that nothing can hurt. Touch one and it pulses out a huge, fast wave in every direction (600 damage).",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "giant",
+  "eco_size": 5,
+  "eco_class": "passive",
+  "eco_pts": 4,
+  "prey_kind": "giant",
+  "eats": {
+   "kinds": [
+    "jelly"
+   ],
+   "r": 140,
+   "max": 4
+  },
+  "layer": [
+   22,
+   40
+  ]
+ },
+ {
+  "name": "bumphead_sunfish",
+  "category": "creature",
+  "file": "assets/creatures/bumphead_sunfish.png",
+  "frames": 6,
+  "behaviour": "cruise",
+  "true_form": "assets/creatures/bumphead_sunfish_true.png",
+  "corona": "assets/creatures/sun_corona.png",
+  "corona_frames": 8,
+  "looks": [
+   {
+    "file": "assets/creatures/bumphead_sunfish_small.png",
+    "w": 0.21,
+    "k": 0.65,
+    "true": "assets/creatures/bumphead_sunfish_small_true.png",
+    "corona": "assets/creatures/sun_corona_small.png"
+   },
+   {
+    "file": "assets/creatures/bumphead_sunfish_small_bitten.png",
+    "w": 0.06,
+    "k": 0.65,
+    "true": "assets/creatures/bumphead_sunfish_small_true.png",
+    "corona": "assets/creatures/sun_corona_small.png"
+   },
+   {
+    "file": "assets/creatures/bumphead_sunfish_small_bitten2.png",
+    "w": 0.03,
+    "k": 0.65,
+    "true": "assets/creatures/bumphead_sunfish_small_true.png",
+    "corona": "assets/creatures/sun_corona_small.png"
+   },
+   {
+    "file": "assets/creatures/bumphead_sunfish.png",
+    "w": 0.35,
+    "k": 1.0,
+    "true": "assets/creatures/bumphead_sunfish_true.png",
+    "corona": "assets/creatures/sun_corona.png"
+   },
+   {
+    "file": "assets/creatures/bumphead_sunfish_bitten.png",
+    "w": 0.1,
+    "k": 1.0,
+    "true": "assets/creatures/bumphead_sunfish_true.png",
+    "corona": "assets/creatures/sun_corona.png"
+   },
+   {
+    "file": "assets/creatures/bumphead_sunfish_bitten2.png",
+    "w": 0.05,
+    "k": 1.0,
+    "true": "assets/creatures/bumphead_sunfish_true.png",
+    "corona": "assets/creatures/sun_corona.png"
+   },
+   {
+    "file": "assets/creatures/bumphead_sunfish_large.png",
+    "w": 0.14,
+    "k": 1.45,
+    "true": "assets/creatures/bumphead_sunfish_large_true.png",
+    "corona": "assets/creatures/sun_corona_large.png"
+   },
+   {
+    "file": "assets/creatures/bumphead_sunfish_large_bitten.png",
+    "w": 0.04,
+    "k": 1.45,
+    "true": "assets/creatures/bumphead_sunfish_large_true.png",
+    "corona": "assets/creatures/sun_corona_large.png"
+   },
+   {
+    "file": "assets/creatures/bumphead_sunfish_large_bitten2.png",
+    "w": 0.02,
+    "k": 1.45,
+    "true": "assets/creatures/bumphead_sunfish_large_true.png",
+    "corona": "assets/creatures/sun_corona_large.png"
+   }
+  ],
+  "biome": "reef",
+  "ai": "cruise",
+  "disposition": "friendly",
+  "hp": 130,
+  "speed": 9,
+  "band": "upper",
+  "swim_frames": 6,
+  "fps": 4,
+  "body": [
+   18,
+   18
+  ],
+  "true_damage": 600,
+  "true_wave": 150,
+  "desc": "Bumphead sunfish: a warmer brown-grey sunfish splashed with white blotches, with a bony bump on its forehead and another on its chin and a smooth round clavus. Small, medium or large, often scarred by old bites. At noon it becomes a true sunfish, a fiery orange sun nothing can hurt; touch it and a huge wave rings out (600 damage).",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "giant",
+  "eco_size": 5,
+  "eco_class": "passive",
+  "eco_pts": 4,
+  "prey_kind": "giant",
+  "eats": {
+   "kinds": [
+    "jelly"
+   ],
+   "r": 140,
+   "max": 4
+  },
+  "layer": [
+   18,
+   36
+  ]
+ }
+]

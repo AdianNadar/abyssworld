@@ -1,0 +1,941 @@
+[
+ {
+  "name": "cardinal_tetra",
+  "category": "creature",
+  "file": "assets/creatures/cardinal_tetra.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    6,
+    10
+   ],
+   "speed": 18,
+   "jitter": 0.8,
+   "span": [
+    70,
+    36
+   ]
+  },
+  "desc": "Cardinal tetra: tight little schools of neon-striped red fish flickering round the rocks of the Rocky Reef.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "sergeant_major",
+  "category": "creature",
+  "file": "assets/creatures/sergeant_major.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    4,
+    7
+   ],
+   "speed": 16,
+   "jitter": 0.9,
+   "span": [
+    80,
+    40
+   ]
+  },
+  "desc": "Sergeant major: yellow-backed damsels with five black bars, in loose groups over the rocks.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "yellowtail_jack",
+  "category": "creature",
+  "file": "assets/creatures/yellowtail_jack.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    5,
+    9
+   ],
+   "speed": 34,
+   "jitter": 0.4,
+   "span": [
+    200,
+    70
+   ]
+  },
+  "desc": "Yellowtail jack: fast silver schools with a yellow stripe and tail, streaming through the open water above the Rocky Reef.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "sheephead",
+  "category": "creature",
+  "file": "assets/creatures/sheephead.png",
+  "frames": 6,
+  "behaviour": "wander",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "",
+  "disposition": "hostile",
+  "hp": 22,
+  "damage": 14,
+  "speed": 70,
+  "aggro_range": 120,
+  "attack_range": 10,
+  "attack_cooldown": 0.8,
+  "swim_frames": 6,
+  "fps": 8,
+  "body": [
+   9,
+   4
+  ],
+  "tilt": 0.4,
+  "desc": "Sheephead wrasse: a black-headed, pink-bodied wrasse with buck teeth. Very fast and quick to come for you, biting again and again, but it doesn't take much to bring one down.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "urchin",
+    "crab"
+   ],
+   "r": 120,
+   "max": 2
+  },
+  "graze": true,
+  "layer": [
+   2,
+   10
+  ]
+ },
+ {
+  "name": "parrotfish_stoplight",
+  "category": "creature",
+  "file": "assets/creatures/parrotfish_stoplight.png",
+  "frames": 6,
+  "behaviour": "wander",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "",
+  "disposition": "friendly",
+  "hp": 30,
+  "speed": 22,
+  "swim_frames": 6,
+  "fps": 5,
+  "body": [
+   10,
+   5
+  ],
+  "tilt": 0.3,
+  "pack": [
+   1,
+   2
+  ],
+  "group": "parrotfish",
+  "desc": "Stoplight parrotfish: a chunky green parrotfish with pink-edged scales and a yellow spot by its gills, grazing the rocks alone or in pairs. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "fish",
+  "eco_size": 3,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "graze": true,
+  "layer": [
+   2,
+   8
+  ]
+ },
+ {
+  "name": "parrotfish_queen",
+  "category": "creature",
+  "file": "assets/creatures/parrotfish_queen.png",
+  "frames": 6,
+  "behaviour": "wander",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "",
+  "disposition": "friendly",
+  "hp": 30,
+  "speed": 22,
+  "swim_frames": 6,
+  "fps": 5,
+  "body": [
+   10,
+   5
+  ],
+  "tilt": 0.3,
+  "pack": [
+   1,
+   2
+  ],
+  "group": "parrotfish",
+  "desc": "Queen parrotfish: blue-green with aqua scales and orange stripes across its face, grazing the rocks alone or in pairs. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "fish",
+  "eco_size": 3,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "graze": true,
+  "layer": [
+   2,
+   8
+  ]
+ },
+ {
+  "name": "goatfish",
+  "category": "creature",
+  "file": "assets/creatures/goatfish.png",
+  "frames": 6,
+  "behaviour": "wander",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "",
+  "disposition": "friendly",
+  "hp": 16,
+  "speed": 20,
+  "swim_frames": 6,
+  "fps": 5,
+  "body": [
+   8,
+   3
+  ],
+  "tilt": 0.25,
+  "pack": [
+   2,
+   3
+  ],
+  "desc": "Yellow goatfish: pale with a yellow stripe and tail, working the sand in small groups with the two barbels under its chin. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "fish",
+  "eco_size": 3,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "crab"
+   ],
+   "r": 90,
+   "max": 1
+  },
+  "graze": true,
+  "layer": [
+   1,
+   4
+  ]
+ },
+ {
+  "name": "eagle_ray",
+  "category": "creature",
+  "file": "assets/creatures/eagle_ray.png",
+  "frames": 8,
+  "behaviour": "cruise",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "cruise",
+  "disposition": "friendly",
+  "hp": 50,
+  "speed": 16,
+  "band": "open",
+  "swim_frames": 8,
+  "fps": 3,
+  "body": [
+   13,
+   5
+  ],
+  "desc": "Orange eagle ray: a small rust-orange eagle ray dotted with white spots, with a duck-bill snout and a long whip of a tail, gliding slowly over the Rocky Reef. Harmless.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "fish",
+  "eco_size": 4,
+  "eco_class": "passive",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "crab",
+    "snail"
+   ],
+   "r": 120,
+   "max": 3
+  },
+  "layer": [
+   3,
+   12
+  ]
+ },
+ {
+  "name": "cuttlefish",
+  "category": "creature",
+  "file": "assets/creatures/cuttlefish.png",
+  "frames": 6,
+  "behaviour": "hover",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "hover",
+  "disposition": "friendly",
+  "hp": 20,
+  "speed": 10,
+  "roam": [
+   40,
+   18
+  ],
+  "swim_frames": 6,
+  "fps": 6,
+  "body": [
+   16,
+   6
+  ],
+  "desc": "Cuttlefish: a big pale cuttlefish that hangs over the rocks with its fin skirt rippling, faint stripes flickering over its chalky-white back, then drifts off to a new spot. Hit it and it darts away. Harmless.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "fish",
+  "eco_size": 3,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "crab",
+    "fish"
+   ],
+   "r": 70,
+   "max": 1,
+   "ambush": true
+  },
+  "layer": [
+   1,
+   6
+  ]
+ },
+ {
+  "name": "lingcod",
+  "category": "creature",
+  "file": "assets/creatures/lingcod.png",
+  "frames": 2,
+  "behaviour": "ambush",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "ambush",
+  "disposition": "passive",
+  "hp": 90,
+  "speed": 40,
+  "contact_damage": 16,
+  "lunge": 36,
+  "lunge_damage": 32,
+  "lunge_speed": 170,
+  "lunge_cd": 2.6,
+  "ground": true,
+  "body": [
+   18,
+   5
+  ],
+  "desc": "Lingcod: a big, heavy-headed ambusher mottled like the rock it lies on. It sits perfectly still on the Rocky Reef until you come within about 4 blocks, then lunges off the rock at you (32). Touching it hurts too.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish",
+    "crab",
+    "octopus"
+   ],
+   "r": 60,
+   "max": 3
+  }
+ },
+ {
+  "name": "anthias",
+  "category": "creature",
+  "file": "assets/creatures/anthias.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "reef",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    5,
+    9
+   ],
+   "speed": 20,
+   "jitter": 1.2,
+   "span": [
+    90,
+    44
+   ]
+  },
+  "desc": "Lyretail anthias: hot pink-orange reef fish with long lyre tails, dancing in busy schools just above the coral.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "butterflyfish",
+  "category": "creature",
+  "file": "assets/creatures/butterflyfish.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "reef",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    2,
+    3
+   ],
+   "speed": 12,
+   "jitter": 0.7,
+   "span": [
+    50,
+    30
+   ]
+  },
+  "desc": "Butterflyfish: tall yellow discs with a black eye band and a false eyespot, poking about the reef in pairs and threes.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "moorish_idol",
+  "category": "creature",
+  "file": "assets/creatures/moorish_idol.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "reef",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    2,
+    4
+   ],
+   "speed": 14,
+   "jitter": 0.5,
+   "span": [
+    70,
+    40
+   ]
+  },
+  "desc": "Moorish idol: white, yellow and black banded fish trailing a long streamer from the dorsal fin, in small groups.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "sardine",
+  "category": "creature",
+  "file": "assets/creatures/sardine.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "kelp",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    9,
+    14
+   ],
+   "speed": 30,
+   "jitter": 0.5,
+   "span": [
+    220,
+    80
+   ]
+  },
+  "desc": "Sardine: big flashing silver schools sweeping through the open water of the Kelp Forest.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "senorita",
+  "category": "creature",
+  "file": "assets/creatures/senorita.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "kelp",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    3,
+    6
+   ],
+   "speed": 22,
+   "jitter": 1.4,
+   "span": [
+    80,
+    50
+   ]
+  },
+  "desc": "Senorita: slender cigar-shaped yellow wrasse with a black tail spot, picking round the kelp in small groups.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "opaleye",
+  "category": "creature",
+  "file": "assets/creatures/opaleye.png",
+  "frames": 6,
+  "behaviour": "wander",
+  "drops": [],
+  "biome": "kelp",
+  "ai": "",
+  "disposition": "friendly",
+  "hp": 18,
+  "speed": 24,
+  "swim_frames": 6,
+  "fps": 6,
+  "body": [
+   7,
+   4
+  ],
+  "tilt": 0.3,
+  "pack": [
+   2,
+   4
+  ],
+  "desc": "Opaleye: olive-green with two pale spots on its back and bright blue-green eyes, nibbling the kelp in small groups. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "fish",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "graze": true,
+  "layer": [
+   3,
+   12
+  ]
+ },
+ {
+  "name": "capelin",
+  "category": "creature",
+  "file": "assets/creatures/capelin.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "arctic",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    10,
+    16
+   ],
+   "speed": 24,
+   "jitter": 0.6,
+   "span": [
+    200,
+    70
+   ]
+  },
+  "desc": "Capelin: small silver-green smelt in big shimmering schools under the Arctic ice.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "herring",
+  "category": "creature",
+  "file": "assets/creatures/herring.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "arctic",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    7,
+    12
+   ],
+   "speed": 28,
+   "jitter": 0.4,
+   "span": [
+    220,
+    80
+   ]
+  },
+  "desc": "Atlantic herring: steel-blue and silver, schooling through the open Arctic water.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "snailfish",
+  "category": "creature",
+  "file": "assets/creatures/snailfish.png",
+  "frames": 6,
+  "behaviour": "wander",
+  "drops": [],
+  "biome": "arctic",
+  "ai": "",
+  "disposition": "friendly",
+  "hp": 12,
+  "speed": 12,
+  "swim_frames": 6,
+  "fps": 5,
+  "body": [
+   6,
+   3
+  ],
+  "tilt": 0.2,
+  "desc": "Snailfish: a soft, pale-pink, tadpole-shaped fish rippling slowly along near the Arctic seafloor. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "fish",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   1,
+   6
+  ]
+ },
+ {
+  "name": "blue_green_damselfish",
+  "category": "creature",
+  "file": "assets/creatures/blue_green_damselfish.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "reef",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    5,
+    9
+   ],
+   "speed": 18,
+   "jitter": 1.0,
+   "span": [
+    80,
+    40
+   ]
+  },
+  "desc": "Blue-green damselfish: small green-and-sky-blue damsels in busy schools over the reef and in its caves.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "golden_herodant",
+  "category": "creature",
+  "file": "assets/creatures/golden_herodant.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "reef",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    4,
+    7
+   ],
+   "speed": 26,
+   "jitter": 0.6,
+   "span": [
+    140,
+    60
+   ]
+  },
+  "desc": "Golden herodant: a rare school of sleek, polished-gold fish flashing through the Beginner Reef.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "anchovy",
+  "category": "creature",
+  "file": "assets/creatures/anchovy.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "arctic",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    12,
+    18
+   ],
+   "speed": 26,
+   "jitter": 0.6,
+   "span": [
+    200,
+    70
+   ]
+  },
+  "desc": "Anchovy: tiny silver-striped fish in dense schools, out in the Arctic water and down in its caves.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "striped_croaker",
+  "category": "creature",
+  "file": "assets/creatures/striped_croaker.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "any",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    4,
+    7
+   ],
+   "speed": 18,
+   "jitter": 0.7,
+   "span": [
+    100,
+    46
+   ]
+  },
+  "desc": "Striped croaker: bold orange, black and yellow stripes running nose to tail, schooling in every biome.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "hatchetfish",
+  "category": "creature",
+  "file": "assets/creatures/hatchetfish.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "wrecks",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    14,
+    22
+   ],
+   "speed": 16,
+   "jitter": 0.9,
+   "span": [
+    170,
+    72
+   ]
+  },
+  "desc": "Hatchetfish: flat, silver-white fish shaped like hatchet blades, with huge upturned eyes, gathering in big shimmering schools over the wrecks and in the caves below. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "peppered_bream",
+  "category": "creature",
+  "file": "assets/creatures/peppered_bream.png",
+  "frames": 6,
+  "behaviour": "wander",
+  "drops": [],
+  "biome": "reef",
+  "ai": "",
+  "disposition": "friendly",
+  "hp": 18,
+  "speed": 18,
+  "swim_frames": 6,
+  "fps": 5,
+  "body": [
+   7,
+   4
+  ],
+  "tilt": 0.3,
+  "desc": "Peppered bream: a deep silver bream speckled all over with dark pepper spots, swimming alone through the reef caves. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "fish",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "graze": true
+ },
+ {
+  "name": "humpback_perch",
+  "category": "creature",
+  "file": "assets/creatures/humpback_perch.png",
+  "frames": 6,
+  "behaviour": "wander",
+  "drops": [],
+  "biome": "reef",
+  "ai": "",
+  "disposition": "friendly",
+  "hp": 18,
+  "speed": 18,
+  "swim_frames": 6,
+  "fps": 5,
+  "body": [
+   7,
+   4
+  ],
+  "tilt": 0.3,
+  "desc": "White humpback perch: a pale, pearly perch with a high hump behind its head, drifting alone through the reef caves. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "fish",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "graze": true
+ },
+ {
+  "name": "mantis_shrimp",
+  "category": "creature",
+  "file": "assets/creatures/mantis_shrimp.png",
+  "frames": 4,
+  "behaviour": "crawler",
+  "drops": [],
+  "biome": "any",
+  "ai": "crawler",
+  "temper": "mantis",
+  "side_view": true,
+  "disposition": "hostile",
+  "hp": 80,
+  "speed": 6,
+  "notice": 80,
+  "strike_range": 22,
+  "strike_damage": 40,
+  "wind_up": 0.35,
+  "attack_cooldown": 1.8,
+  "wind_frame": 2,
+  "strike_frame": 3,
+  "body": [
+   18,
+   6
+  ],
+  "desc": "Mantis shrimp: a rare, huge and dazzling crustacean - green, red, orange and blue - creeping slowly over the floors of every underground. It can't swim and walks very slowly, but get close and it cocks its club and strikes with savage force (40). Keep your distance.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "crust",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "shrimp",
+  "eats": {
+   "kinds": [
+    "crab",
+    "snail",
+    "fish"
+   ],
+   "r": 80,
+   "max": 2
+  }
+ }
+]

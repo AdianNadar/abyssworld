@@ -6,12 +6,13 @@ Sheets face right; frames side by side. Behaviour in game:
   shoal     tang                (predator.gd)  blue tangs in groups of 3-4; hit one, they all bite
   moray     moray eel           (moray.gd)     lives in a wall burrow; only the head is a sprite (the
                                                body is drawn in game); lunges out a set distance
-  hover     seahorse            (creature.gd)  bobs upright near coral, barely moving
+  (seahorses moved to art/creatures/seahorses.py)
   crawler   reef snail          (creature.gd)  creeps along the floor, withdraws into its shell
   school    cardinalfish, chromis, fairy basslet (fish_school.gd)  small cave-reef schools
 Lanternjaws (creatures.json) also live down here.
 """
 import math
+import random
 
 from pixelkit import Canvas, ramp, shade
 from pixelkit.catalog import write_manifest
@@ -19,6 +20,7 @@ from art.creatures.rarity import tag
 
 from art.creatures.fauna import bend, eye, finish, sheet, EYE
 from art.creatures.arctic import body_fill
+from art.creatures import sharks
 
 EXPORT = {}
 REVIEW = ["reef_under_lineup"]
@@ -29,13 +31,20 @@ U = dict(biome="reef")
 WT_SWIM, WT_BITE = 6, 2
 
 
-def whitetip(f):
+SHARK_LOOKS = {   # top, side, belly, fin tips
+    "whitetip": ("#5c6670", "#7e8a94", "#d4d8d4", (244, 246, 244)),
+    "lead_grey": ("#3e4648", "#5a6466", "#c8ccc4", (30, 32, 36)),      # lead grey: dark, black-edged fins
+}
+
+
+def whitetip(f, look="whitetip"):
     """Whitetip reef shark (~1.7x your length): slender grey body, blunt rounded snout, and
-    bright white tips on the first dorsal and the upper tail lobe. 0-5 swim, 6-7 bite."""
-    top = ramp("wt_top", "#5c6670", dark=2, light=2)
-    side = ramp("wt_side", "#7e8a94", dark=2, light=2)
-    bel = ramp("wt_belly", "#d4d8d4", dark=1, light=1)
-    tip = (244, 246, 244)
+    bright white tips on the first dorsal and the upper tail lobe. 0-5 swim, 6-7 bite.
+    look "lead_grey": the same body in dark lead grey with sooty black fin tips."""
+    tc, sc, bc, tip = SHARK_LOOKS[look]
+    top = ramp(f"{look}_top", tc, dark=2, light=2)
+    side = ramp(f"{look}_side", sc, dark=2, light=2)
+    bel = ramp(f"{look}_belly", bc, dark=1, light=1)
     cv = Canvas(60, 26)
     cy = 14
     bite = f >= WT_SWIM
@@ -66,8 +75,8 @@ def whitetip(f):
         gape = 3 if f == WT_SWIM else 5
         cv.poly([(48, cy + 2), (59, cy + 1), (58, cy + 2 + gape), (50, cy + 3 + gape * 0.6)], (70, 22, 30))
         for x in range(50, 58, 2):
-            cv.set(x, cy + 2, tip)
-            cv.set(x + 1, cy + 1 + gape, tip)
+            cv.set(x, cy + 2, (244, 246, 244))
+            cv.set(x + 1, cy + 1 + gape, (244, 246, 244))
     cv = finish(cv)
     cv.set(52, cy - 2, (20, 20, 26))
     return cv
@@ -146,22 +155,35 @@ def basslet(f):
 
 
 # ---------------------------------------------------------------- seahorse
+SEAHORSE_COLS = {"yellow": ("#f0c040", "#fff0a0"), "orange": ("#e8782c", "#ffd0a0"), "purple": ("#9a4ad0", "#f0b0ff")}
+
+
 def seahorse(f, col):
-    """Seahorse: upright, curled tail, long snout, little crown; frame 1 = dorsal fin flutter."""
-    b = ramp("seahorse_" + col, {"yellow": "#f0c040", "orange": "#e8782c"}[col], dark=2, light=2)
-    cv = Canvas(9, 15)
-    cv.ellipse(4, 3, 2.2, 2.0, b[2])                                    # head
-    cv.line(6, 3, 8, 4, b[2])                                           # snout
-    cv.set(3, 1, b[3])                                                  # crown
-    cv.ellipse(4, 7, 2.4, 3.0, b[2])                                    # belly
-    cv.line(4, 10, 4, 12, b[2])                                         # tail curling under
-    cv.line(4, 12, 3, 13, b[2])
-    cv.set(2, 13, b[2]); cv.set(2, 12, b[2]); cv.set(3, 11, b[1])
-    for y in range(5, 10, 2):                                           # ridges
-        cv.set(5, y, b[1])
-    cv.line(2, 5 + f, 1, 7 + f, b[3])                                   # fluttering dorsal fin
+    """Seahorse (30% bigger than before, 12x20): upright S-curve, a crowned head on a bent neck,
+    long tube snout, ridged rings down the belly, a tail curled into a spiral, pale speckles.
+    Frame 1 = dorsal fin flutter."""
+    bc, sc = SEAHORSE_COLS[col]
+    b = ramp("seahorse_" + col, bc, dark=2, light=2)
+    sp = ramp("seahorse_s_" + col, sc, dark=1, light=1)
+    cv = Canvas(12, 20)
+    cv.ellipse(5.5, 3.5, 2.6, 2.4, b[2])                                 # head
+    cv.poly([(7, 2.6), (11, 4.2), (11, 5.4), (7, 5)], b[2])              # tube snout
+    cv.poly([(4, 1.4), (4.6, -0.2), (5.6, 1), (6.4, -0.2), (6.8, 1.4)], b[3])   # crown (coronet)
+    cv.ellipse(4.6, 6.6, 1.8, 1.8, b[2])                                 # neck
+    cv.ellipse(5.4, 10, 3.2, 3.6, b[2])                                  # belly (pouch forward)
+    cv.ellipse(6.4, 10.6, 1.8, 2.6, b[3])
+    cv.line(5, 13, 4, 16, b[2]); cv.line(6, 13, 5, 16, b[2])            # tail
+    for (x, y) in ((4, 17), (3, 17), (2, 16), (2, 15), (3, 14), (4, 15)):
+        cv.set(x, y, b[1])                                                # spiral curl
+    for y in range(7, 14, 2):                                             # belly rings
+        cv.line(3, y, 8, y, b[1])
+    fl = (0, 1)[f]
+    cv.poly([(2.4, 8), (0, 9 + fl), (0.4, 11.6 - fl), (2.6, 11)], sp[0])  # fluttering dorsal fin
     cv = finish(cv)
-    cv.set(5, 3, EYE)
+    for (x, y) in ((5, 9), (7, 11), (4, 12), (6, 2)):
+        if cv.get(x, y)[3]:
+            cv.set(x, y, sp[1])
+    cv.set(7, 3, EYE); cv.set(6, 3, (240, 240, 230))
     return cv
 
 
@@ -188,58 +210,113 @@ def snail(f):
     return cv
 
 
-# ---------------------------------------------------------------- moray eel head
-def moray_head(f):
-    """Moray eel head (the body is drawn in game): green-brown, mottled, a heavy jaw;
-    frame 1 = mouth open wide, needle teeth."""
-    b = ramp("moray", "#5e7a34", dark=2, light=2)
-    spot = (46, 60, 26)
-    bel = ramp("moray_b", "#9aac5a", dark=1, light=1)
-    cv = Canvas(16, 10)
-    cv.poly([(0, 1), (7, 0), (12, 1.5), (15, 3), (15, 4.5), (10, 5), (0, 7)], b[2])   # wedge head, tapering snout
-    cv.poly([(0, 5), (9, 5), (0, 7)], bel[1])
-    if f == 1:                                                     # the jaw drops open
-        cv.poly([(6, 5), (15, 5), (14, 9), (6, 7)], (80, 26, 30))
-        cv.line(6, 7, 14, 9, b[1])
-        for x in (8, 10, 12, 14):
-            cv.set(x, 5, (236, 232, 214))
-            cv.set(x - 1, 8, (236, 232, 214))
-    for (x, y) in ((2, 2), (4, 4), (6, 1), (2, 5), (8, 3), (10, 2)):
-        cv.set(x, y, spot)
-    cv = finish(cv)
-    cv.set(11, 2, (230, 200, 60))
-    cv.set(12, 2, EYE)
+# ---------------------------------------------------------------- moray eel heads
+MORAYS = {
+    # green moray: one deep olive-green all over (its yellow mucus over blue skin), a faint mottle
+    "moray": dict(base="#3e5a22", mark="#3a5020", pale="#6e8a3a", jaw="#5a7630", pattern="mottle",
+                  body_col="#4e6a2a", spot_col="#34481c", belly_col="#5e7a30"),
+    # honeycomb moray: pale yellow spots packed in a dark brown net
+    "honeycomb_moray": dict(base="#3a2a1a", mark="#2a1c10", pale="#e8d27a", jaw="#4a3420", pattern="net",
+                            body_col="#e0c870", spot_col="#3a2a1a", belly_col="#e8d27a"),
+}
+MORAY_W, MORAY_H = 24, 16
+
+
+def moray_head(f, sp="moray"):
+    """Moray eel head, facing right (the body is drawn in game and the head is cropped where it
+    sinks into its burrow): a heavy, tall head with bulging jaw muscles behind the eye, a blunt
+    rounded snout with little tube nostrils, a small pale-ringed eye set high and forward, a
+    round gill spot, and a long hooked jaw that always hangs a little open - morays breathe by
+    gaping. Frame 1 = jaws wide, needle teeth top and bottom."""
+    S = MORAYS[sp]
+    b = ramp(sp + "_h", S["base"], dark=2, light=2)
+    pale = ramp(sp + "_p", S["pale"], dark=1, light=1)
+    jaw = ramp(sp + "_j", S["jaw"], dark=1, light=1)
+    cv = Canvas(MORAY_W, MORAY_H)
+    cy = 7
+    gape = 4.5 if f == 1 else 1.2
+    # skull: neck (joins the 8 px body) -> bulging nape -> sloping forehead -> blunt snout
+    cv.poly([(0, cy - 4), (5, cy - 5), (9, cy - 6.2), (14, cy - 5.4), (19, cy - 3.6), (22, cy - 1.8),
+             (23, cy), (22.5, cy + 1), (10, cy + 1.5), (0, cy + 4)], b[2])
+    cv.line(6, cy - 4, 12, cy - 4, b[3])                               # light along the jaw-muscle bulge
+    cv.line(13, cy - 3, 16, cy - 3, b[3])
+    # lower jaw, hanging open (hooked tip)
+    jt = cy + 1 + gape
+    cv.poly([(9, cy + 1.5), (22, jt - 0.5), (22.5, jt + 0.8), (20, jt + 1.6), (9, cy + 4.5), (0, cy + 4.5)], jaw[1])
+    cv.poly([(10, cy + 1.6), (22.5, cy + 1), (22, jt - 0.5), (11, cy + 2.4)], (70, 20, 26))   # mouth inside
+    for x in range(0, 23):                                             # shade: darker crown, light on the cheek
+        for y in range(0, cy - 3):
+            p = cv.get(x, y)
+            if p[3] and p[:3] == tuple(b[2]):
+                cv.set(x, y, b[1])
+    if S["pattern"] == "net":                                          # honeycomb: 2x2 pale spots, 1 px dark net
+        rng = random.Random(4)
+        for gy in range(-2, 4):
+            for gx in range(-1, 8):
+                x0 = 1 + gx * 3 + (1 if gy % 2 else 0)
+                y0 = cy - 5 + gy * 3
+                drop = rng.randrange(4)
+                for k, (dx, dy) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):
+                    x, y = x0 + dx, y0 + dy
+                    q = cv.get(x, y)
+                    if k != drop and q[3] and q[:3] != (70, 20, 26) and x < 21:
+                        cv.set(x, y, pale[1] if y < cy + 1 else pale[0])
+    else:                                                              # green: a faint darker mottle
+        for (x, y) in ((2, cy - 2), (5, cy + 1), (7, cy - 4), (12, cy - 3), (15, cy - 1), (3, cy + 3), (18, cy - 2)):
+            cv.set(x, y, b[0])
+    cv = finish(cv, light=False)
+    teeth = (238, 234, 216)
+    for x in range(13, 23, 2):                                         # needle teeth
+        cv.set(x, cy + 1 if x > 18 else cy + 2, teeth)
+        if f == 1:
+            cv.set(x - 1, round(cy + 1 + gape * (x - 9) / 13) - 1, teeth)
+    cv.set(23, cy - 2, b[3]); cv.set(23, cy - 3, b[1])                 # tube nostril on the snout
+    cv.set(6, cy + 2, b[0])                                            # gill opening
+    ring = (226, 210, 150)
+    for (dx, dy) in ((-1, 0), (1, 0), (0, -1), (0, 1)):                # eye: pale ring round a dark pupil
+        cv.set(17 + dx, cy - 3 + dy, ring)
+    cv.set(17, cy - 3, (12, 10, 14))
     return cv
 
 
-MORAY_BODY = dict(body_col="#5e7a34", spot_col="#2e3c1a", belly_col="#9aac5a")
+MORAY_BODY = {k: MORAYS["moray"][k] for k in ("body_col", "spot_col", "belly_col")}
+MORAY_DEF = dict(U, ai="moray", disposition="hostile", hp=45, damage=14, reach=46, trigger=52,
+                 strike_speed=300.0, retract_speed=45.0, attack_cooldown=1.6, body_w=8, head_w=MORAY_W, drops=[])
+
 
 SPECIES = {
-    "whitetip": (whitetip, WT_SWIM + WT_BITE, dict(U, ai="cruiser", disposition="passive", hp=110, speed=20, burst=82,
+    "whitetip": ((lambda f: sharks.shark(f, sharks.WHITETIP)), sharks.SWIM + sharks.BITE, dict(U, ai="cruiser", disposition="passive", hp=110, speed=20, burst=82,
                  accel=70, turn=2.4, attack_turn=3.0, damage=16, close=34, snap_chance=0.25, attack_range=10,
-                 attack_cooldown=1.0, give_up=300, chase_time=12.0, rest=6.0, swim_frames=WT_SWIM, bite_frame=WT_SWIM,
-                 fps=5.0, body=[20, 5], body_off=-1, mouth=24, climb=0.8, tilt=0.6, flip_cd=0.6, behind=0.25,
+                 attack_cooldown=1.0, give_up=300, chase_time=12.0, rest=6.0, swim_frames=sharks.SWIM, bite_frame=sharks.SWIM, jaws={"open": sharks.SWIM, "wide": sharks.SWIM + 1, "snap": sharks.SWIM + 2, "open_at": 36},
+                 fps=8.0, body=[22, 5], body_off=-1, mouth=29, climb=0.8, tilt=0.6, flip_cd=0.6, behind=0.25,
                  turn_keep=0.6, drops=[["sharkfin", 0.5, 1, 1]],
                  desc="Whitetip reef shark: a slender grey shark with bright white tips on its dorsal fin and tail, "
                       "patrolling the big reef caverns. Leaves you alone - unless you hit it, or now and then when "
                       "you swim right up to it - then it hunts you for a while before calming down. At night it "
                       "comes up to cruise the Reef surface too.")),
+    "lead_grey_shark": ((lambda f: sharks.shark(f, sharks.LEAD_GREY)), sharks.SWIM + sharks.BITE, dict(U, ai="cruiser",
+                 disposition="passive", hp=110, speed=20, burst=82,
+                 accel=70, turn=2.4, attack_turn=3.0, damage=16, close=34, snap_chance=0.25, attack_range=10,
+                 attack_cooldown=1.0, give_up=300, chase_time=12.0, rest=6.0, swim_frames=sharks.SWIM, bite_frame=sharks.SWIM, jaws={"open": sharks.SWIM, "wide": sharks.SWIM + 1, "snap": sharks.SWIM + 2, "open_at": 36},
+                 fps=8.0, body=[22, 5], body_off=-1, mouth=29, climb=0.8, tilt=0.6, flip_cd=0.6, behind=0.25,
+                 turn_keep=0.6, drops=[["sharkfin", 0.5, 1, 1]],
+                 desc="Lead grey shark: a dark slate reef shark with a pointed snout, every fin tipped black and a pale flash along its flank, a cousin of the "
+                      "whitetip that behaves just like it: patrols the reef caverns, leaves you alone unless you hit "
+                      "it or crowd it, then hunts you for a while. At night it comes up to the Reef surface too.")),
     "tang": (tang, TANG_SWIM + 1, dict(U, ai="shoal", disposition="passive", hp=14, speed=18, burst=80, accel=170,
              turn=5.0, damage=6, attack_range=7, attack_cooldown=1.1, anger_time=10.0, alert_range=120,
              swim_frames=TANG_SWIM, bite_frame=TANG_SWIM, fps=6.0, body=[5, 4], body_off=0, mouth=8, climb=1.0,
              tilt=1.0, flip_cd=0.12, behind=0.12, turn_keep=0.85, pack=[3, 4], drops=[["snapper_glove", 0.03, 1, 1]],
              desc="Blue tang: royal-blue reef fish with a black palette mark and a yellow tail, in groups of 3-4. "
                   "Harmless until you hit one - then the whole group turns on you.")),
-    "moray": (moray_head, 2, dict(U, ai="moray", disposition="hostile", hp=45, damage=14, reach=44, trigger=56,
-              strike_speed=260.0, retract_speed=45.0, attack_cooldown=1.6, body_w=5, drops=[], **MORAY_BODY,
-              desc="Moray eel: lives in a burrow in the cave walls with only its head showing, jaws working. Swim "
-                   "close in front of it and it springs out a set distance and bites, then slides back in.")),
-    "seahorse_yellow": ((lambda f: seahorse(f, "yellow")), 2, dict(U, ai="hover", disposition="friendly", hp=6, speed=5,
-                        body=[3, 6], group="seahorse", drops=[],
-                        desc="Seahorse (yellow): bobs upright near the coral, fins fluttering, hardly moving.")),
-    "seahorse_orange": ((lambda f: seahorse(f, "orange")), 2, dict(U, ai="hover", disposition="friendly", hp=6, speed=5,
-                        body=[3, 6], group="seahorse", drops=[],
-                        desc="Seahorse (orange): bobs upright near the coral, fins fluttering, hardly moving.")),
+    "moray": (moray_head, 2, dict(MORAY_DEF, pattern="mottle", **MORAY_BODY,
+              desc="Green moray: a thick olive-green eel hidden in a burrow in the cave walls - all you see is the "
+                   "tip of its blunt snout and one small eye, its mouth slowly working. Swim close in front of it "
+                   "and it explodes out and bites, then slides back in.")),
+    "honeycomb_moray": ((lambda f: moray_head(f, "honeycomb_moray")), 2, dict(MORAY_DEF, pattern="net",
+              **{k: MORAYS["honeycomb_moray"][k] for k in ("body_col", "spot_col", "belly_col")},
+              desc="Honeycomb moray: a moray of pale yellow spots in a dark brown net, just as well hidden in the "
+                   "cave walls - only the snout pokes out. Get close in front of its hole and it strikes.")),
     "reef_snail": (snail, 3, dict(U, ai="crawler", temper="hermit", disposition="friendly", hp=6, speed=4,
                    shell_frame=2, drops=[],
                    desc="Reef snail: creeps along the cave floor under a banded spiral shell and pulls back inside "

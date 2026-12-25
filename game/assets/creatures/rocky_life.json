@@ -1,0 +1,50 @@
+[
+ {
+  "name": "blue_ringed_octopus",
+  "category": "creature",
+  "file": "assets/creatures/blue_ringed_octopus.png",
+  "frames": 10,
+  "behaviour": "crawler",
+  "biome": "rocky",
+  "ai": "crawler",
+  "temper": "mantis",
+  "side_view": true,
+  "disposition": "hostile",
+  "hp": 60,
+  "speed": 9,
+  "notice": 44,
+  "strike_range": 20,
+  "strike_damage": 75,
+  "venom": 6.0,
+  "wind_up": 0.3,
+  "attack_cooldown": 2.0,
+  "walk_frames": 6,
+  "angry_frames": [
+   6,
+   7
+  ],
+  "wind_frame": 8,
+  "strike_frame": 9,
+  "body": [
+   8,
+   7
+  ],
+  "glow_light": "#46c8ff",
+  "drops": [],
+  "desc": "Blue-ringed octopus: a small sandy-yellow octopus with blue rings, walking the Rocky Reef on curling arms, above and below. Leave it be and it leaves you be - but come close and its rings flash electric blue, it creeps after you and strikes with a venomous bite (75 + venom). Rare, and one of the deadliest things on the reef.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "octopus",
+  "eats": {
+   "kinds": [
+    "crab"
+   ],
+   "r": 70,
+   "max": 1
+  }
+ }
+]

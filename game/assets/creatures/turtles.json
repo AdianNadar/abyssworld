@@ -1,0 +1,162 @@
+[
+ {
+  "name": "sea_turtle",
+  "category": "creature",
+  "file": "assets/creatures/sea_turtle.png",
+  "frames": 7,
+  "biome": "reef",
+  "ai": "cruise",
+  "behaviour": "cruise",
+  "disposition": "friendly",
+  "hp": 300,
+  "speed": 11,
+  "shell": true,
+  "shell_frame": 6,
+  "shell_until": 80,
+  "swim_frames": 6,
+  "fps": 3,
+  "body": [
+   20,
+   11
+  ],
+  "drops": [],
+  "only_drops": true,
+  "baby": "sea_turtle_baby",
+  "baby_chance": 0.4,
+  "baby_n": [
+   1,
+   2
+  ],
+  "desc": "Green sea turtle: a big turtle with a smooth olive-brown shell, every scute rayed like a little sun, rowing slowly and peacefully through the Beginner Reef and the Kelp Forest, sometimes with a baby or two tucked in beside it. Hit it and it pulls into its shell and sinks, and stays shut until you're 10 blocks away. Very tough. Drops nothing.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "giant",
+  "eco_size": 5,
+  "eco_class": "passive",
+  "eco_pts": 3,
+  "prey_kind": "giant",
+  "eats": {
+   "kinds": [
+    "jelly"
+   ],
+   "r": 110,
+   "max": 4
+  },
+  "layer": [
+   8,
+   24
+  ]
+ },
+ {
+  "name": "sea_turtle_baby",
+  "category": "creature",
+  "file": "assets/creatures/sea_turtle_baby.png",
+  "frames": 7,
+  "biome": "reef",
+  "ai": "cruise",
+  "behaviour": "cruise",
+  "disposition": "friendly",
+  "hp": 40,
+  "speed": 11,
+  "shell": true,
+  "shell_frame": 6,
+  "shell_until": 80,
+  "swim_frames": 6,
+  "fps": 4,
+  "body": [
+   9,
+   5
+  ],
+  "drops": [],
+  "only_drops": true,
+  "follow_off": [
+   16,
+   10
+  ],
+  "desc": "Baby green sea turtle: a dark little hatchling with a pale rim to its shell and big flippers for its size, swimming tucked in beside a grown turtle. Hides in its shell when hit.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "young",
+  "eco_size": 3,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "young"
+ },
+ {
+  "name": "leatherback_turtle",
+  "category": "creature",
+  "file": "assets/creatures/leatherback_turtle.png",
+  "frames": 6,
+  "biome": "arctic",
+  "ai": "cruise",
+  "behaviour": "cruise",
+  "disposition": "friendly",
+  "hp": 420,
+  "speed": 12,
+  "swim_frames": 6,
+  "fps": 2.6,
+  "body": [
+   27,
+   12
+  ],
+  "drops": [],
+  "only_drops": true,
+  "baby": "leatherback_baby",
+  "baby_chance": 0.35,
+  "baby_n": [
+   1,
+   2
+  ],
+  "desc": "Leatherback turtle: the giant of turtles. No scutes - a ridged, leathery slate-black shell speckled white, tapering to a point, with huge clawless front flippers and a pink spot on its crown. It keeps itself warm, so it is the only turtle that swims the Arctic Waters, following the lion's mane jellies it eats. A rare sight, now and then with a baby or two. It can't hide in a shell: hit it and it just swims off.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "giant",
+  "eco_size": 5,
+  "eco_class": "passive",
+  "eco_pts": 4,
+  "prey_kind": "giant",
+  "eats": {
+   "kinds": [
+    "jelly"
+   ],
+   "r": 140,
+   "max": 4
+  },
+  "layer": [
+   14,
+   34
+  ]
+ },
+ {
+  "name": "leatherback_baby",
+  "category": "creature",
+  "file": "assets/creatures/leatherback_baby.png",
+  "frames": 6,
+  "biome": "arctic",
+  "ai": "cruise",
+  "behaviour": "cruise",
+  "disposition": "friendly",
+  "hp": 50,
+  "speed": 12,
+  "swim_frames": 6,
+  "fps": 3.4,
+  "body": [
+   11,
+   5
+  ],
+  "drops": [],
+  "only_drops": true,
+  "follow_off": [
+   20,
+   12
+  ],
+  "desc": "Baby leatherback: a little black hatchling striped with white keels, its white-edged flippers already huge, swimming close beside a grown leatherback.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "young",
+  "eco_size": 3,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "young"
+ }
+]

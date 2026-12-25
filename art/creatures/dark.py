@@ -27,6 +27,7 @@ No drops beyond the usual: every fish 1 fish guts, everything that glows biog (g
 """
 import math
 
+from art.creatures import sharks
 from pixelkit import Canvas, ramp
 from pixelkit.catalog import write_manifest
 from art.creatures.rarity import tag
@@ -49,38 +50,50 @@ GULP_SWIM = 6
 
 def gulper_eel(f):
     """Gulper (pelican) eel: a long thin black body tapering to a whip of a tail ending in a
-    glowing pink lure, and a head that is nearly all mouth - a huge loose jaw pouch.
-    0-5 swim (a wave runs down the body), 6 gulp (the pouch gapes wide)."""
+    glowing pink lure, and a head that is nearly all mouth: long thin jaws hinged far back,
+    always hanging open on a dark stretchy membrane, needle teeth along the rims, a tiny eye
+    right at the snout. 0-5 swim (a wave runs down the body, the jaw breathes), 6 gulp (the
+    jaws gape their widest)."""
     b = ramp("gulper", "#2a2630", dark=2, light=2)
     pouch = ramp("gulper_pouch", "#4a3a48", dark=2, light=1)
-    cv = Canvas(46, 17)
-    cy = 8.0
+    inside = (26, 8, 20)
+    cv = Canvas(50, 28)
+    cy = 11.0
     gulp = f == GULP_SWIM
     ph = (f % GULP_SWIM) / GULP_SWIM * math.tau
-    x0, x1 = 2, 32
+    x0, x1 = 2, 28
     mid = []
     for x in range(x0, x1 + 1):
         t = (x - x0) / (x1 - x0)                                     # 0 tail .. 1 head
         amp = 3.2 * (1.0 - t) ** 1.1 if not gulp else 1.0 * (1.0 - t)
         y = cy + math.sin(ph + t * 8.0) * amp
-        r = 0.2 + 1.6 * min(1.0, t * 1.6)
+        r = 0.2 + 2.0 * min(1.0, t * 1.5)
         mid.append((x, y, r))
     for x, y, r in mid:
         for yy in range(round(y - r), round(y + r) + 1):
             cv.set(x, yy, b[3] if yy < y - r * 0.3 else b[2])
     hy = mid[-1][1]
-    gape = 5.0 if gulp else 2.2
-    cv.poly([(31, hy - 2), (41, hy - 3), (45, hy - 1.5), (44, hy), (31, hy + 1)], b[2])          # upper jaw
-    cv.poly([(31, hy + 1), (44, hy + 0.5 + gape * 0.4), (43, hy + gape), (36, hy + gape + 1.5),
-             (31, hy + 3)], pouch[2])                                                              # the pouch
-    cv.line(32, round(hy + 2), 42, round(hy + gape), pouch[1])
+    hx = 27                                                          # the jaw hinge, far back
+    gape = 12.5 if gulp else 9.0 + 1.2 * math.sin(ph)
+    tipx = 46 if gulp else 47
+    lo = (tipx - 1, hy + gape)                                       # lower jaw tip
+    cv.poly([(hx + 1, hy + 0.5), (tipx + 1, hy - 1), lo], inside)                    # the mouth: a V from the hinge
+    cv.poly([(hx - 1, hy - 2.5), (tipx - 4, hy - 3.2), (tipx + 2, hy - 2.2), (tipx + 2, hy - 0.8),
+             (hx + 2, hy + 0.6)], b[2])                              # upper jaw: a long thin plate
+    cv.poly([(hx, hy + 1), lo, (lo[0] + 1, lo[1] + 1.4), (hx + 1, hy + 3)], b[3])   # lower jaw rod
     cv = finish(cv)
-    cv.line(33, round(hy + 0.5), 44, round(hy + 0.5 + (2 if gulp else 0)), (20, 10, 16))     # mouth line
-    if gulp:
-        cv.poly([(35, hy + 1), (43, hy + 1.5), (40, hy + 4), (35, hy + 3)], (24, 8, 18))
-    cv.set(41, round(hy - 2), (200, 200, 220))                                                  # tiny eye
+    for k in (2, 4):                                                 # the membrane's stretched folds
+        t = k / 6
+        cv.line(round(hx + 2 + (tipx - hx) * t * 0.9), round(hy), round(hx + (lo[0] - hx) * t),
+                round(hy + (lo[1] - hy) * t), pouch[1])
+    for x in range(hx + 6, tipx, 4):                                 # needle teeth along both rims
+        cv.set(x, round(hy), WHITE)
+        t = (x - hx) / (lo[0] - hx)
+        cv.set(x, round(hy + (lo[1] - hy) * t) - 1, WHITE)
+    cv.set(tipx, round(hy - 2.5), (210, 210, 230))                   # tiny eye at the snout
+    cv.set(tipx - 1, round(hy - 2.5), (20, 16, 24))
     tx, ty, _ = mid[0]
-    cv.set(tx - 1, round(ty), PINK, 1.0)                                                       # glowing tail lure
+    cv.set(tx - 1, round(ty), PINK, 1.0)                             # glowing tail lure
     cv.set(tx, round(ty), PINK, 1.0)
     cv.set(tx - 1, round(ty) - 1, (255, 200, 230), 0.8)
     return cv
@@ -198,43 +211,86 @@ ANG_SWIM = 4
 
 
 def deep_angler(f):
-    """Deep angler: a big-headed black anglerfish, wide jaw of needle teeth, a tiny body and
-    tail, and an illicium rod curving from its brow to a bright glowing lure. 0-3 hover (fins
-    and lure bob), 4 dash (rod back), 5 bite (jaw wide)."""
+    """Deep angler: a big, lumpy black anglerfish. A huge head with a jutting underbite, the jaw
+    crammed with long crooked fangs that poke out even when it is shut, warty skin pitted with
+    pale tubercles, a ragged crest of spines, a small sunken eye that glows a sickly white, a
+    gill slit, ragged fins, and a thick rod from its brow to a bright frilled lure. 0-3 hover
+    (fins, jaw and lure bob), 4 dash (rod back, jaws shut), 5 bite (jaws wide open)."""
+    import random as _r
     b = ramp("angler", "#24202a", dark=2, light=2)
-    cv = Canvas(32, 24)
-    cy = 15
+    inside = (30, 6, 16)
+    cv = Canvas(36, 28)
+    cy = 17
     dash = f == ANG_SWIM
     bite = f == ANG_SWIM + 1
     ph = (f if f < ANG_SWIM else 0) / ANG_SWIM * math.tau
-    cv.ellipse(15, cy, 9, 7, b[2])                                                          # huge head / body
-    cv.ellipse(13, cy - 2, 7, 4, b[3])
-    cv.poly([(7, cy - 2), (1, cy - 5 + math.sin(ph)), (2, cy + 1), (1, cy + 5 + math.sin(ph)), (7, cy + 3)], b[1])  # tail
-    cv.poly([(12, cy + 5), (9, cy + 8 + math.sin(ph + 1)), (14, cy + 6)], b[1])            # pectoral
-    gape = 5 if bite else (1 if dash else 3)
-    cv.poly([(16, cy + 1), (25, cy - 1), (26, cy + 1 + gape), (18, cy + 3 + gape)], (26, 8, 18))   # open maw
-    cv.line(17, cy + 1, 25, cy - 1, b[3])                                                   # upper lip
-    cv.line(18, cy + 3 + gape, 26, cy + 1 + gape, b[2])                                     # lower jaw
+    sw = math.sin(ph)
+    cv.poly([(6, cy - 2), (0, cy - 6 + sw), (2, cy - 1), (0, cy + 1), (2, cy + 2), (0, cy + 6 + sw),
+             (6, cy + 3)], b[1])                                                            # ragged tail
+    for i, x in enumerate(range(8, 16, 2)):                                                 # ragged crest of spines
+        cv.line(x, cy - 7, x - 1, cy - 10 - (i % 2) * 2 + round(sw * 0.5), b[1])
+    cv.ellipse(15, cy, 10.5, 8, b[2])                                                       # huge head / body
+    cv.ellipse(13, cy - 3, 7.5, 4, b[3])                                                    # domed back
+    gape = 10 if bite else (1.0 if dash else 5.0 + 0.8 * sw)
+    lj = (31, cy - 1 - gape * 0.35)                                                         # underbite: the lower jaw juts past
+    cv.poly([(16, cy), (29, cy - 3), (lj[0], lj[1] + gape * 0.2 + 1.5), (30, cy + 3 + gape),
+             (18, cy + 5 + gape * 0.6)], inside)                                            # the maw
+    cv.poly([(15, cy - 1), (28, cy - 4), (29, cy - 2.5), (17, cy + 1)], b[3])               # upper lip
+    cv.poly([(17, cy + 4 + gape * 0.5), (30, cy + 2 + gape), (lj[0] + 1, cy + 2.5 + gape),
+             (31, cy + 4.5 + gape), (18, cy + 7 + gape * 0.5)], b[2])                       # heavy lower jaw
+    cv.poly([(11, cy + 5), (7, cy + 9 + math.sin(ph + 1)), (10, cy + 9.5), (13, cy + 6)], b[1])   # ragged pectoral
     cv = finish(cv)
-    for x in range(18, 26, 2):                                                               # needle teeth
-        cv.set(x, cy, WHITE)
-        cv.set(x + 1, cy + 2 + gape, WHITE)
-    cv.set(19, cy - 4, (200, 210, 220))                                                      # small eye
-    cv.set(20, cy - 4, EYE)
-    bob = math.sin(ph) * 1.0
-    pts = []                                                                                 # the rod, from the brow
-    for i in range(10):
-        t = i / 9
-        x = 16 + (12 if not dash else 6) * t
-        y = cy - 7 - 8 * math.sin(t * math.pi * 0.85) + (bob * t)
+    rnd = _r.Random(13)
+    for _ in range(26):                                                                     # warts and pits
+        x, y = rnd.uniform(6, 25), rnd.uniform(cy - 7, cy + 6)
+        c = cv.get(round(x), round(y))
+        if c[3] and c[:3] != inside and sum(c[:3]) < 260:
+            cv.set(round(x), round(y), b[4] if rnd.random() < 0.55 else b[0])
+    for x in range(7, 15, 2):                                                               # lateral line
+        cv.set(x, cy + 1 + (x % 4 == 1), b[4])
+    cv.line(14, cy - 2, 14, cy + 3, b[0])                                                   # gill slit
+    cv.line(18, round(cy + 4 + gape * 0.5), 31, round(cy + 2.5 + gape), b[4])              # the lower jaw's lip
+    cv.line(16, cy, 28, cy - 3, b[4])                                                       # the upper lip
+    fang = WHITE
+    up = [(19, 4), (22, 2), (25, 5), (28, 3)]                                               # long crooked fangs
+    for x, L in up:
+        y0 = round(cy - 4 + (29 - x) * 0.25)
+        for k in range(L):
+            cv.set(x + (1 if k == L - 1 and x % 4 == 0 else 0), y0 + 1 + k, fang)
+    lo = [(20, 5), (23, 3), (26, 6), (29, 3), (31, 5)]
+    for x, L in lo:
+        y0 = round(cy + 3 + gape - (x - 18) * 0.15)
+        for k in range(L):
+            cv.set(x - (1 if k == L - 1 and x % 4 == 1 else 0), y0 - 1 - k, fang)
+    cv.set(21, cy - 6, (40, 30, 40))                                                        # sunken socket
+    cv.set(22, cy - 6, (40, 30, 40))
+    cv.set(20, cy - 5, (232, 236, 214), 0.7)                                                # sickly glowing eye
+    cv.set(21, cy - 5, (14, 10, 16))
+    cv.set(22, cy - 5, (232, 236, 214), 0.7)
+    cv.set(21, cy - 4, (180, 186, 160), 0.4)
+    bob = sw * 1.2
+    pts = []                                                                                # the rod, from the brow
+    for i in range(11):
+        t = i / 10
+        x = 17 + (13 if not dash else 6) * t
+        y = cy - 8 - 9 * math.sin(t * math.pi * 0.85) + (bob * t)
         pts.append((x, y))
-    for (x, y) in pts:
-        cv.set(round(x), round(y), (70, 64, 80))
-    lx, ly = round(pts[-1][0]), round(pts[-1][1]) + 1                                         # the lure
-    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-        cv.set(lx + dx, ly + dy, (230, 255, 250), 1.0)
-    for dx, dy in ((-1, 0), (2, 0), (0, -1), (1, -1), (0, 2), (1, 2)):
-        cv.set(lx + dx, ly + dy, (120, 240, 230), 0.8)
+    for i, (x, y) in enumerate(pts):
+        cv.set(round(x), round(y), (78, 70, 88))
+        if i < 3:
+            cv.set(round(x), round(y) + 1, (60, 54, 70))                                    # thick at the base
+    lx, ly = round(pts[-1][0]), round(pts[-1][1]) + 1                                        # the lure
+    for dy in range(-4, 6):                                                                 # a soft halo round the lure
+        for dx in range(-4, 6):
+            r = math.hypot(dx - 0.5, dy - 0.5)
+            if 1.6 < r <= 4.4 and not cv.get(lx + dx, ly + dy)[3]:
+                a = int(150 * (1 - (r - 1.6) / 2.8) + 40)
+                cv.set(lx + dx, ly + dy, (140, 255, 240, a), 1.0)
+    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 0), (2, 0), (-1, 1), (2, 1), (0, -1), (1, -1), (0, 2), (1, 2)):
+        cv.set(lx + dx, ly + dy, (240, 255, 252) if 0 <= dx <= 1 and 0 <= dy <= 1 else (150, 250, 236), 1.0)
+    for k, dx in enumerate((-1, 1, 2)):                                                     # dangling frills
+        for dy in range(2, 4 + k % 2):
+            cv.set(lx + dx, ly + dy + round(sw * 0.4 * k), (90, 210, 200), 0.6)
     return cv
 
 
@@ -418,14 +474,15 @@ def goliath_front(f):
 SPECIES = {
     "gulper_eel": (gulper_eel, GULP_SWIM + 1, dict(D, ai="eel", disposition="hostile", hp=80, speed=20, burst=72,
                    accel=110, turn=3.0, attack_turn=3.8, damage=26, notice=120, attack_range=10, attack_cooldown=1.8,
-                   swim_frames=GULP_SWIM, bite_frame=GULP_SWIM, fps=5.0, body=[14, 3], body_off=4, mouth=20,
+                   swim_frames=GULP_SWIM, bite_frame=GULP_SWIM, fps=5.0, body=[13, 3], body_off=-3, mouth=21,
                    climb=1.4, tilt=1.4, flip_cd=0.3, behind=0.2, turn_keep=0.8, drops=[["depth_gauge", 0.02, 1, 1]],
-                   desc="Gulper eel: a long, thin black eel that is almost all mouth - a huge loose pouch of a jaw - "
+                   desc="Gulper eel: a long, thin black eel that is almost all mouth - long jaws that always hang wide open on a stretchy pouch - "
                         "with a whip of a tail ending in a glowing pink lure. It winds through the Dark Caverns; when it "
                         "sees you it slides in and gulps, then backs off and comes again.")),
-    "lanternshark": (lanternshark, LS_SWIM + 1, dict(D, ai="hunter", disposition="hostile", hp=70, speed=24, burst=88,
+    "lanternshark": ((lambda f: sharks.shark(f, sharks.LANTERN)), sharks.SWIM + sharks.BITE, dict(D, ai="hunter", disposition="hostile", hp=70, speed=24, burst=88,
                      accel=90, turn=3.0, attack_turn=3.6, damage=18, notice=140, attack_range=9, attack_cooldown=1.1,
-                     give_up=300, chase_time=14.0, rest=4.0, swim_frames=LS_SWIM, bite_frame=LS_SWIM, fps=5.0,
+                     give_up=300, chase_time=14.0, rest=4.0, swim_frames=sharks.SWIM, bite_frame=sharks.SWIM, fps=8.0,
+                     jaws={"open": sharks.SWIM, "wide": sharks.SWIM + 1, "snap": sharks.SWIM + 2, "open_at": 22},
                      body=[11, 3], body_off=0, mouth=13, climb=0.8, tilt=0.8, flip_cd=0.4, behind=0.25,
                      turn_keep=0.62, pack=[2, 3], drops=[["depth_gauge", 0.02, 1, 1]],
                      desc="Lanternshark: a small, slim black shark whose belly and flanks are dotted with glowing blue "
@@ -449,10 +506,11 @@ SPECIES = {
                               "3 s. Touching the squid hurts too.")),
     "deep_angler": (deep_angler, ANG_SWIM + 2, dict(D, ai="ambusher", disposition="hostile", hp=120, speed=6, burst=150,
                     accel=260, turn=2.5, damage=34, sight=110, attack_range=12, attack_cooldown=2.8,
-                    swim_frames=ANG_SWIM, dash_frame=ANG_SWIM, bite_frame=ANG_SWIM + 1, fps=3.0, body=[9, 6],
-                    body_off=0, mouth=14, climb=0.6, tilt=0.6, flip_cd=0.5, behind=0.3, turn_keep=0.6,
-                    light_col="bff8f0", light_k=1.0, light_energy=1.5, drops=[["depth_gauge", 0.02, 1, 1], ["metal_detector", 0.05, 1, 1]],
-                    desc="Deep angler: a big-headed black anglerfish, its wide jaw full of needle teeth. The bright "
+                    swim_frames=ANG_SWIM, dash_frame=ANG_SWIM, bite_frame=ANG_SWIM + 1, fps=3.0, body=[10, 7],
+                    body_off=3, mouth=14, climb=0.6, tilt=0.6, flip_cd=0.5, behind=0.3, turn_keep=0.6,
+                    light_col="bff8f0", light_k=1.9, light_energy=2.8, drops=[["depth_gauge", 0.02, 1, 1], ["metal_detector", 0.05, 1, 1]],
+                    desc="Deep angler: a big, lumpy black anglerfish with a jutting jaw crammed with long crooked fangs and "
+                         "a small eye that glows a sickly white. The bright "
                          "lure on its rod lights up the caverns all around it - follow the light and it lunges.")),
     "dark_goliath": ((lambda f: dark_grouper(f, 2.0)), GOL_SWIM + 3, dict(
         D, ai="dark_goliath", disposition="hostile", boss=True, boss_n=3, title="The Dark Goliath", hp=4900,

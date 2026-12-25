@@ -82,6 +82,11 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 	home = pos
 	sprite = Sprite2D.new()
 	sprite.texture = d.tex
+	if d.has("skins"):                                    # look variants (bull shark scars): one per creature
+		var sk: Array = d.skins
+		var path := "res://" + str(sk[_rng.randi() % sk.size()])
+		if ResourceLoader.exists(path):
+			sprite.texture = load(path)
 	sprite.hframes = int(d.frames)
 	add_child(sprite)
 	add_to_group("creatures")
@@ -134,6 +139,8 @@ func leader() -> Node2D:
 
 # ------------------------------------------------------------------ main loop
 func _process(delta: float) -> void:
+	if not is_instance_valid(player):
+		player = world.player                           # what it chased was freed
 	_t += delta
 	_timer -= delta
 	_atk_cd -= delta
@@ -148,7 +155,12 @@ func _process(delta: float) -> void:
 		"flock": _flock(delta, to_p)
 		"stalker": _stalker(delta, to_p)
 		"charger": _charger(delta, to_p)
-		"pod": _pod(delta, to_p)
+		"pod":
+			if has_meta("hunting"):
+				_hunt_mark(to_p, _f("burst", _f("speed", 30.0) * 2.2))
+			else:
+				_pod(delta, to_p)
+	_nav_chase()
 	_avoid(delta)
 	_locomote(delta)
 	_animate(delta)
@@ -160,6 +172,10 @@ func _flock(delta: float, to_p: Vector2) -> void:
 	var dist := to_p.length()
 	var cruise := _f("speed", 34.0)
 	var lead := leader()
+	if has_meta("hunting") and state != "flee":          # eco hunt: darts after a krill / little fish
+		_stroke = 1.0
+		_hunt_mark(to_p, _f("dash", 95.0))
+		return
 	if state == "flee":                                  # the whole pack bursts away
 		want_dir = _away(-to_p)
 		want_speed = _f("dash", 95.0)
@@ -274,17 +290,26 @@ func _stalker(delta: float, to_p: Vector2) -> void:
 			accel_k = 1.6
 			turn_k = _f("attack_turn", 1.1) / _f("turn", 0.45)
 			if mp.distance_to(player.global_position) < _f("attack_range", 14.0) + 6.0:
-				world.hurt_player(_f("damage", 34.0), mp)
+				world.hurt_player(_f("damage", 34.0), mp, self)
 				_atk_cd = _f("attack_cooldown", 2.6)
 				_approaches += 1
 				state = "bite"
 				_timer = 0.55
+			elif def.has("jaws"):                       # jaws part as it closes in, gape wide just before contact
+				var md := mp.distance_to(player.global_position)
+				if md < _f("attack_range", 14.0) + 18.0:
+					_frame_over = int(def.jaws.wide)
+				elif md < float(def.jaws.get("open_at", 40.0)):
+					_frame_over = int(def.jaws.open)
 			elif _timer <= 0.0:
 				_approaches += 1
 				state = "pass"
 				_timer = 2.5
 		"bite":
-			_frame_over = int(def.bite_frame) + (0 if _timer > 0.3 else 1)
+			if def.has("jaws"):                         # the snap, then the jaws close
+				_frame_over = int(def.jaws.snap) if _timer > 0.32 else -1
+			else:
+				_frame_over = int(def.bite_frame) + (0 if _timer > 0.3 else 1)
 			want_speed = _f("burst", 46.0) * 0.7
 			if _timer <= 0.0:
 				state = "pass"
@@ -370,7 +395,7 @@ func _charger(delta: float, to_p: Vector2) -> void:
 			var tp := mouth()
 			if tp.distance_to(player.global_position) < _f("attack_range", 16.0) + 4.0 \
 					or global_position.distance_to(player.global_position) < body().y + 6.0:
-				world.hurt_player(_f("damage", 42.0), tp)
+				world.hurt_player(_f("damage", 42.0), tp, self)
 				player.velocity += heading * 160.0
 				_end_charge()
 			elif _timer <= 0.0 or (heading.dot(to_p) < -20.0):  # missed: thundered past you
@@ -442,7 +467,7 @@ func _pod(delta: float, to_p: Vector2) -> void:
 				turn_k = 1.3
 				accel_k = 2.0
 				if tp.distance_to(player.global_position) < _f("attack_range", 12.0) + 5.0 and _atk_cd <= 0.0:
-					world.hurt_player(_f("damage", 26.0), tp)
+					world.hurt_player(_f("damage", 26.0), tp, self)
 					_atk_cd = _f("attack_cooldown", 1.8)
 					state = "swing"
 					_timer = _rng.randf_range(1.2, 2.0)
@@ -503,6 +528,13 @@ func _away(away: Vector2) -> Vector2:
 
 ## Stay within a band of the water column (fractions from the ice ceiling to the seabed).
 func _keep_band(lo: float, hi: float) -> void:
+	var band: Vector2 = world.layer_band(def, position.x, position.y)
+	if band != Vector2.INF:                             # its own height layer (niches.py) instead
+		if position.y < band.x:
+			want_dir = Vector2(want_dir.x, absf(want_dir.y) + 0.25).normalized()
+		elif position.y > band.y:
+			want_dir = Vector2(want_dir.x, -absf(want_dir.y) - 0.25).normalized()
+		return
 	if world.ceil_y.is_empty():
 		return
 	var cx := clampi(int(position.x / world.TILE), 0, world.W - 1)
@@ -517,6 +549,22 @@ func _keep_band(lo: float, hi: float) -> void:
 
 ## Look-ahead: if the way ahead is blocked, pick the nearest clear pitch it is allowed to swim
 ## at on its current side; if every one is blocked, want to go back the other way (turn round).
+## Chasing something rock is in the way of: follow world.nav's way round instead of
+## pushing straight at it; and ease away from other creatures crowding this one.
+const NAV_STATES := ["hunt", "attack", "interest"]
+func _nav_chase() -> void:
+	if not state in NAV_STATES or not is_instance_valid(player):
+		return
+	var b := body()
+	var h := Vector2(b.y, b.y)
+	var way: Vector2 = world.nav.route(self, global_position, player.global_position, h)
+	if way != Vector2.ZERO:
+		want_dir = way
+	var push: Vector2 = world.nav.crowd(self, maxf(10.0, b.y * 2.0 + 6.0))
+	if push != Vector2.ZERO:
+		want_dir = (want_dir + push * 0.04).normalized()
+
+
 func _avoid(delta: float) -> void:
 	_avoid_t -= delta
 	if _avoid_t <= 0.0:
@@ -746,3 +794,12 @@ func hurt(amount: float, from: Vector2, knock: float) -> bool:
 		world.creature_died(self)
 		return true
 	return false
+
+
+## Eco hunt (eco_hunt.gd pointed `player` at the prey's mark): straight at it; the bite at the mouth
+## goes through world.hurt_player, which hands it to the hunt (the prey is taken).
+func _hunt_mark(to_p: Vector2, spd: float) -> void:
+	want_dir = world.nav.dir(self, global_position, player.global_position, Vector2(body().y, body().y))
+	want_speed = spd
+	if to_p.length() < maxf(8.0, body().x * 0.6):
+		world.hurt_player(0.0, global_position, self)

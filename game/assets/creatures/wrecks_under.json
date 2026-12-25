@@ -46,7 +46,16 @@
   ],
   "desc": "Ghost eel: a long, pale, see-through eel with a ribbon fin and glowing spots, winding through the buried wrecks. When it sees you it slides in to bite; the bite stings (3 damage per second for 6 s). Then it backs off and comes again.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "layer": [
+   2,
+   10
+  ]
  },
  {
   "name": "grouper",
@@ -95,7 +104,20 @@
   ],
   "desc": "Grouper: a slow, heavy fish a little bigger than you, mottled brown and olive so it all but vanishes against the wreck timber. It ignores you - until you come close. Then it lumbers after you and bites with its huge mouth.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish",
+    "crab"
+   ],
+   "r": 80,
+   "max": 3
+  }
  },
  {
   "name": "grouper_young",
@@ -145,7 +167,20 @@
   ],
   "desc": "Young grouper: a small, blotchy brown grouper. Just as grumpy as the adults when you come close, just less of a bite.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish",
+    "crab"
+   ],
+   "r": 80,
+   "max": 2
+  }
  },
  {
   "name": "ghost_louse",
@@ -185,7 +220,12 @@
   ],
   "desc": "Ghost louse: a big pale isopod, about half your size, walking the floors of the buried wrecks where they infest; now and then one kicks off and floats a little way. Come close and it scuttles at you and nips. Drops an Isopod Husk.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 1,
+  "prey_kind": "louse"
  },
  {
   "name": "ghost_louse_large",
@@ -225,7 +265,12 @@
   ],
   "desc": "Large ghost louse: a rarer isopod as big as you, walking the wreck-cave floors. Slow, but it nips hard. Drops 2-3 Isopod Husks.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "crust",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "louse"
  },
  {
   "name": "bonefish",
@@ -275,6 +320,11 @@
   ],
   "desc": "Bonefish: a drifting fish skeleton with ember eyes. When it sees you it shudders, then shoots at you in a straight line - it can't turn once it goes - and bursts into bones on whatever it hits, hurting everything close by.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish"
  }
 ]

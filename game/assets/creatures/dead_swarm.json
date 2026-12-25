@@ -41,7 +41,12 @@
   "only_drops": true,
   "desc": "The Dead Swarm: a huge school of drowned ghosts circling a pulsing ghost-pearl core. Summoned by holding an Empty Ghost Pearl up for 5 seconds at night above The Wrecks. Only the core can be hurt, and it can be hit at any time; every ghost dies in one hit, but more keep pouring out of the core. Between attacks the swarm schools round you and strikes in coordinated packs. Attack 1: most of the swarm fades away and three waves of fused ghost masses fly at you from one side of the screen while the core sits still. Attack 2: the whole swarm melts into one living blob that follows you until you break it apart. At half health it fuses round the core into a ghost shark twice the size of a bull shark that vanishes and strikes again from another side after every hit, shrinking until only the core is left. Drops the Vengeful Ghost Pearl.",
   "rarity": "unique",
-  "rarity_name": "Unique"
+  "rarity_name": "Unique",
+  "niche": "none",
+  "eco_size": 5,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  },
  {
   "name": "damned_fish",
@@ -61,7 +66,12 @@
   "only_drops": true,
   "desc": "Damned fish: a ghostfish gone feral, with spiked back and belly, a hooked jaw and red glowing eyes. Part of The Dead Swarm: hangs off to one side of you with its packmates, eyes flaring, then they ram through you together from different sides. Dies in one hit; the core sends out more.",
   "rarity": "hidden",
-  "rarity_name": "Hidden"
+  "rarity_name": "Hidden",
+  "niche": "none",
+  "eco_size": 3,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  },
  {
   "name": "wrecked_mini",
@@ -81,7 +91,12 @@
   "only_drops": true,
   "desc": "Wrecked mini: a tiny ghost fry, bigger than plankton but smaller than any fish, with one cyan glowing eye. Part of The Dead Swarm: whole clouds of them rush in and swirl round you, stinging on contact. Dies in one hit; the core sends out more.",
   "rarity": "hidden",
-  "rarity_name": "Hidden"
+  "rarity_name": "Hidden",
+  "niche": "none",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  },
  {
   "name": "vengeful_snapper",
@@ -102,6 +117,11 @@
   "only_drops": true,
   "desc": "Vengeful snapper: a bass-sized ghost snapper, ribs showing, with violet glowing eyes and a huge fanged gape. The hardest hitter in The Dead Swarm: it closes in, throws its jaws open and lunges. Dies in one hit; the core sends out more.",
   "rarity": "hidden",
-  "rarity_name": "Hidden"
+  "rarity_name": "Hidden",
+  "niche": "none",
+  "eco_size": 3,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  }
 ]

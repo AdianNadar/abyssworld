@@ -4,27 +4,27 @@
   "category": "background",
   "file": "assets/bg/rocky_far.png",
   "parallax": 0.08,
-  "desc": "Rocky Reef far layer: hazy blue-grey hills, flat-topped buttes and distant pinnacles with faint strata."
+  "desc": "Rocky Reef far layer: hazy blue-grey mounds, cave masses with tiny dark mouths, terraces and a few pillars."
  },
  {
   "name": "rocky_far2",
   "category": "background",
   "file": "assets/bg/rocky_far2.png",
   "parallax": 0.18,
-  "desc": "Rocky Reef second layer: hoodoos with cap stones, natural stone arches and mesas, layered strata."
+  "desc": "Rocky Reef second layer: dusty terracotta cave masses with stacked openings, terrace cliffs, a slab shelter, boulder piles and broken pillars."
  },
  {
   "name": "rocky_mid",
   "category": "background",
   "file": "assets/bg/rocky_mid.png",
   "parallax": 0.3,
-  "desc": "Rocky Reef mid layer: eroded pillars with strata and cracks, ledges with weed tufts, stacked boulders; warm rust rim light, orange sponges and red urchins."
+  "desc": "Rocky Reef mid layer: the orange-brown sediment rock of the seabed: a big cave mass with stacked tunnel mouths, a terrace, chunky pillars, outcrops and boulder piles with pebble speckle and sand on the tops; urchins, starfish, crabs and anemones on the ledges."
  },
  {
   "name": "rocky_near",
   "category": "background",
   "file": "assets/bg/rocky_near.png",
   "parallax": 0.48,
-  "desc": "Rocky Reef near layer: darkest; huge boulders, pillar bases and a broken stone arch framing the view."
+  "desc": "Rocky Reef near layer: darkest; boulder piles, outcrops, a slab shelter and a pillar framing the view, with critter silhouettes."
  }
 ]

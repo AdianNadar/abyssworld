@@ -1,0 +1,130 @@
+[
+ {
+  "name": "midshipman",
+  "category": "creature",
+  "file": "assets/creatures/midshipman.png",
+  "frames": 2,
+  "behaviour": "ambush",
+  "biome": "kelp",
+  "ai": "ambush",
+  "disposition": "hostile",
+  "hp": 40,
+  "speed": 30,
+  "contact_damage": 10,
+  "lunge": 40,
+  "lunge_damage": 20,
+  "lunge_speed": 165,
+  "lunge_cd": 2.2,
+  "ground": true,
+  "buried_rest": true,
+  "body": [
+   12,
+   3
+  ],
+  "glow_light": "#a8dcff",
+  "drops": [],
+  "desc": "Midshipman: lies buried in the sand with only its goggle eyes showing. Swim over it and it bursts out, mouth wide, rows of glowing pearl dots blazing along its belly, and bites (20), then settles back into the sand.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 50,
+   "max": 2
+  }
+ },
+ {
+  "name": "mangrove_snapper",
+  "category": "creature",
+  "file": "assets/creatures/mangrove_snapper.png",
+  "frames": 6,
+  "behaviour": "chase",
+  "biome": "kelp",
+  "ai": "",
+  "disposition": "hostile",
+  "hp": 60,
+  "damage": 16,
+  "speed": 58,
+  "aggro_range": 110,
+  "attack_range": 12,
+  "attack_cooldown": 0.8,
+  "pack": [
+   2,
+   3
+  ],
+  "swim_frames": 6,
+  "fps": 6,
+  "body": [
+   13,
+   5
+  ],
+  "tilt": 0.35,
+  "drops": [],
+  "desc": "Mangrove snapper: big orange-grey snappers with a dark stripe through the eye and two fangs that show even with the mouth shut. They roam in loose groups and chase you down, biting.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "crab",
+    "fish"
+   ],
+   "r": 100,
+   "fish_max": 1,
+   "max": 2
+  },
+  "graze": true,
+  "layer": [
+   3,
+   12
+  ]
+ },
+ {
+  "name": "fangtooth",
+  "category": "creature",
+  "file": "assets/creatures/fangtooth.png",
+  "frames": 6,
+  "behaviour": "chase",
+  "biome": "night",
+  "when": "night",
+  "ai": "",
+  "disposition": "hostile",
+  "hp": 45,
+  "damage": 18,
+  "speed": 52,
+  "aggro_range": 120,
+  "attack_range": 10,
+  "attack_cooldown": 0.8,
+  "relentless": true,
+  "swim_frames": 6,
+  "fps": 6,
+  "body": [
+   10,
+   6
+  ],
+  "tilt": 0.3,
+  "drops": [],
+  "desc": "Fangtooth: a rough brown deep-sea fish, all head and teeth - the biggest fangs for its size of any fish. It comes up at night, chases you down and keeps on biting.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "layer": [
+   10,
+   26
+  ]
+ }
+]

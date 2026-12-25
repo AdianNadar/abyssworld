@@ -41,7 +41,7 @@ func _ready() -> void:
 				if str(pr.id) == want:
 					Saves.start_preset.call_deferred(pr)
 					return
-	if args.any(func(a): return str(a).begins_with("--shot") or str(a).begins_with("--structs") or str(a).begins_with("--survey") or str(a).begins_with("--biome") or str(a).begins_with("--start") or str(a).begins_with("--swarm") or str(a).begins_with("--bosstest") or str(a) == "--props" or str(a).begins_with("--pearls") or str(a).begins_with("--tank")):
+	if args.any(func(a): return str(a).begins_with("--shot") or str(a).begins_with("--structs") or str(a).begins_with("--survey") or str(a).begins_with("--biome") or str(a).begins_with("--start") or str(a).begins_with("--swarm") or str(a).begins_with("--bosstest") or str(a) == "--props" or str(a).begins_with("--pearls") or str(a).begins_with("--tank") or str(a) == "--zoo" or str(a) == "--gallery" or str(a).begins_with("--perf")):
 		Saves.start_dev.call_deferred()
 		return
 	Game.world = null

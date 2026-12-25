@@ -2533,7 +2533,7 @@ def build():
              desc="While held: everything nearby notices you from twice as far, and even passive creatures come for you (Dark Lure)."),
         dict(id="fish_juice", name="Fish Juice", type="consumable", heal=30, buff="juiced", buff_time=30, sick_time=60,
              desc="Heals 30 life and gives Juiced for 30s: +15% speed, double regeneration, +5% damage, +10% mining speed. Leaves you Seasick for 1 min (no more juice)."),
-        dict(id="dolphin_mount", name="Dolphin Whistle", type="mount", mount="dolphin", speed=210,
+        dict(id="dolphin_mount", name="Dolphin Whistle", type="mount", mount="bottlenose_dolphin", speed=210,
              desc="Calls a dolphin to ride. Put it in the mount slot and press R (or click it) to ride and dismount."),
         dict(id="octo_arm", name="Octo's Arm", type="hook", range=10, hold=5.0, cooldown=2.0,
              desc="A grappling tentacle (10 tiles). Fires toward the cursor and curls as it flies. Grabs blocks (holds you for 5s, swim to let go) or creatures: lighter ones are dragged to you, heavier ones drag you. Put it in the hook slot and press Q, or click it."),

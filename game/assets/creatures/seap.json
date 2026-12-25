@@ -84,7 +84,12 @@
   "only_drops": true,
   "desc": "S.E.A.P.: a vast titanium probe that answered the lab's beacon, all riveted plate and one great sensor eye. It walks the water on spider legs that fold away when it jets, zooming at you on its stern jets; it snaps its claws at you up close, and it sweeps a laser from its eye that cuts through rock. For every 1/20 of its health you strip off, it sends out a pair of mini probes. At 1/3 health it is corrupted: its eye turns red, its laser burns hotter and swings wildly, and it moves erratically.",
   "rarity": "unique",
-  "rarity_name": "Unique"
+  "rarity_name": "Unique",
+  "niche": "none",
+  "eco_size": 5,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  },
  {
   "name": "seap_probe",
@@ -106,6 +111,11 @@
   "found": "Sent out by S.E.A.P.",
   "desc": "S.E.A.P. mini probe: a little titanium drone pod with one eye and a thruster. It darts round you, rams you and fires small zaps.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "none",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  }
 ]

@@ -39,7 +39,23 @@
   "drops": [],
   "desc": "Kelp bass: sturdy olive-brown bass with pale blotches, cruising the Kelp Forest's underground caves in groups of 2-3. Leave them be - hit one and the group turns on you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "shoal",
+  "eco_size": 3,
+  "eco_class": "defensive",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 100,
+   "max": 1
+  },
+  "layer": [
+   4,
+   14
+  ]
  },
  {
   "name": "greenling",
@@ -66,7 +82,12 @@
   "drops": [],
   "desc": "Greenling: little mottled green-brown fish hiding among the plants of the kelp caves.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "sea_cucumber_stripe",
@@ -93,7 +114,12 @@
   "group": "sea_cucumber",
   "desc": "Sea cucumber (striped): a fat neon-green cucumber with dark bands and glowing rims, inching along the kelp-cave floors. Drops a cucumber.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "cucumber"
  },
  {
   "name": "sea_cucumber_dots",
@@ -120,7 +146,12 @@
   "group": "sea_cucumber",
   "desc": "Sea cucumber (dotted): a deep green cucumber speckled with glowing neon dots, inching along the kelp-cave floors. Drops a cucumber.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "cucumber"
  },
  {
   "name": "moss_monster",
@@ -169,6 +200,11 @@
   ],
   "desc": "Moss monster: a bass-sized fish so overgrown with moss and weed that it vanishes into the vegetation. Slow, but aggressive: it spots you from far off, lunges out of the weed and bites, and comes again quickly. At night they leave the caves and lurk in the kelp forest above.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "other"
  }
 ]

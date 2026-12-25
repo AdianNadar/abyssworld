@@ -32,6 +32,8 @@ func setup(w: Node2D, p: Vector2, seed_: int, front: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if not world._in_view(position, 64.0):              # off screen: just bob in place (perf)
+		return
 	var p: Node2D = world.player
 	var d := position - p.global_position
 	if d.length() < 14.0:                                # nudged by the swimmer

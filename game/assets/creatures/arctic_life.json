@@ -1,0 +1,350 @@
+[
+ {
+  "name": "flying_squid",
+  "category": "creature",
+  "file": "assets/creatures/flying_squid.png",
+  "frames": 8,
+  "behaviour": "wander",
+  "biome": "arctic",
+  "swim_frames": 8,
+  "fps": 9,
+  "tilt": 0.6,
+  "drops": [],
+  "ai": "",
+  "disposition": "hostile",
+  "hp": 40,
+  "damage": 12,
+  "speed": 60,
+  "aggro_range": 44,
+  "attack_range": 10,
+  "attack_cooldown": 0.9,
+  "body": [
+   10,
+   3
+  ],
+  "when": "night",
+  "brood": [
+   [
+    "flying_squid",
+    2,
+    4
+   ]
+  ],
+  "brood_chance": 0.8,
+  "baby": "flying_squid_baby",
+  "baby_chance": 0.4,
+  "baby_n": [
+   1,
+   2
+  ],
+  "desc": "Flying squid: a sleek red-brown squid with big diamond fins and long clubbed tentacles. Quick and jumpy, it jets about in bursts and bites if you come close.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "fish",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "squid",
+  "eats": {
+   "kinds": [
+    "krill",
+    "fish"
+   ],
+   "r": 110,
+   "fish_max": 1,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    3
+   ],
+   "max": 2
+  },
+  "layer": [
+   40,
+   82
+  ]
+ },
+ {
+  "name": "flying_squid_baby",
+  "category": "creature",
+  "file": "assets/creatures/flying_squid_baby.png",
+  "frames": 8,
+  "behaviour": "wander",
+  "biome": "arctic",
+  "swim_frames": 8,
+  "fps": 10,
+  "tilt": 0.6,
+  "drops": [],
+  "ai": "",
+  "disposition": "hostile",
+  "hp": 14,
+  "damage": 5,
+  "speed": 60,
+  "aggro_range": 36,
+  "attack_range": 7,
+  "attack_cooldown": 0.9,
+  "body": [
+   6,
+   2
+  ],
+  "young": true,
+  "desc": "Baby flying squid: a little red-brown squid, all eyes, darting in quick bursts. It nips if you come close.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 1,
+  "prey_kind": "squid",
+  "eats": {
+   "kinds": [
+    "krill"
+   ],
+   "r": 70,
+   "max": 1
+  }
+ },
+ {
+  "name": "armhook_squid",
+  "category": "creature",
+  "file": "assets/creatures/armhook_squid.png",
+  "frames": 8,
+  "behaviour": "wander",
+  "biome": "arctic",
+  "swim_frames": 8,
+  "fps": 5,
+  "tilt": 0.6,
+  "drops": [],
+  "ai": "",
+  "disposition": "friendly",
+  "hp": 36,
+  "speed": 22,
+  "body": [
+   9,
+   3
+  ],
+  "brood": [
+   [
+    "armhook_squid",
+    1,
+    2
+   ]
+  ],
+  "brood_chance": 0.6,
+  "baby": "armhook_squid_baby",
+  "baby_chance": 0.35,
+  "baby_n": [
+   1,
+   2
+  ],
+  "desc": "Armhook squid: a pale, see-through peach-pink squid with little round fins and long arms lined with dark hooks. Slow and peaceful.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "fish",
+  "eco_size": 3,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "squid",
+  "eats": {
+   "kinds": [
+    "krill"
+   ],
+   "r": 100,
+   "meals": [
+    3,
+    6
+   ],
+   "rest": [
+    1,
+    3
+   ],
+   "max": 2
+  },
+  "layer": [
+   20,
+   64
+  ]
+ },
+ {
+  "name": "armhook_squid_baby",
+  "category": "creature",
+  "file": "assets/creatures/armhook_squid_baby.png",
+  "frames": 8,
+  "behaviour": "wander",
+  "biome": "arctic",
+  "swim_frames": 8,
+  "fps": 6,
+  "tilt": 0.6,
+  "drops": [],
+  "ai": "",
+  "disposition": "friendly",
+  "hp": 12,
+  "speed": 22,
+  "body": [
+   5,
+   2
+  ],
+  "young": true,
+  "desc": "Baby armhook squid: a tiny see-through pink squid drifting in slow pulses.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "squid",
+  "eats": {
+   "kinds": [
+    "krill"
+   ],
+   "r": 60,
+   "max": 1
+  }
+ },
+ {
+  "name": "bobtail_squid",
+  "category": "creature",
+  "file": "assets/creatures/bobtail_squid.png",
+  "frames": 9,
+  "behaviour": "ambush",
+  "biome": "arctic",
+  "swim_frames": 8,
+  "fps": 8,
+  "tilt": 0.6,
+  "drops": [],
+  "ai": "ambush",
+  "disposition": "hostile",
+  "hp": 16,
+  "damage": 6,
+  "speed": 30,
+  "aggro_range": 32,
+  "attack_range": 7,
+  "attack_cooldown": 0.9,
+  "body": [
+   5,
+   3
+  ],
+  "when": "night",
+  "buried_rest": true,
+  "buried_frame": 8,
+  "contact_damage": 6,
+  "lunge": 30,
+  "lunge_speed": 110,
+  "lunge_damage": 6,
+  "lunge_cd": 2.0,
+  "baby": "bobtail_squid_baby",
+  "baby_chance": 0.3,
+  "baby_n": [
+   1,
+   2
+  ],
+  "desc": "Bobtail squid: the smallest squid, a round little bob with ear-like fins, huge eyes and sandy-orange speckles. By night it lies buried in the Arctic seabed with only its eyes showing, and pops out to nip anything that comes close.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 1,
+  "prey_kind": "squid",
+  "eats": {
+   "kinds": [
+    "krill",
+    "shrimp"
+   ],
+   "r": 70,
+   "ambush": true,
+   "max": 1
+  },
+  "layer": [
+   1,
+   5
+  ]
+ },
+ {
+  "name": "bobtail_squid_baby",
+  "category": "creature",
+  "file": "assets/creatures/bobtail_squid_baby.png",
+  "frames": 8,
+  "behaviour": "wander",
+  "biome": "arctic",
+  "swim_frames": 8,
+  "fps": 9,
+  "tilt": 0.6,
+  "drops": [],
+  "ai": "",
+  "disposition": "hostile",
+  "hp": 6,
+  "damage": 3,
+  "speed": 30,
+  "aggro_range": 24,
+  "attack_range": 5,
+  "attack_cooldown": 0.9,
+  "body": [
+   3,
+   2
+  ],
+  "young": true,
+  "desc": "Baby bobtail squid: a tiny orange bob, barely bigger than its eyes.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "small",
+  "eco_size": 1,
+  "eco_class": "hostile",
+  "eco_pts": 1,
+  "prey_kind": "squid",
+  "eats": {
+   "kinds": [
+    "krill"
+   ],
+   "r": 50,
+   "max": 1
+  }
+ },
+ {
+  "name": "toothfish",
+  "category": "creature",
+  "file": "assets/creatures/toothfish.png",
+  "frames": 6,
+  "behaviour": "wander",
+  "biome": "arctic",
+  "ai": "",
+  "disposition": "hostile",
+  "hp": 120,
+  "damage": 28,
+  "speed": 50,
+  "aggro_range": 110,
+  "attack_range": 14,
+  "attack_cooldown": 1.0,
+  "swim_frames": 6,
+  "fps": 6,
+  "body": [
+   15,
+   5
+  ],
+  "tilt": 0.3,
+  "drops": [],
+  "desc": "Toothfish: a heavy, bass-sized grey-brown predator of the icy water, with a wide jaw of sharp teeth. It hunts squid and fish in the deep water and the caves, and it hunts you down and bites hard (28).",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish",
+    "squid"
+   ],
+   "r": 140,
+   "max": 3
+  },
+  "layer": [
+   3,
+   14
+  ]
+ }
+]

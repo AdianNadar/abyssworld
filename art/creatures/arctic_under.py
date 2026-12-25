@@ -12,6 +12,7 @@ import random
 
 import numpy as np
 
+from art.creatures import sharks
 from pixelkit import Canvas, ramp
 from pixelkit.catalog import write_manifest
 from art.creatures.rarity import tag
@@ -120,7 +121,7 @@ def blobfish(f):
 def young_shark(f):
     """A young Greenland shark: the adult drawn whole, then shrunk to ~45% (each pixel of the
     small sprite takes the most common opaque colour of its patch, so the outline holds)."""
-    big = gshark(f)
+    big = sharks.shark(f, sharks.GREENLAND)
     k = 2.2
     w, h = int(big.w / k), int(big.h / k)
     cv = Canvas(w, h)
@@ -138,14 +139,15 @@ def young_shark(f):
                         cols[c[:3]] = cols.get(c[:3], 0) + 1
             if cols and sum(cols.values()) * 2 >= n:
                 cv.set(x, y, max(cols, key=cols.get))
-    cv.set(int(133 / k), int(17 / k), (196, 214, 210), 0.6)       # the clouded eye
+    cv.set(int(133 / k), int(18 / k), (196, 214, 210), 0.6)       # the clouded eye
     return cv
 
 
 _GS = ARCTIC["greenland_shark"][2]
 YOUNG = {k: v for k, v in _GS.items() if k not in ("desc", "drops")}
+YOUNG["jaws"] = dict(YOUNG["jaws"], open_at=30)
 YOUNG.update(hp=120, speed=round(_GS["speed"] * 0.9, 1), burst=round(_GS["burst"] * 0.9, 1), damage=16, notice=60,
-             approaches=2, give_up=140, attack_range=9, body=[27, 5], body_off=-2, mouth=29, group="greenland_shark",
+             approaches=2, give_up=140, attack_range=9, body=[28, 5], body_off=-2, mouth=31, group="greenland_shark",
              drops=[["sharkfin", 0.5, 1, 1]],
              desc="Young Greenland shark: a smaller, less aggressive version of the scarred giant, found mostly in "
                   "the Arctic caves. It notices you only from close by and gives up sooner.")
@@ -172,7 +174,7 @@ SPECIES = {
                  drops=[["gloop", 1.0, 2, 3]], only_drops=True,
                  desc="Blobfish: a rare, sagging pink blob drifting slowly near the Arctic cave floors. "
                       "Leaves 2-3 gloop.")),
-    "greenland_shark_young": (young_shark, SHARK_SWIM + SHARK_BITE, dict(A, **YOUNG)),
+    "greenland_shark_young": (young_shark, sharks.SWIM + sharks.BITE, dict(A, **YOUNG)),
 }
 
 

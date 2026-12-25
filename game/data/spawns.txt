@@ -11,10 +11,17 @@
 #    zone's list.
 #  * They appear between `spawn_near` and `spawn_far` tiles from you (out of
 #    sight), and are removed again once they are more than `despawn` tiles away.
-#  * Every creature has POINTS (0-4, 0 = a critter that never counts: small and harmless = 1, giant or deadly = 4)
-#    and a CLASS (hostile or passive). All creatures within `cap_radius` tiles add
-#    their points to their class. A creature only spawns if its points still fit
-#    under that class's cap (hostile_cap / passive_cap).
+#  * NICHES (Living Ocean): every zone has a [<zone>.niches] table of how many creatures of each niche
+#    (shark, hunter, fish, small, shoal, jelly, giant, crust, bottom) it wants around you, by day and by
+#    night. Each check fills the niche furthest below its target, picking one of its lines by chance.
+#    A creature's niche, threat class and points come from art/creatures/niches.py (the creature
+#    files), not from this file: the points / class columns below are only used for creatures
+#    that have none.
+#  * THREAT BUDGETS: every creature has a CLASS (hostile = comes for you, defensive = fights back
+#    when hit, passive = never attacks) and POINTS (0-4). All creatures within `cap_radius` tiles
+#    add their points to their class; a creature only spawns if it still fits under its class's
+#    budget (hostile_cap / defensive_cap / passive_cap, or `<class>_cap day night` in a zone's
+#    niche table to give that zone its own difficulty).
 #  * Crowding: the world is cut into `density_cell` x `density_cell` tile squares.
 #    A square never gets more than `density_cap` points of creatures; if one gets
 #    crowded, the extras out of sight are removed. Creatures also push apart so they
@@ -25,20 +32,22 @@
 # ---------------------------------------------------------------------------
 [settings]
 interval      1.0     # seconds between spawn checks
-per_check     2       # most new creatures (or packs) added per check
+per_check     3       # most new creatures (or packs) added per check
 start_fill    12      # spawn checks run at the start so the area isn't empty
-spawn_near    24      # tiles: never spawns closer than this
-spawn_far     50      # tiles: spawns within this distance
+spawn_near    16      # tiles: never spawns closer than this (they fade in, so close is fine)
+spawn_far     42      # tiles: spawns within this distance
 despawn       75      # tiles: creatures further than this are removed
-cap_radius    55      # tiles: creatures within this count against the caps
-hostile_cap   22      # points of hostile creatures allowed around you
-passive_cap   30      # points of passive / friendly creatures allowed around you
+cap_radius    45      # tiles: creatures within this count against the caps (and the niche targets)
+hostile_cap   34      # points of hostile creatures allowed around you
+defensive_cap 24      # points of defensive creatures (fight back when hit) allowed around you
+passive_cap   80      # points of passive creatures (never attack) allowed around you
 density_cell  10      # tiles: size of a crowding square
-density_cap   7       # points allowed in one crowding square
+density_cap   10      # points allowed in one crowding square
 separation    1       # 1 = creatures push apart so they don't overlap, 0 = off
 dolphin_pods  1       # 1 = dolphin pods swim through the Reef and Kelp Forest now and then (by day)
 night_hostile 1.2     # at night (8 PM - 6 AM) the hostile cap is multiplied by this (+20%)
-night_passive 0.3     # ... and the passive cap by this (-70%)
+night_passive 0.6     # ... and the passive cap by this (-40%: the niche tables already thin the day fish out)
+night_defensive 1.0   # ... and the defensive cap by this
 night_wrecks_hostile 1.25   # the Wrecks surface by night: hostile cap (and each line's max) x this on top (+25%)
 night_wrecks_notice 1.2     # ... and its hostiles notice you from this much further (+20%)
 #
@@ -61,22 +70,67 @@ night_wrecks_notice 1.2     # ... and its hostiles notice you from this much fur
 # name                 max  habitat        chance  points  class    when
 [reef]
 manta_ray              1    upper          0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
-puffer                 4    reef           1.0     1       passive
-spikefin               1    open           1.0     2       hostile   # halved: a friendlier surface reef
+puffer                 8    reef           1.0     1       passive
+knysna_seahorse        6    reef           0.6     1       passive        # purple, hunched; bobs by the surface coral
+pacific_seahorse       4    reef           0.6     1       passive        # classic orange, by the surface coral
+bigbelly_seahorse      4    reef           0.5     1       passive        # big yellow pot belly
+pinktail_triggerfish   3    open           0.6     2       hostile  day   # the spikefin's place: triggerfish + dwarf lionfish
+sargassum_triggerfish  3    open           0.6     2       hostile  day
+dwarf_lionfish         4    reef           0.6     2       hostile  day   # small, spiky; no poison quills
 sunfish                1    upper          0.25    4       passive  day
+bumphead_sunfish       1    upper          0.2     4       passive  day   # sizes + bites come from the def looks
 sea_turtle             1    open           0.08    3       passive  day   # rare: hides in its shell when hit
-lanternjaw             3    cave           1.0     2       hostile
-whitetip               2    open           0.7     3       passive  night # reef sharks come up out of the caves after dark
-whitetip               2    open           0.5     3       passive  day    goliath
+lanternjaw             6    cave           1.0     2       hostile
+whitetip               4    open           0.7     3       passive  night # reef sharks come up out of the caves after dark
+whitetip               4    open           0.5     3       passive  day    goliath
+blue_star              1    seabed         0.1     1       passive        # rare blue starfish (every surface)
+blue_star_glow         1    seabed         0.02    1       passive
+lead_grey_shark        1    open           0.5     3       passive  night # a whitetip cousin, up from the caves after dark
+moon_jelly             12   upper          0.6     1       passive  night # clumps of 3-4 (moved here from [night]: no jellies but lion's manes in the Arctic)
+crystal_jelly          6    upper          0.6     1       passive  night # glowing jellies light the night water
+crystal_jelly          1    upper          0.06    1       passive  day   # rare by day
+comb_jelly             6    upper          0.6     1       passive  night # rainbow comb rows
+flower_hat_jelly       4    upper          0.5     1       passive  night
+lanternjaw             6    open           0.7     2       hostile  night # lanternfish rise out of the caves after dark
+tang                   16   reef           0.8     1       passive  day   # shoals over the surface coral too
+parrotfish             6    reef           1.0     1       passive  day   # grazing the coral
+goatfish               6    reef           0.8     1       passive  day   # probing the sand by the coral
+crab                   12   seabed         1.0     1       passive        # sand / red / blue crabs on the seabed
+reef_snail             8    seabed         0.8     1       passive
+sea_cucumber           6    seabed         0.6     1       passive
+urchin                 12   seabed         0.6     1       passive        # small colonies of one colour
+granulosa_star         4    seabed           0.8     1       passive        # starfish crawl onto the nearest rock face
+reticulated_star       4    seabed           0.8     1       passive
+mosaic_star            4    seabed           0.6     1       passive
 
 [reef.under]
-whitetip               2    under_open     1.0     3       passive
-tang                   8    under_open     1.0     1       passive
-moray                  4    burrow         1.0     2       hostile
-lanternjaw             3    under_open     1.0     2       hostile
-seahorse               4    coral_spot     1.0     1       passive
-reef_snail             6    under          1.0     1       passive
+whitetip               4    under_open     1.0     3       passive
+tang                   16   under_open     1.0     1       passive
+moray                  6    burrow         1.0     2       hostile        # green moray
+honeycomb_moray        4    burrow         0.7     2       hostile
+lanternjaw             6    under_open     1.0     2       hostile
+pacific_seahorse       6    coral_spot     1.0     1       passive
+bigbelly_seahorse      4    coral_spot     0.8     1       passive
+knysna_seahorse        4    coral_spot     0.6     1       passive
+bartholomews_seahorse  1    coral_spot     0.3     1       passive   # rarer: pink-bumped (also in the Dark Caverns)
+pinktail_triggerfish   2    under_open     0.8     2       hostile  day   # day triggers + dwarf lionfish down in the caves too
+sargassum_triggerfish  2    under_open     0.8     2       hostile  day
+dwarf_lionfish         2    under_open     0.6     2       hostile  day
+reef_snail             12   under          1.0     1       passive
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
+lead_grey_shark        1    under_open     1.0     3       passive        # behaves like the whitetip
+peppered_bream         6    under_open     1.0     1       passive        # solo
+humpback_perch         6    under_open     1.0     1       passive        # solo
+thornsnake_star        8    under          1.0     1       passive        # magenta, clings to rock, stings on touch
+mantis_shrimp          1    under          0.15    3       hostile        # rare: creeps along the floor, strikes for 40 when you're close
+comb_jelly             4    under_open     0.25    1       passive        # uncommon in the caves
+flower_hat_jelly       4    under_open     0.2     1       passive
+crab                   12   under          1.0     1       passive        # rock crabs on the cave floors
+sea_cucumber           6    under          0.8     1       passive
+urchin_mini            12   under          0.6     1       passive        # little one-colour clusters
+granulosa_star         4    under          1.0     1       passive        # starfish climb the cave walls and roofs
+reticulated_star       4    under          1.0     1       passive
+mosaic_star            1    under          0.6     1       passive
 
 [rocky]
 manta_ray              1    upper          0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
@@ -87,9 +141,16 @@ rock_crab_purple       4    crevice        1.0     1       passive
 rock_crab_hermit       4    sand           1.0     1       passive
 rock_crab_large        3    boulder        1.0     2       passive
 giant_hermit           1    sand           0.25    4       hostile  any    goliath   # a boulder-sized hermit in a barnacled conch
-stonefish              3    stonebed       1.0     2       hostile
+stonefish              5    stonebed       1.0     2       hostile        # ambush coast: more stonefish lying in the pebbles
 blenny                 9    rocktop        1.0     1       passive
-seastar                10   drift          1.0     1       passive  day
+granulosa_star         3    star           1.0     1       passive        # starfish cling to rock faces, let go when you're close
+reticulated_star       3    star           1.0     1       passive
+mosaic_star            3    star           1.0     1       passive
+granulosa_star_glow    1    star           0.06    1       passive        # rare glowing starfish
+reticulated_star_glow  1    star           0.06    1       passive
+mosaic_star_glow       1    star           0.06    1       passive
+blue_star              1    star           0.1     1       passive        # rare, every surface: navy blue
+blue_star_glow         1    star           0.02    1       passive
 urchin                 12   boulder        1.0     1       passive  day
 urchin_float           8    drift          1.0     1       passive  day
 urchin_mini            18   rock           1.0     1       passive   # clusters of 3-6 on ledges and boulders
@@ -99,60 +160,149 @@ lanternjaw             2    cave           1.0     2       hostile
 urchin                 20   boulder        1.0     1       passive  night # more urchins, and they all creep toward you
 urchin_float           14   drift          1.0     1       passive  night
 urchin_glow            2    boulder        0.2     1       passive  night # rare-ish: drops 5-10 biog
-seastar_glow           1    drift          0.12    1       passive  night # rare: the only sea stars out at night
-scorpionfish           3    open           1.0     2       hostile  night # black scorpionfish replace the lionfish
+scorpionfish           4    open           1.0     2       hostile  night # black scorpionfish replace the lionfish
+blue_ringed_octopus    1    floor          0.12    3       hostile        # rare, deadly: rings flash when you come close
 port_jackson           2    floor          0.5     3       hostile  night # bites if you come too close
 port_jackson           2    floor          0.4     3       hostile  any    goliath
 sand_worm              6    floor          0.6     0       hostile  night # in the stone: swim out at you
+sheephead              3    open           1.0     2       hostile  day   # fast and bitey, but goes down quickly
+lingcod                3    rocktop        0.5     3       hostile  any   # lies on a rock, lunges at fish, crabs and you when close
+parrotfish             4    reef           1.0     1       passive  day   # stoplight / queen, alone or in pairs
+goatfish               6    sand           1.0     1       passive  day   # small groups rooting in the sand
+eagle_ray              2    drift          0.5     2       passive  day   # small orange eagle rays over the sand
+cuttlefish             3    reef           0.7     1       passive  any
+moon_jelly             6    upper          0.6     1       passive  night # clumps of 3-4 (moved here from [night]: no jellies but lion's manes in the Arctic)
+crystal_jelly          3    upper          0.6     1       passive  night # glowing jellies light the night water
+crystal_jelly          1    upper          0.06    1       passive  day   # rare by day
+comb_jelly             3    upper          0.6     1       passive  night # rainbow comb rows
+flower_hat_jelly       2    upper          0.5     1       passive  night
+lanternjaw             3    open           0.7     2       hostile  night # lanternfish rise out of the caves after dark
+blacktip_reef_shark    2    open           0.35    3       hostile  night # uncommon: ones and twos patrol after dark
+# surface cave complexes (rock_cave = floors inside, rock_cave_open = open water inside)
+blenny                 4    rock_cave      1.0     1       passive
+rock_crab_purple       4    rock_cave      1.0     1       passive
+urchin_mini            8    rock_cave      1.0     1       passive
+scorpionfish           2    rock_cave      0.7     2       hostile  any   # waiting in the cave mouths
+stonefish              2    rock_cave      0.6     2       hostile
+blue_ringed_octopus    1    rock_cave      0.2     3       hostile
+cuttlefish             2    rock_cave_open 0.6     1       passive  any
 
 [rocky.under]
-crab                   32   under          1.0     1       passive
-urchin                 6    under          1.0     1       passive
+crab                   55   under          1.0     1       passive        # rock crabs of every kind crowd the tunnel floors
+urchin                 60   under          1.0     1       passive        # urchin colonies (clumps of 2-4) on the cave floors
+urchin_mini            60   under          1.0     1       passive        # clusters of little urchins on the ledges
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
+mantis_shrimp          2    under          0.25    3       hostile        # rare: creeps along the floor, strikes for 40 when you're close
+blue_ringed_octopus    2    under          0.3     3       hostile        # deadly: rings flash when you come close
+scorpionfish           2    under_open     0.8     2       hostile        # black scorpionfish in the tunnels, day and night
+lingcod                2    under          0.5     3       hostile        # lies on the tunnel floors
+moray                  3    burrow         1.0     2       hostile        # peeks from holes in the tunnel walls
+honeycomb_moray        1    burrow         0.5     2       hostile
+blenny                 6    under          1.0     1       passive        # on the ledges
+granulosa_star         3    under          1.0     1       passive
+mosaic_star            2    under          1.0     1       passive
+stonefish              2    under          0.6     2       hostile
+port_jackson           4    under          0.8     3       hostile        # nose along the tunnel floors after crabs and urchins
 
 [kelp]
 manta_ray              1    upper          0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
 lumpsucker             6    kelp           1.0     1       passive
 dogfish                4    seabed         1.0     2       passive
 rockfish               5    rock           1.0     2       hostile
-seabass                5    open           1.0     2       passive
-sea_turtle             1    open           0.08    3       passive  day
-crab                   8    seabed         1.0     1       passive
+seabass                6    open           1.0     2       passive        # giant sea bass: snaps only when you're right against it; eats smaller fish
+sea_turtle             4    upper          1.0     3       passive  day   # up near the top of the forest (world LAYER_BIOME)
+crab                   12   seabed         1.0     1       passive        # sand / red / blue crabs shelter round the kelp
+reef_snail             8    seabed         0.8     1       passive        # floor life (no urchins in the Kelp Forest)
+sea_cucumber           8    seabed         0.8     1       passive
+granulosa_star         3    seabed         0.7     1       passive
+mosaic_star            3    seabed         0.6     1       passive
+kelp_bass              6    kelp           1.0     2       passive        # small schools in the forest (also the caves)
 lanternjaw             2    cave           1.0     2       hostile
-moss_monster           4    kelp           1.0     3       hostile  night # up out of the caves after dark
-sculpin                3    seabed         1.0     2       hostile  night # solo; bites hard
-lemon_shark            2    open           0.6     4       hostile  night
+moss_monster           7    kelp           1.0     3       hostile  night # up out of the caves after dark
+sculpin                5    seabed         1.0     2       hostile  night # solo; bites hard
+lemon_shark            3    open           0.9     4       hostile  night
 lemon_shark            2    open           0.4     4       hostile  day    goliath
 leafy_seadragon        1    kelp           0.02    1       passive  night # super rare: hides in the kelp (Dragon Kelp 30%)
+opaleye                6    kelp           1.0     1       passive  day   # small groups nibbling the kelp
+bigbelly_seahorse      2    kelp           0.5     1       passive        # clinging among the kelp
+giant_kelpfish         3    kelp           0.6     1       passive        # leaf-shaped, hides in the kelp
+midshipman             4    seabed         0.8     2       hostile        # Kelp Garden trio: buried in the sand, lunges out
+mangrove_snapper       4    kelp           0.7     2       hostile        # packs of 2-3 round the kelp
+humpback_perch         5    kelp           1.0     1       passive  day   # surfperch drifting among the fronds
+eagle_ray              2    open           0.5     2       passive  day   # glides over the sand, digs out crabs
+blue_star              1    seabed         0.1     1       passive        # rare blue starfish (every surface)
+blue_star_glow         1    seabed         0.02    1       passive
+moon_jelly             6    upper          0.6     1       passive  night # clumps of 3-4 (moved here from [night]: no jellies but lion's manes in the Arctic)
+crystal_jelly          3    upper          0.6     1       passive  night # glowing jellies light the night water
+crystal_jelly          1    upper          0.06    1       passive  day   # rare by day
+comb_jelly             3    upper          0.6     1       passive  night # rainbow comb rows
+flower_hat_jelly       2    upper          0.5     1       passive  night
+lanternjaw             3    open           0.7     2       hostile  night # lanternfish rise out of the caves after dark
+box_jellyfish          2    open           0.5     2       passive  night # glowing green, nasty sting
 
 [kelp.under]
 kelp_bass              9    under_open     1.0     2       passive
+midshipman             3    under          0.8     2       hostile        # buried in the cave floors
+crab                   26   under          1.0     1       passive        # rock crabs crowd the cave floors
+garibaldi              6    under          1.0     1       passive        # guards its crevice: darts + shoves, no damage
+swell_shark            2    under          0.7     2       defensive      # rests in the nooks, puffs up when crowded
+horn_shark             2    under          0.6     2       defensive      # crawls the floors after crabs
+giant_kelpfish         3    veg            0.6     1       passive        # hangs among the cave plants
+blenny                 5    under          1.0     1       passive
+octopus                1    under          0.4     3       hostile        # a red octopus in the bigger caves
+cuttlefish             2    under_open     0.6     1       passive
+puffer_spotted         2    under_open     0.6     1       passive
+leafy_seadragon        1    veg            0.05    1       passive        # super rare among the cave plants
+granulosa_star         8    under          1.0     1       passive        # starfish on the cave walls
+mosaic_star            6    under          1.0     1       passive
+reticulated_star       5    under          0.8     1       passive
+humpback_perch         4    under_open     0.8     1       passive        # surfperch in the caverns
+opaleye                4    under_open     0.7     1       passive        # grazing the cave plants
+mangrove_snapper       4    under_open     0.7     2       hostile        # packs in the bigger caverns
 moss_monster           5    veg            1.0     3       hostile   # more of them: the kelp caves should feel watched
 moss_monster           7    moss_lair      1.0     3       hostile   # the moss monster lair: many more
 sea_cucumber           8    under          1.0     1       passive
+bigbelly_seahorse      2    veg            0.5     1       passive        # among the cave plants
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
+thornsnake_star        6    under          1.0     1       passive        # magenta, clings to rock, stings on touch
+mantis_shrimp          1    under          0.15    3       hostile        # rare: creeps along the floor, strikes for 40 when you're close
 
 [arctic]
 manta_ray              1    upper          0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
 penguin                8    under_ice      0.8     1       passive  day
-lions_mane             5    water          1.0     2       hostile
+lions_mane             8    water          1.0     2       hostile        # usually with a brood: 0-2 medium + 3-6 small (def brood)
+lions_mane_medium      2    water          0.4     1       hostile        # a medium one alone
+lions_mane_small       6    water          0.4     1       hostile        # a few little ones together
 sea_spider             3    floor          1.0     3       hostile
 sea_spider_young       5    floor          1.0     2       hostile
 narwhal                3    open_mid       0.45    4       passive  day
 greenland_shark        1    deep_open      0.15    4       hostile
-walrus                 1    mid            0.5     4       hostile  day
+beluga                 1    mid            0.5     4       passive        # solo white whale, sometimes with a grey calf
+leatherback_turtle     1    open_mid       0.12    4       passive        # the only turtle in the cold; 1-2 babies sometimes
 wolffish               2    floor          0.5     3       hostile   # a few stray up from the caves (never more than 2)
 lions_mane             12   water          1.0     2       hostile  night # a lot more red jellyfish at night
-woolly_sculpin         3    floor          1.0     2       hostile  night
-icefish                4    water          1.0     2       hostile  night # drops 2-3 antifreeze
+woolly_sculpin         5    floor          1.0     2       hostile  night
+icefish                6    water          1.0     2       hostile  night # drops 2-3 antifreeze
+snailfish              4    floor          1.0     1       passive        # soft pink fish near the floor
+armhook_squid          4    mid            0.6     1       passive  any   # peaceful see-through squid in twos and threes (+ babies)
+toothfish              2    deep_open      0.4     3       hostile  any   # bass-sized hunter of squid and fish, deep water
+flying_squid           6    upper          1.0     2       hostile  night # jetting shoals of 3-5 high up (+ babies), nip if you're close
+bobtail_squid          6    floor          0.8     1       hostile  night # buried in the seabed, eyes showing; pops out to nip
+greenland_shark        1    mid            0.3     4       hostile  night # comes up out of the deep at night
+blue_star              1    seabed         0.1     1       passive        # rare blue starfish (every surface)
+blue_star_glow         1    seabed         0.02    1       passive
 
 [arctic.under]
 wolffish               3    under_open     1.0     3       hostile
 greenland_shark        1    under_open     0.2     4       hostile
 greenland_shark_young  3    under_open     0.4     3       hostile
 blobfish               1    under_open     0.03    1       passive
+toothfish              2    under_open     0.4     3       hostile        # hunts squid and fish in the caves too
 arctic_anemone         14   under          1.0     1       passive
+sea_spider             2    under          0.5     3       hostile        # picks its way over the cave floors, sipping at anemones
+sea_spider_young       3    under          0.6     2       hostile
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
+mantis_shrimp          1    under          0.15    3       hostile        # rare: creeps along the floor, strikes for 40 when you're close
 
 [wrecks]
 manta_ray              1    open_wreck     0.3     4       passive  day  goliath   # big, gentle, high in the water like the sunfish
@@ -168,13 +318,17 @@ bull_shark             5    hull_open      1.0     4       hostile  night # more
 ghost_eel              4    open_wreck     1.0     2       hostile  night # up from the wreck caves
 hammerhead             1    open_wreck     0.1     4       hostile  night # rare; stronger than a bull shark
 cookie_cutter          4    open_wreck     0.4     1       hostile  night # latch on: Sucked (-20% damage) for 10 s
+blue_star              1    seabed         0.1     1       passive        # rare blue starfish (every surface)
+blue_star_glow         1    seabed         0.02    1       passive
+crown_jellyfish        3    open_wreck     0.5     1       passive        # deep red helmets drifting over the wrecks
 
 [night]
 # every biome's surface at night (8 PM - 6 AM), on top of its own list
 bat_ray                3    upper          0.6     3       passive  night # stings if you swim too close; hit it and it hunts you
-midnight_snapper       4    open           1.0     2       hostile  night
+black_triggerfish      2    open           1.0     2       hostile  night # replaced the midnight snapper
+rough_triggerfish      1    open           1.0     2       hostile  night
+orangelined_triggerfish 1   open           0.8     2       hostile  night
 highhat                6    open           0.8     1       passive  night # schools of 2-3, like red snappers
-moon_jelly             8    upper          0.6     1       passive  night # clumps of 3-4
 frilled_shark          1    open           0.015   4       hostile  night # really rare, really dangerous (cut from 0.04)
 
 [wrecks.under]
@@ -186,6 +340,7 @@ ghostfish              4    under_open     1.0     2       hostile
 grouper                5    under_open     1.0     3       hostile
 ghost_louse            14   infest         1.0     1       hostile
 sand_worm              24   worm_nest      1.0     0       hostile   # nests of 4-8 in the tunnel floors
+mantis_shrimp          1    under          0.15    3       hostile        # rare: creeps along the floor, strikes for 40 when you're close
 
 # ---------------------------------------------------------------------------
 # HABITATS
@@ -224,3 +379,126 @@ deep_angler            2    dark_open      0.5     3       hostile   # its lure 
 alfonsino              10   dark_open      1.0     1       passive   # schools of 3-5; bite if provoked
 ghost_louse            10   dark_floor     0.6     1       hostile   # an infestation, like the wreck caves
 frilled_shark          1    dark_open      0.05    4       hostile   # rare down here (cut from 0.15)
+bartholomews_seahorse  1    dark_floor     0.25    1       passive   # rare pink-bumped seahorse
+abyssal_star_glow      3    dark_floor     0.6     1       passive   # glowing cyan starfish on the rocks
+comb_jelly             2    dark_open      0.3     1       passive   # uncommon: rainbow comb rows drifting in the dark
+
+# ---------------------------------------------------------------------------
+# NICHE TABLES: how many of each niche a zone wants around you (day, night; caves use one column).
+# Untargeted lines (sand worms) are tried now and then on top. `<class>_cap day night` lines may be
+# added to any table to give that zone its own threat budget (none yet: the settings apply).
+[reef.niches]
+shark      2   3
+hunter     6   8
+fish      11   6
+small     11   6
+shoal      4   2
+jelly      2   7
+giant      2   2
+crust      7   8
+bottom    10  10
+
+[kelp.niches]
+# a calm forest by day (bigger fish pick off smaller ones); nights clearly harder
+shark      2   4
+hunter     5  12
+fish      12   5
+small      8   5
+shoal      3   2
+jelly      2   5
+giant      4   0
+crust      8  10
+bottom    10  10
+hostile_cap  24  44
+
+[rocky.niches]
+shark      2   3
+hunter     7  10
+fish      10   5
+small     10   5
+shoal      2   2
+jelly      0   5
+giant      2   2
+crust     14  14
+bottom    17  20
+
+[arctic.niches]
+# nights are clearly harder (about 1.5x the hostile niches): flying squid, bobtails, icefish, sculpins, sharks
+shark      2   3
+hunter     5  12
+fish       6   9
+small      5   8
+shoal      2   2
+jelly      5  14
+giant      2   2
+crust      5  10
+bottom     7   7
+hostile_cap  30  45
+
+[wrecks.niches]
+shark      3   5
+hunter     8  12
+fish       7   3
+small      3   3
+shoal      3   2
+jelly      2   3
+giant      2   0
+crust      5   7
+bottom     5   5
+
+[reef.under.niches]
+shark      2
+hunter    10
+fish      12
+small     10
+shoal      3
+jelly      2
+crust      9
+bottom    13
+
+[kelp.under.niches]
+# lively caves: crabs, starfish, garibaldi, cave sharks, schools
+shark      2
+hunter     9
+fish      12
+small     14
+shoal      2
+crust     26
+bottom    24
+
+[rocky.under.niches]
+passive_cap 120 110
+shark      4
+hunter    11
+fish       6
+small      8
+crust     40
+bottom    36
+
+[arctic.under.niches]
+shark      2
+hunter     9
+fish       4
+small      4
+jelly      2
+crust      9
+bottom    15
+
+[wrecks.under.niches]
+shark      2
+hunter    15
+fish       4
+small      2
+shoal      2
+crust      9
+bottom     7
+
+[dark.niches]
+shark      2
+hunter    13
+fish       4
+small      4
+shoal      4
+jelly      2
+crust      7
+bottom     4

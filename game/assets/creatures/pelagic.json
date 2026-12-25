@@ -1,0 +1,719 @@
+[
+ {
+  "name": "krill_school",
+  "category": "creature",
+  "file": "assets/creatures/krill_school.png",
+  "frames": 2,
+  "behaviour": "baitball",
+  "drops": [],
+  "biome": "arctic",
+  "ai": "baitball",
+  "disposition": "friendly",
+  "hp": 5,
+  "group": "krill",
+  "school": {
+   "count": [
+    50,
+    70
+   ],
+   "speed": 24,
+   "span": [
+    200,
+    70
+   ]
+  },
+  "desc": "Krill: tiny glassy pink-orange shrimp in drifting clouds of hundreds just under the Arctic ice. Nearly everything up there eats them: penguins, belugas, squid and the little fish schools.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "pelagic",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "krill",
+  "layer": [
+   56,
+   84
+  ]
+ },
+ {
+  "name": "mackerel",
+  "category": "creature",
+  "file": "assets/creatures/mackerel.png",
+  "frames": 2,
+  "behaviour": "baitball",
+  "drops": [],
+  "biome": "ocean",
+  "ai": "baitball",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    40,
+    56
+   ],
+   "speed": 34,
+   "span": [
+    240,
+    90
+   ]
+  },
+  "desc": "Atlantic mackerel: iridescent green-blue backs striped like tigers over silver bellies, in huge flashing schools high in the open water. Tuna, mahi-mahi, marlin and dolphins come up for them.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "pelagic",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "fish",
+  "layer": [
+   50,
+   72
+  ]
+ },
+ {
+  "name": "skipjack_tuna",
+  "category": "creature",
+  "file": "assets/creatures/skipjack_tuna.png",
+  "frames": 2,
+  "behaviour": "baitball",
+  "drops": [],
+  "biome": "ocean",
+  "ai": "baitball",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    24,
+    34
+   ],
+   "speed": 40,
+   "span": [
+    260,
+    100
+   ]
+  },
+  "desc": "Skipjack tuna: stout little purple-backed tuna with dark stripes along their silver bellies, racing through the top of the ocean in big schools. Marlin and makos chase them.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "pelagic",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "fish",
+  "layer": [
+   48,
+   72
+  ]
+ },
+ {
+  "name": "flying_fish",
+  "category": "creature",
+  "file": "assets/creatures/flying_fish.png",
+  "frames": 3,
+  "behaviour": "baitball",
+  "drops": [],
+  "biome": "ocean",
+  "ai": "baitball",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    26,
+    38
+   ],
+   "speed": 42,
+   "span": [
+    240,
+    50
+   ],
+   "style": "flyer"
+  },
+  "desc": "Flying fish: slim blue-backed fish that keep to the very top of the ocean. When something comes for them they throw out their huge wing-like fins and glide off in every direction.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "pelagic",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "fish",
+  "layer": [
+   62,
+   76
+  ]
+ },
+ {
+  "name": "mahi_juvenile",
+  "category": "creature",
+  "file": "assets/creatures/mahi_juvenile.png",
+  "frames": 2,
+  "behaviour": "baitball",
+  "drops": [],
+  "biome": "ocean",
+  "ai": "baitball",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    14,
+    22
+   ],
+   "speed": 44,
+   "span": [
+    140,
+    60
+   ],
+   "style": "raft"
+  },
+  "desc": "Young mahi-mahi: small barred gold-green fish that dart about in fast schools round the floating seaweed rafts near the top. They go their own way as they grow into big lone hunters.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "pelagic",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "fish",
+  "layer": [
+   58,
+   76
+  ]
+ },
+ {
+  "name": "yellowfin_tuna",
+  "category": "creature",
+  "file": "assets/creatures/yellowfin_tuna.png",
+  "frames": 7,
+  "behaviour": "cruiser",
+  "drops": [],
+  "biome": "ocean",
+  "ai": "cruiser",
+  "disposition": "passive",
+  "accel": 90,
+  "turn": 2.6,
+  "attack_turn": 3.2,
+  "close": 0,
+  "snap_chance": 0.0,
+  "attack_cooldown": 1.0,
+  "give_up": 320,
+  "chase_time": 10.0,
+  "rest": 6.0,
+  "climb": 0.9,
+  "tilt": 0.6,
+  "flip_cd": 0.35,
+  "behind": 0.2,
+  "turn_keep": 0.6,
+  "band_lock": true,
+  "hp": 70,
+  "speed": 34,
+  "burst": 170,
+  "damage": 14,
+  "attack_range": 8,
+  "swim_frames": 6,
+  "bite_frame": 6,
+  "fps": 9.0,
+  "body": [
+   14,
+   4
+  ],
+  "body_off": 0,
+  "mouth": 17,
+  "desc": "Yellowfin tuna: big, fast torpedoes with navy backs, a golden stripe and long yellow sickle fins, hunting in small packs through the top of the ocean and tearing into the bait balls. They leave you alone unless you hit one.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "pelagic_hunter",
+  "eco_size": 3,
+  "eco_class": "defensive",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 260,
+   "max": 2,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    4
+   ],
+   "full": [
+    12,
+    25
+   ]
+  },
+  "layer": [
+   46,
+   72
+  ]
+ },
+ {
+  "name": "mahi_mahi",
+  "category": "creature",
+  "file": "assets/creatures/mahi_mahi.png",
+  "frames": 7,
+  "behaviour": "cruiser",
+  "drops": [],
+  "biome": "ocean",
+  "ai": "cruiser",
+  "disposition": "passive",
+  "accel": 90,
+  "turn": 2.6,
+  "attack_turn": 3.2,
+  "close": 64,
+  "snap_chance": 4.0,
+  "attack_cooldown": 1.0,
+  "give_up": 320,
+  "chase_time": 10.0,
+  "rest": 6.0,
+  "climb": 0.9,
+  "tilt": 0.6,
+  "flip_cd": 0.35,
+  "behind": 0.2,
+  "turn_keep": 0.6,
+  "band_lock": true,
+  "hp": 55,
+  "speed": 32,
+  "burst": 160,
+  "damage": 12,
+  "attack_range": 8,
+  "swim_frames": 6,
+  "bite_frame": 6,
+  "fps": 9.0,
+  "body": [
+   16,
+   4
+  ],
+  "body_off": 0,
+  "mouth": 19,
+  "desc": "Mahi-mahi: a big, electric gold-green hunter with blue spots, a blunt square forehead and a fin down its whole back. Adults roam the top of the ocean alone or in pairs, charging into schools of mackerel and flying fish. Swim close and it goes for you, but it won't follow you down out of the top layer.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "pelagic_hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 260,
+   "max": 1,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    4
+   ],
+   "full": [
+    12,
+    25
+   ]
+  },
+  "layer": [
+   46,
+   74
+  ]
+ },
+ {
+  "name": "mako_shark",
+  "category": "creature",
+  "file": "assets/creatures/mako_shark.png",
+  "frames": 13,
+  "behaviour": "cruiser",
+  "drops": [
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
+   ]
+  ],
+  "biome": "ocean",
+  "ai": "cruiser",
+  "disposition": "passive",
+  "accel": 90,
+  "turn": 2.6,
+  "attack_turn": 3.2,
+  "close": 110,
+  "snap_chance": 3.0,
+  "attack_cooldown": 1.0,
+  "give_up": 600,
+  "chase_time": 25.0,
+  "rest": 6.0,
+  "climb": 0.9,
+  "tilt": 0.6,
+  "flip_cd": 0.35,
+  "behind": 0.2,
+  "turn_keep": 0.6,
+  "hp": 140,
+  "speed": 30,
+  "burst": 190,
+  "damage": 22,
+  "attack_range": 10,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 34
+  },
+  "fps": 9.0,
+  "body": [
+   22,
+   5
+  ],
+  "body_off": -1,
+  "mouth": 29,
+  "desc": "Shortfin mako: a rare, sleek, metallic-indigo shark with a snow-white belly, a pointed snout and big black eyes - the fastest shark in the sea. It keeps to the top of the ocean, rocketing into the bait balls. Come near and it goes for you - and it follows you down, wherever you swim.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "pelagic_hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 280,
+   "max": 3,
+   "meals": [
+    3,
+    6
+   ],
+   "rest": [
+    1,
+    3
+   ],
+   "full": [
+    15,
+    30
+   ]
+  },
+  "layer": [
+   44,
+   70
+  ]
+ },
+ {
+  "name": "tiger_shark",
+  "category": "creature",
+  "file": "assets/creatures/tiger_shark.png",
+  "frames": 13,
+  "behaviour": "cruiser",
+  "drops": [
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
+   ]
+  ],
+  "biome": "wrecks",
+  "ai": "cruiser",
+  "disposition": "passive",
+  "accel": 70,
+  "turn": 2.1,
+  "attack_turn": 2.7,
+  "close": 90,
+  "snap_chance": 3.0,
+  "attack_cooldown": 1.0,
+  "give_up": 500,
+  "chase_time": 20.0,
+  "rest": 6.0,
+  "climb": 0.9,
+  "tilt": 0.6,
+  "flip_cd": 0.6,
+  "behind": 0.2,
+  "turn_keep": 0.6,
+  "band_lock": true,
+  "hp": 480,
+  "speed": 26,
+  "burst": 170,
+  "damage": 52,
+  "attack_range": 13,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 46
+  },
+  "fps": 6.0,
+  "body": [
+   38,
+   9
+  ],
+  "body_off": -2,
+  "mouth": 44,
+  "desc": "Tiger shark: the biggest and strongest shark in the sea - olive-grey with dark tiger bars and a broad, blunt head. It patrols the top of the water over The Wrecks, eating constantly: schooling fish, makos, dolphins, anything. Stay deep - come close and it comes for you, and its bite is savage (52).",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "pelagic_hunter",
+  "eco_size": 5,
+  "eco_class": "hostile",
+  "eco_pts": 4,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish",
+    "giant",
+    "shark",
+    "squid",
+    "octopus",
+    "jelly",
+    "turtle"
+   ],
+   "r": 300,
+   "max": 4,
+   "meals": [
+    6,
+    10
+   ],
+   "rest": [
+    0.5,
+    2
+   ],
+   "full": [
+    3,
+    6
+   ],
+   "skip": [
+    "bull_shark"
+   ]
+  },
+  "layer": [
+   54,
+   76
+  ]
+ },
+ {
+  "name": "thresher_shark",
+  "category": "creature",
+  "file": "assets/creatures/thresher_shark.png",
+  "frames": 13,
+  "behaviour": "cruiser",
+  "drops": [
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
+   ]
+  ],
+  "biome": "ocean",
+  "ai": "cruiser",
+  "disposition": "passive",
+  "accel": 90,
+  "turn": 2.6,
+  "attack_turn": 3.2,
+  "close": 72,
+  "snap_chance": 3.0,
+  "attack_cooldown": 1.0,
+  "give_up": 320,
+  "chase_time": 10.0,
+  "rest": 6.0,
+  "climb": 0.9,
+  "tilt": 0.6,
+  "flip_cd": 0.35,
+  "behind": 0.2,
+  "turn_keep": 0.6,
+  "band_lock": true,
+  "hp": 150,
+  "speed": 24,
+  "burst": 150,
+  "damage": 16,
+  "attack_range": 10,
+  "slap": [
+   3,
+   30
+  ],
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 30
+  },
+  "fps": 8.0,
+  "body": [
+   20,
+   5
+  ],
+  "body_off": 4,
+  "mouth": 26,
+  "desc": "Thresher shark: a rare bronze-grey shark with big eyes and a scythe of a tail as long as its body. It whips the tail into a bait ball and stuns a handful of fish at once, then eats them. Swim close and it turns on you, but it won't follow you down out of the top layer.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "pelagic_hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 240,
+   "max": 2,
+   "meals": [
+    2,
+    4
+   ],
+   "rest": [
+    2,
+    5
+   ],
+   "full": [
+    15,
+    30
+   ]
+  },
+  "layer": [
+   46,
+   70
+  ]
+ },
+ {
+  "name": "blue_marlin",
+  "category": "creature",
+  "file": "assets/creatures/blue_marlin.png",
+  "frames": 7,
+  "behaviour": "marlin",
+  "drops": [],
+  "biome": "ocean",
+  "ai": "marlin",
+  "disposition": "hostile",
+  "hp": 170,
+  "speed": 40,
+  "burst": 330,
+  "accel": 520,
+  "turn": 2.2,
+  "damage": 60,
+  "swim_frames": 6,
+  "dash_frame": 6,
+  "fps": 8.0,
+  "body": [
+   26,
+   5
+  ],
+  "body_off": 0,
+  "mouth": 40,
+  "climb": 0.8,
+  "tilt": 0.7,
+  "flip_cd": 0.4,
+  "behind": 0.25,
+  "turn_keep": 0.5,
+  "zoom_len": 520,
+  "zoom_you": 0.12,
+  "desc": "Blue marlin: a rare giant of the open ocean, cobalt with pale stripes, a tall sail and a long spear of a bill. It cruises fast, then rockets straight through the bait balls, spearing every fish in its path, then it's gone. Get in its way and it hits for 60.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "pelagic_hunter",
+  "eco_size": 5,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "layer": [
+   46,
+   74
+  ]
+ },
+ {
+  "name": "black_marlin",
+  "category": "creature",
+  "file": "assets/creatures/black_marlin.png",
+  "frames": 7,
+  "behaviour": "marlin",
+  "drops": [],
+  "biome": "ocean",
+  "ai": "marlin",
+  "disposition": "hostile",
+  "hp": 190,
+  "speed": 40,
+  "burst": 350,
+  "accel": 560,
+  "turn": 2.0,
+  "damage": 70,
+  "swim_frames": 6,
+  "dash_frame": 6,
+  "fps": 8.0,
+  "body": [
+   26,
+   5
+  ],
+  "body_off": 0,
+  "mouth": 40,
+  "climb": 0.8,
+  "tilt": 0.7,
+  "flip_cd": 0.4,
+  "behind": 0.25,
+  "turn_keep": 0.5,
+  "zoom_len": 560,
+  "zoom_you": 0.15,
+  "desc": "Black marlin: a rare slate-black giant with a lower sail and stiff pectoral fins it can't fold. The fastest thing in the sea: it zooms through schools and skewers whatever it meets, then it's gone. In its path it hits for 70.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "pelagic_hunter",
+  "eco_size": 5,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "layer": [
+   46,
+   74
+  ]
+ },
+ {
+  "name": "sailfish",
+  "category": "creature",
+  "file": "assets/creatures/sailfish.png",
+  "frames": 7,
+  "behaviour": "marlin",
+  "drops": [],
+  "biome": "ocean",
+  "ai": "marlin",
+  "disposition": "hostile",
+  "hp": 120,
+  "speed": 40,
+  "burst": 310,
+  "accel": 520,
+  "turn": 2.4,
+  "damage": 45,
+  "swim_frames": 6,
+  "dash_frame": 6,
+  "fps": 8.0,
+  "body": [
+   24,
+   4
+  ],
+  "body_off": 0,
+  "mouth": 40,
+  "climb": 0.8,
+  "tilt": 0.7,
+  "flip_cd": 0.4,
+  "behind": 0.25,
+  "turn_keep": 0.5,
+  "desc": "Sailfish: a slim, deep-blue billfish with a huge spotted sail along its whole back and a long spear of a bill. It streaks across the top of the ocean from one side to the other, running through any fish in its way, and hits you for 45 if you're in its path.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "pelagic_hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "layer": [
+   50,
+   74
+  ]
+ }
+]

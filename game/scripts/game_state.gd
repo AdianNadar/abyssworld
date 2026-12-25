@@ -46,28 +46,31 @@ const BUFFS := {
 ## Creature weights (kg), for Octo's Arm pulls and the Fishapedia. Name first, then group.
 const CREATURE_KG := {
 	"fish_yellow": 0.3, "fish_orange": 0.3, "fish_blue": 0.3, "fish_pink": 0.3, "spikefin": 2.0, "puffer": 1.2,
-	"lanternjaw": 6.0, "dolphin": 150.0, "sunfish": 250.0, "sea_turtle": 160.0, "nurse_shark": 110.0, "lumpsucker": 2.5, "wrasse": 0.5, "damselfish": 0.1,
-	"kelp_perch": 0.8, "dogfish": 4.0, "rockfish": 3.0, "seabass": 6.0, "lionfish": 1.0, "clownfish": 0.1,
-	"stonefish": 2.0, "blenny": 0.1, "crab": 0.8, "rock_crab": 1.0, "rock_crab_large": 3.0, "seastar": 0.4,
-	"urchin": 0.3, "urchin_float": 0.3, "penguin": 25.0, "greenland_shark": 700.0, "walrus": 1200.0,
-	"walrus_calf": 150.0, "narwhal": 1000.0, "lions_mane": 50.0, "sea_spider": 40.0, "sea_spider_young": 8.0,
+	"lanternjaw": 6.0, "bottlenose_dolphin": 200.0, "bottlenose_dolphin_calf": 40.0, "spinner_dolphin": 80.0, "spinner_dolphin_calf": 20.0, "beluga": 1300.0, "beluga_calf": 150.0, "sunfish": 250.0, "bumphead_sunfish": 250.0, "sea_turtle": 160.0, "sea_turtle_baby": 1.0, "leatherback_turtle": 500.0, "leatherback_baby": 1.5, "nurse_shark": 110.0, "lumpsucker": 2.5, "wrasse": 0.5, "damselfish": 0.1,
+	"kelp_perch": 0.8, "dogfish": 4.0, "rockfish": 3.0, "seabass": 6.0, "lionfish": 1.0, "clownfish": 0.1, "clarks_anemonefish": 0.1,
+	"stonefish": 2.0, "blenny": 0.1, "crab": 0.8, "rock_crab": 1.0, "rock_crab_large": 3.0, "granulosa_star": 0.3, "reticulated_star": 0.5, "mosaic_star": 0.3, "blue_star": 0.4,
+	"urchin": 0.3, "urchin_float": 0.3, "penguin": 25.0, "greenland_shark": 700.0, 
+	"narwhal": 1000.0, "lions_mane": 50.0, "sea_spider": 40.0, "sea_spider_young": 8.0,
 	"arctic_char": 2.0, "cod": 5.0, "bull_shark": 230.0, "barracuda": 20.0, "swordfish": 60.0, "ghostfish": 4.0, "red_snapper": 5.0,
 	"octopus": 15.0, "gulper_eel": 8.0, "lanternshark": 3.0, "loosejaw": 2.0, "strawberry_squid": 1.5,
 	"deep_angler": 12.0, "alfonsino": 1.5, "drowned_cutlass": 60.0, "drowned_musket": 60.0,
-	"whitetip": 20.0, "moray": 12.0, "sand_worm": 0.1, "tang": 0.6, "cardinalfish": 0.05, "chromis": 0.05, "fairy_basslet": 0.05,
-	"seahorse": 0.02, "reef_snail": 0.1, "ghost_eel": 6.0, "bonefish": 0.5, "grouper": 90.0, "grouper_young": 12.0, "king_crabnaut": 4000.0, "crab_knight": 35.0,
+	"whitetip": 20.0, "lead_grey_shark": 20.0, "mantis_shrimp": 4.0, "moray": 12.0, "honeycomb_moray": 10.0, "sand_worm": 0.1, "tang": 0.6, "cardinalfish": 0.05, "chromis": 0.05, "fairy_basslet": 0.05,
+	"blue_ringed_octopus": 0.1, "hatchetfish": 0.01, "flying_squid": 2.0, "flying_squid_baby": 0.3, "armhook_squid": 1.5, "armhook_squid_baby": 0.2, "bobtail_squid": 0.1, "bobtail_squid_baby": 0.02, "toothfish": 40.0, "pinktail_triggerfish": 1.5, "sargassum_triggerfish": 1.5, "dwarf_lionfish": 0.4, "black_triggerfish": 1.8, "rough_triggerfish": 1.8, "orangelined_triggerfish": 1.2, "midshipman": 1.5, "mangrove_snapper": 6.0, "fangtooth": 1.0, "pacific_seahorse": 0.03, "bigbelly_seahorse": 0.05, "knysna_seahorse": 0.02, "bartholomews_seahorse": 0.02, "reef_snail": 0.1, "ghost_eel": 6.0, "bonefish": 0.5, "grouper": 90.0, "grouper_young": 12.0, "king_crabnaut": 4000.0, "crab_knight": 35.0,
 	"dead_swarm": 3000.0, "damned_fish": 1.0, "wrecked_mini": 0.1, "vengeful_snapper": 4.0,
-	"ghost_louse": 1.5, "ghost_louse_large": 6.0, "plankton": 0.001, "krill": 0.002,
+	"ghost_louse": 1.5, "ghost_louse_large": 6.0, "plankton": 0.001, "krill": 0.002, "krill_school": 0.002,
 	"kelp_bass": 3.0, "greenling": 0.3, "sea_cucumber": 0.5, "moss_monster": 8.0, "wolffish": 15.0,
 	"arctic_anemone": 0.5, "blobfish": 2.0, "greenland_shark_young": 120.0, "sea_angel": 0.001,
 	"flashlight_fish": 0.05, "glassy_sweeper": 0.05, "soldierfish": 0.2, "sculpin": 1.5, "woolly_sculpin": 1.0,
-	"icefish": 1.2, "leafy_seadragon": 0.1, "lemon_shark": 160.0, "urchin_glow": 0.3, "seastar_glow": 0.4,
+	"icefish": 1.2, "leafy_seadragon": 0.1, "lemon_shark": 160.0, "urchin_glow": 0.3, "granulosa_star_glow": 0.3, "reticulated_star_glow": 0.5, "mosaic_star_glow": 0.3, "blue_star_glow": 0.4,
 	"port_jackson": 25.0, "scorpionfish": 1.8, "hammerhead": 450.0, "cookie_cutter": 0.6, "bat_ray": 90.0,
 	"midnight_snapper": 4.0, "highhat": 0.3, "frilled_shark": 60.0, "moon_jelly": 0.6,
+	"crystal_jelly": 0.5, "comb_jelly": 0.1, "flower_hat_jelly": 0.2, "box_jellyfish": 1.0, "crown_jellyfish": 1.5,
+	"lions_mane_medium": 12.0, "lions_mane_small": 2.0,
 }
 ## Not fish (no fish guts): mammals, birds, crustaceans, echinoderms, cnidarians, ghosts.
-const NOT_FISH := ["dolphin", "penguin", "walrus", "walrus_calf", "narwhal", "lions_mane", "sea_spider",
-	"sea_spider_young", "octopus", "drowned_cutlass", "drowned_musket", "bonefish", "moon_jelly"]
+const NOT_FISH := ["bottlenose_dolphin", "bottlenose_dolphin_calf", "spinner_dolphin", "spinner_dolphin_calf", "beluga", "beluga_calf", "penguin", "narwhal", "lions_mane", "sea_spider",
+	"sea_spider_young", "octopus", "drowned_cutlass", "drowned_musket", "bonefish", "moon_jelly",
+	"crystal_jelly", "comb_jelly", "flower_hat_jelly", "box_jellyfish", "crown_jellyfish", "lions_mane_medium", "lions_mane_small"]
 const BASE_STATS := {"defense": 0.0, "ink_resist": 0.0, "regen": 1.0, "speed": 100.0, "warmth": 0.0, "dash_range": 100.0, "dash_recharge": 100.0, "dash_speed": 100.0, "absorb": 0.0, "dash_guard": 0.0, "heat_immune": 0.0, "jetpack": 0.0,
 	"knockback_resist": 0.0, "mining_speed": 0.0, "mining_range": 0.0, "light_bonus": 0.0, "scanner": 0.0, "dps_meter": 0.0, "hover": 0.0, "crab_resist": 0.0,
 	"knockback": 0.0, "zoom_out": 0.0, "minion_damage": 0.0, "cold_immune": 0.0, "block": 0.0, "storm_zap": 0.0, "frostbite": 0.0,
@@ -136,7 +139,7 @@ func _ready() -> void:
 	# The project opens windowed (so test runs never flash fullscreen); real play goes
 	# fullscreen here. Tests (TEST_FLAGS, --windowed, or a test autoload) stay windowed.
 	var args: Array = Array(OS.get_cmdline_args()) + Array(OS.get_cmdline_user_args())
-	const TEST_FLAGS := ["--shot", "--structs", "--survey", "--biome", "--start", "--pearls", "--bosstest", "--tank", "--furniture",
+	const TEST_FLAGS := ["--shot", "--structs", "--survey", "--biome", "--start", "--pearls", "--bosstest", "--tank", "--zoo", "--gallery", "--perf", "--furniture",
 			"--props", "--swarm", "--visitor", "--touch"]          # every test world / photo mode stays windowed
 	var testing: bool = args.has("--windowed") or args.has("--headless") \
 			or args.any(func(a): return TEST_FLAGS.any(func(f): return str(a).begins_with(f))) \
@@ -154,12 +157,12 @@ func _ready() -> void:
 		items[d.name] = d
 	recipes = _json("res://assets/items/recipes.json")
 	for d in _json("res://assets/creatures/creatures.json") + _json("res://assets/creatures/fauna.json") \
-			+ _json("res://assets/creatures/arctic.json") + _json("res://assets/creatures/wrecks.json") \
+			+ _json("res://assets/creatures/arctic.json") + _json("res://assets/creatures/dolphins.json") + _json("res://assets/creatures/seahorses.json") + _json("res://assets/creatures/hunters.json") + _json("res://assets/creatures/triggerfish.json") + _json("res://assets/creatures/arctic_life.json") + _json("res://assets/creatures/rocky_life.json") + _json("res://assets/creatures/jellies.json") + _json("res://assets/creatures/sunfish.json") + _json("res://assets/creatures/turtles.json") + _json("res://assets/creatures/pelagic.json") + _json("res://assets/creatures/wrecks.json") \
 			+ _json("res://assets/creatures/reef_under.json") + _json("res://assets/creatures/wrecks_under.json") \
 			+ _json("res://assets/creatures/plankton.json") + _json("res://assets/creatures/kelp_under.json") \
 			+ _json("res://assets/creatures/arctic_under.json") + _json("res://assets/creatures/crab_boss.json") \
 			+ _json("res://assets/creatures/critters.json") + _json("res://assets/creatures/dead_swarm.json") + _json("res://assets/creatures/rare_visitors.json") \
-			+ _json("res://assets/creatures/npcs.json") + _json("res://assets/creatures/night.json") + _json("res://assets/creatures/dark.json") + _json("res://assets/creatures/voltwing.json") + _json("res://assets/creatures/narwhal_king.json") + _json("res://assets/creatures/reef_colossus.json") + _json("res://assets/creatures/seap.json"):
+			+ _json("res://assets/creatures/npcs.json") + _json("res://assets/creatures/night.json") + _json("res://assets/creatures/dark.json") + _json("res://assets/creatures/voltwing.json") + _json("res://assets/creatures/narwhal_king.json") + _json("res://assets/creatures/reef_colossus.json") + _json("res://assets/creatures/seap.json") + _json("res://assets/creatures/surface_fish.json") + _json("res://assets/creatures/starfish.json") + _json("res://assets/creatures/kelp_life.json"):
 		d["tex"] = tex("res://" + d.file)
 		if d.category != "creature":
 			continue

@@ -111,74 +111,7 @@ def dolphin(f):
     return cv
 
 
-def sunfish(f, true=False):
-    """Ocean sunfish (mola), ~2.5x the old size. Swims by sculling its tall dorsal and anal
-    fins in opposition; the scalloped clavus ripples. Grey back, pale grey/silver belly,
-    pale yellow mottling and fin rims, a big white eye with a dark pupil.
-    true=True: the true sunfish of noon (art/creatures/night.py exports it): the same fish
-    reskinned as a glowing little sun - gold and amber, white-hot belly, every pixel emissive."""
-    if true:
-        back = ramp("mola_true", "#ffae1a", dark=3, light=2, hue_shift=0.03)
-        belly = ramp("mola_true_belly", "#fff2a8", dark=1, light=1)
-        fin = ramp("mola_true_fin", "#ff8a10", dark=2, light=2, hue_shift=0.03)
-        pale = ramp("mola_true_pale", "#fffbe6", dark=1, light=1)
-    else:
-        back = ramp("mola", "#8e9ca8", dark=3, light=2)
-        belly = ramp("mola_belly", "#d4dade", dark=1, light=1)
-        fin = ramp("mola_fin", "#7c8a96", dark=2, light=2)
-        pale = ramp("mola_pale", "#e8e0b0", dark=1, light=1)
-    W, H = 58, 80
-    cv = Canvas(W, H)
-    cx, cy = 30, 40
-    ph = f / SWIM * math.tau
-    sw = math.sin(ph)
-    # fins first (behind body): dorsal leans back/forward, anal the opposite way
-    for sgn, lean in ((-1, sw), (1, -sw)):
-        tall = 29 + 4 * abs(math.cos(ph))
-        tip = (cx - 4 + lean * 9, cy + sgn * tall)
-        base0 = (cx - 11, cy + sgn * 12)
-        base1 = (cx + 3, cy + sgn * 15)
-        cv.poly([base0, tip, base1], fin[2])
-        cv.poly([base0, ((base0[0] + tip[0]) / 2 - 1, (base0[1] + tip[1]) / 2), tip], fin[1])   # trailing edge shade
-        cv.line(round(tip[0]), round(tip[1]), round(tip[0] + 1), round(tip[1] - sgn * 0), pale[1])
-    # body disc
-    cv.ellipse(cx, cy, 21, 19, back[2])
-    cv.ellipse(cx + 1, cy + 7, 18, 10, belly[1])
-    cv.ellipse(cx + 2, cy + 10, 14, 6, belly[2])
-    # clavus: the rippling "pseudo-tail" along the back edge, scalloped
-    for i in range(9):
-        yy = cy - 16 + i * 4
-        bulge = 4 + 1.5 * math.sin(ph * 2 + i * 0.9)
-        cv.ellipse(cx - 20 - bulge * 0.5, yy, bulge, 2.6, fin[2])
-        cv.set(round(cx - 20 - bulge), yy, pale[1])
-    cv.ellipse(cx - 19, cy, 3, 17, back[2])
-    # pale yellow / light grey mottling
-    rng = random.Random(5)
-    for _ in range(26):
-        a = rng.uniform(0, math.tau)
-        r = rng.uniform(0, 0.85)
-        x = cx - 3 + math.cos(a) * r * 17
-        y = cy + math.sin(a) * r * 15
-        col = pale[1] if rng.random() < 0.55 else belly[2]
-        cv.set(round(x), round(y), col)
-        if rng.random() < 0.4:
-            cv.set(round(x) + 1, round(y), col)
-    # pectoral fin flutter + gill slit
-    pf = 2.5 * math.sin(ph * 2)
-    cv.ellipse(cx + 6, cy + 3 + pf * 0.6, 3.2, 1.8, belly[0])                 # pectoral fin
-    cv.set(cx + 3, round(cy + 3 + pf * 0.6), fin[1])
-    cv.line(cx + 10, cy - 1, cx + 10, cy + 3, back[0])
-    cv = finish(cv)
-    # snout, beak-like mouth (gapes slightly)
-    gape = 1 if f in (1, 2) else 0
-    cv.set(cx + 21, cy + 3, back[0]); cv.set(cx + 21, cy + 4 + gape, back[0])
-    cv.set(cx + 20, cy + 4, pale[0])
-    eye(cv, cx + 14, cy - 4, big=True)
-    if true:                                       # a little sun: the whole fish glows
-        cv.emit[cv.px[:, :, 3] > 0] = 0.55
-        bright = (cv.px[:, :, 0].astype(int) + cv.px[:, :, 1] + cv.px[:, :, 2]) > 600
-        cv.emit[bright & (cv.px[:, :, 3] > 0)] = 1.0
-    return cv
+# the sunfish moved to art/creatures/sunfish.py (species, sizes, bites, true forms)
 
 
 MANTA_SWIM = 8
@@ -578,6 +511,32 @@ def clownfish(f):
     return cv
 
 
+def clarks_anemonefish(f):
+    """Clark's anemonefish: the clownfish's shape, but a sooty black body with three bright
+    white bands (head, middle, tail stock), a faint dark-grey sheen on the back and a pale
+    rim round the eye so it doesn't vanish into the black."""
+    o = ramp("clark", "#2a2630", dark=1, light=2)
+    cv = Canvas(11, 7)
+    cy = 3
+    cv.ellipse(6, cy, 4, 2.4, o[1])
+    for x in range(4, 9):                                                    # a thin sheen along the back
+        cv.set(x, cy - 2, o[2])
+    cv.poly([(4, 0.6), (6, 0), (8, 0.8), (7, 1.2)], o[1])                   # dorsal
+    t = (-1, 1)[f]
+    cv.poly([(2.4, cy), (0, cy - 2 + t * 0.5), (0, cy + 2 + t * 0.5)], o[1])
+    white = (250, 250, 246)
+    for x in (2, 5, 8):                                                      # three white bands
+        for y in range(0, 7):
+            if cv.get(x, y)[3]:
+                cv.set(x, y, white)
+    cv = finish(cv, light=False)
+    for x in (2, 5, 8):                                                      # bands a touch wider at the belly
+        if cv.get(x + 1, 4)[3] and cv.get(x + 1, 4)[:3] != white and x < 8:
+            cv.set(x + 1, 4, (226, 226, 222))
+    cv.set(9, 2, (236, 200, 120))                                            # a bright amber eye on the black
+    return cv
+
+
 def stonefish(f):
     """Stonefish: a lumpy warty blob mottled exactly like rust rock and pebbles. Frame 1 =
     gills flare (the only hint it is alive)."""
@@ -688,8 +647,10 @@ URCHIN_COLS = {   # body, spike, tip
     "darkred": ("#5a161e", "#7c2228", "#e07068"),
     "brown": ("#46301e", "#664630", "#c8a070"),
 }
-URCHIN_SIZES = {"s": 5.0, "m": 6.5, "l": 8.0}       # large = half the player's height
-MINI_URCHIN_R = 3.0                                 # mini urchins: Rocky Reef surface clusters
+URCHIN_K = 0.5                                      # every urchin drawn at half its old size (more realistic, Dec 26)
+URCHIN_R0 = {"s": 5.0, "m": 6.5, "l": 8.0}          # the old radii: health / damage / spine count still come from these
+URCHIN_SIZES = {k: v * URCHIN_K for k, v in URCHIN_R0.items()}
+MINI_URCHIN_R = 3.0 * URCHIN_K                      # mini urchins: Rocky Reef surface clusters
 
 
 def urchin_body(col, r):
@@ -716,21 +677,20 @@ def urchin_body(col, r):
     return finish(cv)
 
 
+def _dogfish2(f):
+    """Dogfish (shark redo, art/creatures/sharks.py DOGFISH) for frames 0-9; frame 10 = buried."""
+    from art.creatures import sharks
+    return dogfish(SWIM) if f >= 10 else sharks.shark(f, sharks.DOGFISH)
+
+
 SPECIES = {
     # name: (frame fn, frames, manifest fields)
-    "dolphin": (dolphin, DOLPHIN_FRAMES, dict(biome="reef", when="day", ai="traverse", disposition="friendly", hp=60, speed=70,
-                swim_frames=DOLPHIN_FRAMES, fps=7, body=[16, 5], tilt=0.5,
-                desc="Friendly dolphins: pods of 2-3 sweep across the reef in one direction, then leave.")),
-    "sunfish": (sunfish, SWIM, dict(biome="reef", ai="cruise", disposition="friendly", hp=120, speed=9, band="upper",
-                swim_frames=SWIM, fps=4, body=[18, 17], true_form="assets/creatures/sunfish_true.png",
-                true_damage=600, true_wave=150,
-                desc="Ocean sunfish: rare, enormous and slow, sculling its tall fins high in the water column. At noon "
-                     "(12-1 PM) every sunfish becomes a true sunfish: a glowing golden sun that nothing can hurt. Touch "
-                     "one and it pulses out a huge, fast wave in every direction (600 damage).")),
-    "manta_ray": (manta_ray, MANTA_SWIM, dict(biome="reef", when="day", ai="cruise", disposition="friendly", hp=200, speed=14,
+    "manta_ray": (manta_ray, MANTA_SWIM, dict(biome="reef", when="day", ai="cruise", disposition="passive", hp=200, speed=14,
+                damage=30, aggro_range=160, attack_range=20, attack_cooldown=1.5,
                 band="upper", swim_frames=MANTA_SWIM, fps=3, body=[30, 10], drops=[["ray_whistle", 0.07, 1, 1]],
                 desc="Manta ray: a huge, gentle blue-black ray with a white underside, twice the size of a bat ray. By "
-                     "day it glides slowly through the upper water over every biome, beating its great wings. Passive.")),
+                     "day it glides slowly through the upper water over every biome, beating its great wings. Gentle until "
+                     "you hit it: then it turns and slams into you.")),
     "lumpsucker": (lumpsucker, 2, dict(biome="kelp", ai="nester", disposition="friendly", hp=8, speed=18,
                    desc="Lumpsucker: lumpy little fish that builds an egg nest on a kelp frond, roams, then returns to it.")),
     "wrasse": (wrasse, 2, dict(biome="kelp", ai="school", disposition="friendly", hp=5,
@@ -742,15 +702,17 @@ SPECIES = {
     "kelp_perch": (kelp_perch, 2, dict(biome="kelp", ai="school", disposition="friendly", hp=5,
                    school={"count": [5, 9], "speed": 22, "jitter": 0.5, "span": [150, 70]},
                    desc="Kelp perch: silvery-olive schools gliding through the mid-water between the fronds.")),
-    "dogfish": (dogfish, SWIM + 1, dict(biome="kelp", ai="bottom", disposition="friendly", hp=30, speed=30,
-                buried_frame=SWIM, swim_frames=SWIM, fps=7, drops=[["sharkfin", 0.5, 1, 1]],
+    "dogfish": (_dogfish2, 11, dict(biome="kelp", ai="bottom", disposition="friendly", hp=30, speed=30,
+                buried_frame=10, swim_frames=10, fps=10, drops=[["sharkfin", 0.5, 1, 1]],
                 desc="Dogfish: spotted bottom shark. Kicks up sand, buries itself, bursts away in a sand cloud when approached.")),
     "rockfish": (rockfish, 2, dict(biome="kelp", ai="territorial", disposition="passive", hp=30, damage=12, speed=34,
                  aggro_range=56, attack_range=10, attack_cooldown=1.3, contact_damage=8,
                  desc="Rockfish: spiny and territorial. Sits by its rock; touching it hurts, hitting it makes it defend its patch.")),
     "seabass": (seabass, SWIM, dict(biome="kelp", ai="cruise", disposition="friendly", hp=90, speed=40, band="open",
                 swim_frames=SWIM, fps=6, flee=4.5, body=[12, 5], tilt=0.35,
-                desc="Giant sea bass: big and slow, patrolling the open gaps in the forest.")),
+                snap_range=5, snap_damage=22, snap_cd=1.6, snap_frame=2,
+                desc="Giant sea bass: big and slow, patrolling the open gaps in the forest. It never chases you, "
+                     "but swim right up against it and it snaps (22).")),
 }
 
 
@@ -774,6 +736,10 @@ SPECIES.update({
     "clownfish": (clownfish, 2, dict(ROCKY, ai="school", disposition="friendly", hp=4,
                   school={"count": [2, 4], "speed": 14, "jitter": 1.0, "span": [44, 26]},
                   desc="Clownfish: small orange-and-white groups circling rocks and pillar bases.")),
+    "clarks_anemonefish": (clarks_anemonefish, 2, dict(ROCKY, ai="school", disposition="friendly", hp=4,
+                  school={"count": [2, 3], "speed": 14, "jitter": 1.0, "span": [44, 26]},
+                  desc="Clark's anemonefish: a rare cousin of the clownfish, black with three bright white bands, "
+                       "circling the rocks of the Rocky Reef in twos and threes.")),
     "stonefish": (stonefish, 2, dict(ROCKY, ai="ambush", disposition="passive", hp=40, speed=40, contact_damage=22,
                   lunge=24, lunge_damage=26, lunge_speed=150, lunge_cd=2.4, venom=4.0, ground=True,
                   desc="Stonefish: camouflaged as a pebbly rock on the bottom. Come within 3 blocks and it bursts off the "
@@ -806,12 +772,7 @@ SPECIES.update({
                         hp=30, speed=22, contact_damage=14,
                         desc="Large rock crab: big and territorial; raises its claws and chases you off its boulder.")),
 })
-for _c in STAR_COLS:
-    for _sz, _r in (("m", 11.0), ("l", 15.0)):
-        SPECIES[f"seastar_{_c}_{_sz}"] = ((lambda f, c=_c, r=_r: seastar(f, c, r)), STAR_FRAMES, dict(
-            ROCKY, ai="drift", disposition="friendly", hp=int(_r), speed=6, group="seastar", swim_frames=STAR_FRAMES,
-            fps=1.6, body=[_r * 0.5, _r * 0.5],
-            desc=f"{_c.title()} sea star: big as you are, drifting and slowly turning through open water, arms rippling."))
+# sea stars moved to art/creatures/starfish.py (seastar() stays: other scripts draw with it)
 
 
 def build():
@@ -824,6 +785,7 @@ def build():
                             behaviour=extra["ai"], **({"drops": []} | extra)))
     for c, (bc, sc, tc) in URCHIN_COLS.items():
         for sz, r in URCHIN_SIZES.items():
+            r0 = URCHIN_R0[sz]
             for fl in (False, True):
                 name = f"urchin_{'float_' if fl else ''}{c}_{sz}"
                 if not fl:
@@ -831,8 +793,8 @@ def build():
                 EXPORT[name] = f"game/assets/creatures/urchin_{c}_{sz}.png"
                 entries.append(dict(name=name, category="creature", file=f"assets/creatures/urchin_{c}_{sz}.png",
                     frames=1, ai="urchin", behaviour="urchin", drops=[["urchin_flesh", 1.0, 1, 1], ["urchin_spike", 1.0, 1, 1], ["spiky_mace", 0.04, 1, 1]], biome="rocky", disposition="friendly",
-                    hp=int(6 + r * 3), speed=5 if fl else 0, radius=r, spike_len=round(r * 1.5 + 8, 1),
-                    spikes=int(14 + r * 2.5), spike_col=sc, tip_col=tc, contact_damage=int(9 + r * 2.2),
+                    hp=int(6 + r0 * 3), speed=5 if fl else 0, radius=r, spike_len=round((r0 * 1.5 + 8) * URCHIN_K, 1),
+                    spikes=int((14 + r0 * 2.5) * 0.8), spike_col=sc, tip_col=tc, contact_damage=int(9 + r0 * 2.2),
                     floating=fl, group="urchin_float" if fl else "urchin",
                     desc=(f"{'Floating' if fl else 'Seabed'} sea urchin ({c}, {sz}): long spines pulse in and out; touching "
                           "extended spines hurts. Hit it with melee while the spines are pulled in." +
@@ -845,7 +807,7 @@ def build():
         EXPORT[name] = f"game/assets/creatures/{name}.png"
         entries.append(dict(name=name, category="creature", file=f"assets/creatures/{name}.png", frames=1, ai="urchin",
             behaviour="urchin", drops=[["urchin_spike", 0.5, 1, 1], ["spiky_mace", 0.04, 1, 1]], biome="rocky", disposition="friendly", hp=8, speed=0,
-            radius=MINI_URCHIN_R, spike_len=5.5, spikes=14, spike_col=sc, tip_col=tc, contact_damage=12, floating=False,
+            radius=MINI_URCHIN_R, spike_len=round(5.5 * URCHIN_K, 1), spikes=12, spike_col=sc, tip_col=tc, contact_damage=12, floating=False,
             group="urchin_mini",
             desc=f"Mini sea urchin ({c}): a thumb-sized urchin that grows in clusters of 3-6 on the ledges and boulders of "
                  "the Rocky Reef. Short spines that still sting (12): pick your way past them, don't just swim through."))
@@ -863,7 +825,7 @@ def build():
         lin.paste(c, x, LH - 1 - c.h)
         x += c.w + 3
     out["fauna_lineup"] = lin
-    big = [out[n] for n in ("dolphin", "lionfish", "seabass", "dogfish")]
+    big = [out[n] for n in ("lionfish", "seabass", "dogfish")]
     bf = Canvas(max(c.w for c in big) + 4, sum(c.h + 3 for c in big) + 2)
     y = 2
     for c in big:

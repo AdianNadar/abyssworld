@@ -61,6 +61,11 @@
   ],
   "desc": "Cursed Merfolk Boy: the first NPC you meet. A blonde, blue-eyed merfolk boy (2 x 2 blocks) who lives by the Tide Beacon. His name is one of Finn, Harry, Mikey, Grif, Puff, Karp or Pebb, picked once per world (Harry is half a tile shorter). Within 10 blocks he swims over to you and follows a little, but never strays far from spawn. Right-click him (or click right on him, even with a weapon in hand) to talk; he shares tips and odd thoughts. He jabs anything that comes within 5 blocks with his tiny trident and flees from danger. Creatures notice him from 50% further than they notice you. 20 life; when he dies (red message) his flesh and bones pull back together at the beacon 5 s later. Kill him yourself and he drops a Mermaid Scale.",
   "rarity": "unique",
-  "rarity_name": "Unique"
+  "rarity_name": "Unique",
+  "niche": "none",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  }
 ]

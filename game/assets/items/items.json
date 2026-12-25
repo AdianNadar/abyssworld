@@ -1770,7 +1770,7 @@
   "id": "dolphin_mount",
   "name": "dolphin_mount",
   "type": "mount",
-  "mount": "dolphin",
+  "mount": "bottlenose_dolphin",
   "speed": 210,
   "desc": "Calls a dolphin to ride. Put it in the mount slot and press R (or click it) to ride and dismount.",
   "icon": "assets/items/dolphin_mount.png",

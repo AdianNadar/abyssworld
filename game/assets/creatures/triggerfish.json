@@ -1,0 +1,290 @@
+[
+ {
+  "name": "pinktail_triggerfish",
+  "category": "creature",
+  "file": "assets/creatures/pinktail_triggerfish.png",
+  "frames": 4,
+  "behaviour": "chase",
+  "ai": "",
+  "disposition": "hostile",
+  "swim_frames": 4,
+  "fps": 6,
+  "tilt": 0.3,
+  "drops": [],
+  "biome": "reef",
+  "when": "day",
+  "hp": 26,
+  "damage": 10,
+  "speed": 46,
+  "aggro_range": 80,
+  "attack_range": 10,
+  "attack_cooldown": 1.1,
+  "body": [
+   9,
+   7
+  ],
+  "desc": "Pinktail triggerfish: a dark triggerfish with white fins and a bright pink tail. Hot-tempered: it charges anything that comes near, on the reef and in its caves, by day.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "urchin",
+    "crab",
+    "snail",
+    "fish"
+   ],
+   "r": 150,
+   "fish_max": 1,
+   "max": 2
+  },
+  "layer": [
+   3,
+   10
+  ]
+ },
+ {
+  "name": "sargassum_triggerfish",
+  "category": "creature",
+  "file": "assets/creatures/sargassum_triggerfish.png",
+  "frames": 4,
+  "behaviour": "chase",
+  "ai": "",
+  "disposition": "hostile",
+  "swim_frames": 4,
+  "fps": 6,
+  "tilt": 0.3,
+  "drops": [],
+  "biome": "reef",
+  "when": "day",
+  "hp": 26,
+  "damage": 10,
+  "speed": 46,
+  "aggro_range": 80,
+  "attack_range": 10,
+  "attack_cooldown": 1.1,
+  "body": [
+   9,
+   7
+  ],
+  "desc": "Sargassum triggerfish: pale blue-grey with dark lines on its cheek and a red-edged tail. It chases and bites, on the reef and in its caves, by day.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "urchin",
+    "crab",
+    "snail",
+    "fish"
+   ],
+   "r": 150,
+   "fish_max": 1,
+   "max": 2
+  },
+  "layer": [
+   3,
+   10
+  ]
+ },
+ {
+  "name": "dwarf_lionfish",
+  "category": "creature",
+  "file": "assets/creatures/dwarf_lionfish.png",
+  "frames": 4,
+  "behaviour": "chase",
+  "ai": "",
+  "disposition": "hostile",
+  "swim_frames": 4,
+  "fps": 6,
+  "tilt": 0.3,
+  "drops": [],
+  "biome": "reef",
+  "when": "day",
+  "hp": 20,
+  "damage": 8,
+  "speed": 38,
+  "aggro_range": 80,
+  "attack_range": 10,
+  "attack_cooldown": 1.1,
+  "body": [
+   6,
+   4
+  ],
+  "contact_damage": 8,
+  "desc": "Dwarf lionfish: a small, light-orange lionfish banded with white, with broad fan fins and a crest of spines. It chases you, and its spines hurt to touch.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 120,
+   "max": 1
+  },
+  "layer": [
+   1,
+   6
+  ]
+ },
+ {
+  "name": "black_triggerfish",
+  "category": "creature",
+  "file": "assets/creatures/black_triggerfish.png",
+  "frames": 4,
+  "behaviour": "chase",
+  "ai": "",
+  "disposition": "hostile",
+  "swim_frames": 4,
+  "fps": 6,
+  "tilt": 0.3,
+  "drops": [],
+  "biome": "night",
+  "when": "night",
+  "hp": 30,
+  "damage": 12,
+  "speed": 56,
+  "aggro_range": 120,
+  "attack_range": 10,
+  "attack_cooldown": 0.7,
+  "relentless": true,
+  "body": [
+   9,
+   7
+  ],
+  "desc": "Black triggerfish: all black-navy, with glowing-pale blue lines along its fins. Out at night on every surface; very aggressive, it chases you down and keeps on biting.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "urchin",
+    "crab",
+    "snail",
+    "fish"
+   ],
+   "r": 150,
+   "fish_max": 1,
+   "max": 2
+  },
+  "layer": [
+   3,
+   10
+  ]
+ },
+ {
+  "name": "rough_triggerfish",
+  "category": "creature",
+  "file": "assets/creatures/rough_triggerfish.png",
+  "frames": 4,
+  "behaviour": "chase",
+  "ai": "",
+  "disposition": "hostile",
+  "swim_frames": 4,
+  "fps": 6,
+  "tilt": 0.3,
+  "drops": [],
+  "biome": "night",
+  "when": "night",
+  "hp": 30,
+  "damage": 12,
+  "speed": 56,
+  "aggro_range": 120,
+  "attack_range": 10,
+  "attack_cooldown": 0.7,
+  "relentless": true,
+  "body": [
+   9,
+   7
+  ],
+  "desc": "Rough triggerfish: dark grey-brown with white spots over its back. Out at night on every surface; it chases you down and keeps on biting.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "urchin",
+    "crab",
+    "snail",
+    "fish"
+   ],
+   "r": 150,
+   "fish_max": 1,
+   "max": 2
+  },
+  "layer": [
+   3,
+   10
+  ]
+ },
+ {
+  "name": "orangelined_triggerfish",
+  "category": "creature",
+  "file": "assets/creatures/orangelined_triggerfish.png",
+  "frames": 4,
+  "behaviour": "chase",
+  "ai": "",
+  "disposition": "hostile",
+  "swim_frames": 4,
+  "fps": 6,
+  "tilt": 0.3,
+  "drops": [],
+  "biome": "night",
+  "when": "night",
+  "hp": 30,
+  "damage": 12,
+  "speed": 56,
+  "aggro_range": 120,
+  "attack_range": 10,
+  "attack_cooldown": 0.7,
+  "relentless": true,
+  "body": [
+   9,
+   7
+  ],
+  "desc": "Orangelined triggerfish: dark green-black covered in thin wavy orange lines, with an orange tail. Out at night on every surface; it chases you down and keeps on biting.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "urchin",
+    "crab",
+    "snail",
+    "fish"
+   ],
+   "r": 150,
+   "fish_max": 1,
+   "max": 2
+  },
+  "layer": [
+   3,
+   10
+  ]
+ }
+]

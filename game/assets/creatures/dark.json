@@ -22,11 +22,11 @@
   "bite_frame": 6,
   "fps": 5.0,
   "body": [
-   14,
+   13,
    3
   ],
-  "body_off": 4,
-  "mouth": 20,
+  "body_off": -3,
+  "mouth": 21,
   "climb": 1.4,
   "tilt": 1.4,
   "flip_cd": 0.3,
@@ -40,15 +40,20 @@
     1
    ]
   ],
-  "desc": "Gulper eel: a long, thin black eel that is almost all mouth - a huge loose pouch of a jaw - with a whip of a tail ending in a glowing pink lure. It winds through the Dark Caverns; when it sees you it slides in and gulps, then backs off and comes again.",
+  "desc": "Gulper eel: a long, thin black eel that is almost all mouth - long jaws that always hang wide open on a stretchy pouch - with a whip of a tail ending in a glowing pink lure. It winds through the Dark Caverns; when it sees you it slides in and gulps, then backs off and comes again.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish"
  },
  {
   "name": "lanternshark",
   "category": "creature",
   "file": "assets/creatures/lanternshark.png",
-  "frames": 7,
+  "frames": 13,
   "behaviour": "hunter",
   "biome": "dark",
   "ai": "hunter",
@@ -66,9 +71,15 @@
   "give_up": 300,
   "chase_time": 14.0,
   "rest": 4.0,
-  "swim_frames": 6,
-  "bite_frame": 6,
-  "fps": 5.0,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "fps": 8.0,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 22
+  },
   "body": [
    11,
    3
@@ -100,7 +111,19 @@
   ],
   "desc": "Lanternshark: a small, slim black shark whose belly and flanks are dotted with glowing blue lights. They hunt the Dark Caverns in twos and threes, picking you up from far off and coming back again and again.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "shark",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 150,
+   "max": 2
+  }
  },
  {
   "name": "loosejaw",
@@ -145,7 +168,19 @@
   ],
   "desc": "Loosejaw: a small black dragonfish, like a little barracuda, with a huge open lower jaw and a glowing red light under its eye. It hangs still in the dark, then darts in a straight line, snaps once and shoots on past.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 90,
+   "max": 2
+  }
  },
  {
   "name": "strawberry_squid",
@@ -194,7 +229,12 @@
   ],
   "desc": "Strawberry squid: a small red squid speckled with glowing spots, one eye huge and one small. It keeps its distance; come within 3 tiles and it squirts a cloud of ink and jets away. The ink hurts while you are in it and leaves you Inked: your glow snuffed out for 3 s. Touching the squid hurts too.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "fish",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 1,
+  "prey_kind": "fish"
  },
  {
   "name": "deep_angler",
@@ -219,10 +259,10 @@
   "bite_frame": 5,
   "fps": 3.0,
   "body": [
-   9,
-   6
+   10,
+   7
   ],
-  "body_off": 0,
+  "body_off": 3,
   "mouth": 14,
   "climb": 0.6,
   "tilt": 0.6,
@@ -230,8 +270,8 @@
   "behind": 0.3,
   "turn_keep": 0.6,
   "light_col": "bff8f0",
-  "light_k": 1.0,
-  "light_energy": 1.5,
+  "light_k": 1.9,
+  "light_energy": 2.8,
   "drops": [
    [
     "depth_gauge",
@@ -246,9 +286,21 @@
     1
    ]
   ],
-  "desc": "Deep angler: a big-headed black anglerfish, its wide jaw full of needle teeth. The bright lure on its rod lights up the caverns all around it - follow the light and it lunges.",
+  "desc": "Deep angler: a big, lumpy black anglerfish with a jutting jaw crammed with long crooked fangs and a small eye that glows a sickly white. The bright lure on its rod lights up the caverns all around it - follow the light and it lunges.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 90,
+   "max": 2
+  }
  },
  {
   "name": "dark_goliath",
@@ -322,7 +374,12 @@
   "only_drops": true,
   "desc": "The Dark Goliath: a giant grouper as big as King Crabnaut - the biggest thing in the sea - near-black, scarred, a row of glowing blue spots down each flank. It guards its eggs in the grouper nests of the Dark Caverns: break a clutch and its face fades out of the dark, staring at you, before it turns on you. It is slow, but every hit is huge and leaves you Inked for 1 s. Its jaw slowly gapes before it lunges to gulp you; it opens wide and sucks you in; it melts into the dark and fades back in, face on, right beside you before it lunges; it rams the cave and brings the roof down; it belches ink. Below half health it gets faster, chains its attacks and coughs up loosejaws. Drops 10-20 Sea Leather, 80-150 Fish Guts and 1 or 2 Goliath Eyes.",
   "rarity": "unique",
-  "rarity_name": "Unique"
+  "rarity_name": "Unique",
+  "niche": "none",
+  "eco_size": 5,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  },
  {
   "name": "dark_grouper_baby",
@@ -351,7 +408,12 @@
   "only_drops": true,
   "desc": "Dark grouper baby: a little near-black grouper with glowing spots, circling the eggs in a grouper nest. Harmless - it scatters when you come at it. Drops nothing.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "none",
+  "eco_size": 3,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  },
  {
   "name": "alfonsino",
@@ -400,6 +462,11 @@
   ],
   "desc": "Alfonsino: small deep-red fish with enormous golden-ringed eyes, in schools of 3-5. Harmless until you hit one - then the whole school turns on you and bites.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "shoal",
+  "eco_size": 2,
+  "eco_class": "defensive",
+  "eco_pts": 1,
+  "prey_kind": "fish"
  }
 ]

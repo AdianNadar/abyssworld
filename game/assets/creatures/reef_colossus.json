@@ -137,6 +137,11 @@
   "only_drops": true,
   "desc": "The Reef Colossus: a sea turtle so ancient a kelp forest grows on its shell. Every part of it can be hurt, but tucked in its shell it takes only a tenth of the damage. Get too close and its neck shoots out for a snapping bite. It pulls into its shell and spins along the seabed at you, or ricochets off the floor and walls, every impact a shockwave; it rears up, raises its front flippers and slams out a huge shockwave; it boosts straight at you, spits bursts of barbed kelp blades, and charges with its jaws agape, sucking you in for a crushing bite. Below 35% health it is faster and spits more.",
   "rarity": "unique",
-  "rarity_name": "Unique"
+  "rarity_name": "Unique",
+  "niche": "none",
+  "eco_size": 5,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  }
 ]

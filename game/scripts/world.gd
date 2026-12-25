@@ -10,10 +10,11 @@ var W := 320                      # world width in tiles (CHUNK x biomes in the 
 const CHUNK := 320                # one biome's width
 const LAYOUT := ["arctic", "rocky", "reef", "kelp", "wrecks"]   # the full world, left to right
 const SEAM := 20                  # columns each side of a biome border that blend into each other
-const H := 460
+var H := 470                       # world rows (460 in worlds saved before the taller sea: see _sea_layout)
 const UNDER := 200                # each biome's own rock reaches this far below its seabed; deep rock below
 const CAVE_TOP := 48              # generator caves stay above this depth; _underground carves below it
-const S0 := 70                    # seabed row at spawn
+var S0 := 80                      # seabed row at spawn (70 in older saved worlds)
+const SEA_TALL := 10               # rows of open water added over the old sea (blue-water separation)
 const NV := 3                     # texture variants per material (atlas rows per material)
 const NIGHT_DARK := 0.9           # how far night darkens the sea (Game.night_k() = 1)
 const NIGHT_UNDER := 10.0         # blocks: once the whole view is this far under the seabed, night is gone (caves stay as by day)
@@ -63,17 +64,17 @@ const BIOMES := {
 		"rays": Color(0.55, 0.85, 1.0), "snow": Color(0.85, 0.95, 1.0, 0.45),
 		"bg": [["bg_far", 0.08, 0.16, -78.0, Color8(20, 54, 90)], ["bg_far2", 0.18, 0.28, -82.0, Color8(20, 54, 86)],
 			["bg_mid", 0.3, 0.4, -84.0, Color8(8, 26, 50)], ["bg_near", 0.48, 0.58, -96.0, Color8(5, 16, 32)]],
-		"spawns": [["puffer", 4, "reef", 1.0], ["spikefin", 1, "open", 1.0], ["sunfish", 1, "upper", 0.25],
+		"spawns": [["puffer", 4, "reef", 1.0], ["pinktail_triggerfish", 1, "open", 1.0], ["sunfish", 1, "upper", 0.25],
 			["lanternjaw", 3, "cave", 1.0]]},
 	"rocky": {"title": "Rocky Reef",
 		"shallow": Color(0.86, 0.94, 1.0), "tone": Color(0.8, 0.86, 0.94), "abyss": Color(0.04, 0.05, 0.08),
 		"ocean": [Color(0.08, 0.4, 0.52), Color(0.03, 0.19, 0.32), Color(0.01, 0.05, 0.12)],
 		"rays": Color(0.6, 0.95, 1.0), "snow": Color(0.9, 0.95, 1.0, 0.45),
-		"bg": [["rocky_far", 0.08, 0.16, -78.0, Color8(56, 76, 88)], ["rocky_far2", 0.18, 0.28, -82.0, Color8(64, 60, 70)],
-			["rocky_mid", 0.3, 0.4, -84.0, Color8(64, 42, 32)], ["rocky_near", 0.48, 0.58, -96.0, Color8(26, 16, 12)]],
+		"bg": [["rocky_far", 0.08, 0.16, -78.0, Color8(66, 78, 88)], ["rocky_far2", 0.18, 0.28, -82.0, Color8(88, 64, 60)],
+			["rocky_mid", 0.3, 0.4, -84.0, Color8(112, 60, 38)], ["rocky_near", 0.48, 0.58, -96.0, Color8(30, 18, 12)]],
 		"spawns": [["rock_crab", 9, "rock", 1.0], ["rock_crab_red", 5, "floor", 1.0], ["rock_crab_pebble", 6, "pebble", 1.0],
 			["rock_crab_purple", 4, "crevice", 1.0], ["rock_crab_hermit", 4, "sand", 1.0], ["rock_crab_large", 3, "boulder", 1.0],
-			["stonefish", 3, "stonebed", 1.0], ["blenny", 9, "rocktop", 1.0], ["seastar", 10, "drift", 1.0],
+			["stonefish", 3, "stonebed", 1.0], ["blenny", 9, "rocktop", 1.0], ["granulosa_star", 3, "star", 1.0],
 			["urchin", 12, "boulder", 1.0], ["urchin_float", 8, "drift", 1.0], ["lionfish", 3, "open", 1.0],
 			["lanternjaw", 2, "cave", 1.0]]},
 	"kelp": {"title": "Kelp Forest",
@@ -93,10 +94,10 @@ const BIOMES := {
 			["arctic_mid", 0.25, 0.35, -136.0, Color8(40, 64, 96), Color8(202, 216, 228)],
 			["arctic_near", 0.45, 0.55, -156.0, Color8(12, 20, 32), Color8(77, 88, 103)]],
 		# few animals, big encounters. Packs (penguins, narwhals) spawn together via "pack";
-		# walruses bring their calves ("calves" in the manifest).
+		# belugas sometimes bring a calf ("baby" in the manifest).
 		"spawns": [["penguin", 8, "under_ice", 0.8], ["lions_mane", 5, "water", 1.0], ["sea_spider", 3, "floor", 1.0],
 			["sea_spider_young", 5, "floor", 1.0], ["narwhal", 3, "open_mid", 0.45], ["greenland_shark", 1, "deep_open", 0.35],
-			["walrus", 1, "mid", 0.5]]},
+			["beluga", 1, "mid", 0.5]]},
 	"wrecks": {"title": "The Wrecks",
 		"shallow": Color(0.66, 0.74, 0.8), "tone": Color(0.46, 0.53, 0.6), "abyss": Color(0.025, 0.035, 0.05),
 		"ocean": [Color(0.17, 0.24, 0.29), Color(0.07, 0.11, 0.15), Color(0.012, 0.022, 0.035)],
@@ -238,6 +239,8 @@ var _snapshot_t := 0.0
 var _snapshot_i := 0
 const SNAP_EVERY := 3.0
 const SNAP_N := 6
+var _gallery := false               # --gallery / zoo_test.bat: every creature in its own floating tank (gallery.gd)
+var _zoo := false                   # --zoo / zoo_test.bat: the tank filled with one of every creature (_zoo_fill)
 var _tank_shot := ""                # --tankshot=<prefix>: photograph the tank's creature, then quit
 var _tank_list: Array = []
 var _tank_i := 0
@@ -248,6 +251,9 @@ var _visitor_node: Node2D
 var edited := {}                    # cells changed since the world was built (saved; see save_state)
 var farm: Node2D                    # farm.gd: algae crust, kelp seed plots, bare mush, Algae Vats
 var tanks: Node2D                   # tanks.gd: fish tanks, nets and the creature in your net
+var nav = preload("res://scripts/nav.gd").new()   # nav.gd: creature pathing round rock (remade per build)
+var hunt: Node2D                    # eco_hunt.gd: predators hunting prey (Living Ocean part 7)
+var pelagic: Node2D                 # pelagic.gd: blue water, the open top layer (bait balls, rafts, ocean hunters)
 var coral: Node2D                   # coral.gd: the new coral layer (back / mid / front pieces)
 var deco_gone := {}                 # floor cells whose plants / coral / rubble were broken (saved)
 var built_frame := 0                 # process frame the world finished building ("New!" notices wait)
@@ -256,6 +262,7 @@ var _loading := false                # building a saved world behind the curtain
 
 
 func _ready() -> void:
+	nav.setup(self)
 	Game.world = self
 	cam = player.get_node("Camera2D")
 	hdk = 2.0 if Game.hd() else 1.0               # HD player / merfolk boy: the world viewport has 2x the pixels
@@ -294,8 +301,14 @@ func _ready() -> void:
 			_tour = "survey"
 		elif a.begins_with("--envshot="):
 			_envshot = a.substr(10)
+		elif a.begins_with("--bgshot="):
+			_bgshot = a.substr(9)
+		elif a == "--oldsea":
+			_oldsea = true
 		elif a == "--lootcheck":
 			_lootcheck = true
+		elif a.begins_with("--perf"):
+			_perf = a.substr(7) if a.length() > 6 else "all"
 		elif a.begins_with("--bloodshot="):
 			_bloodshot = a.substr(12)
 		elif a.begins_with("--warmshot="):
@@ -317,6 +330,17 @@ func _ready() -> void:
 			full = false
 		elif a.begins_with("--tankshot="):
 			_tank_shot = a.substr(11)
+		elif a == "--gallery":
+			_gallery = true
+			_tank = "-"
+			_start = "gallery"
+			biome = "reef"
+			full = false
+		elif a == "--zoo":
+			_zoo = true
+			_tank = "-"
+			biome = "reef"
+			full = false
 		elif a.begins_with("--tank"):
 			_tank = a.substr(7) if a.begins_with("--tank=") else "-"
 			biome = "reef"
@@ -337,6 +361,9 @@ func _ready() -> void:
 		biome = str(Saves.preset.get("biome", "reef"))
 		full = bool(Saves.preset.get("full", false))
 		_start = str(Saves.preset.get("start", ""))
+		if _start == "gallery":                  # Creature Gallery: runs as the creature tank (gallery.gd)
+			_gallery = true
+			_tank = "-"
 	if Saves.active():          # a saved world: the full world from its seed, then its changes
 		full = true
 		biome = "reef"
@@ -440,10 +467,81 @@ func _tank_start() -> void:
 			_tank_list.append(n)
 	_tank_list.sort()
 	_tank_i = maxi(0, _tank_list.find(_tank))
+	if _gallery:
+		Game.tank_calm = true
+		preload("res://scripts/gallery.gd").new().build(self)
+		return
 	player.position = spawn_point + Vector2(0, -7 * TILE)
 	player.velocity = Vector2.ZERO
+	if _zoo:
+		Game.tank_calm = true
+		_zoo_fill()
+		Game.message("Creature zoo: one of every creature, scattered at random. Enter reshuffle, T calm/hunt, \\ time of day", Color(0.7, 0.9, 1.0))
+		return
 	_tank_spawn()
 	Game.message("Creature tank: [ ] change creature, Enter add one, Backspace clear, T calm/hunt, \\ time of day", Color(0.7, 0.9, 1.0))
+
+
+## Creature zoo (--zoo / zoo_test.bat): every creature in the game (bosses, NPCs and boss parts
+## aside) dropped at random over the whole test world in no order - floor dwellers on the seabed,
+## morays in cave walls, schools and plankton swarms as their groups, the rest in open water.
+## They never despawn (no director); Enter shuffles them all again.
+const ZOO_SKIP := ["boss_crab", "voltwing", "narwhal_king", "reef_colossus", "seap", "seap_probe", "dead_swarm",
+		"dark_goliath", "dead_swarm_unit", "crab_knight", "npc"]
+const ZOO_FLOOR_AI := ["crawler", "urchin", "anchor", "sand_worm", "bottom", "giant_hermit", "spider", "nester", "sailor", "octopus"]
+
+
+func _zoo_fill() -> void:
+	_tank_clear()
+	for sc in fish_root.get_children():
+		sc.queue_free()
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	var names: Array = []
+	for n in Game.creatures:
+		var d: Dictionary = Game.creatures[n]
+		if str(d.get("ai", "")) in ZOO_SKIP or d.get("boss", false) or d.get("npc", false):
+			continue
+		names.append(n)
+	names.shuffle()
+	var walls: Array = []                               # cave wall faces for the morays
+	for k in 4000:
+		var c := Vector2i(r.randi_range(4, W - 5), r.randi_range(10, H - DARK - 10))
+		if not solid.has(c) and (solid.has(c + Vector2i.LEFT) != solid.has(c + Vector2i.RIGHT)):
+			walls.append(c)
+			if walls.size() > 40:
+				break
+	var made := 0
+	for i in names.size():
+		var n: String = names[i]
+		var d: Dictionary = Game.creatures[n]
+		var ai := str(d.get("ai", ""))
+		var x := r.randi_range(10, W - 11)
+		var floor_y := surface[x]
+		for y in range(maxi(2, surface[x] - 30), H - 1):  # the first floor under open water
+			if solid.has(Vector2i(x, y)):
+				floor_y = y
+				break
+		if ai == "school":
+			_school(n, x, floor_y - r.randi_range(4, 14), 900 + i)
+		elif ai == "swarm":
+			_swarm(n, x, floor_y - r.randi_range(4, 12), 950 + i)
+		elif ai == "moray":
+			if walls.is_empty():
+				continue
+			var c: Vector2i = walls[r.randi() % walls.size()]
+			spawn_creature(d, Vector2(c) * TILE + Vector2(4, 4))
+		elif ai in ZOO_FLOOR_AI or n in FLOOR_WALKERS or d.get("ground", false) or d.has("temper"):
+			spawn_creature(d, Vector2(x, floor_y - 1) * TILE + Vector2(4, 5))
+		else:
+			var p := Vector2(x * TILE + 4, (floor_y - r.randi_range(3, 22)) * TILE)
+			for k in 12:                                    # room for it
+				if box_free(p, Vector2(10, 8)):
+					break
+				p.y -= 8.0
+			spawn_creature(d, p)
+		made += 1
+	Game.message("Zoo: %d creatures" % made, Color(1.0, 0.9, 0.5))
 
 
 func _tank_clear() -> void:
@@ -466,13 +564,18 @@ func _tank_spawn() -> void:
 
 
 func _tank_key(k: int) -> bool:
+	if _gallery and not k in [KEY_T, KEY_BACKSLASH]:
+		return false                                      # the gallery: Enter still works the tank hatches
 	match k:
 		KEY_BRACKETRIGHT, KEY_BRACKETLEFT:
 			_tank_i = posmod(_tank_i + (1 if k == KEY_BRACKETRIGHT else -1), _tank_list.size())
 			_tank_clear()
 			_tank_spawn.call_deferred()
 		KEY_ENTER, KEY_KP_ENTER:
-			_tank_spawn()
+			if _zoo:
+				_zoo_fill.call_deferred()
+			else:
+				_tank_spawn()
 		KEY_BACKSPACE:
 			_tank_clear()
 		KEY_T:
@@ -750,7 +853,22 @@ func _step(frac: float, label: String) -> void:
 		await get_tree().process_frame
 
 
+## Worlds saved before the taller sea (save "h" 460, or no "h") keep the old layout exactly: the
+## generators sample noise at world rows, so moving the seabed would change the terrain under their edits.
+func _sea_layout() -> void:
+	var sv: Dictionary = Saves.world_save if Saves.active() else {}
+	var legacy: bool = _oldsea or (not sv.is_empty() and not sv.get("fresh", true) and int(sv.get("h", 460)) == 460)
+	H = 460 if legacy else 460 + SEA_TALL
+	S0 = 70 if legacy else 70 + SEA_TALL
+
+
+## Rows of open water over the old sea in this world (0 in older saved worlds).
+func sea_extra() -> int:
+	return S0 - 70
+
+
 func _build_world(seed_: int) -> void:
+	_sea_layout()
 	_built = false
 	await _step(0.02, "Filling the ocean...")
 	edited.clear()
@@ -799,6 +917,18 @@ func _build_world(seed_: int) -> void:
 	tanks = preload("res://scripts/tanks.gd").new()       # fish tanks + nets (tanks.gd)
 	decor_front.add_child(tanks)
 	tanks.setup(self)
+	if is_instance_valid(hunt):
+		hunt.queue_free()
+	nav = preload("res://scripts/nav.gd").new()           # creature pathing (nav.gd)
+	nav.setup(self)
+	hunt = preload("res://scripts/eco_hunt.gd").new()     # hunting (eco_hunt.gd)
+	add_child(hunt)
+	hunt.setup(self)
+	if is_instance_valid(pelagic):
+		pelagic.queue_free()
+	pelagic = preload("res://scripts/pelagic.gd").new()   # blue water (pelagic.gd)
+	decor_back.add_child(pelagic)
+	pelagic.setup(self)
 	if is_instance_valid(coral):
 		coral.queue_free()
 	coral = preload("res://scripts/coral.gd").new()      # the coral layer (Reef / Rocky / Arctic, see _coral_layer)
@@ -917,6 +1047,7 @@ func _build_world(seed_: int) -> void:
 		_place_start_chest()
 	_make_bits(_bits_path(biome))
 	_each_chunk(_spawn_fish)
+	_each_chunk(_more_schools)
 	_make_plankton()
 	respawn()
 	_spawn_npc(save)
@@ -1021,7 +1152,8 @@ func _build_world(seed_: int) -> void:
 				var at := unstick(player.global_position + Vector2(90 + k * 30, -20 + k * 6), Vector2(6, 4))
 				var cr := spawn_creature(nd, at)
 				pack.append(cr)
-				cr.pack = pack
+				if "pack" in cr:   # creature.gd group fish have no pack
+					cr.pack = pack
 	elif _start == "voltwing_strong" and not Saves.active():   # voltwing_test.bat strong: the god weapons too
 		_voltwing_kit()
 		var bar := [["ray_whistle", 20], ["jaws_of_death", 1], ["tentacle_hell", 1], ["bloop_cannon", 1], ["soul_resonance", 1],
@@ -1083,6 +1215,14 @@ func _build_world(seed_: int) -> void:
 		_aquarium_kit()
 	elif _start == "coral_lab":
 		preload("res://scripts/coral_lab.gd").populate(self)
+	elif _start == "gallery":
+		pass                                     # built by _tank_start (gallery.gd)
+	elif _start == "eco":                        # eco_test.bat: the ecosystem watch world (eco.gd)
+		var eco := CanvasLayer.new()
+		eco.name = "Eco"
+		eco.set_script(load("res://scripts/eco.gd"))
+		add_child(eco)
+		eco.start(self)
 	elif _start != "":
 		_start_at_structure(_start)
 	if not Saves.preset.is_empty() and not Saves.active():
@@ -1092,6 +1232,7 @@ func _build_world(seed_: int) -> void:
 	if save.has("map"):
 		explore.load_seen(save.map, int(save.get("map_size", 0)))
 	_rebuild_door_cells()
+	_regionize()
 	_built = true
 	built_frame = Engine.get_process_frames()
 	_step(1.0, "Ready")
@@ -1134,7 +1275,7 @@ func _gen_biome(seed_: int) -> void:
 		_decorate()
 		_arch_dress()
 		_place_giant_kelp()
-		if not _start in ["paradise", "aquarium"]:   # Ocean Paradise / the Aquarium build their own there
+		if not _start in ["paradise", "aquarium", "gallery"]:   # Ocean Paradise / the Aquarium build their own there
 			_make_hot_vent()
 			_make_seap_lab()
 		_place_vents()
@@ -1190,13 +1331,15 @@ func _underground(seed_: int) -> void:
 		if absi(sx - cx) < 24:
 			sx += 48 if sx >= cx else -48
 		shafts.append(sx)
+	var shk := ROCK_TUNNEL_K if biome == "rocky" and sea_extra() > 0 else 1.0
+	var shr := 3 if shk > 1.0 else 2
 	for sx in shafts:
 		var p := Vector2(sx, surface[sx] + rng.randi_range(18, 30))
 		var ang := PI / 2.0
 		for st in rng.randi_range(160, 260):
-			var r := 1.8 + 0.6 * sin(st * 0.15)
-			for oy in range(-2, 3):
-				for ox in range(-2, 3):
+			var r := (1.8 + 0.6 * sin(st * 0.15)) * shk
+			for oy in range(-shr, shr + 1):
+				for ox in range(-shr, shr + 1):
 					var c := Vector2i(p) + Vector2i(ox, oy)
 					if ox * ox + oy * oy <= r * r and not protected.has(c) and c.x > 1 and c.x < W - 2 and c.y < H - 3 \
 							and not (int(solid.get(c, -1)) in WOOD):
@@ -2342,6 +2485,9 @@ const ARENA_RX := 46                       # arena cave half-width (tiles)
 const ARENA_RY := 17                       # arena cave half-height
 
 
+const ROCK_TUNNEL_K := 1.3       # Rocky tunnel maze passage width in new worlds (x the old radius)
+
+
 func _rocky_under() -> void:
 	var top_y := S0 + 4 + CAVE_TOP
 	var fy := S0 + 4 + UNDER - 16              # arena floor row
@@ -2367,6 +2513,8 @@ func _rocky_under() -> void:
 				break
 		if ok:
 			nodes.append([c, rx, ry])
+	for lp in _rock_links:                                   # surface cave shafts end in a little chamber
+		nodes.append([lp, 3.5, 2.6])                          # that the tunnel web joins up with
 	for n in nodes:
 		_cavern(n[0], n[1], n[2], top_y)
 	# passages: a spanning web (every chamber reachable), then extra loops
@@ -2393,8 +2541,9 @@ func _rocky_under() -> void:
 			var j: int = near[rng.randi() % mini(3, near.size())][1]
 			if near[0][0] < 50.0:
 				edges.append([i, j])
+	var tk := ROCK_TUNNEL_K if sea_extra() > 0 else 1.0     # new worlds: roomier passages (rng draws unchanged)
 	for e in edges:
-		_curve_tunnel(nodes[e[0]][0], nodes[e[1]][0], rng.randf_range(1.5, 2.1), top_y)
+		_curve_tunnel(nodes[e[0]][0], nodes[e[1]][0], rng.randf_range(1.5, 2.1) * tk, top_y)
 	for n in nodes:                                          # dead-end twigs off the chambers
 		if rng.randf() < 0.45:
 			var a := rng.randf() * TAU
@@ -2403,12 +2552,12 @@ func _rocky_under() -> void:
 			tip.x = clampf(tip.x, 4.0, W - 5.0)
 			tip.y = clampf(tip.y, top_y + 2.0, fy + 2.0)
 			if pow((tip.x - ac.x) / (ARENA_RX + 10.0), 2) + pow((tip.y - ac.y) / (ARENA_RY + 9.0), 2) > 1.0:
-				_curve_tunnel(n[0], tip, rng.randf_range(1.2, 1.6), top_y)
+				_curve_tunnel(n[0], tip, rng.randf_range(1.2, 1.6) * tk, top_y)
 	var tops: Array = nodes.duplicate()                     # ways in from above: the highest chambers
 	tops.sort_custom(func(u, v): return u[0].y < v[0].y)
 	for k in 4:
 		var n: Array = tops[k]
-		_curve_tunnel(n[0], Vector2(n[0].x + rng.randf_range(-14, 14), top_y - 14), 1.7, S0 + 4 + 20)
+		_curve_tunnel(n[0], Vector2(n[0].x + rng.randf_range(-14, 14), top_y - 14), 1.7 * tk, S0 + 4 + 20)
 	_smooth_caves(top_y - 2, fy + 8)
 	var nest: Array = []
 	for n in nodes:
@@ -2594,6 +2743,10 @@ func _rocky_dress() -> void:
 			if not solid.has(c) and solid.has(c + Vector2i.DOWN) and not protected.has(c):
 				under.append(c)
 	_cells["under"] = under
+	var sc := _scan_under()                                     # open cave water + wall holes (morays), off the arena
+	var keep_out := func(c: Vector2i) -> bool: return c.y >= fy + 6 or float(ring.call(Vector2(c))) <= 0.0
+	_cells["under_open"] = sc.under_open.filter(func(c): return not keep_out.call(c))
+	_cells["burrow"] = sc.burrow.filter(func(c): return not keep_out.call(c))
 	var pick := func(kind: String) -> Dictionary:
 		var l: Array = decor_defs.get(kind, [])
 		return l[rng.randi() % l.size()] if not l.is_empty() else {}
@@ -2848,7 +3001,7 @@ func hit_props(a: Vector2, b: Vector2) -> bool:
 				var pos: Vector2 = (n as Sprite2D).position + Vector2(3, 3)
 				if n.get_meta("drop", "") == "mussel":
 					spawn_drop(pos, "mussel", 1)
-				if n.get_parent() != glow_layer:
+				if not _in_glow(n):
 					shatter_sprite(n, 4)
 			dust.puff(ctr, Vector2(0, -8), Color(0.3, 0.36, 0.55), 8)
 			mussels.erase(st)
@@ -3370,17 +3523,20 @@ const UNDER_HABS := ["under", "under_open", "burrow", "coral_spot", "veg", "infe
 const SPAWN_DEFAULTS := {"interval": 1.0, "per_check": 2.0, "start_fill": 12.0, "spawn_near": 24.0, "spawn_far": 50.0,
 	"despawn": 75.0, "cap_radius": 55.0, "hostile_cap": 22.0, "passive_cap": 30.0, "density_cell": 10.0,
 	"density_cap": 7.0, "separation": 1.0, "dolphin_pods": 1.0, "night_hostile": 1.5, "night_passive": 0.3,
-	"night_wrecks_hostile": 1.25, "night_wrecks_notice": 1.2}
+	"night_wrecks_hostile": 1.25, "night_wrecks_notice": 1.2, "defensive_cap": 24.0, "night_defensive": 1.0}
 const UNDER_PICK := {"drowned": ["drowned_cutlass", "drowned_cutlass", "drowned_musket"]}
 const UNDER_CRABS := ["rock_crab_orange", "rock_crab_orange", "rock_crab_orange", "rock_crab_red", "rock_crab_red",
 	"rock_crab_pebble", "rock_crab_pebble", "rock_crab_purple", "rock_crab_purple", "rock_crab_hermit", "rock_crab_large"]
 const UNDER_BOX := {"greenland_shark": Vector2(66, 14), "greenland_shark_young": Vector2(30, 7), "wolffish": Vector2(18, 6),
 	"moss_monster": Vector2(12, 6), "kelp_bass": Vector2(10, 5), "grouper": Vector2(20, 10),
-	"frilled_shark": Vector2(24, 8), "deep_angler": Vector2(14, 10), "gulper_eel": Vector2(16, 6)}   # room needed to spawn
-const FLOOR_WALKERS := ["crab", "urchin", "reef_snail", "sea_cucumber", "arctic_anemone", "ghost_louse"]
+	"frilled_shark": Vector2(24, 8), "deep_angler": Vector2(14, 10), "gulper_eel": Vector2(16, 6),
+	"mantis_shrimp": Vector2(18, 6), "lead_grey_shark": Vector2(20, 5)}   # room needed to spawn
+const FLOOR_WALKERS := ["blue_ringed_octopus", "mantis_shrimp", "crab", "urchin", "reef_snail", "sea_cucumber", "arctic_anemone", "ghost_louse"]
 const NO_PUSH_AI := ["anchor", "moray", "sand_worm", "swarm", "school", "traverse", "urchin"]   # rooted / fixed / not crowding
 var spawn_cfg := {}
 var spawn_lists := {}             # zone -> [{name, max, hab, chance, pts, cls}]
+var niche_targets := {}           # zone -> niche -> [day, night] (spawns.txt [<zone>.niches]); *_cap keys = budget overrides
+const ECO_CLASSES := ["hostile", "defensive", "passive"]
 var _dir_t := 0.0
 var _sep_t := 0.0
 var _grid := {}                   # density square -> points (rebuilt each check)
@@ -3391,6 +3547,7 @@ var _scan_t := 0.0
 func _load_spawns() -> void:
 	spawn_cfg = SPAWN_DEFAULTS.duplicate()
 	spawn_lists = {}
+	niche_targets = {}
 	var f := FileAccess.open(SPAWN_FILE, FileAccess.READ)
 	if f == null:
 		push_error("spawn table missing: " + SPAWN_FILE)
@@ -3406,11 +3563,15 @@ func _load_spawns() -> void:
 			continue
 		if line.begins_with("["):
 			sec = line.trim_prefix("[").trim_suffix("]").strip_edges()
-			if sec != "settings":
+			if sec.ends_with(".niches"):
+				niche_targets[sec.trim_suffix(".niches")] = {}
+			elif sec != "settings":
 				spawn_lists[sec] = []
 			continue
 		var parts := line.split(" ", false)
-		if sec == "settings" and parts.size() >= 2:
+		if sec.ends_with(".niches") and parts.size() >= 2:   # niche  day  [night]
+			niche_targets[sec.trim_suffix(".niches")][parts[0]] = [float(parts[1]), float(parts[2] if parts.size() >= 3 else parts[1])]
+		elif sec == "settings" and parts.size() >= 2:
 			spawn_cfg[parts[0]] = float(parts[1])
 		elif sec != "" and parts.size() >= 6:
 			var when := parts[6].to_lower() if parts.size() >= 7 else "any"
@@ -3437,13 +3598,266 @@ func zone_at(p: Vector2) -> String:
 
 
 func _pts(c: Node) -> int:
-	return int(c.get_meta("pts", 1))
+	if c.has_meta("pts"):
+		return int(c.get_meta("pts"))
+	return int(c.def.get("eco_pts", 1)) if c.get("def") != null else 0
 
 
+## Threat class (art/creatures/niches.py): hostile / defensive (fights back when hit) / passive / none.
 func _cls(c: Node) -> String:
 	if c.has_meta("cls"):
 		return str(c.get_meta("cls"))
-	return "hostile" if str(c.def.get("disposition", "")) == "hostile" else "passive"
+	if c.get("def") == null:
+		return "none"
+	return str(c.def.get("eco_class", "hostile" if str(c.def.get("disposition", "")) == "hostile" else "passive"))
+
+
+## A spawn line's representative creature def (cached on the line).
+func _ln_def(ln: Dictionary) -> Dictionary:
+	if not ln.has("def"):
+		_ln_eco(ln)
+	return ln.def
+
+
+## A spawn line's niche / threat class / points, from the creature it makes (cached on the line).
+func _ln_eco(ln: Dictionary) -> Dictionary:
+	if ln.has("eco"):
+		return ln.eco
+	var n: String = ln.name
+	var d: Dictionary = {}
+	if n == "crab":
+		d = Game.creatures.get(UNDER_CRABS[0], {})
+	elif UNDER_PICK.has(n):
+		d = Game.creatures.get(UNDER_PICK[n][0], {})
+	elif Game.creatures.has(n):
+		d = Game.creatures[n]
+	else:
+		for k in Game.creatures:
+			if str(Game.creatures[k].get("group", "")) == n:
+				d = Game.creatures[k]
+				break
+	ln["def"] = d
+	ln["eco"] = {"niche": str(d.get("niche", "none")), "cls": str(d.get("eco_class", ln.cls)), "pts": int(d.get("eco_pts", ln.pts))}
+	return ln.eco
+
+
+## This zone's niche targets now (day or night column; frenzy / god spawn rate scale them).
+func niche_goal(zone: String, night: bool) -> Dictionary:
+	var out := {}
+	var t: Dictionary = niche_targets.get(zone, {})
+	for k in t:
+		if not str(k).ends_with("_cap"):
+			out[k] = t[k][1 if night else 0] * _frenzy()
+	return out
+
+
+## The threat budget of a class in a zone (settings, or a `<class>_cap day night` line in its niche table).
+func eco_cap(zone: String, cls: String, night: bool) -> float:
+	var t: Dictionary = niche_targets.get(zone, {})
+	var cap := 0.0
+	if t.has(cls + "_cap"):
+		cap = t[cls + "_cap"][1 if night else 0]
+	else:
+		cap = _cfg(cls + "_cap")
+		if night:
+			cap *= _cfg("night_" + cls)
+	if night and zone == "wrecks" and cls == "hostile":
+		cap *= _cfg("night_wrecks_hostile")
+	return cap * _frenzy()
+
+
+## What lives round p: groups per niche (a shoal / clump / colony of one niche counts once: each member
+## weighs meta eco_w = 1 / its group's size) and threat points per class (within cap_radius). Cached per
+## frame and topped up by _note_made, so a burst of spawns in one frame (the start fill) sees itself.
+var _cen := {}
+var _cen_f := -1
+
+
+func eco_census(pp: Vector2) -> Dictionary:
+	if _cen_f == Engine.get_process_frames() and not _cen.is_empty():
+		return _cen
+	var niche := {}
+	var used := {"hostile": 0, "defensive": 0, "passive": 0, "none": 0}
+	var r := _cfg("cap_radius") * TILE
+	for c in Game.live_creatures():
+		if not is_instance_valid(c) or c.get("def") == null or c.has_meta("leaving") or c.has_meta("pelagic"):
+			continue                                      # blue water creatures run on their own (pelagic.gd)
+		if c.global_position.distance_to(pp) >= r:
+			continue
+		var n := str(c.def.get("niche", "none"))
+		niche[n] = float(niche.get(n, 0.0)) + float(c.get_meta("eco_w", 1.0))
+		var k := _cls(c)
+		used[k if used.has(k) else "none"] += _pts(c)
+	_cen = {"niche": niche, "used": used}
+	_cen_f = Engine.get_process_frames()
+	return _cen
+
+
+## Visit times (Living Ocean part 6): seconds a group stays before it swims off (fades out), by niche;
+## crustaceans / bottom dwellers / critters stay until they are far away. Rolled once per group.
+const STAY := {"fish": [120, 180], "small": [120, 180], "shoal": [120, 180], "hunter": [150, 300],
+	"shark": [90, 180], "giant": [120, 240], "jelly": [120, 240]}
+const STUCK_TIME := 6.0          # seconds without moving STUCK_PX = stuck (swimmers only): it leaves
+const STUCK_PX := 4.0
+const STILL_AI := ["anchor", "ambush", "territorial", "bottom", "moray", "hide", "latch", "hover", "nester",
+	"crawler", "cling", "urchin", "sand_worm", "ambusher", "giant_hermit"]   # these sit still on purpose
+var _eco_clock := 0.0
+var _grp_n := 0
+var eco_stats := {"stay": 0, "stuck": 0, "over": 0, "school_left": 0, "school_back": 0}   # eco watch world readout
+
+
+## A new wander area for a school coming back: the same chunk (so the same biome), the same kind of
+## water (its height over the seabed, or open cave water), out of view. Rect2() = try again later.
+func _reseat_rect(sc: Node2D) -> Rect2:
+	var span: Vector2 = (sc.area as Rect2).size
+	var ci := _chunk_of(float(sc.home_x))
+	var x0 := ci * CHUNK if full else 0
+	var x1 := x0 + (CHUNK if full else W) - 1
+	for t in 12:
+		var c := Vector2.INF
+		if sc.under:
+			var cells: Array = _cells_all[ci].get("under_open", []) if ci < _cells_all.size() else []
+			if cells.is_empty():
+				return Rect2()
+			c = Vector2(cells[rng.randi() % cells.size()]) * TILE + Vector2(4, 4)
+		else:
+			var x := rng.randi_range(x0 + 8, x1 - 8)
+			c = Vector2(x * TILE + 4, (float(surface[x]) - float(sc.h_up)) * TILE)
+			if not ceil_y.is_empty():
+				c.y = maxf(c.y, float(ceil_y[x] + 3) * TILE)
+		if _in_view(c, 96.0) or not box_free(c, Vector2(6, 4)) or in_dark(Vector2i((c / TILE).floor())):
+			continue
+		return Rect2(c - span * Vector2(0.5, 0.3), span)
+	return Rect2()
+
+
+## The species of the school arriving in a departed one's place: any school kind living in the same
+## chunk and the same kind of water (caves / open water) and the same hours (day / night / any), so a
+## shattered or departed school makes way for another, often different, one.
+func _next_school(sc: Node2D) -> Dictionary:
+	var ci := _chunk_of(float(sc.home_x))
+	var when := str(sc.def.get("when", "any"))
+	var pool: Array = []
+	for o in fish_root.get_children():
+		if o == sc or not o.has_method("is_away") or o.get("under") != sc.under or o.get("pelagic") != null:
+			continue
+		if _chunk_of(float(o.home_x)) != ci or str(o.def.get("when", "any")) != when:
+			continue
+		if not str(o.def.name) in pool:
+			pool.append(str(o.def.name))
+	if pool.is_empty():
+		return sc.def
+	return Game.creatures.get(pool[rng.randi() % pool.size()], sc.def)
+
+
+func _stay_of(niche: String) -> float:
+	if not STAY.has(niche):
+		return 0.0
+	return rng.randf_range(float(STAY[niche][0]), float(STAY[niche][1]))
+
+
+## The cycle, once a director check: groups past their visit time leave, swimmers stuck in one
+## place leave, and a niche well over its target sends its furthest group away (out of view first).
+var _eco_log := false
+
+
+func _eco_cycle(dt: float) -> void:
+	_eco_clock += dt
+	var pp := player.global_position
+	for sc in fish_root.get_children():                   # schools that left come back full, somewhere unseen
+		if sc.has_method("is_away") and sc.is_away() and _eco_clock > float(sc.back_at):
+			var r := _reseat_rect(sc)
+			if r != Rect2():
+				var nd := _next_school(sc)
+				eco_stats.school_back += 1
+				print("ECO school back: %s -> %s" % [sc.def.name, nd.name]) if _eco_log else null
+				sc.reseat(r, nd)
+	var zone := zone_at(pp)
+	var goal := niche_goal(zone, Game.is_night())
+	var done := {}
+	var groups := {}
+	for c in Game.live_creatures():
+		if not is_instance_valid(c) or not c.has_meta("dir") or c.has_meta("leaving") or c.get("def") == null:
+			continue
+		var g := int(c.get_meta("grp", 0))
+		if not groups.has(g):
+			groups[g] = []
+		groups[g].append(c)
+		if c.has_meta("stay") and _eco_clock - float(c.get_meta("born", 0.0)) > float(c.get_meta("stay")):
+			done[g] = true
+		# stuck: a swimmer that hasn't moved for STUCK_TIME (wedged in rock, pinned on a corner)
+		if not (str(c.def.get("ai", "")) in STILL_AI) and not c.def.get("bottom", false) and c.get("mother") == null:
+			var last: Vector2 = c.get_meta("eco_at", Vector2.INF)
+			var running: bool = c.visible and c.can_process()   # frozen off screen (_cull) doesn't count as stuck
+			if not running or last == Vector2.INF or c.global_position.distance_to(last) > STUCK_PX:
+				c.set_meta("eco_at", c.global_position)
+				c.set_meta("eco_still", 0.0)
+			else:
+				var st := float(c.get_meta("eco_still", 0.0)) + dt
+				c.set_meta("eco_still", st)
+				if c.has_meta("hunting") and st > 3.0 and is_instance_valid(hunt):
+					hunt.give_up(c)                       # can't reach its prey: forget it, not the visit
+					c.set_meta("eco_still", 0.0)
+				elif st > STUCK_TIME * (2.5 if str(c.def.get("niche", "")) == "jelly" else 1.0) and _may_leave(c):
+					eco_stats.stuck += 1
+					if _eco_log:
+						print("ECO stuck: %s at %s" % [c.def.name, str(Vector2i(c.global_position / TILE))])
+					leave(c)
+	for g in done:
+		if groups[g].all(func(m): return _may_leave(m)):
+			for m in groups[g]:
+				leave(m)
+				eco_stats.stay += 1
+			groups.erase(g)
+	var cen := eco_census(pp)
+	for n in goal:
+		if float(cen.niche.get(n, 0.0)) < float(goal[n]) + 1.0:
+			continue
+		var best := -1
+		var bd := -1.0
+		for g in groups:                                    # the furthest group of that niche, out of view first
+			var m: Node2D = groups[g][0]
+			if not is_instance_valid(m) or str(m.def.get("niche", "")) != n:
+				continue
+			var d := m.global_position.distance_to(pp) + (0.0 if _in_view(m.global_position, 32.0) else 10000.0)
+			if d > bd and groups[g].all(func(x): return _may_leave(x)):
+				bd = d
+				best = g
+		if best >= 0:
+			for m in groups[best]:
+				leave(m)
+				eco_stats.over += 1
+			groups.erase(best)
+			_cen_f = -1
+
+
+## After a spawn: weigh the new group's members (one group = 1 per niche) and add them to the census.
+var _made_now: Array = []
+
+
+func _note_made() -> void:
+	if _made_now.is_empty():
+		return
+	_grp_n += 1                                         # one group: they arrived together, they leave together
+	var stay := _stay_of(str(_made_now[0].def.get("niche", "none")))
+	var per := {}
+	for c in _made_now:
+		var n := str(c.def.get("niche", "none"))
+		per[n] = int(per.get(n, 0)) + 1
+	for c in _made_now:
+		var n := str(c.def.get("niche", "none"))
+		c.set_meta("eco_w", 1.0 / float(per[n]))
+		if n in CAVE_FLOOR_NICHES and zone_at(c.global_position).ends_with(".under"):
+			c.set_meta("cave_floor", true)
+		c.set_meta("grp", _grp_n)
+		c.set_meta("born", _eco_clock)
+		if stay > 0.0:
+			c.set_meta("stay", stay)
+		if _cen_f == Engine.get_process_frames() and not _cen.is_empty():
+			_cen.niche[n] = float(_cen.niche.get(n, 0.0)) + 1.0 / float(per[n])
+			var k := _cls(c)
+			_cen.used[k if _cen.used.has(k) else "none"] += _pts(c)
+	_made_now.clear()
 
 
 func _cell_of(p: Vector2) -> Vector2i:
@@ -3534,8 +3948,71 @@ func _clear_for_boss() -> void:
 		_fleeing.append({"n": c, "v": v, "t": 0.0})
 
 
+# ------------------------------------------------------------------ fading in and out (Living Ocean part 2)
+## Creatures fade in when they spawn (spawn_creature) and fade out when they leave in view
+## (`leave`: off screen they just go). A leaving creature is out of the "creatures" group at
+## once (no longer a target or a threat; hurt_player ignores it) and swims on while it fades.
+const FADE_IN := 0.8
+const FADE_OUT := 1.0
+var _fading := {}                        # node -> +1 (in) / -1 (out)
+
+
+func fade_in(c: Node2D) -> void:
+	c.modulate.a = 0.0
+	_fading[c] = 1
+
+
+## Make a creature leave: fades out where you can see it, gone at once where you can't.
+func leave(c: Node2D) -> void:
+	if not is_instance_valid(c) or c.has_meta("leaving"):
+		return
+	if not _in_view(c.global_position, 32.0):
+		_gone(c)
+		return
+	c.set_meta("leaving", true)
+	c.remove_from_group("creatures")
+	_fading[c] = -1
+
+
+## A creature may leave now unless it is a hostile close enough to be after you.
+func _may_leave(c: Node2D) -> bool:
+	if c.get("anger") != null and float(c.anger) > 0.0:
+		return false                                      # fighting back: it stays until it calms down
+	if c.get("def") == null or str(c.def.get("disposition", "")) != "hostile":
+		return true
+	return c.global_position.distance_to(player.global_position) > _notice_of(c) * Game.lure_k() + 16.0
+
+
+func _gone(c: Node2D) -> void:
+	_fading.erase(c)
+	if hunt:
+		hunt.forget(c)
+	if c.has_meta("dir"):
+		_release(c)
+	else:
+		c.remove_from_group("creatures")
+		c.queue_free()
+
+
+func _tick_fades(delta: float) -> void:
+	for c in _fading.keys():
+		if not is_instance_valid(c) or c.is_queued_for_deletion() or c.has_meta("fleeing"):
+			_fading.erase(c)
+			continue
+		if int(_fading[c]) > 0:
+			c.modulate.a = minf(1.0, c.modulate.a + delta / FADE_IN)
+			if c.modulate.a >= 1.0:
+				_fading.erase(c)
+		else:
+			c.modulate.a = maxf(0.0, c.modulate.a - delta / FADE_OUT)
+			if c.modulate.a <= 0.0:
+				_gone(c)
+
+
 ## Remove a creature the director made (it's far away / crowded): it frees its slot.
 func _release(c: Node2D) -> void:
+	if hunt:
+		hunt.forget(c)
 	var key: String = c.get_meta("spawn_key", "")
 	_alive[key] = maxi(0, int(_alive.get(key, 1)) - 1)
 	_tokens.erase(c)
@@ -3554,6 +4031,7 @@ func _director_tick(delta: float) -> void:
 	if _dir_t > 0.0:
 		return
 	_dir_t = _cfg("interval") / (Game.spawn_rate if Game.god() else 1.0)
+	_eco_cycle(_cfg("interval"))
 	var pp := player.global_position
 	var far := _cfg("despawn") * TILE
 	_grid.clear()
@@ -3564,9 +4042,11 @@ func _director_tick(delta: float) -> void:
 		if c.global_position.distance_to(pp) > far:
 			_release(c)
 			continue
-		var when: String = c.get_meta("when", "any")      # nightfall / daybreak: the other shift slips away unseen
-		if when != "any" and (when == "night") != Game.is_night() and not _in_view(c.global_position, 40.0):
-			_release(c)
+		if c.has_meta("leaving"):
+			continue                                      # already fading out
+		var when: String = c.get_meta("when", "any")      # nightfall / daybreak: the other shift leaves (fading if seen)
+		if when != "any" and (when == "night") != Game.is_night() and _may_leave(c):
+			leave(c)
 			continue
 		var g := _cell_of(c.global_position)
 		_grid[g] = int(_grid.get(g, 0)) + _pts(c)
@@ -3584,8 +4064,97 @@ func _director_tick(delta: float) -> void:
 				break
 			_grid[g] = int(_grid[g]) - _pts(c)
 			_release(c)
+	_declutter(pp)
 	for i in int(_cfg("per_check") * (Game.spawn_rate if Game.god() else 1.0)):
 		_try_spawn(false)
+
+
+## Head count crowding (the point-based density cap above lets passive floor life pile up: crabs, urchins,
+## snails, starfish weigh 0): a CROWD_CELL square holds at most CROWD_MAX creatures (a spawn group counts
+## once, calves never). Out of view the extras are released (the spawner puts life back elsewhere); in
+## view one at a time fades off, only once a square is badly stuffed.
+const CROWD_CELL := 6              # tiles
+const CROWD_MAX := 3
+const CROWD_SEEN := 5              # in view: only past this many
+const SPAWN_GAP := 40.0            # px: a new spawn needs fewer than SPAWN_GAP_N creatures this close
+const SPAWN_GAP_N := 2
+
+
+func _crowd_key(c: Node2D) -> Variant:
+	if c.get("mother") != null or c.has_meta("pelagic") or c.is_in_group("npcs") or c.has_meta("tank") \
+			or c.has_meta("leaving") or c.has_method("is_boss"):
+		return null
+	if c.has_meta("cave_floor"):
+		return null                                    # crabs / urchins in the caves: thick on purpose
+	return c.get_meta("grp") if c.has_meta("grp") else c.get_instance_id()
+
+
+const CAVE_FLOOR_NICHES := ["crust", "bottom"]
+const CAVE_FLOOR_GAP := 14.0       # px: cave floor life keeps only this much from its own kind
+
+
+func _floor_near(p: Vector2, r: float) -> int:
+	var n := 0
+	for c in Game.live_creatures():
+		if is_instance_valid(c) and c.has_meta("cave_floor") and c.global_position.distance_squared_to(p) < r * r:
+			n += 1
+	return n
+
+
+func _heads_near(p: Vector2, r: float) -> int:
+	var seen := {}
+	for c in Game.live_creatures():
+		if is_instance_valid(c) and c.global_position.distance_squared_to(p) < r * r:
+			var k = _crowd_key(c)
+			if k != null:
+				seen[k] = true
+	return seen.size()
+
+
+func _declutter(pp: Vector2) -> void:
+	var cell := float(CROWD_CELL * TILE)
+	var sq := {}                                       # square -> {group key -> [creatures]}
+	for c in Game.live_creatures():
+		if not is_instance_valid(c) or not c.has_meta("dir") or c.global_position.distance_to(pp) > 520.0:
+			continue
+		var k = _crowd_key(c)
+		if k == null:
+			continue
+		var g := Vector2i(int(floor(c.global_position.x / cell)), int(floor(c.global_position.y / cell)))
+		if not sq.has(g):
+			sq[g] = {}
+		if not sq[g].has(k):
+			sq[g][k] = []
+		sq[g][k].append(c)
+	var faded := false
+	for g in sq:
+		var groups: Array = sq[g].values()
+		if groups.size() <= CROWD_MAX:
+			continue
+		groups.sort_custom(func(a, b): return _seen_k(a) < _seen_k(b))   # out of view first
+		var extra := groups.size() - CROWD_MAX
+		for grp in groups:
+			if extra <= 0:
+				break
+			var seen := _seen_k(grp) > 0
+			if seen:
+				if faded or groups.size() <= CROWD_SEEN or not _may_leave(grp[0]):
+					continue
+				faded = true
+				for c in grp:
+					leave(c)
+			else:
+				for c in grp:
+					_release(c)
+			extra -= 1
+			eco_stats["crowd"] = int(eco_stats.get("crowd", 0)) + 1
+
+
+func _seen_k(grp: Array) -> int:
+	for c in grp:
+		if is_instance_valid(c) and _in_view(c.global_position):
+			return 1
+	return 0
 
 
 ## Frenzy (Frenzying Potion, a debuff): +50% spawn caps, line maximums and crowding allowance.
@@ -3612,21 +4181,22 @@ func _in_view(p: Vector2, margin := 0.0) -> bool:
 
 
 func _cap_usage(pp: Vector2) -> Dictionary:
-	var used := {"hostile": 0, "passive": 0}
-	var r := _cfg("cap_radius") * TILE
-	for c in Game.live_creatures():
-		if is_instance_valid(c) and c.global_position.distance_to(pp) < r:
-			used[_cls(c)] += _pts(c)
-	return used
+	return eco_census(pp).used
 
 
 ## Hard ceiling on live creatures, whatever the caps and night multipliers say (phones lower).
-const MAX_LIVE := 70
-const MAX_LIVE_MOBILE := 45
+const MAX_LIVE := 110
+const MAX_LIVE_MOBILE := 80
 
 
+## Cave floor life (crabs, urchins in the caves: meta cave_floor) counts a third: it sits still and is
+## frozen off screen, so the caves can be thick with it without crowding everything else out.
 func too_many() -> bool:
-	return Game.live_creatures().size() >= (MAX_LIVE_MOBILE if OS.has_feature("mobile") else MAX_LIVE)
+	var n := 0.0
+	for c in Game.live_creatures():
+		n += CAVE_FLOOR_W if is_instance_valid(c) and c.has_meta("cave_floor") else 1.0
+	return n >= (MAX_LIVE_MOBILE if OS.has_feature("mobile") or _perf != "" else MAX_LIVE)
+const CAVE_FLOOR_W := 0.34
 
 
 func _try_spawn(initial: bool) -> void:
@@ -3642,6 +4212,9 @@ func _try_spawn(initial: bool) -> void:
 		if ln.when == "any" or (ln.when == "night") == night:
 			list.append(ln)
 	if list.is_empty():
+		return
+	if niche_targets.has(zone):
+		_try_niche(list, zone, night, initial)
 		return
 	var used := _cap_usage(pp)
 	var order := range(list.size())
@@ -3678,6 +4251,92 @@ func _try_spawn(initial: bool) -> void:
 			return
 
 
+## Height layer (art/creatures/niches.py LAYER): the creature's preferred band of open water at column x,
+## as (top y, bottom y) px; Vector2.INF when it has none or y is down in the caves (the cave decides there).
+## Kept under the Arctic ice and a little under the world's top.
+## Per-biome height layers that replace a species' own (tiles over the seabed): Kelp turtles
+## swim high, up near the surface of the forest.
+const LAYER_BIOME := {"kelp": {"sea_turtle": [26, 52]}}
+
+
+func layer_band(d: Dictionary, x: float, y := -INF) -> Vector2:
+	if not d.has("layer") or surface.is_empty():
+		return Vector2.INF
+	var cx := clampi(int(x / TILE), 0, W - 1)
+	var lay: Array = LAYER_BIOME.get(_biome_at(cx), {}).get(str(d.get("name", "")), d.layer)
+	var sb := float(surface[cx]) * TILE
+	if y != -INF and y > sb + TILE:
+		return Vector2.INF
+	var top := sb - float(lay[1]) * TILE
+	var bot := sb - float(lay[0]) * TILE
+	var roof := 6.0 * TILE
+	if not ceil_y.is_empty():
+		roof = maxf(roof, float(ceil_y[cx]) * TILE + 10.0)
+	top = maxf(top, roof)
+	bot = maxf(bot, top + 8.0)
+	return Vector2(top, bot)
+
+
+## The niche spawner (Living Ocean): fill the niche furthest below its target first (deficit / target,
+## a little jitter so close ones take turns), then a species of it by chance (rarity), line max and
+## the zone's threat budget for its class. Lines of niches with no target (critters, plankton) are
+## always tried now and then. Returns after one successful spawn.
+const NICHE_FREE_K := 0.3        # how often the untargeted lines (sand worms ...) get a try
+
+
+func _try_niche(list: Array, zone: String, night: bool, initial: bool) -> void:
+	var census := eco_census(player.global_position)
+	var have: Dictionary = census.niche
+	var used: Dictionary = census.used
+	var goal := niche_goal(zone, night)
+	var by := {}
+	for ln in list:
+		var n: String = _ln_eco(ln).niche
+		if not goal.has(n):
+			n = "_free"
+		if not by.has(n):
+			by[n] = []
+		by[n].append(ln)
+	var order: Array = []
+	for n in by:
+		var w := 0.0
+		if n == "_free":
+			w = NICHE_FREE_K * rng.randf()
+		else:
+			var tg: float = goal[n]
+			if tg <= 0.0 or float(have.get(n, 0)) >= tg:
+				continue
+			w = (tg - float(have.get(n, 0))) / tg + rng.randf() * 0.25
+		order.append([w, n])
+	order.sort_custom(func(a, b): return a[0] > b[0])
+	for o in order:
+		var lines: Array = by[o[1]].duplicate()
+		for i in range(lines.size() - 1, 0, -1):
+			var j := rng.randi() % (i + 1)
+			var t = lines[i]
+			lines[i] = lines[j]
+			lines[j] = t
+		for ln in lines:
+			var rush: bool = manta_rush > 0 and ln.name == "manta_ray"
+			if rng.randf() > float(ln.chance) * (MANTA_RUSH_K if rush else 1.0):
+				continue
+			var eco := _ln_eco(ln)
+			var key: String = zone + ":" + str(ln.name)
+			var most := int(ln.max)
+			if night and zone == "wrecks" and eco.cls == "hostile":
+				most = int(ceil(most * _cfg("night_wrecks_hostile")))
+			most = int(ceil(most * _frenzy())) * (3 if rush else 1)
+			if int(_alive.get(key, 0)) >= most:
+				continue
+			if eco.cls in ECO_CLASSES and float(used.get(eco.cls, 0)) + eco.pts > eco_cap(zone, eco.cls, night):
+				continue
+			var got := _spawn_line(ln, key, zone, initial)
+			if rush and got > 0:
+				manta_rush = maxi(0, manta_rush - got)
+			if got > 0:
+				return
+
+
 ## Find a spot for a table line in the ring round the player and make it there.
 func _spawn_line(ln: Dictionary, key: String, zone: String, initial: bool) -> int:
 	var pp := player.global_position
@@ -3689,7 +4348,7 @@ func _spawn_line(ln: Dictionary, key: String, zone: String, initial: bool) -> in
 	var cells: Array = _cells_all[ci].get(hab, []) if hab in UNDER_HABS else []
 	if hab in UNDER_HABS and cells.is_empty():
 		return 0
-	for t in 40:
+	for t in (120 if hab in UNDER_HABS else 40):           # cave cells span the whole stretch: most miss the ring
 		var p: Vector2
 		var c := Vector2i(-9999, -9999)
 		if hab in UNDER_HABS:
@@ -3710,24 +4369,34 @@ func _spawn_line(ln: Dictionary, key: String, zone: String, initial: bool) -> in
 			continue                                     # Dark Caverns life stays in, everything else out
 		if not under and p.distance_to(spawn_point) < 22.0 * TILE:
 			continue                                     # home stays safe
-		if int(_grid.get(_cell_of(p), 0)) + int(ln.pts) > int(_cfg("density_cap")):
+		if not (hab in UNDER_HABS) and not h_is_floor(hab):   # open water: inside the creature's height layer
+			var band := layer_band(_ln_def(ln), p.x)
+			if band != Vector2.INF:
+				var q := Vector2(p.x, rng.randf_range(band.x, band.y))
+				if box_free(q, Vector2(6, 4)):
+					p = q
+		if int(_grid.get(_cell_of(p), 0)) + int(_ln_eco(ln).pts) > int(_cfg("density_cap")):
 			continue
+		if under and str(_ln_def(ln).get("niche", "")) in CAVE_FLOOR_NICHES:
+			if _floor_near(p, CAVE_FLOOR_GAP) >= 2:
+				continue                                 # cave floor life: thick, just not stacked
+		elif _heads_near(p, SPAWN_GAP) >= SPAWN_GAP_N:
+			continue                                     # spaced out: not on top of others (corners, walls)
+		_made_now.clear()
 		var n := _make(ln, key, p, c)
+		_note_made()
 		if n > 0:
 			return n
 	return 0
 
 
-func _spawn_def(what: String) -> Dictionary:
-	if what == "crab" and Game.creatures.has(UNDER_CRABS[0]):
-		return Game.creatures[UNDER_CRABS[rng.randi() % UNDER_CRABS.size()]]
-	if what == "urchin":
-		var opts: Array = []
-		for k in Game.creatures:
-			if str(k).begins_with("urchin_") and str(k).ends_with("_s") and not str(k).begins_with("urchin_float"):
-				opts.append(k)
-		if not opts.is_empty():
-			return Game.creatures[opts[rng.randi() % opts.size()]]
+func _spawn_def(what: String, p := Vector2.INF) -> Dictionary:
+	if what == "crab" and Game.creatures.has(UNDER_CRABS[0]) and (zone_at(p).ends_with(".under") if p != Vector2.INF else true):
+		return Game.creatures[UNDER_CRABS[rng.randi() % UNDER_CRABS.size()]]   # caves: rock crabs; the seabed: crab group
+	if what in ["urchin", "urchin_float", "urchin_mini"]:
+		var u := _urchin_def(what, _colony_col(p) if p != Vector2.INF else URCHIN_COLS[rng.randi() % URCHIN_COLS.size()])
+		if not u.is_empty():
+			return u
 	if UNDER_PICK.has(what):
 		var pl: Array = UNDER_PICK[what]
 		return Game.creatures.get(pl[rng.randi() % pl.size()], {})
@@ -3740,12 +4409,14 @@ func _spawn_def(what: String) -> Dictionary:
 
 func _dir_spawn(d: Dictionary, q: Vector2, key: String, ln: Dictionary) -> Node2D:
 	var cr := spawn_creature(d, q, key)
+	_made_now.append(cr)
 	cr.set_meta("dir", true)
-	cr.set_meta("pts", int(ln.pts))
-	cr.set_meta("cls", str(ln.cls))
+	var pts := int(d.get("eco_pts", ln.pts))           # each creature its own threat (babies / young: 0)
+	cr.set_meta("pts", pts)
+	cr.set_meta("cls", str(d.get("eco_class", ln.cls)))
 	cr.set_meta("when", str(ln.get("when", "any")))
 	var g := _cell_of(q)
-	_grid[g] = int(_grid.get(g, 0)) + int(ln.pts)
+	_grid[g] = int(_grid.get(g, 0)) + pts
 	return cr
 
 
@@ -3755,7 +4426,7 @@ func _make(ln: Dictionary, key: String, p: Vector2, c: Vector2i) -> int:
 	var what: String = ln.name
 	var cell_ok := c.x > -9999
 	if cell_ok:
-		if what == "seahorse":
+		if what.ends_with("seahorse"):
 			p.y -= 10.0
 		elif what == "moss_monster":                        # lurking just above the plants
 			p.y -= 8.0
@@ -3763,7 +4434,7 @@ func _make(ln: Dictionary, key: String, p: Vector2, c: Vector2i) -> int:
 			p.y = c.y * TILE + 8 - 11
 			if not box_free(p, Vector2(4, 10)):
 				return 0
-		elif what in ["whitetip", "tang", "lanternjaw", "moray"]:
+		elif what in ["whitetip", "lead_grey_shark", "tang", "lanternjaw", "moray", "honeycomb_moray"]:
 			p.y -= 1.0
 		if what in FLOOR_WALKERS and (solid.has(c + Vector2i.LEFT) or solid.has(c + Vector2i.RIGHT)):
 			return 0
@@ -3771,7 +4442,7 @@ func _make(ln: Dictionary, key: String, p: Vector2, c: Vector2i) -> int:
 		return 0
 	if solid.has(Vector2i((p / TILE).floor())):
 		return 0
-	var d := _spawn_def(what)
+	var d := _spawn_def(what, p)
 	if d.is_empty():
 		return 0
 	if _is_big(d) and _big_nearby(p, 150.0):
@@ -3790,14 +4461,38 @@ func _make(ln: Dictionary, key: String, p: Vector2, c: Vector2i) -> int:
 		made += 1
 		if d.has("pack"):
 			pack.append(cr)
-			cr.pack = pack
+			if "pack" in cr:   # creature.gd group fish have no pack
+				cr.pack = pack
 			if j == n - 1 and what == "narwhal" and rng.randf() < (ROYAL_CALF if clams_on else ROYAL_CALF * ROYAL_EARLY) \
 					and Game.creatures.has("royal_narwhal_calf"):   # a crowned calf: 1 pod in 4 (1 in 8 before the Goliath)
 				var rq := unstick(q + Vector2(rng.randf_range(-30, -14), rng.randf_range(-6, 6)), Vector2(6, 4))
 				var rc := _dir_spawn(Game.creatures["royal_narwhal_calf"], rq, key, ln)
 				pack.append(rc)
-				rc.pack = pack
+				if "pack" in rc:   # creature.gd group fish have no pack
+					rc.pack = pack
 				made += 1
+		if d.has("baby") and Game.creatures.has(str(d.baby)) and rng.randf() < float(d.get("baby_chance", 0.35)):
+			var bn: Array = d.get("baby_n", [1, 1])        # turtles: 1-2 babies
+			for bi in rng.randi_range(int(bn[0]), int(bn[1])):
+				var bq := unstick(q + Vector2(rng.randf_range(-24, -14), rng.randf_range(4, 10)), Vector2(6, 4))
+				var bb := _dir_spawn(Game.creatures[str(d.baby)], bq, key, ln)
+				bb.mother = cr                           # creature.gd: stays tucked in beside her
+				made += 1
+		if d.has("brood") and rng.randf() < float(d.get("brood_chance", 1.0)):   # jelly families: smaller ones clump round it
+			if pack.is_empty():
+				pack.append(cr)
+				if "pack" in cr:   # creature.gd group fish have no pack
+					cr.pack = pack
+			for b in d.brood:
+				if not Game.creatures.has(str(b[0])):
+					continue
+				for k in rng.randi_range(int(b[1]), int(b[2])):
+					var jq := unstick(q + Vector2(rng.randf_range(-30, 30), rng.randf_range(-16, 14)), Vector2(6, 5))
+					var jc := _dir_spawn(Game.creatures[str(b[0])], jq, key, ln)
+					pack.append(jc)
+					if "pack" in jc:   # creature.gd group fish have no pack
+						jc.pack = pack
+					made += 1
 		if d.has("calves") and Game.creatures.has(str(d.calf)):
 			for k in rng.randi_range(int(d.calves[0]), int(d.calves[1])):
 				var cq := unstick(q + Vector2(rng.randf_range(-40, -20), rng.randf_range(4, 16)), Vector2(6, 5))
@@ -3825,10 +4520,18 @@ func _make(ln: Dictionary, key: String, p: Vector2, c: Vector2i) -> int:
 				_dir_spawn(Game.creatures["ghost_louse_large" if rng.randf() < 0.15 else "ghost_louse"], q, key, ln)
 				made += 1
 	if what == "urchin_mini":                               # mini urchins grow in clusters of 3-6 on the rocks
+		var mc: String = str(d.name).trim_prefix("urchin_mini_")   # one colony: one colour
 		for j in mini(rng.randi_range(2, 5), left - made):
-			var q := p + Vector2(rng.randf_range(-20, 20), rng.randf_range(-6, 2))
-			if box_free(q, Vector2(3, 3)):
-				_dir_spawn(_pick_species("urchin_mini"), q, key, ln)
+			var q := p + Vector2(rng.randf_range(-14, 14), rng.randf_range(-5, 2))
+			if box_free(q, Vector2(2, 2)):
+				_dir_spawn(_urchin_def("urchin_mini", mc), q, key, ln)
+				made += 1
+	if what == "urchin":                                    # seabed urchins: a little colony of 2-4, one colour, mixed sizes
+		var uc := _urchin_col_of(str(d.name))
+		for j in mini(rng.randi_range(1, 3), left - made):
+			var q := p + Vector2(rng.randf_range(-22, 22), rng.randf_range(-4, 0))
+			if not solid.has(Vector2i((q / TILE).floor())) and box_free(q, Vector2(3, 3)):
+				_dir_spawn(_urchin_def("urchin", uc), q, key, ln)   # urchin.gd settles it onto the rock below
 				made += 1
 	if what == "arctic_anemone" and cell_ok:                # anemones grow in clusters along the floor
 		for j in rng.randi_range(2, 5):
@@ -4235,6 +4938,75 @@ func _tick_slow(delta: float) -> void:
 			n._process(dt)
 
 
+# ------------------------------------------------------------------ decor regions (perf)
+## After the build every loose decor sprite / particle / light under DecorBack, DecorFront and
+## Glow moves into a REGION x REGION tile box (a plain Node2D at the origin, so positions don't
+## change); `_tick_regions` hides the boxes away from the view so the renderer skips them
+## entirely (16k loose sprites cost ~4.5 ms of render CPU a frame on a PC, every frame).
+## Scripted nodes (kelp, farm, tanks, drifters, coral layers) and containers stay put; decor
+## made later (regrowth into its old box, new placements) just joins the layer directly.
+const REGION := 32
+const REGION_PAD := 24 * 8          # px round the view: big sprites and edge lights never pop
+var _regions := {}                  # [layer id, Vector2i] -> Node2D
+var _shown: Array = []
+
+
+func _in_glow(n: Node) -> bool:
+	var p := n.get_parent()
+	return p == glow_layer or (p != null and p.get_parent() == glow_layer and p.has_meta("region"))
+
+
+func _regionize() -> void:
+	_regions.clear()
+	_shown.clear()
+	for layer in [decor_back, decor_front, glow_layer]:
+		var move: Array = []
+		for c in layer.get_children():
+			if c.get_script() != null or c.has_meta("region") or c.is_queued_for_deletion():
+				continue
+			if c is Sprite2D or c is CPUParticles2D or c is PointLight2D or c is AnimatedSprite2D:
+				move.append(c)
+		var at: int = move[0].get_index() if not move.is_empty() else 0   # boxes go where the decor was (keeps draw order vs coral layers)
+		var made: Array = []
+		for c in move:
+			var p: Vector2 = c.position
+			if c is Sprite2D and c.texture:
+				var r: Rect2 = c.get_rect()
+				p = c.position + (r.position + r.size * 0.5) * c.scale
+			var key := [layer.get_instance_id(), Vector2i(floori(p.x / (REGION * TILE)), floori(p.y / (REGION * TILE)))]
+			var box: Node2D = _regions.get(key)
+			if box == null:
+				box = Node2D.new()
+				box.set_meta("region", key[1])
+				box.visible = false
+				layer.add_child(box)
+				_regions[key] = box
+				made.append(box)
+			c.reparent(box, false)
+		for box in made:
+			layer.move_child(box, at)
+			at += 1
+	_tick_regions(true)
+
+
+func _tick_regions(force := false) -> void:
+	if _regions.is_empty():
+		return
+	var vr := view_rect().grow(REGION_PAD)
+	var span := float(REGION * TILE)
+	var a := Vector2i(floori(vr.position.x / span), floori(vr.position.y / span))
+	var b := Vector2i(floori(vr.end.x / span), floori(vr.end.y / span))
+	if not force and not _shown.is_empty() and _shown[0] == a and _shown[1] == b:
+		return
+	_shown = [a, b]
+	for key in _regions:
+		var box = _regions[key]                   # untyped: boxes of the last build may be freed
+		if not is_instance_valid(box):
+			continue
+		var c: Vector2i = key[1]
+		box.visible = c.x >= a.x and c.x <= b.x and c.y >= a.y and c.y <= b.y
+
+
 func _cull(delta: float) -> void:
 	_cull_t -= delta
 	if _cull_t > 0.0:
@@ -4252,8 +5024,8 @@ func _cull(delta: float) -> void:
 			if n.get("knights") != null or n.get("colour") != null or n.get("units") != null \
 					or n.has_method("is_boss"):               # boss fights: always active
 				continue
-			if n.has_meta("fleeing"):
-				continue                                  # leaving for a boss fight (_tick_boss_clear)
+			if n.has_meta("fleeing") or n.has_meta("perf_off"):
+				continue                                  # leaving for a boss fight (_tick_boss_clear) / perf.gd switched it off
 			if _chill.has(n) or n.has_meta("netted"):
 				continue                                  # chilled (_tick_chill runs it) / in your net
 			var p: Vector2 = n.global_position
@@ -4265,6 +5037,8 @@ func _cull(delta: float) -> void:
 			var near := dx < vh.x + FREEZE_PAD and dy < vh.y + FREEZE_PAD
 			if n.has_method("on_shift") and not n.on_shift() and n.modulate.a <= 0.01:
 				near = false                              # a day / night school out of its hours
+			if n.has_method("is_away") and n.is_away():
+				near = false                              # a school that left (comes back via _eco_cycle)
 			var slow := near and (dx > vh.x + SLOW_PAD or dy > vh.y + SLOW_PAD) and _can_slow(n)
 			if slow:
 				_slow[n] = true                           # off screen: _tick_slow runs it every SLOW_EVERY frames
@@ -4306,10 +5080,15 @@ func _encounters(delta: float) -> void:
 	for sc in fish_root.get_children():
 		if not sc.visible or sc.get("def") == null or Game.seen.has(Game.bestiary_key(sc.def)):
 			continue
+		var by_pos: bool = sc.has_method("fish_pos")
 		for f in sc._fish:
-			var nd: Node2D = f.node
-			if is_instance_valid(nd) and Geometry2D.get_closest_point_to_segment(nd.global_position, pa, pb) \
-					.distance_to(nd.global_position) <= REACH + 3.0:
+			var fp := Vector2.INF
+			if by_pos:
+				if sc.fish_ok(f):
+					fp = sc.fish_pos(f)
+			elif is_instance_valid(f.get("node")):
+				fp = (f.node as Node2D).global_position
+			if fp != Vector2.INF and Geometry2D.get_closest_point_to_segment(fp, pa, pb).distance_to(fp) <= REACH + 3.0:
 				Game.encounter(sc.def)
 				break
 
@@ -4435,12 +5214,20 @@ func _process(delta: float) -> void:
 	_tick_gfx(delta)
 	if _envshot != "" and _built:
 		_env_shot()
+	if _bgshot != "" and _built:
+		_bg_shot()
 	if _warmshot != "" and _built:
 		_warm_shot()
 	if _bloodshot != "" and _built:
 		_blood_shot()
 	if _lootcheck and _built:
 		_loot_check()
+	if _perf != "" and _built and not has_node("Perf"):
+		var pf := Node.new()
+		pf.name = "Perf"
+		pf.set_script(load("res://scripts/perf.gd"))
+		add_child(pf)
+		pf.start(self, _perf)
 	if _start == "weapons" and not Saves.active():
 		_weapons_tick(delta)
 	if show_hitboxes and _hb_node:
@@ -4467,6 +5254,8 @@ func _process(delta: float) -> void:
 			_pod_t = rng.randf_range(45.0, 90.0)
 			_spawn_dolphin_pod()
 	_cull(delta)
+	_tick_fades(delta)
+	_tick_regions()
 	_tick_chill(delta)
 	_tick_toxic(delta)
 	_tick_poison(delta)
@@ -4590,6 +5379,10 @@ func _process(delta: float) -> void:
 	_tick_sundials(delta)
 	_tick_decoy(delta)
 	_chum_targets()
+	if is_instance_valid(hunt):
+		hunt.tick(delta)
+	if is_instance_valid(pelagic) and _tank == "" and not "--nopelagic" in OS.get_cmdline_user_args():
+		pelagic.tick(delta)
 	_tick_chum(delta)
 	_tick_goliath()
 	_tick_boss_clear(delta)
@@ -5139,6 +5932,11 @@ func _generate_rocky(seed_: int) -> void:
 			for xx in range(leg, leg + 2):
 				for yy in range(top + 2, surface[xx] + 1):
 					solid[Vector2i(xx, yy)] = Mat.SEDIMENT
+	_rock_caves.clear()
+	_rock_links.clear()
+	_rock_zones.clear()
+	if sea_extra() > 0:                             # newer worlds: 1-2 stacked surface cave complexes
+		_rocky_caves(seed_, bg_wall)
 	for x in W:                                     # surface = topmost block per column
 		for y in range(0, H):
 			if solid.has(Vector2i(x, y)):
@@ -5166,7 +5964,7 @@ func _generate_rocky(seed_: int) -> void:
 				break
 	for p in solid.keys():
 		var depth: int = p.y - surface[p.x]
-		if depth > 14 and depth < CAVE_TOP and n_cave.get_noise_2d(p.x, p.y) > 0.42 - depth * 0.002:
+		if depth > 14 and depth < CAVE_TOP and n_cave.get_noise_2d(p.x, p.y) > 0.42 - depth * 0.002 and not _in_rock_cave(p):
 			solid.erase(p)
 	wall.clear()
 	for x in W:
@@ -5183,6 +5981,145 @@ func _generate_rocky(seed_: int) -> void:
 	for x in range(-1, W + 1):
 		solid[Vector2i(x, H)] = Mat.CAVE
 		solid[Vector2i(x, -1)] = Mat.CAVE
+
+
+## Rocky surface cave complexes (newer worlds, own rng): a long rock mass on the seabed holding
+## 2-3 levels of winding tunnels stacked on top of each other, open at both ends, joined by
+## shafts and a chamber or two where they open right up; one shaft from the lowest level drops
+## through the seabed to the tunnel maze below (`_rock_links`, joined in by `_rocky_under`).
+## Boxes in `_rock_caves` (habitats rock_cave / rock_cave_open in `_index_rocky`).
+const ROCK_CAVE_W := [40, 60]       # mass width in tiles
+const ROCK_CAVE_H := [22, 30]       # mass height over the seabed
+var _rock_caves: Array = []         # Rect2i per complex (this chunk)
+var _rock_links: Array = []         # Vector2 shaft bottoms for _rocky_under
+var _rock_zones: Array = []         # structure log entries (kind rock_cave), added in _structures_pre
+
+
+func _rocky_caves(seed_: int, bg: Dictionary) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_ * 7 + 9311
+	var cx := W / 2
+	var n := 2 if r.randf() < 0.6 else 1
+	var xs: Array = []
+	for t in 60:
+		if xs.size() >= n:
+			break
+		var x := r.randi_range(44, W - 45)
+		if absi(x - cx) < 46:
+			continue
+		var ok := true
+		for o in xs:
+			if absi(x - int(o)) < 110:
+				ok = false
+		if ok:
+			xs.append(x)
+	var keep := rng                                   # _blob / _curve_tunnel draw from rng: lend ours
+	rng = r
+	for x in xs:
+		_rock_cave_at(int(x), r, bg)
+	rng = keep
+
+
+func _rock_cave_at(mx: int, r: RandomNumberGenerator, bg: Dictionary) -> void:
+	var w := r.randi_range(ROCK_CAVE_W[0], ROCK_CAVE_W[1])
+	var h := r.randi_range(ROCK_CAVE_H[0], ROCK_CAVE_H[1])
+	var x0 := clampi(mx - w / 2, 8, W - 9 - w)
+	var x1 := x0 + w
+	var base := 0
+	for x in range(x0, x1 + 1):
+		base = maxi(base, surface[x])
+	# the mass: a rolling top profile filled down to the seabed, softened by blobs on top
+	var ph := r.randf() * TAU
+	var tops := {}                                               # column -> top row of the mass
+	var hump := func(x: float) -> float:
+		var t := clampf((float(x) - x0) / float(w), 0.0, 1.0)
+		return pow(sin(t * PI), 0.45)                            # steep ends, broad top
+	for x in range(x0, x1 + 1):
+		var top := base - int(round(h * float(hump.call(x)) + sin(x * 0.4 + ph) * 1.4 + sin(x * 1.1 + ph * 2.0) * 0.7))
+		tops[x] = top
+		for y in range(top, surface[x] + 1):
+			solid[Vector2i(x, y)] = Mat.SEDIMENT
+	for i in r.randi_range(4, 7):
+		var bx := r.randf_range(x0 + 4, x1 - 4)
+		_blob(bx, base - h * float(hump.call(bx)) + 1.0, r.randf_range(3.0, 7.0), r.randf_range(2.0, 3.5))
+	# tunnel levels stacked under the profile (a roof of 4+ everywhere), each dipping out to the
+	# seabed past both ends of the mass
+	var levels := clampi(int((h - 9) / 8) + 1, 2, 4)                 # 8+ rows apart, a roof of 5+ over the top one
+	var gap := float(h - 9) / float(levels - 1)
+	var level_y := func(i: int, _x: float) -> float:
+		return base - 3.0 - gap * i
+	var ys: Array = []
+	for i in levels:
+		var amp := r.randf_range(0.5, 1.0)
+		var lph := r.randf() * TAU
+		var rad := r.randf_range(1.5, 1.8)
+		var prev := Vector2(x0 - 7, float(level_y.call(i, x0)))
+		var x := float(x0 - 7)
+		while x <= x1 + 7:                          # straight through: it comes out the flanks at its own height
+			x += 3.0
+			var p := Vector2(x, float(level_y.call(i, x)) + sin(x * 0.17 + lph) * amp)
+			if p.y > float(tops.get(int(x), -999)) + 3.0 or prev.y > float(tops.get(int(prev.x), -999)) + 3.0 \
+					or not tops.has(int(x)):
+				_rock_carve_line(prev, p, rad)
+			prev = p
+		ys.append(float(level_y.call(i, (x0 + x1) * 0.5)))
+	# shafts between neighbouring levels
+	for i in levels - 1:
+		for k in r.randi_range(2, 3):
+			var sx := r.randf_range(x0 + w * 0.2, x1 - w * 0.2)
+			_rock_carve_line(Vector2(sx, level_y.call(i, sx)), Vector2(sx + r.randf_range(-4, 4), level_y.call(i + 1, sx)), r.randf_range(1.5, 1.9))
+	# where it opens right up: big chambers spanning two levels
+	for k in (1 if r.randf() < 0.6 else 0):
+		var i := r.randi_range(0, levels - 2)
+		var cxx := r.randf_range(x0 + w * 0.25, x1 - w * 0.25)
+		var c := Vector2(cxx, (float(level_y.call(i, cxx)) + float(level_y.call(i + 1, cxx))) * 0.5)
+		var rx := r.randf_range(4.0, 6.0)
+		var ry := minf(r.randf_range(3.0, 4.5), (float(level_y.call(i, cxx)) - float(level_y.call(i + 1, cxx))) * 0.5 + 2.0)
+		for yy in range(int(c.y - ry) - 1, int(c.y + ry) + 2):
+			for xx in range(int(c.x - rx) - 1, int(c.x + rx) + 2):
+				if yy > int(tops.get(xx, -999)) + 3 and pow((xx - c.x) / rx, 2) + pow((yy - c.y) / ry, 2) <= 1.0 + r.randf_range(-0.1, 0.05):
+					solid.erase(Vector2i(xx, yy))
+	# the way down: from the lowest level through the seabed to the tunnel maze below
+	var dx := r.randf_range(x0 + w * 0.3, x1 - w * 0.3)
+	var p := Vector2(dx, level_y.call(0, dx))
+	var bottom := float(S0 + 4 + CAVE_TOP + 5)
+	var ang := PI / 2.0
+	while p.y < bottom:
+		var q := p + Vector2(cos(ang), sin(ang)) * 3.0
+		_rock_carve_line(p, q, 1.8)
+		p = q
+		ang = clampf(ang + r.randf_range(-0.4, 0.4), 1.0, 2.1)
+	_rock_links.append(p)
+	# dark rock behind every hollow under the profile (and down the shaft)
+	for x in range(x0 - 8, x1 + 9):
+		var top: int = int(tops.get(x, base - 1))
+		for y in range(top, int(bottom) + 3):
+			var c2 := Vector2i(x, y)
+			if not solid.has(c2):
+				bg[c2] = true
+	_rock_caves.append(Rect2i(x0 - 8, base - h - 3, w + 16, h + 6))
+	_rock_zones.append({"kind": "rock_cave", "c": Vector2i(int(dx), int(level_y.call(0, dx)))})
+
+
+func _in_rock_cave(p: Vector2i) -> bool:
+	for b in _rock_caves:
+		if (b as Rect2i).grow(2).has_point(p):
+			return true
+	return false
+
+
+func _rock_carve_line(a: Vector2, b: Vector2, rad: float) -> void:
+	var steps := int(a.distance_to(b) * 2.0) + 1
+	var ri := int(ceil(rad))
+	for i in steps + 1:
+		var p := a.lerp(b, float(i) / steps)
+		for oy in range(-ri, ri + 1):
+			for ox in range(-ri, ri + 1):
+				if ox * ox + oy * oy > rad * rad:
+					continue
+				var c := Vector2i(int(round(p.x)) + ox, int(round(p.y)) + oy)
+				if c.x > 1 and c.x < W - 2 and c.y > 1 and c.y < H - 4:
+					solid.erase(c)
 
 
 func _blob(cx: float, cy: float, rx: float, ry: float, mat: int = Mat.SEDIMENT) -> void:
@@ -5249,8 +6186,26 @@ func _pillar(x: int, w: int, h: int, rough: bool, broken: bool) -> void:
 
 ## Index the open cells creatures live in: rock tops, pebbles, sand, crevices, walls, boulders.
 func _index_rocky() -> void:
-	for k in ["rocktop", "pebble", "sand", "crevice", "wall", "boulder", "floor"]:
+	for k in ["rocktop", "pebble", "sand", "crevice", "wall", "boulder", "floor", "rock_cave", "rock_cave_open"]:
 		_cells[k] = []
+	for bx in _rock_caves:                            # inside the surface cave complexes
+		var b: Rect2i = bx
+		for y in range(b.position.y, b.end.y):
+			for x in range(maxi(b.position.x, 2), mini(b.end.x, W - 2)):
+				var c := Vector2i(x, y)
+				if solid.has(c) or not wall.has(c):
+					continue
+				var roofed := false
+				for k in range(1, 7):
+					if solid.has(c + Vector2i(0, -k)):
+						roofed = true
+						break
+				if not roofed:
+					continue
+				if solid.has(c + Vector2i.DOWN):
+					_cells.rock_cave.append(c)
+				elif not solid.has(c + Vector2i.UP) and not solid.has(c + Vector2i(0, 2)):
+					_cells.rock_cave_open.append(c)
 	for p in solid.keys():
 		if p.x < 2 or p.x > W - 3 or p.y < 2 or p.y >= H - 1:
 			continue
@@ -5695,7 +6650,7 @@ func _clear_deco(p: Vector2i) -> void:
 				if n.has_method("shatter"):
 					n.shatter()           # giant kelp breaks apart and rains kelp
 					continue
-				if n is Sprite2D and n.get_parent() != glow_layer:
+				if n is Sprite2D and not _in_glow(n):
 					shatter_sprite(n)
 				if n.has_meta("rubble_cells"):
 					for c in n.get_meta("rubble_cells"):
@@ -8363,6 +9318,8 @@ func _chum_targets() -> void:
 		for c in Game.live_creatures():
 			if not is_instance_valid(c) or c.is_in_group("npcs") or not "player" in c or c.get("def") == null:
 				continue
+			if c.has_meta("hunting") or c.has_meta("eco_threat"):
+				continue
 			var d: Dictionary = c.def
 			if str(d.get("ai", "")) in DECOY_SKIP_AI or d.get("boss", false) or c.has_method("is_boss"):
 				continue
@@ -8402,12 +9359,25 @@ func _tick_chum(delta: float) -> void:
 
 
 func hurt_player(amount: float, from: Vector2, src: Node = null, walls := true) -> void:
+	if src != null and is_instance_valid(src) and src.has_meta("leaving"):
+		return                                     # fading out as it leaves: harmless
+	if src != null and is_instance_valid(src) and src.has_meta("hunting") and is_instance_valid(hunt):
+		hunt.bite(src)                             # it was biting its prey (eco_hunt.gd)
+		return
 	var ch := _chum_of(src)
 	if ch != null:
 		ch.bite()                                  # it was biting at a chum cloud
 		return
 	if _hit_npc(amount, from, src):
 		return                                     # the attack was aimed at the merfolk boy
+	if src != null and is_instance_valid(src) and src.has_meta("eco_fight") and is_instance_valid(hunt):
+		var foe = src.get_meta("eco_fight")
+		if is_instance_valid(foe) and hunt.fight_hit(foe, amount, from):   # a mako biting back at the tiger shark hunting it
+			src.remove_meta("eco_fight")
+			src.player = player
+		return
+	if src != null and is_instance_valid(src) and "player" in src and src.player != player:
+		return                                     # aimed at something else (a predator it's fending off)
 	if Game.buffs.has("toxic") and src != null and is_instance_valid(src) and src.is_in_group("creatures") \
 			and (src as Node2D).global_position.distance_to(player.global_position) < 40.0:
 		poison(src)                                # Toxic: whatever bites you is poisoned
@@ -8476,6 +9446,8 @@ func npc_up() -> bool:
 
 ## Notice-range factor for creature c: x1.5 while it's after the boy (he's an easy mark).
 func decoy_k(c: Node) -> float:
+	if _eco_clock < float(c.get_meta("bored_until", 0.0)):
+		return 0.0                                        # lost interest in you (eco_hunt.gd moods)
 	return float(npc.def.get("aggro_bonus", 1.5)) if is_instance_valid(npc) and c.get("player") == npc else 1.0
 
 
@@ -8500,6 +9472,8 @@ func _tick_decoy(delta: float) -> void:
 	for c in Game.live_creatures():
 		if not is_instance_valid(c) or c == npc or c.is_in_group("npcs") or not "player" in c or c.get("def") == null:
 			continue
+		if c.has_meta("hunting") or c.has_meta("eco_threat"):
+			continue                                      # hunting prey / running from a predator (eco_hunt.gd)
 		var on_npc: bool = c.player == npc and up
 		if not up:
 			if c.player != player:
@@ -8612,6 +9586,59 @@ func bone_burst(src: Node2D, pos: Vector2, r: float, dmg: float) -> void:
 
 
 ## Blood (or a glow) for a creature dying: size from its hit radius.
+## Cover (Living Ocean part 8): the nearest open cell within r tiles where a small fish can tuck in:
+## a nook (4+ of its 8 neighbours rock), sea grass, or coral. INF = none; reachable in a straight line.
+func cover_near(p: Vector2, r: int) -> Vector2:
+	var c0 := Vector2i((p / TILE).floor())
+	var best := Vector2.INF
+	var bd := INF
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var c := c0 + Vector2i(dx, dy)
+			if solid.has(c):
+				continue
+			var d := float(dx * dx + dy * dy)
+			if d >= bd or d > float(r * r):
+				continue
+			var ok: bool = grass.has(c) or (is_instance_valid(coral) and coral.has(c))
+			if not ok:
+				var n := 0
+				for o in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+					if solid.has(c + o):
+						n += 1
+				ok = n >= 4
+			if not ok:
+				continue
+			var at := Vector2(c) * TILE + Vector2(4, 4)
+			if ray_first_solid(p, at) != null:
+				continue
+			bd = d
+			best = at
+	return best
+
+
+## A fish reached its cover: it tucks in and is gone (fades out where you can see it).
+func hide_in_cover(c: Node2D) -> void:
+	c.remove_meta("cover_to")
+	if is_instance_valid(hunt):
+		hunt.escapes += 1
+	leave(c)
+
+
+## Eaten by a predator (eco_hunt.gd): blood / ghost glow, no drops, no remains, gone.
+func eco_kill(c: Node2D) -> void:
+	bleed_from(c)
+	if hunt:
+		hunt.forget(c)
+		hunt.add_carrion(c.global_position)
+	_fading.erase(c)
+	if c.has_meta("dir"):
+		_release(c)
+	else:
+		c.remove_from_group("creatures")
+		c.queue_free()
+
+
 func bleed_from(c: Node2D, size := -1.0) -> void:
 	if blood == null or not is_instance_valid(c):
 		return
@@ -8649,6 +9676,9 @@ const ROYAL_CALF := 0.25
 const ROYAL_EARLY := 0.5                # before the Dark Goliath is beaten the crowned calf is half as common
 
 func creature_killed(c: Node2D) -> void:
+	if hunt:
+		hunt.forget(c)
+		hunt.add_carrion(c.global_position)
 	dust.puff(c.global_position, Vector2(0, -8), Color(0.95, 0.9, 1.0), 12)
 	bleed_from(c)
 	if Game.wearing_set("verdant") and "turtle" in str(c.def.get("name", "")) and not c.has_method("is_boss"):
@@ -8713,7 +9743,7 @@ func spawn_creature(d: Dictionary, p: Vector2, spawn_key := "") -> Node2D:
 	var path := "res://scripts/creature.gd"
 	match str(d.get("ai", "")):
 		"urchin": path = "res://scripts/urchin.gd"
-		"hunter", "ambusher", "ghost", "shoal", "cruiser", "eel", "bonefish", "grouper", "squid": path = "res://scripts/predator.gd"
+		"hunter", "ambusher", "ghost", "shoal", "cruiser", "eel", "bonefish", "grouper", "squid", "marlin": path = "res://scripts/predator.gd"
 		"frilled": path = "res://scripts/frilled_shark.gd"
 		"moray": path = "res://scripts/moray.gd"
 		"octopus": path = "res://scripts/octopus.gd"
@@ -8726,6 +9756,8 @@ func spawn_creature(d: Dictionary, p: Vector2, spawn_key := "") -> Node2D:
 	c.set_script(load(path))
 	creature_root.add_child(c)
 	c.setup(self, d, p, rng.randi())
+	if not d.get("boss", false) and not c.has_method("is_boss"):
+		fade_in(c)                                     # every creature arrives softly
 	var key := spawn_key if spawn_key != "" else str(d.get("group", d.name))
 	c.set_meta("spawn_key", key)
 	_alive[key] = int(_alive.get(key, 0)) + 1
@@ -8753,6 +9785,41 @@ func _species_known(name_: String) -> bool:
 
 
 ## A spawn name is a species, or a group (e.g. "crab" = any crab_<colour>_<size>).
+# ------------------------------------------------------------------ urchin colonies
+## Urchins grow in colonies of one colour: each COLONY_CELL x COLONY_CELL tile patch has its own
+## colour (world seed hash); COLONY_ODD of urchins are a neighbour's colour so edges blend.
+const URCHIN_COLS := ["purple", "black", "darkred", "brown"]
+const COLONY_CELL := 14
+const COLONY_ODD := 0.15
+const URCHIN_SIZE_W := {"s": 0.5, "m": 0.35, "l": 0.15}
+
+
+func _colony_col(p: Vector2) -> String:
+	var c := Vector2i((p / (TILE * COLONY_CELL)).floor())
+	if rng.randf() < COLONY_ODD:
+		c += Vector2i(rng.randi_range(-1, 1), rng.randi_range(-1, 1))
+	return URCHIN_COLS[posmod(hash([_seed0, c.x, c.y, "urchin"]), URCHIN_COLS.size())]
+
+
+func _urchin_col_of(n: String) -> String:
+	for col in URCHIN_COLS:
+		if ("_" + col) in n:
+			return col
+	return URCHIN_COLS[0]
+
+
+## An urchin def of that kind and colour: seabed (size by URCHIN_SIZE_W), floating (any size) or mini.
+func _urchin_def(kind: String, col: String) -> Dictionary:
+	var name_ := ""
+	if kind == "urchin_mini":
+		name_ = "urchin_mini_" + col
+	else:
+		var r := rng.randf()
+		var sz := "s" if r < URCHIN_SIZE_W.s else ("m" if r < URCHIN_SIZE_W.s + URCHIN_SIZE_W.m else "l")
+		name_ = ("urchin_float_" if kind == "urchin_float" else "urchin_") + col + "_" + sz
+	return Game.creatures.get(name_, {})
+
+
 func _pick_species(name_: String) -> Dictionary:
 	if Game.creatures.has(name_):
 		return Game.creatures[name_]
@@ -8776,10 +9843,14 @@ func _habitat_point(h: String) -> Vector2:
 			if biome == "kelp" and _kelp_density(Vector2(x * TILE, y * TILE)) > 0.5:
 				return Vector2.INF                  # sea bass want the open gaps
 		"reef": y = surface[x] - rng.randi_range(2, 5)
-		"upper": y = maxi(8, surface[x] - rng.randi_range(22, 34))
+		"upper":                                     # high water: a column inside the spawn ring (few lines, rare hits otherwise)
+			var px := int(player.global_position.x / TILE)
+			if px >= _ox and px < _ox + CW:
+				x = clampi(px + rng.randi_range(int(_cfg("spawn_near")), int(_cfg("spawn_far")) - 6) * (1 if rng.randf() < 0.5 else -1), _ox + 6, _ox + CW - 7)
+			y = maxi(8, surface[x] - rng.randi_range(22, 34))
 		"cave": y = surface[x] + rng.randi_range(14, 60)
 		"seabed": y = surface[x] - 1
-		"rocktop", "pebble", "sand", "crevice", "boulder", "floor", "stonebed", "rock", "star":
+		"rocktop", "pebble", "sand", "crevice", "boulder", "floor", "stonebed", "rock", "star", "rock_cave", "rock_cave_open":
 			if biome == "rocky":
 				var key := h
 				if h == "rock":
@@ -9164,7 +10235,7 @@ func _coral_layer() -> void:
 func _seagrass() -> void:
 	grass.clear()
 	grass_cut.clear()
-	if grass_defs.is_empty() or _start in ["paradise", "aquarium"]:
+	if grass_defs.is_empty() or _start in ["paradise", "aquarium", "gallery"]:
 		return
 	var n := FastNoiseLite.new()                     # clumps
 	n.seed = hash([_seed0, "grass"])
@@ -9679,6 +10750,123 @@ func _spawn_fish() -> void:
 		_school(night_fish[i % 3], x, surface[x] - rng.randi_range(6, 20), 600 + i)
 
 
+## Surface fish batch (art/creatures/surface_fish.py): extra schools per surface biome (not The
+## Wrecks). Own rng, so older worlds keep every other draw.
+var _frng := RandomNumberGenerator.new()
+
+
+func _more_schools() -> void:
+	_frng.seed = hash([_seed0, biome, _chunk, "schools2"])
+	var keep := rng
+	rng = _frng
+	for i in 4:                                       # striped croakers: every biome
+		var x := _ox + 20 + i * (CW - 40) / 4 + rng.randi_range(0, 30)
+		if biome == "arctic":
+			if surface[x] - ceil_y[x] > 14:
+				_school("striped_croaker", x, ceil_y[x] + (surface[x] - ceil_y[x]) / 2, 800 + i)
+		else:
+			_school("striped_croaker", x, surface[x] - rng.randi_range(6, 16), 800 + i)
+	var uo: Array = _cells.get("under_open", [])
+	match biome:
+		"reef":
+			for i in 6:                               # blue-green damselfish over the reef...
+				var x := _ox + rng.randi_range(20, CW - 20)
+				_school("blue_green_damselfish", x, surface[x] - rng.randi_range(3, 9), 810 + i)
+			for i in 6:                               # ...and in its caves
+				if uo.is_empty():
+					break
+				var c: Vector2i = uo[rng.randi() % uo.size()]
+				_school("blue_green_damselfish", c.x, c.y, 820 + i)
+			var cave_fish := ["cardinalfish", "chromis", "fairy_basslet"]
+			for i in 10:                              # more small schools in the caverns (Living Ocean density)
+				if uo.is_empty():
+					break
+				var c: Vector2i = uo[rng.randi() % uo.size()]
+				_school(cave_fish[i % cave_fish.size()], c.x, c.y, 890 + i)
+			for i in 2:                               # golden herodant: rare
+				if rng.randf() < 0.3:
+					var x := _ox + rng.randi_range(30, CW - 30)
+					_school("golden_herodant", x, surface[x] - rng.randi_range(10, 22), 830 + i)
+			var reef := ["anthias", "butterflyfish", "moorish_idol"]
+			for i in 12:                              # just above the coral
+				var x := _ox + CW / 2 - 150 + i * 25 + rng.randi_range(-8, 8)
+				var sp: String = reef[i % reef.size()]
+				_school(sp, x, surface[x] - rng.randi_range(4, 12), 700 + i)
+		"kelp":
+			for i in 5:                               # sardines: big schools in the open upper water
+				var x := _ox + 20 + i * (CW - 40) / 5 + rng.randi_range(0, 24)
+				_school("sardine", x, surface[x] - rng.randi_range(18, 30), 720 + i)
+			for i in 8:                               # senoritas: small groups among the fronds
+				var x := _ox + rng.randi_range(20, CW - 20)
+				_school("senorita", x, surface[x] - rng.randi_range(5, 16), 730 + i)
+			var kr := RandomNumberGenerator.new()      # Kelp Living Ocean schools: own rng (world rng unchanged)
+			kr.seed = _seed0 + 9131 + _ox
+			for i in 10:                              # pink maomao + butterfly perch round the kelp
+				var x := _ox + kr.randi_range(20, CW - 20)
+				_school("pink_maomao" if i % 2 == 0 else "butterfly_perch", x, surface[x] - kr.randi_range(4, 14), 900 + i)
+			var open: Array = _cells.get("under_open", [])
+			var cave := ["pink_maomao", "butterfly_perch", "kelp_perch", "wrasse", "senorita", "greenling"]
+			for i in 14:                              # cave schools in the bigger caverns
+				if open.is_empty():
+					break
+				var c: Vector2i = open[kr.randi() % open.size()]
+				_school(cave[i % cave.size()], c.x, c.y, 920 + i)
+		"rocky":
+			var spots: Array = _cells.get("rocktop", []) + _cells.get("boulder", [])
+			for i in 14:                              # tetras and sergeant majors round the rocks
+				if spots.is_empty():
+					break
+				var c: Vector2i = spots[rng.randi() % spots.size()]
+				_school("cardinal_tetra" if i % 2 == 0 else "sergeant_major", c.x, c.y - rng.randi_range(2, 6), 740 + i)
+			for i in 5:                               # yellowtail jacks streaming through the open water
+				var x := _ox + 20 + i * (CW - 40) / 5 + rng.randi_range(0, 24)
+				_school("yellowtail_jack", x, surface[x] - rng.randi_range(14, 26), 760 + i)
+			for i in 2:                               # Clark's anemonefish: rare, round the rocks
+				if rng.randf() < 0.3 and not spots.is_empty():
+					var c: Vector2i = spots[rng.randi() % spots.size()]
+					_school("clarks_anemonefish", c.x, c.y - rng.randi_range(1, 4), 880 + i)
+			var cave_fish := ["cardinalfish", "sergeant_major", "cardinal_tetra"]
+			for i in 8:                               # small schools in the tunnel maze (Living Ocean)
+				if uo.is_empty():
+					break
+				var c: Vector2i = uo[rng.randi() % uo.size()]
+				_school(cave_fish[i % cave_fish.size()], c.x, c.y, 900 + i)
+			var rco: Array = _cells.get("rock_cave_open", [])
+			for i in 3:                               # and in the surface cave complexes
+				if rco.is_empty():
+					break
+				var c: Vector2i = rco[rng.randi() % rco.size()]
+				_school(cave_fish[i % cave_fish.size()], c.x, c.y, 910 + i)
+		"arctic":
+			for i in 5:                               # anchovies in the open water...
+				var x := _ox + rng.randi_range(20, CW - 20)
+				if surface[x] - ceil_y[x] > 14:
+					_school("anchovy", x, ceil_y[x] + rng.randi_range(4, 10), 840 + i)
+			for i in 6:                               # ...and down in the caves
+				if uo.is_empty():
+					break
+				var c: Vector2i = uo[rng.randi() % uo.size()]
+				_school("anchovy", c.x, c.y, 850 + i)
+			for i in 7:                               # capelin under the ice
+				var x := _ox + rng.randi_range(20, CW - 20)
+				if surface[x] - ceil_y[x] > 12:
+					_school("capelin", x, ceil_y[x] + rng.randi_range(3, 8), 770 + i)
+			for i in 6:                               # herring in the open water
+				var x := _ox + rng.randi_range(20, CW - 20)
+				if surface[x] - ceil_y[x] > 16:
+					_school("herring", x, ceil_y[x] + (surface[x] - ceil_y[x]) / 2 + rng.randi_range(-3, 3), 780 + i)
+		"wrecks":
+			for i in 5:                               # hatchetfish: big silver schools over the wrecks...
+				var x := _ox + 20 + i * (CW - 40) / 5 + rng.randi_range(0, 24)
+				_school("hatchetfish", x, surface[x] - rng.randi_range(12, 24), 860 + i)
+			for i in 5:                               # ...and in the halls below
+				if uo.is_empty():
+					break
+				var c: Vector2i = uo[rng.randi() % uo.size()]
+				_school("hatchetfish", c.x, c.y, 870 + i)
+	rng = keep
+
+
 func _school(species: String, x: int, top_row: int, seed_: int) -> void:
 	var d: Dictionary = Game.creatures[species]
 	var sp: Dictionary = d.get("school", {"count": [4, 7], "span": [140, 72]})
@@ -9765,20 +10953,36 @@ func dolphin_lane(x: float, y: float) -> float:
 	return y
 
 
-## Dolphin pod: 2-3 swim across the open waters (Reef + Kelp Forest) in one direction, then leave.
+## Dolphin pod: bottlenose (2-3) or spinner (3-5) dolphins swim across the open waters (Reef +
+## Kelp Forest) in one direction, then leave; often with a calf tucked in beside one of them.
 func _spawn_dolphin_pod() -> void:
+	var sp := "spinner_dolphin" if rng.randf() < 0.5 else "bottlenose_dolphin"
+	var pr := rng.randf()                                 # pods: a lone dolphin now and then, mostly 3, sometimes 5
+	var n := 1 if pr < 0.12 else (3 if pr < 0.72 else 5)
 	var dir := 1.0 if rng.randf() < 0.5 else -1.0
 	var dr := dolphin_range()
 	var r0 := int(dr.x / TILE) - 2
 	var r1 := int(dr.y / TILE) + 2
 	var x0: float = float(r0 + 3) * TILE if dir > 0 else float((r1 - 3) * TILE)
 	var y0 := float(S0 - rng.randi_range(18, 28)) * TILE
-	for i in rng.randi_range(2, 3):
+	var pod: Array = []
+	for i in n:
 		var c := Node2D.new()
 		c.set_script(load("res://scripts/creature.gd"))
 		creature_root.add_child(c)
-		c.setup(self, Game.creatures["dolphin"], Vector2(x0 - dir * i * 22.0, y0 + (i % 2) * 9.0 - 4.0), rng.randi())
+		c.setup(self, Game.creatures[sp], Vector2(x0 - dir * i * 22.0, y0 + (i % 2) * 9.0 - 4.0), rng.randi())
 		c.travel_dir = dir
+		pod.append(c)
+	var calf := sp + "_calf"
+	if Game.creatures.has(calf) and rng.randf() < 0.5:
+		for j in (2 if n >= 4 and rng.randf() < 0.3 else 1):
+			var m: Node2D = pod[j]
+			var b := Node2D.new()
+			b.set_script(load("res://scripts/creature.gd"))
+			creature_root.add_child(b)
+			b.setup(self, Game.creatures[calf], m.position + Vector2(-dir * 8.0, 7.0), rng.randi())
+			b.travel_dir = dir
+			b.mother = m
 
 
 ## How crowded with kelp the water around `p` is (0..1).
@@ -10205,7 +11409,7 @@ func _tick_env(ray: Color, rays_k: float, nk: float, depth: float, up: float, oc
 			sm.set_shader_parameter("cam", view.position)
 			sm.set_shader_parameter("view_px", view.size)
 		rm.set_shader_parameter("top_v", -view.position.y / view.size.y)
-		rm.set_shader_parameter("shimmer", clampf(1.0 - view.position.y / 420.0, 0.0, 1.0))
+		rm.set_shader_parameter("shimmer", clampf(1.0 - (view.position.y - sea_extra() * TILE) / 420.0, 0.0, 1.0))
 	fog_col = (oc[0] as Color).lerp(oc[1], 0.45) * ocean.modulate
 	fog_col = fog_col.lerp(Color(wc.r, wc.g, wc.b) * fog_col.v * 1.8, wk * 0.6)    # background haze takes the glow
 	fog_col.a = 1.0
@@ -10238,7 +11442,8 @@ func _setup_parallax() -> void:
 	add_child(cave_bg)
 	move_child(cave_bg, walls.get_index() + 1)       # right over the walls, under the blocks
 	cave_bg.setup(self, LAYOUT if full else [biome])
-	var cam0 := player.position
+	var cam0 := spawn_point + Vector2(0, -7 * TILE)  # anchored at the spawn height, wherever you start
+	_bg_anchor = cam0.y
 	var bl: Array = LAYOUT if full else [biome]
 	var specs: Array = [["", "haze"]]                # [biome, spec | "haze" | "life_far" | "life_mid", depth]
 	for depth_i in 4:
@@ -10361,9 +11566,33 @@ func _add_special(b: String, kind: String, cam0: Vector2, shader: Shader) -> voi
 
 
 var _half_w := 160.0
+var _bgshot := ""                  # --bgshot=<prefix>: backgrounds at the top / 50 / 30 / 10 tiles over the seabed (test)
+var _oldsea := false               # --oldsea: build with the pre-Dec-25 sea height (H 460 / S0 70), to compare
+var _bg_f := 0
+
+
+func _bg_shot() -> void:
+	_bg_f += 1
+	var ups := [999, 60, 40, 20, 6]
+	var i := _bg_f / 90
+	if i >= ups.size():
+		get_tree().quit()
+		return
+	var x := spawn_point.x + 40.0
+	var sb := float(surface[int(x / TILE)] * TILE)
+	var y := maxf(5.0 * TILE, sb - float(ups[i]) * TILE)
+	player.global_position = Vector2(x, y)
+	player.velocity = Vector2.ZERO
+	Game.world_minutes = 12.0 * 60.0
+	if _bg_f % 90 == 89:
+		print("bgshot ", i, " up ", int((sb - y) / TILE), " cam ", cam.get_screen_center_position())
+		get_tree().root.get_texture().get_image().save_png("%s_%d.png" % [_bgshot, i])
+
+
 var _envshot := ""                 # --envshot=<prefix>: dawn / noon up high / effects / dusk / night photos
 var _warmshot := ""                # --warmshot=<prefix>: one photo an hour through dawn (5-10 AM) and dusk (3-9 PM)
 var _warm_f := 0
+var _perf := ""                    # --perf[=voltwing|night]: perf.gd benchmark (phone creature cap), prints PERF lines and quits
 var _lootcheck := false           # --lootcheck: prints every generated chest (type, biome, contents) and quits
 
 
@@ -10522,8 +11751,22 @@ func _env_shot() -> void:
 		get_tree().quit()
 
 
+var _bg_anchor := 0.0               # world y the background layers are anchored to (spawn height)
+
+
+## The background art was drawn for the old water column (spawn to the world top before the sea grew
+## SEA_TALL rows): above the anchor the camera's rise is squeezed into that span, so the top of the sea
+## and the seabed both show the layers exactly as before.
+func _bg_cam(c: Vector2) -> Vector2:
+	if c.y >= _bg_anchor or sea_extra() <= 0 or _bg_anchor <= 0.0:
+		return c
+	var k := maxf(0.2, (_bg_anchor - sea_extra() * TILE) / _bg_anchor)
+	return Vector2(c.x, _bg_anchor + (c.y - _bg_anchor) * k)
+
+
 func _update_parallax() -> void:
-	var c := cam.get_screen_center_position()
+	var c := _bg_cam(cam.get_screen_center_position())
+	var cy_real := cam.get_screen_center_position().y
 	_half_w = get_viewport_rect().size.x * 0.5 / cam.zoom.x
 	var depth := clampf((c.y / TILE - S0 + 4.0) / 30.0, 0.0, 1.0)     # under the seabed: nothing to see
 	for L in _layers:
@@ -10532,12 +11775,12 @@ func _update_parallax() -> void:
 		n.visible = a > 0.0
 		n.modulate.a = a
 		if L.has("life"):
-			n.position = Vector2(c.x * (1.0 - L.fx), c.y * (1.0 - L.fy)).round()
+			n.position = Vector2(c.x * (1.0 - L.fx), cy_real - c.y * L.fy).round()
 			n.view_c = Vector2(c.x * L.fx, c.y * L.fy)
 			n.half = Vector2(_half_w, 100.0)
 			n.active = depth < 0.6
 			continue
-		n.position = Vector2(c.x - _half_w - fposmod(c.x * L.fx, L.w), c.y * (1.0 - L.fy) + L.base).round()
+		n.position = Vector2(c.x - _half_w - fposmod(c.x * L.fx, L.w), cy_real - c.y * L.fy + L.base).round()
 		if L.has("haze"):
 			L.mat.set_shader_parameter("tint", Color(fog_col.lightened(0.07), 0.55))
 		else:
@@ -11909,47 +13152,10 @@ func _generate_arctic(seed_: int) -> void:
 		for y in range(sea[x], H):
 			var depth := y - sea[x]
 			solid[Vector2i(x, y)] = Mat.SILT if depth < 5 else (Mat.FROSTROCK if depth < 46 else Mat.CAVE)
-	# --- the frozen surface shelf
-	for x in W:
-		var shelf := 3 + int(round(n_bump.get_noise_1d(x * 0.5) * 1.5))
-		for y in range(0, shelf):
-			solid[Vector2i(x, y)] = Mat.ICE
-	# --- icebergs
-	var x := rng.randi_range(2, 14)
-	var prev_end := -100
-	var prev_depth := 0
-	while x < W - 8:
-		var kind := rng.randi() % 3
-		var w := rng.randi_range(10, 40)
-		var r := rng.randf()
-		if r < 0.12:
-			kind = 3                                       # broad flat slab
-			w = rng.randi_range(30, 56)
-		elif r < 0.27:
-			kind = 4                                       # narrow spire reaching deep
-			w = rng.randi_range(5, 9)
-		var mid := x + w / 2
-		var lowest := 999
-		for xx in range(maxi(0, x - 2), mini(W, x + w + 2)):
-			lowest = mini(lowest, sea[xx])
-		var depth := mini(rng.randi_range(20, 62), lowest - 16)
-		if kind == 3:
-			depth = rng.randi_range(14, 26)
-		elif kind == 4:
-			depth = lowest - rng.randi_range(12, 22)
-		if absf(mid - cx) < w / 2 + 12:
-			depth = mini(depth, rng.randi_range(6, 11))   # open water above the spawn
-		var hollow := kind < 3 and w >= 24 and depth >= 30 and rng.randf() < 0.65
-		_iceberg(mid, w, depth, kind, hollow, n_band)
-		if x - prev_end <= 5 and prev_end > 0 and rng.randf() < 0.55:
-			var by := mini(depth, prev_depth) * rng.randf_range(0.35, 0.6)   # ice bridge: an enclosed corridor above it
-			for xx in range(prev_end - 3, x + 4):
-				for yy in range(int(by), int(by) + rng.randi_range(2, 3)):
-					solid[Vector2i(xx, yy)] = Mat.ICE
-		prev_end = x + w
-		prev_depth = depth
-		var g := rng.randf()                               # mostly close together; now and then a big open gap
-		x += w + (rng.randi_range(2, 4) if g < 0.35 else (rng.randi_range(5, 12) if g < 0.85 else rng.randi_range(18, 30)))
+	if sea_extra() > 0:
+		_arctic_ice(seed_, cx, sea, n_band)          # the taller sea: a broken 2-block sheet + a few icebergs
+	else:
+		_arctic_ice_old(cx, sea, n_bump, n_band)    # worlds saved before it keep their solid shelf
 	# --- seabed: frost-rock boulders and a few ice blocks resting on the silt
 	for x2 in W:                                          # frozen crust: icy patches along the silt
 		if absf(x2 - cx) > 8 and n_band.get_noise_1d(x2 * 1.7) > 0.28:
@@ -12007,6 +13213,130 @@ func _generate_arctic(seed_: int) -> void:
 ## One iceberg keel hanging from the shelf. kind 0 jagged (faceted, stepped, broken teeth),
 ## 1 rounded (smooth bulb), 2 overhang (narrow neck, wide belly you can swim under).
 ## Glacial blue-ice bands run through the core; hollow ones get a chamber with a way in.
+
+## The old Arctic top (worlds saved before the taller sea): a solid shelf 2-4 rows thick right across,
+## icebergs close together with ice bridges.
+func _arctic_ice_old(cx: int, sea: PackedInt32Array, n_bump: FastNoiseLite, n_band: FastNoiseLite) -> void:
+	# --- the frozen surface shelf
+	for x in W:
+		var shelf := 3 + int(round(n_bump.get_noise_1d(x * 0.5) * 1.5))
+		for y in range(0, shelf):
+			solid[Vector2i(x, y)] = Mat.ICE
+	# --- icebergs
+	var x := rng.randi_range(2, 14)
+	var prev_end := -100
+	var prev_depth := 0
+	while x < W - 8:
+		var kind := rng.randi() % 3
+		var w := rng.randi_range(10, 40)
+		var r := rng.randf()
+		if r < 0.12:
+			kind = 3                                       # broad flat slab
+			w = rng.randi_range(30, 56)
+		elif r < 0.27:
+			kind = 4                                       # narrow spire reaching deep
+			w = rng.randi_range(5, 9)
+		var mid := x + w / 2
+		var lowest := 999
+		for xx in range(maxi(0, x - 2), mini(W, x + w + 2)):
+			lowest = mini(lowest, sea[xx])
+		var depth := mini(rng.randi_range(20, 62), lowest - 16)
+		if kind == 3:
+			depth = rng.randi_range(14, 26)
+		elif kind == 4:
+			depth = lowest - rng.randi_range(12, 22)
+		if absf(mid - cx) < w / 2 + 12:
+			depth = mini(depth, rng.randi_range(6, 11))   # open water above the spawn
+		var hollow := kind < 3 and w >= 24 and depth >= 30 and rng.randf() < 0.65
+		_iceberg(mid, w, depth, kind, hollow, n_band)
+		if x - prev_end <= 5 and prev_end > 0 and rng.randf() < 0.55:
+			var by := mini(depth, prev_depth) * rng.randf_range(0.35, 0.6)   # ice bridge: an enclosed corridor above it
+			for xx in range(prev_end - 3, x + 4):
+				for yy in range(int(by), int(by) + rng.randi_range(2, 3)):
+					solid[Vector2i(xx, yy)] = Mat.ICE
+		prev_end = x + w
+		prev_depth = depth
+		var g := rng.randf()                               # mostly close together; now and then a big open gap
+		x += w + (rng.randi_range(2, 4) if g < 0.35 else (rng.randi_range(5, 12) if g < 0.85 else rng.randi_range(18, 30)))
+
+
+## The Arctic top: ICE_COVER of the width under a 2-block sheet (gaps ICE_GAP_MIN+ wide, ice runs
+## ICE_RUN_MIN+), open over spawn, and one medium iceberg every ICE_BERG_GAP blocks hanging from the sheet.
+const ICE_COVER := 0.7
+const ICE_GAP_MIN := 3
+const ICE_RUN_MIN := 4
+const ICE_BERG_GAP := [40, 60]
+
+
+func _ice_sheet(vals: Array, cut: float, bergs: Array, cx: int) -> Array:
+	var ice: Array = []
+	for x in W:
+		ice.append(float(vals[x]) >= cut and absi(x - cx) > 5)
+	for bx in bergs:                                   # every iceberg hangs from the sheet
+		for k in range(bx - 9, bx + 10):
+			if k >= 0 and k < W and absi(k - cx) > 5:
+				ice[k] = true
+	for pass_ in 2:                                    # no slivers: short gaps close, short runs open
+		var x := 0
+		while x < W:
+			var e := x
+			while e < W and ice[e] == ice[x]:
+				e += 1
+			if (not ice[x] and e - x < ICE_GAP_MIN and x > 0 and e < W) or (ice[x] and e - x < ICE_RUN_MIN):
+				for k in range(x, e):
+					ice[k] = not ice[k]
+			x = e
+	return ice
+
+
+func _arctic_ice(seed_: int, cx: int, sea: PackedInt32Array, n_band: FastNoiseLite) -> void:
+	var n_gap := _noise(seed_ + 91, 0.045)
+	var n_lump := _noise(seed_ + 92, 0.2)
+	var x0 := rng.randi_range(14, 30)
+	var bergs: Array = []
+	while x0 < W - 10:
+		if absi(x0 - cx) > 14:
+			bergs.append(x0)
+		x0 += rng.randi_range(ICE_BERG_GAP[0], ICE_BERG_GAP[1])
+	var vals: Array = []
+	for x in W:
+		vals.append(n_gap.get_noise_1d(x))
+	var sorted := vals.duplicate()
+	sorted.sort()
+	var ice: Array = []
+	var q := 1.0 - ICE_COVER
+	while q < 0.8:                                     # raise the gap share until the finished sheet is ~ICE_COVER
+		ice = _ice_sheet(vals, float(sorted[int(W * q)]), bergs, cx)
+		if float(ice.count(true)) / W <= ICE_COVER + 0.015:
+			break
+		q += 0.01
+	for x in W:
+		if not ice[x]:
+			continue
+		for y in 2:
+			solid[Vector2i(x, y)] = Mat.ICE
+		if n_lump.get_noise_1d(x) > 0.45:
+			solid[Vector2i(x, 2)] = Mat.ICE            # the odd lump under the sheet
+	for bx in bergs:
+		var r := rng.randf()
+		var kind := rng.randi() % 3
+		var w := rng.randi_range(8, 16)
+		var depth := rng.randi_range(14, 24)
+		if r < 0.3:
+			kind = 3                                   # broad flat slab
+			w = rng.randi_range(14, 24)
+			depth = rng.randi_range(7, 11)
+		elif r < 0.42:
+			kind = 4                                   # the odd deep spire
+			w = rng.randi_range(4, 7)
+			depth = rng.randi_range(14, 20)
+		var lowest := 999
+		for xx in range(maxi(0, bx - w / 2 - 2), mini(W, bx + w / 2 + 2)):
+			lowest = mini(lowest, sea[xx])
+		depth = mini(depth, lowest - 16)
+		_iceberg(bx, w, depth, kind, false, n_band)
+
+
 func _iceberg(cx: int, w: int, depth: int, kind: int, hollow: bool, n_band: FastNoiseLite) -> void:
 	var knots: Array = []
 	for i in 8:
@@ -13002,6 +14332,8 @@ func _wreck_tick(delta: float) -> void:
 ## Attack slots (wrecks): a creature asks before committing to an attack run; at most
 ## MAX_ATTACKERS hold one at a time, so encounters stay hard but never pile on unavoidably.
 func take_attack(c: Node) -> bool:
+	if c.has_meta("hunting") or c.has_meta("eco_fight"):
+		return true                                       # hunting prey / fighting a shark: no slot needed
 	if biome != "wrecks":
 		return true
 	if _tokens.has(c):
@@ -13197,6 +14529,8 @@ func _room(c: Vector2i, rx: int, ry: int, floor_mat: int, wall_mat: int) -> int:
 func _structures_pre() -> void:
 	_zones = []
 	_zones_extra = []
+	if biome == "rocky":
+		_zones_extra.append_array(_rock_zones)
 	_why = {}
 	var U: Dictionary = UNDERGROUND.get(biome, UNDERGROUND.reef)
 	var types: Array = STRUCT_TYPES.get(biome, [])

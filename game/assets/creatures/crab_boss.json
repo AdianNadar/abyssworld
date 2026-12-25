@@ -63,7 +63,12 @@
   "parts": "assets/creatures/crab_boss/",
   "desc": "King Crabnaut: a colossal crab (12 x 8 blocks) wearing a little gold crown, sleeping in the ancient marble arena beneath the Rocky Reef until its statue is struck. Scuttles on the floor and the ceiling, swings and slams its great claws, leaps between floor and roof, and at half health hides in its shell and calls three Crab Knights. Comes in dark purple, dark brown or dark grey. Drops 5-10 Supercrab Plates, 9 Crab Meat, the Shiny Gold Relic and one of the Crab Lance, Sand Launcher or Crabulet (each equally likely).",
   "rarity": "unique",
-  "rarity_name": "Unique"
+  "rarity_name": "Unique",
+  "niche": "none",
+  "eco_size": 5,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  },
  {
   "name": "crab_knight",
@@ -92,6 +97,11 @@
   "sheet_frames": 6,
   "desc": "Crab Knight: a big armoured crab with a spiked, crested shell and eyes on stalks, called up out of the floor by King Crabnaut. Scuttles and hops at you and hooks you with its claws up close. While any knight lives, the king can't be hurt. Matches the king's colour.",
   "rarity": "hidden",
-  "rarity_name": "Hidden"
+  "rarity_name": "Hidden",
+  "niche": "none",
+  "eco_size": 4,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "none"
  }
 ]

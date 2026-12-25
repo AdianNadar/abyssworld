@@ -129,7 +129,7 @@ func _process(delta: float) -> void:
 	if dist < reach() + 4.0 and _extension(_t / PERIOD) > 0.35 and _prick_cd <= 0.0:
 		world.hurt_player(float(def.contact_damage), global_position)
 		_prick_cd = 0.6
-	var creep: bool = dist < CREEP_RANGE and Game.is_night() and world.zone_at(global_position) == "rocky"
+	var creep: bool = dist < CREEP_RANGE and Game.is_night() and world.zone_at(global_position) == "rocky"   # zone_at last: only when close at night
 	if floating:
 		_drift(delta, creep)
 	elif creep:

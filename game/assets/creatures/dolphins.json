@@ -1,0 +1,264 @@
+[
+ {
+  "name": "bottlenose_dolphin",
+  "category": "creature",
+  "file": "assets/creatures/bottlenose_dolphin.png",
+  "frames": 8,
+  "skins": [
+   "assets/creatures/bottlenose_dolphin.png",
+   "assets/creatures/bottlenose_dolphin_b.png"
+  ],
+  "behaviour": "traverse",
+  "when": "day",
+  "disposition": "friendly",
+  "swim_frames": 8,
+  "tilt": 0.5,
+  "drops": [],
+  "biome": "reef",
+  "ai": "traverse",
+  "hp": 70,
+  "speed": 70,
+  "fps": 7,
+  "body": [
+   17,
+   5
+  ],
+  "desc": "Bottlenose dolphin: big, sturdy and blue-grey with a short, thick beak and a tall hooked fin. Pods sweep across the Beginner Reef and the Kelp Forest by day, often with a calf. Some are browner and covered in pale rake scars from rough play.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "giant",
+  "eco_size": 4,
+  "eco_class": "passive",
+  "eco_pts": 3,
+  "prey_kind": "giant",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 160,
+   "meals": [
+    2,
+    4
+   ],
+   "rest": [
+    2,
+    6
+   ],
+   "max": 3
+  },
+  "layer": [
+   16,
+   38
+  ]
+ },
+ {
+  "name": "bottlenose_dolphin_calf",
+  "category": "creature",
+  "file": "assets/creatures/bottlenose_dolphin_calf.png",
+  "frames": 8,
+  "skins": [
+   "assets/creatures/bottlenose_dolphin_calf.png",
+   "assets/creatures/bottlenose_dolphin_calf_b.png"
+  ],
+  "behaviour": "traverse",
+  "when": "day",
+  "disposition": "friendly",
+  "swim_frames": 8,
+  "tilt": 0.5,
+  "drops": [],
+  "biome": "reef",
+  "ai": "traverse",
+  "hp": 30,
+  "speed": 70,
+  "fps": 9,
+  "body": [
+   10,
+   3
+  ],
+  "young": true,
+  "desc": "Bottlenose calf: small, pale and big-headed, keeping close beside its mother. Faint stripes from its birth still show on its sides.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "young",
+  "eco_size": 3,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "young"
+ },
+ {
+  "name": "spinner_dolphin",
+  "category": "creature",
+  "file": "assets/creatures/spinner_dolphin.png",
+  "frames": 8,
+  "skins": [
+   "assets/creatures/spinner_dolphin.png",
+   "assets/creatures/spinner_dolphin_b.png"
+  ],
+  "behaviour": "traverse",
+  "when": "day",
+  "disposition": "friendly",
+  "swim_frames": 8,
+  "tilt": 0.5,
+  "drops": [],
+  "biome": "reef",
+  "ai": "traverse",
+  "hp": 50,
+  "speed": 80,
+  "fps": 8,
+  "body": [
+   15,
+   4
+  ],
+  "desc": "Spinner dolphin: slim and quick, with a long thin beak, an upright fin and three tones - a dark cape, a grey band and a pale belly. Pods race across the Beginner Reef and the Kelp Forest by day.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "giant",
+  "eco_size": 4,
+  "eco_class": "passive",
+  "eco_pts": 3,
+  "prey_kind": "giant",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 160,
+   "meals": [
+    2,
+    4
+   ],
+   "rest": [
+    2,
+    6
+   ],
+   "max": 3
+  },
+  "layer": [
+   16,
+   38
+  ]
+ },
+ {
+  "name": "spinner_dolphin_calf",
+  "category": "creature",
+  "file": "assets/creatures/spinner_dolphin_calf.png",
+  "frames": 8,
+  "skins": [
+   "assets/creatures/spinner_dolphin_calf.png",
+   "assets/creatures/spinner_dolphin_calf_b.png"
+  ],
+  "behaviour": "traverse",
+  "when": "day",
+  "disposition": "friendly",
+  "swim_frames": 8,
+  "tilt": 0.5,
+  "drops": [],
+  "biome": "reef",
+  "ai": "traverse",
+  "hp": 22,
+  "speed": 80,
+  "fps": 10,
+  "body": [
+   9,
+   3
+  ],
+  "young": true,
+  "desc": "Spinner calf: a small, softer-toned spinner racing to keep up with its pod.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "young",
+  "eco_size": 3,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "young"
+ },
+ {
+  "name": "beluga",
+  "category": "creature",
+  "file": "assets/creatures/beluga.png",
+  "frames": 8,
+  "skins": [
+   "assets/creatures/beluga.png",
+   "assets/creatures/beluga_b.png"
+  ],
+  "behaviour": "cruise",
+  "when": "any",
+  "disposition": "friendly",
+  "swim_frames": 8,
+  "tilt": 0.5,
+  "drops": [],
+  "biome": "arctic",
+  "ai": "cruise",
+  "hp": 160,
+  "speed": 22,
+  "fps": 4.5,
+  "body": [
+   22,
+   7
+  ],
+  "baby": "beluga_calf",
+  "baby_chance": 0.35,
+  "desc": "Beluga: a big white whale of the Arctic with no dorsal fin, a round, squishy melon and a neck it can turn. It wanders alone, now and then with a grey calf. Gentle.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "giant",
+  "eco_size": 5,
+  "eco_class": "passive",
+  "eco_pts": 4,
+  "prey_kind": "giant",
+  "eats": {
+   "kinds": [
+    "krill",
+    "fish",
+    "squid"
+   ],
+   "r": 180,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    2,
+    6
+   ],
+   "max": 4
+  },
+  "layer": [
+   12,
+   72
+  ]
+ },
+ {
+  "name": "beluga_calf",
+  "category": "creature",
+  "file": "assets/creatures/beluga_calf.png",
+  "frames": 8,
+  "skins": [
+   "assets/creatures/beluga_calf.png",
+   "assets/creatures/beluga_calf_b.png"
+  ],
+  "behaviour": "cruise",
+  "when": "any",
+  "disposition": "friendly",
+  "swim_frames": 8,
+  "tilt": 0.5,
+  "drops": [],
+  "biome": "arctic",
+  "ai": "cruise",
+  "hp": 60,
+  "speed": 24,
+  "fps": 5.5,
+  "body": [
+   13,
+   4
+  ],
+  "young": true,
+  "desc": "Beluga calf: born grey, it only turns white as it grows up. It stays by its mother.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "young",
+  "eco_size": 4,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "young"
+ }
+]

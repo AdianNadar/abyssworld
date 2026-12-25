@@ -1,35 +1,9 @@
 [
  {
-  "name": "sea_turtle",
-  "category": "creature",
-  "file": "assets/creatures/sea_turtle.png",
-  "frames": 7,
-  "biome": "reef",
-  "ai": "cruise",
-  "behaviour": "cruise",
-  "disposition": "friendly",
-  "hp": 300,
-  "speed": 11,
-  "shell": true,
-  "shell_frame": 6,
-  "shell_until": 80,
-  "swim_frames": 6,
-  "fps": 3,
-  "body": [
-   20,
-   11
-  ],
-  "drops": [],
-  "only_drops": true,
-  "desc": "Sea turtle: a big green turtle, the size of a sunfish, rowing slowly and peacefully through the Beginner Reef and the Kelp Forest. Hit it and it pulls into its shell and sinks to the bottom, and stays shut until you're 10 blocks away; then it comes back out and swims on. Very tough. Drops nothing.",
-  "rarity": "rare",
-  "rarity_name": "Rare"
- },
- {
   "name": "nurse_shark",
   "category": "creature",
   "file": "assets/creatures/nurse_shark.png",
-  "frames": 8,
+  "frames": 13,
   "biome": "rocky",
   "ai": "cruiser",
   "behaviour": "cruiser",
@@ -49,15 +23,21 @@
   "chase_time": 10.0,
   "rest": 8.0,
   "bottom": true,
-  "swim_frames": 6,
-  "bite_frame": 6,
-  "fps": 4.0,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "fps": 6.5,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 34
+  },
   "body": [
-   24,
+   26,
    6
   ],
   "body_off": -1,
-  "mouth": 30,
+  "mouth": 34,
   "climb": 0.6,
   "tilt": 0.4,
   "flip_cd": 0.7,
@@ -79,6 +59,24 @@
   ],
   "desc": "Nurse shark: a big, lazy tawny shark with little barbels under its snout, idling along the Rocky Reef seabed. It never starts a fight - but hit it and it hunts you down and bites hard (22) before it settles back on the bottom.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "shark",
+  "eco_size": 4,
+  "eco_class": "defensive",
+  "eco_pts": 3,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "crab",
+    "octopus",
+    "fish"
+   ],
+   "r": 140,
+   "max": 3
+  },
+  "layer": [
+   1,
+   4
+  ]
  }
 ]

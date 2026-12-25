@@ -3,7 +3,7 @@
   "name": "whitetip",
   "category": "creature",
   "file": "assets/creatures/whitetip.png",
-  "frames": 8,
+  "frames": 13,
   "behaviour": "cruiser",
   "biome": "reef",
   "ai": "cruiser",
@@ -22,15 +22,21 @@
   "give_up": 300,
   "chase_time": 12.0,
   "rest": 6.0,
-  "swim_frames": 6,
-  "bite_frame": 6,
-  "fps": 5.0,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 36
+  },
+  "fps": 8.0,
   "body": [
-   20,
+   22,
    5
   ],
   "body_off": -1,
-  "mouth": 24,
+  "mouth": 29,
   "climb": 0.8,
   "tilt": 0.6,
   "flip_cd": 0.6,
@@ -52,7 +58,118 @@
   ],
   "desc": "Whitetip reef shark: a slender grey shark with bright white tips on its dorsal fin and tail, patrolling the big reef caverns. Leaves you alone - unless you hit it, or now and then when you swim right up to it - then it hunts you for a while before calming down. At night it comes up to cruise the Reef surface too.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "shark",
+  "eco_size": 4,
+  "eco_class": "defensive",
+  "eco_pts": 3,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish",
+    "octopus"
+   ],
+   "r": 170,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    4
+   ],
+   "max": 3
+  },
+  "layer": [
+   4,
+   14
+  ]
+ },
+ {
+  "name": "lead_grey_shark",
+  "category": "creature",
+  "file": "assets/creatures/lead_grey_shark.png",
+  "frames": 13,
+  "behaviour": "cruiser",
+  "biome": "reef",
+  "ai": "cruiser",
+  "disposition": "passive",
+  "hp": 110,
+  "speed": 20,
+  "burst": 82,
+  "accel": 70,
+  "turn": 2.4,
+  "attack_turn": 3.0,
+  "damage": 16,
+  "close": 34,
+  "snap_chance": 0.25,
+  "attack_range": 10,
+  "attack_cooldown": 1.0,
+  "give_up": 300,
+  "chase_time": 12.0,
+  "rest": 6.0,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 36
+  },
+  "fps": 8.0,
+  "body": [
+   22,
+   5
+  ],
+  "body_off": -1,
+  "mouth": 29,
+  "climb": 0.8,
+  "tilt": 0.6,
+  "flip_cd": 0.6,
+  "behind": 0.25,
+  "turn_keep": 0.6,
+  "drops": [
+   [
+    "sharkfin",
+    0.5,
+    1,
+    1
+   ],
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
+   ]
+  ],
+  "desc": "Lead grey shark: a dark slate reef shark with a pointed snout, every fin tipped black and a pale flash along its flank, a cousin of the whitetip that behaves just like it: patrols the reef caverns, leaves you alone unless you hit it or crowd it, then hunts you for a while. At night it comes up to the Reef surface too.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "shark",
+  "eco_size": 4,
+  "eco_class": "defensive",
+  "eco_pts": 3,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish",
+    "octopus"
+   ],
+   "r": 170,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    4
+   ],
+   "max": 3
+  },
+  "layer": [
+   6,
+   18
+  ]
  },
  {
   "name": "tang",
@@ -101,7 +218,16 @@
   ],
   "desc": "Blue tang: royal-blue reef fish with a black palette mark and a yellow tail, in groups of 3-4. Harmless until you hit one - then the whole group turns on you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "shoal",
+  "eco_size": 2,
+  "eco_class": "defensive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   4,
+   14
+  ]
  },
  {
   "name": "moray",
@@ -114,61 +240,76 @@
   "disposition": "hostile",
   "hp": 45,
   "damage": 14,
-  "reach": 44,
-  "trigger": 56,
-  "strike_speed": 260.0,
+  "reach": 46,
+  "trigger": 52,
+  "strike_speed": 300.0,
   "retract_speed": 45.0,
   "attack_cooldown": 1.6,
-  "body_w": 5,
+  "body_w": 8,
+  "head_w": 24,
   "drops": [],
-  "body_col": "#5e7a34",
-  "spot_col": "#2e3c1a",
-  "belly_col": "#9aac5a",
-  "desc": "Moray eel: lives in a burrow in the cave walls with only its head showing, jaws working. Swim close in front of it and it springs out a set distance and bites, then slides back in.",
+  "pattern": "mottle",
+  "body_col": "#4e6a2a",
+  "spot_col": "#34481c",
+  "belly_col": "#5e7a30",
+  "desc": "Green moray: a thick olive-green eel hidden in a burrow in the cave walls - all you see is the tip of its blunt snout and one small eye, its mouth slowly working. Swim close in front of it and it explodes out and bites, then slides back in.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish",
+    "crab",
+    "octopus"
+   ],
+   "r": 48,
+   "max": 2
+  }
  },
  {
-  "name": "seahorse_yellow",
+  "name": "honeycomb_moray",
   "category": "creature",
-  "file": "assets/creatures/seahorse_yellow.png",
+  "file": "assets/creatures/honeycomb_moray.png",
   "frames": 2,
-  "behaviour": "hover",
+  "behaviour": "moray",
   "biome": "reef",
-  "ai": "hover",
-  "disposition": "friendly",
-  "hp": 6,
-  "speed": 5,
-  "body": [
-   3,
-   6
-  ],
-  "group": "seahorse",
+  "ai": "moray",
+  "disposition": "hostile",
+  "hp": 45,
+  "damage": 14,
+  "reach": 46,
+  "trigger": 52,
+  "strike_speed": 300.0,
+  "retract_speed": 45.0,
+  "attack_cooldown": 1.6,
+  "body_w": 8,
+  "head_w": 24,
   "drops": [],
-  "desc": "Seahorse (yellow): bobs upright near the coral, fins fluttering, hardly moving.",
+  "pattern": "net",
+  "body_col": "#e0c870",
+  "spot_col": "#3a2a1a",
+  "belly_col": "#e8d27a",
+  "desc": "Honeycomb moray: a moray of pale yellow spots in a dark brown net, just as well hidden in the cave walls - only the snout pokes out. Get close in front of its hole and it strikes.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
- },
- {
-  "name": "seahorse_orange",
-  "category": "creature",
-  "file": "assets/creatures/seahorse_orange.png",
-  "frames": 2,
-  "behaviour": "hover",
-  "biome": "reef",
-  "ai": "hover",
-  "disposition": "friendly",
-  "hp": 6,
-  "speed": 5,
-  "body": [
-   3,
-   6
-  ],
-  "group": "seahorse",
-  "drops": [],
-  "desc": "Seahorse (orange): bobs upright near the coral, fins fluttering, hardly moving.",
-  "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish",
+    "crab",
+    "octopus"
+   ],
+   "r": 48,
+   "max": 2
+  }
  },
  {
   "name": "reef_snail",
@@ -186,7 +327,12 @@
   "drops": [],
   "desc": "Reef snail: creeps along the cave floor under a banded spiral shell and pulls back inside when you come near.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "snail"
  },
  {
   "name": "cardinalfish",
@@ -213,7 +359,12 @@
   "drops": [],
   "desc": "Cardinalfish: little copper-orange fish with a dark bar and huge eyes, hanging in loose groups in the reef caves.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "chromis",
@@ -240,7 +391,12 @@
   "drops": [],
   "desc": "Blue-green chromis: tiny turquoise fish flickering through the caverns in busy schools.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "fairy_basslet",
@@ -267,6 +423,11 @@
   "drops": [],
   "desc": "Fairy basslet: violet at the front, yellow at the back, darting about in small groups.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  }
 ]

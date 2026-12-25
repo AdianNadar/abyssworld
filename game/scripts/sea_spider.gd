@@ -132,6 +132,12 @@ func _think(delta: float) -> void:
 			_ride = 18.0 * k
 			_claw = move_toward(_claw, 0.0, delta * 2.0)
 			var want := 0.0
+			if has_meta("hunting") and anger <= 0.0:          # eco: walks over to an anemone and sips at it
+				want = signf(to_p.x) * speed if absf(to_p.x) > 6.0 * k else 0.0
+				if absf(to_p.x) < 14.0 * k and absf(to_p.y) < 40.0 * k:
+					world.hurt_player(0.0, global_position, self)
+				vel_x = move_toward(vel_x, want, 40.0 * delta)
+				return
 			if anger > 0.0 and dist < 220.0:
 				want = signf(to_p.x) * float(def.rush)          # pursue a short way
 				if absf(global_position.x - home.x) > float(def.leash):
@@ -164,7 +170,7 @@ func _think(delta: float) -> void:
 			_claw = move_toward(_claw, 2.0, delta / float(def.swipe_time))
 			vel_x = move_toward(vel_x, _claw_side * float(def.rush) * 0.6, 120.0 * delta)
 			if not _hit_done and _claw > 1.15 and _claw_hits_player():
-				world.hurt_player(float(def.damage), global_position + Vector2(_claw_side * 20.0 * k, 0))
+				world.hurt_player(float(def.damage), global_position + Vector2(_claw_side * 20.0 * k, 0), self)
 				_hit_done = true
 			if _timer <= 0.0:
 				state = "recover"

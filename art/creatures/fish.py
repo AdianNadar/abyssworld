@@ -14,7 +14,7 @@ SPECIES = {
     "fish_blue": ("#3a6fe0", "#ffd23f", None, 8, 4),
     "fish_pink": ("#ff6f91", "#ffb0c4", None, 5, 3),
 }
-ENEMIES = ["spikefin", "puffer", "lanternjaw"]
+ENEMIES = ["spikefin", "puffer_longnose", "puffer_spotted", "puffer_porcupine", "lanternjaw"]
 REMAINS = ["fishbone", "fishbone_big", "bone_bit", "gore_bit"]
 HD_GRAIN = 0.035          # py draw.py --hd: material grain
 EXPORT = {k: f"game/assets/creatures/{k}.png" for k in list(SPECIES) + ENEMIES} | {
@@ -70,62 +70,156 @@ def spikefin(frame):
     return shade.outline(cv, darken=3)
 
 
-def puffer(frame):
-    body, belly, sp = ramp("puff_b", "#d8b04a", dark=3, light=2), ramp("puff_w", "#f4ecd0", dark=1, light=1), ramp("puff_s", "#7a5a2a", dark=1, light=1)
-    cv = Canvas(18, 18)
+DARK_EYE = (20, 20, 30)
+PALE_EYE = (240, 240, 232)
+
+
+def _eye(cv, x, y, big=False):
+    cv.set(x - 1, y, PALE_EYE); cv.set(x, y, DARK_EYE)
+    if big:
+        cv.set(x, y - 1, PALE_EYE); cv.set(x - 1, y - 1, PALE_EYE); cv.set(x, y + 1, DARK_EYE); cv.set(x + 1, y, PALE_EYE)
+
+
+def puffer_longnose(frame):
+    """Long-snouted (sharpnose) puffer: a small teardrop body drawn out into a long pointed snout,
+    white with dark brown saddles over the back, blue lines on the face, an orange-edged tail.
+    Frame 2: puffed up, still with its long snout poking out."""
+    w = ramp("lnp_w", "#f2ece0", dark=2, light=1)
+    br = ramp("lnp_b", "#6a3a22", dark=1, light=1)
+    blu = (70, 170, 240)
+    org = (240, 140, 40)
+    cv = Canvas(24, 18)
     c = 9
-    if frame == 2:                                                               # inflated
-        cv.ellipse(c, c, 6.5, 6.5, body[2])
-        cv.ellipse(c, c + 3.5, 4.5, 2.2, belly[1])
-        for a in range(0, 360, 30):
-            import math
-            dx, dy = math.cos(math.radians(a)), math.sin(math.radians(a))
-            cv.set(round(c + dx * 7.6), round(c + dy * 7.6), sp[1])
-        for x, y in ((c - 2, c + 1), (c + 2, c + 3), (c - 1, c - 3), (c + 3, c - 1)):
-            cv.set(x, y, sp[1])
+    t = 1 if frame == 1 else -1
+    if frame == 2:
+        cv.ellipse(10, c, 6.6, 6.4, w[2])
+        cv.poly([(15, c - 2), (21, c), (21.4, c + 1.4), (15, c + 2.4)], w[2])        # snout
+        for x in (7, 11):
+            cv.ellipse(x, c - 4, 1.8, 2.2, br[1])                                         # saddles stretched
+        cv.poly([(3.6, c), (1, c - 2), (1, c + 2)], org)
         hd.soft_light(cv)
-        hd.speckle(cv, body, 40, seed=3)
-        cv.set(c + 3, c - 2, (20, 20, 30))
-        hd.glint(cv, c + 3, c - 2)
-        cv.set(c + 6, c, body[0])
+        cv = shade.outline(cv, darken=3)
+        for (x, y) in ((16, c - 2), (17, c + 2), (14, c + 3)):
+            cv.set(x, y, blu)
+        _eye(cv, 14, c - 2, big=True)
+        return cv
+    cv.ellipse(9, c, 5.4, 3.6, w[2])
+    cv.poly([(12, c - 2.8), (19, c - 0.2), (19.6, c + 1.2), (12, c + 3)], w[2])          # long snout
+    cv.poly([(4.2, c), (0.6, c - 2.6 + t * 0.6), (1.4, c), (0.6, c + 2.6 + t * 0.6)], org)   # tail
+    cv.poly([(7, c - 3.2), (8.6, c - 5 - t * 0.3), (10, c - 3.2)], br[1])               # dorsal
+    for x in (6, 10):
+        cv.ellipse(x, c - 2.4, 1.4, 1.4, br[1])                                           # brown saddles
+    hd.soft_light(cv)
+    cv = shade.outline(cv, darken=3)
+    for (x, y) in ((16, c), (15, c + 2), (11, c + 2), (8, c + 1)):
+        cv.set(x, y, blu)
+    _eye(cv, 13, c - 1, big=True)
+    return cv
+
+
+def puffer_spotted(frame):
+    """Spotted puffer (guineafowl): round and blunt-faced, charcoal all over with dense little white
+    dots, a pale beak. Frame 2: a big dotted ball."""
+    d = ramp("spp_d", "#3a3640", dark=2, light=2)
+    cv = Canvas(22, 20)
+    c = 10
+    t = 1 if frame == 1 else -1
+    if frame == 2:
+        r = 8.0
+        cv.ellipse(11, c, r, r, d[2])
+        cv.set(19, c + 1, (230, 220, 200)); cv.set(19, c, (230, 220, 200))
     else:
-        t = 1 if frame else -1
-        cv.ellipse(c, c, 4.5, 3.6, body[2])
-        cv.ellipse(c + 0.5, c + 2.2, 3, 1.2, belly[1])
-        cv.poly([(4.8, c), (2, c - 2 + t * 0.5), (2, c + 2 + t * 0.5)], body[1])
-        cv.set(c, c - 4, body[1])
-        for x, y in ((c - 2, c - 1), (c + 1, c - 2)):
-            cv.set(x, y, sp[1])
+        r = 5.0
+        cv.ellipse(10.5, c, 5.6, 4.8, d[2])
+        cv.poly([(5.4, c), (2, c - 2.6 + t * 0.6), (2.8, c), (2, c + 2.6 + t * 0.6)], d[1])
+        cv.poly([(9, c - 4.4), (11, c - 6.2 - t * 0.4), (12.4, c - 4.4)], d[1])
+        cv.set(16, c + 1, (230, 220, 200))
+    hd.soft_light(cv)
+    cv = shade.outline(cv, darken=2)
+    rnd = __import__("random").Random(11 + frame)
+    for y in range(cv.h):
+        for x in range(cv.w):
+            p = cv.get(x, y)
+            if p[3] and y % 3 == 1 and (x + (y // 3) % 2 * 2) % 4 == 0 and sum(p[:3]) > 110 and rnd.random() < 0.9:
+                cv.set(x, y, (246, 246, 240))                                             # white dots
+    if frame == 2:
+        _eye(cv, 16, c - 3, big=True)
+    else:
+        _eye(cv, 13, c - 2, big=True)
+    return cv
+
+
+def puffer_porcupine(frame):
+    """Porcupinefish: a broad tan head with huge round eyes, dark blotches, short spines laid back
+    along the body and a fringe of fins. Frame 2: blown up into a big ball bristling with long spines."""
+    import math
+    b = ramp("pcp_b", "#c8aa74", dark=3, light=2)
+    bl = ramp("pcp_bl", "#4a3a2a", dark=1, light=1)
+    cv = Canvas(26, 24)
+    c = 12
+    t = 1 if frame == 1 else -1
+    if frame == 2:
+        for a in range(0, 360, 20):
+            dx, dy = math.cos(math.radians(a)), math.sin(math.radians(a))
+            cv.line(round(13 + dx * 7), round(c + dy * 7), round(13 + dx * 11.4), round(c + dy * 11.4), b[1])
+        cv.ellipse(13, c, 8, 8, b[3])
+        for (x, y) in ((9, c - 4), (14, c - 6), (8, c + 2), (17, c - 1), (12, c + 4)):
+            cv.ellipse(x, y, 1.6, 1.4, bl[1])
         hd.soft_light(cv)
-        hd.speckle(cv, body, 16, seed=frame)
-        cv.set(c + 2, c - 1, (20, 20, 30))
-        hd.glint(cv, c + 2, c - 1)
-    return shade.outline(cv, darken=3)
+        cv = shade.outline(cv, darken=3)
+        _eye(cv, 18, c - 3, big=True)
+        return cv
+    cv.ellipse(12, c, 7, 4.8, b[3])
+    cv.poly([(5.6, c), (2, c - 3 + t * 0.6), (2.6, c), (2, c + 3 + t * 0.6)], b[2])
+    cv.poly([(9, c - 4.4), (11, c - 6.4 - t * 0.4), (13, c - 4.4)], b[2])
+    cv.poly([(9, c + 4.4), (11, c + 6.2 + t * 0.4), (13, c + 4.4)], b[2])
+    for i in range(6):                                                                    # laid-back spines
+        x = 8 + i * 2
+        cv.line(x, c - 4 + (i % 2), x - 2, c - 5 + (i % 2), b[1])
+    for (x, y) in ((9, c - 2), (13, c - 3), (11, c + 1)):
+        cv.ellipse(x, y, 1.2, 1.0, bl[1])
+    hd.soft_light(cv)
+    cv = shade.outline(cv, darken=3)
+    cv.set(19, c + 1, b[0])
+    _eye(cv, 16, c - 2, big=True)
+    return cv
+
+
+PUFFERS = {"longnose": puffer_longnose, "spotted": puffer_spotted, "porcupine": puffer_porcupine}
 
 
 def lanternjaw(frame):
-    body, jaw = ramp("ljaw_b", "#2a3a66", dark=3, light=2), ramp("ljaw_j", "#3e2a5a", dark=2, light=1)
-    lure = ramp("ljaw_l", "#6fffe0", dark=2, light=2)
-    cv = Canvas(22, 16)
-    cy = 9
-    cv.ellipse(10, cy, 7, 3.6, body[2])
-    cv.poly([(11, cy + 1), (19, cy + 1), (18, cy + 4), (12, cy + 4)], jaw[2])     # big underbite
-    for x in range(12, 19, 2):
-        cv.set(x, cy + 1, (235, 235, 220))                                       # teeth
-        cv.set(x + 1, cy + 3, (235, 235, 220))
+    """Lanternfish (id lanternjaw): a small slim fish, blue-black back over mirror-silver sides,
+    an enormous eye, a snappy toothed mouth, and rows of glowing blue light organs down its belly
+    and flank plus a bright lamp in front of the eye. Frame 1 = tail flick + mouth open, lights
+    flare."""
+    body = ramp("ljaw_b", "#22304e", dark=2, light=2)
+    silv = ramp("ljaw_s", "#a8b8c8", dark=2, light=2)
+    cv = Canvas(20, 11)
+    cy = 5
     t = 1 if frame else -1
-    cv.poly([(3.5, cy), (0.3, cy - 3 + t), (0.3, cy + 3 + t)], body[1])
-    cv.line(13, cy - 4, 15, cy - 7, body[1])                                     # lure stalk
-    cv.line(15, cy - 7, 18, cy - 7 + (1 if frame else 0), body[1])
+    cv.ellipse(9, cy, 7.4, 3.0, silv[2])                                         # silver flanks
+    cv.ellipse(9, cy - 1.6, 7.0, 1.6, body[2])                                   # dark back
+    cv.ellipse(15, cy, 3.2, 2.8, silv[2])                                        # big head
+    cv.ellipse(15, cy - 1.8, 3.0, 1.2, body[2])
+    cv.poly([(2.5, cy), (0, cy - 3 + t), (1, cy), (0, cy + 3 + t)], body[1])     # forked tail
+    cv.poly([(7, cy - 3), (10, cy - 4.4), (11, cy - 2.6)], body[1])              # dorsal
+    cv.set(5, cy - 3, body[1])                                                   # adipose fin
+    gape = 1 if frame else 0
+    cv.poly([(16, cy + 1), (19, cy + 0.6), (19, cy + 1.6 + gape), (16, cy + 2)], body[1])   # jaw
     hd.soft_light(cv)
-    hd.scales(cv, body)
-    ly = cy - 7 + (1 if frame else 0)
-    cv.rect(18, ly - 1, 19, ly, lure[3], emit=1.0)                               # glowing bulb
-    cv.set(19, ly - 1, lure[-1], 1.0)
-    cv.set(15, cy - 2, lure[4], 0.8)                                             # glowing eye
-    for x in (6, 9, 12):
-        cv.set(x, cy + 1, lure[2], 0.5)                                          # photophores
-    return shade.outline(cv, darken=3)
+    cv = shade.outline(cv, darken=3)
+    cv.set(18, cy + 1, (235, 235, 220)); cv.set(17, cy + 2 + gape, (235, 235, 220))         # teeth
+    cv.ellipse(15, cy - 0.4, 1.6, 1.5, (10, 12, 20))                             # the huge eye
+    cv.set(14, cy - 1, (200, 230, 255)); cv.set(15, cy - 1, (60, 90, 140))
+    glow = (110, 210, 255) if frame else (80, 180, 255)
+    cv.set(17, cy - 1, (200, 245, 255), 1.0)                                     # the lamp before the eye
+    for x in range(3, 15, 2):                                                    # belly row
+        cv.set(x, cy + 2, glow, 1.0 if frame else 0.85)
+    for x in range(5, 14, 3):                                                    # flank row
+        cv.set(x, cy + 1, glow, 0.7)
+    cv.set(2, cy - 1, glow, 0.8)                                                 # caudal gland
+    return cv
 
 
 
@@ -172,16 +266,28 @@ def build():
              attack_cooldown=1.2, drops=[],
              behaviour="hostile; open water above the reef, chases and lunges",
              desc="Red predator with spined back. Hunts in the open water above the seabed."),
-        dict(name="puffer", category="creature", file="assets/creatures/puffer.png", frames=3, inflate_frame=2,
+        dict(name="puffer_longnose", category="creature", file="assets/creatures/puffer_longnose.png", frames=3, inflate_frame=2,
              disposition="passive", hp=20, damage=12, speed=15, aggro_range=70, attack_range=11,
-             attack_cooldown=1.4, drops=[],
+             attack_cooldown=1.4, drops=[], group="puffer",
              behaviour="passive; drifts by the reef, inflates and rams if attacked",
-             desc="Lazy reef drifter. Leave it alone, or it puffs up into a spiky ball and fights back."),
+             desc="Long-snouted puffer: a small white puffer with a long pointed snout, brown saddles and blue face lines. Leave it alone, or it puffs up and fights back."),
+        dict(name="puffer_spotted", category="creature", file="assets/creatures/puffer_spotted.png", frames=3, inflate_frame=2,
+             disposition="passive", hp=20, damage=12, speed=15, aggro_range=70, attack_range=11,
+             attack_cooldown=1.4, drops=[], group="puffer",
+             behaviour="passive; drifts by the reef, inflates and rams if attacked",
+             desc="Spotted puffer: round and blunt-faced, charcoal covered in little white dots. Leave it alone, or it puffs up and fights back."),
+        dict(name="puffer_porcupine", category="creature", file="assets/creatures/puffer_porcupine.png", frames=3, inflate_frame=2,
+             disposition="passive", hp=20, damage=12, speed=15, aggro_range=70, attack_range=11,
+             attack_cooldown=1.4, drops=[], group="puffer",
+             behaviour="passive; drifts by the reef, inflates and rams if attacked",
+             desc="Porcupinefish: a big-eyed tan puffer with dark blotches and spines laid along its body; puffed up it is a ball of long spines. Leave it alone, or it puffs up and fights back."),
         dict(name="lanternjaw", category="creature", file="assets/creatures/lanternjaw.png", frames=2,
-             disposition="hostile", hp=40, damage=16, speed=40, aggro_range=96, attack_range=12,
+             disposition="hostile", hp=24, damage=10, speed=46, aggro_range=80, attack_range=10,
              attack_cooldown=1.3, drops=[["biog", 1.0, 5, 5]], only_drops=True, glow=True,
-             behaviour="hostile; caves below the reef, glowing lure",
-             desc="Deep cave angler. Its lure glows in the dark; its jaw is mostly teeth."),
+             behaviour="hostile; caves below the reef, and the surface at night; glowing light organs",
+             glow_light="#60c0ff",
+             desc="Lanternfish: a small, snappy fish with a huge eye and rows of glowing blue lights down its belly. "
+                  "It lives in the caves and rises to the surface at night, where it lights up the water as it darts at you."),
     ]))
     out = {}
     for name, (b, f, s, L, H) in SPECIES.items():
@@ -190,9 +296,10 @@ def build():
         sr = ramp(name + "_s", s, dark=2, light=2) if s else None
         out[name] = [fish(br, fr, sr, L, H, i) for i in range(2)]
     out["spikefin"] = strip([spikefin(i) for i in range(2)])
-    out["puffer"] = strip([puffer(i) for i in range(3)])
+    for k, fn in PUFFERS.items():
+        out["puffer_" + k] = strip([fn(i) for i in range(3)])
     out["lanternjaw"] = strip([lanternjaw(i) for i in range(2)])
-    lin = Canvas(150, 22)
+    lin = Canvas(240, 26)
     x = 1
     for k in ENEMIES:
         lin.paste(out[k], x, 1)

@@ -1,0 +1,612 @@
+[
+ {
+  "name": "granulosa_star_salmon",
+  "category": "creature",
+  "file": "assets/creatures/granulosa_star_salmon.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 9,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   4.0,
+   4.0
+  ],
+  "shy": 52,
+  "group": "granulosa_star",
+  "desc": "Granulosa starfish (salmon): plump, with short rounded arms and a fine granular skin. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "granulosa_star_orange",
+  "category": "creature",
+  "file": "assets/creatures/granulosa_star_orange.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 9,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   4.0,
+   4.0
+  ],
+  "shy": 52,
+  "group": "granulosa_star",
+  "desc": "Granulosa starfish (orange): plump, with short rounded arms and a fine granular skin. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "granulosa_star_tan",
+  "category": "creature",
+  "file": "assets/creatures/granulosa_star_tan.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 9,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   4.0,
+   4.0
+  ],
+  "shy": 52,
+  "group": "granulosa_star",
+  "desc": "Granulosa starfish (tan): plump, with short rounded arms and a fine granular skin. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "granulosa_star_glow",
+  "category": "creature",
+  "file": "assets/creatures/granulosa_star_glow.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "biog",
+    1.0,
+    5,
+    10
+   ],
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 9,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   4.0,
+   4.0
+  ],
+  "shy": 52,
+  "only_drops": true,
+  "glow_light": "#ff7ad8",
+  "desc": "Glowing granulosa starfish: a rare softly lit granulosa starfish, plump, with short rounded arms and a fine granular skin. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Drops 5-10 biog.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "reticulated_star_red",
+  "category": "creature",
+  "file": "assets/creatures/reticulated_star_red.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 12,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   5.0,
+   5.0
+  ],
+  "shy": 52,
+  "group": "reticulated_star",
+  "desc": "Reticulated starfish (red): a thick cushion star with broad arms and a raised net of knobs. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "reticulated_star_orange",
+  "category": "creature",
+  "file": "assets/creatures/reticulated_star_orange.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 12,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   5.0,
+   5.0
+  ],
+  "shy": 52,
+  "group": "reticulated_star",
+  "desc": "Reticulated starfish (orange): a thick cushion star with broad arms and a raised net of knobs. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "reticulated_star_brown",
+  "category": "creature",
+  "file": "assets/creatures/reticulated_star_brown.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 12,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   5.0,
+   5.0
+  ],
+  "shy": 52,
+  "group": "reticulated_star",
+  "desc": "Reticulated starfish (brown): a thick cushion star with broad arms and a raised net of knobs. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "reticulated_star_glow",
+  "category": "creature",
+  "file": "assets/creatures/reticulated_star_glow.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "biog",
+    1.0,
+    5,
+    10
+   ],
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 12,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   5.0,
+   5.0
+  ],
+  "shy": 52,
+  "only_drops": true,
+  "glow_light": "#ffd060",
+  "desc": "Glowing reticulated starfish: a rare softly lit reticulated starfish, a thick cushion star with broad arms and a raised net of knobs. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Drops 5-10 biog.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "mosaic_star_red",
+  "category": "creature",
+  "file": "assets/creatures/mosaic_star_red.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 10,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   4.25,
+   4.25
+  ],
+  "shy": 52,
+  "group": "mosaic_star",
+  "desc": "Mosaic starfish (red): slim-armed, its pale skin tiled with coloured plates. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "mosaic_star_orange",
+  "category": "creature",
+  "file": "assets/creatures/mosaic_star_orange.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 10,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   4.25,
+   4.25
+  ],
+  "shy": 52,
+  "group": "mosaic_star",
+  "desc": "Mosaic starfish (orange): slim-armed, its pale skin tiled with coloured plates. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "mosaic_star_purple",
+  "category": "creature",
+  "file": "assets/creatures/mosaic_star_purple.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 10,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   4.25,
+   4.25
+  ],
+  "shy": 52,
+  "group": "mosaic_star",
+  "desc": "Mosaic starfish (purple): slim-armed, its pale skin tiled with coloured plates. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "mosaic_star_glow",
+  "category": "creature",
+  "file": "assets/creatures/mosaic_star_glow.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "biog",
+    1.0,
+    5,
+    10
+   ],
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "rocky",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 10,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   4.25,
+   4.25
+  ],
+  "shy": 52,
+  "only_drops": true,
+  "glow_light": "#6af0e0",
+  "desc": "Glowing mosaic starfish: a rare softly lit mosaic starfish, slim-armed, its pale skin tiled with coloured plates. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Drops 5-10 biog.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "blue_star",
+  "category": "creature",
+  "file": "assets/creatures/blue_star.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "any",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 13,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   5.5,
+   5.5
+  ],
+  "shy": 52,
+  "desc": "Blue starfish: a rare deep navy-blue starfish with long slender arms that can turn up anywhere. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Harmless.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "blue_star_glow",
+  "category": "creature",
+  "file": "assets/creatures/blue_star_glow.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "biog",
+    1.0,
+    5,
+    10
+   ],
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "any",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 13,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   5.5,
+   5.5
+  ],
+  "shy": 52,
+  "only_drops": true,
+  "glow_light": "#5a9aff",
+  "desc": "Glowing blue starfish: a rare softly lit blue starfish, a rare deep navy-blue starfish with long slender arms. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Drops 5-10 biog.",
+  "rarity": "super_rare",
+  "rarity_name": "Super Rare",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "abyssal_star_glow",
+  "category": "creature",
+  "file": "assets/creatures/abyssal_star_glow.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "biog",
+    1.0,
+    5,
+    10
+   ],
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "dark",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 12,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 1.6,
+  "body": [
+   5.25,
+   5.25
+  ],
+  "shy": 52,
+  "only_drops": true,
+  "glow_light": "#40f0ff",
+  "desc": "Abyssal starfish: a big, broad-armed starfish glowing bright cyan, lighting up the rocks of the Dark Caverns. It clings to the rocks, lets go and drifts off now and then to find a new spot, and lets go the moment you come close. Drops 5-10 biog.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ },
+ {
+  "name": "thornsnake_star",
+  "category": "creature",
+  "file": "assets/creatures/thornsnake_star.png",
+  "frames": 4,
+  "behaviour": "cling",
+  "drops": [
+   [
+    "starfish_arm",
+    0.35,
+    1,
+    1
+   ]
+  ],
+  "biome": "reef",
+  "ai": "cling",
+  "disposition": "friendly",
+  "hp": 14,
+  "speed": 7,
+  "swim_frames": 4,
+  "fps": 2.2,
+  "body": [
+   4,
+   4
+  ],
+  "shy": 52,
+  "contact_damage": 10,
+  "desc": "Thornsnake starfish: a vivid magenta starfish with five long, whip-thin snaking arms bristling with pale thorns, found in the Reef and Kelp Forest caves. It clings to the rock and lets go when you come close. Its thorns sting if you touch it (10).",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 3,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "starfish"
+ }
+]

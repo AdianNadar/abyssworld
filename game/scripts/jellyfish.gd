@@ -29,6 +29,8 @@ var hp := 10.0
 var vel := Vector2.ZERO
 var _rng := RandomNumberGenerator.new()
 var _t := 0.0
+var _old_pos := Vector2.ZERO    # bell position at the step before last / at the last step (draw blend)
+var _step_pos := Vector2.ZERO
 var _chains: Array = []          # {pts, prev, root (local), seg, ph, freq, amp, arm}
 var _drift_to := Vector2.ZERO
 var _sting_cd := 0.0
@@ -45,7 +47,7 @@ var _pulse := 0.0
 var _acc := 0.0
 var tent: Node2D                 # tentacle layer: sits at the world origin so every pixel lands on the grid
 var pack: Array = []             # moon jellies: the clump it drifts with (world._make)
-const STEP := 1.0 / 60.0         # fixed physics step for the chains (stable, frame-rate independent)
+const STEP := 1.0 / 15.0         # fixed physics step for the chains (stable, frame-rate independent)
 
 
 func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
@@ -88,12 +90,13 @@ func setup(w: Node2D, d: Dictionary, pos: Vector2, seed_: int) -> void:
 	var n := int(d.tentacles)
 	var L := float(d.tentacle_len)
 	var rw := float(d.get("root_w", 11.0))
+	var ry := float(d.get("root_y", 4.0 * rw / 11.0))      # px below the sprite centre where the rim is
 	for i in n:
 		var fx := (float(i) + 0.5) / n * 2.0 - 1.0
-		_add_chain(Vector2(fx * rw, 4.0 * rw / 11.0), L * _rng.randf_range(0.75, 1.1), SEGS if L > 20.0 else 5, false)
+		_add_chain(Vector2(fx * rw, ry), L * _rng.randf_range(0.75, 1.1), SEGS if L > 20.0 else 5, false)
 	for i in int(d.oral_arms):
 		var fx := (float(i) + 0.5) / int(d.oral_arms) * 2.0 - 1.0
-		_add_chain(Vector2(fx * rw * 0.36, 4.0 * rw / 11.0), L * _rng.randf_range(0.3, 0.42) * (3.0 if L < 20.0 else 1.0), ARM_SEGS, true)
+		_add_chain(Vector2(fx * rw * 0.36, ry), L * _rng.randf_range(0.3, 0.42) * (3.0 if L < 20.0 else 1.0), ARM_SEGS, true)
 
 
 func _add_chain(root: Vector2, length: float, n: int, arm: bool) -> void:
@@ -131,13 +134,22 @@ func _process(delta: float) -> void:
 					b[i] += mv
 				ch.pts = a
 				ch.prev = b
+				ch.old = a
+			_step_pos += mv
+			_old_pos += mv
 		_off_pos = global_position
 		_acc = 0.0
 		return
 	_off_pos = global_position
 	_acc = minf(_acc + delta, STEP * 4.0)
-	while _acc >= STEP:
+	while _acc >= STEP:                                 # 15 Hz chains; drawing blends between the last two steps
+		if _step_pos == Vector2.ZERO:
+			_step_pos = global_position                 # first step since spawning
+		for ch in _chains:
+			ch.old = ch.pts                             # (a copy: packed arrays are values)
+		_old_pos = _step_pos
 		_simulate(STEP)
+		_step_pos = global_position
 		_acc -= STEP
 	_animate()
 	tent.position = -global_position                    # world-space drawing, whole pixels
@@ -163,6 +175,9 @@ func _swim(delta: float) -> void:
 	elif position.distance_to(_drift_to) < 10.0 or _rng.randf() < delta * 0.05:
 		for i in 10:
 			var t := position + Vector2(_rng.randf_range(-90, 90), _rng.randf_range(-50, 40))
+			var band: Vector2 = world.layer_band(def, position.x, position.y)
+			if band != Vector2.INF:
+				t.y = clampf(t.y, band.x, band.y)             # its height layer (moon jellies high, flower hats low)
 			if world.box_free(t, box) and world.ray_first_solid(position, t) == null:
 				_drift_to = t
 				break
@@ -214,7 +229,7 @@ func _simulate(delta: float) -> void:
 				np = p                                     # rest against the ice / seabed, no bounce
 				prev[i] = p
 			pts[i] = np
-		for it in 5:                                      # keep segment lengths
+		for it in 3:                                      # keep segment lengths (3 passes: perf, was 5)
 			for i in range(1, n):
 				var a := pts[i - 1]
 				var b := pts[i]
@@ -253,6 +268,28 @@ func _sting() -> void:
 		_sting_cd = float(def.sting_cd)
 
 
+## Living Ocean part 10: the box round the bell and tentacles, and whether point p touches them
+## (eco_hunt stings small fish that drift into a jelly).
+func sting_box() -> Rect2:
+	var r := Rect2(global_position, Vector2.ZERO).grow(float(def.bell[0]) + 2.0)
+	for c in _chains:
+		var pts: PackedVector2Array = c.pts
+		if pts.size() > 0:
+			r = r.expand(pts[pts.size() - 1])
+	return r.grow(3.0)
+
+
+func stings_at(p: Vector2) -> bool:
+	if global_position.distance_to(p) < float(def.bell[0]) + 4.0:
+		return true
+	for c in _chains:
+		var pts: PackedVector2Array = c.pts
+		for i in range(1, pts.size(), 2):
+			if pts[i].distance_squared_to(p) < 20.0:
+				return true
+	return false
+
+
 func _animate() -> void:
 	var ph := fposmod(_t / PERIOD, 1.0)
 	# contraction frames 0..5: quick squeeze (first 40% of the period), slow relax
@@ -280,32 +317,47 @@ func _draw() -> void:
 ## Tentacles are rasterised to whole world pixels (each pixel plotted once per chain), so
 ## they read as clean 1-px strands instead of overlapping, shimmering line segments.
 func _draw_tentacles() -> void:
+	# All of a jelly's tentacles in one draw call (and its oral arms in another): segment lists
+	# coloured per segment. Perf: this used to stamp every pixel in script, then one call per chain.
 	var a := (1.0 - clampf(_death_t / 4.0, 0.0, 1.0)) if _dying else 1.0
+	var tp := PackedVector2Array()
+	var tc := PackedColorArray()
+	var ap := PackedVector2Array()
+	var ac := PackedColorArray()
+	var bt := clampf(_acc / STEP, 0.0, 1.0)            # how far into the next step we are
 	for c in _chains:
-		var pts: PackedVector2Array = c.pts
-		var n := pts.size()
-		var seen := {}
-		var last := Vector2i(pts[0].round())
+		var src: PackedVector2Array = c.pts
+		var n := src.size()
+		var pts := PackedVector2Array()
+		pts.resize(n)
+		if not c.has("old") or (c.old as PackedVector2Array).size() != n:
+			for i in n:                                 # not stepped yet: as simulated
+				pts[i] = src[i].round() + Vector2(0.5, 0.5)
+		var old: PackedVector2Array = c.get("old", src)
+		for i in (n if c.has("old") and old.size() == n else 0):                                     # shape relative to the bell, blended, then where the bell is now
+			pts[i] = (global_position + (old[i] - _old_pos).lerp(src[i] - _step_pos, bt)).round() + Vector2(0.5, 0.5)
+		var last := pts[0]
 		for i in range(1, n):
-			var q := Vector2i(pts[i].round())
-			var d := q - last
-			var steps := maxi(absi(d.x), absi(d.y))
-			for s_ in range(1, steps + 1):
-				var px := last + Vector2i((Vector2(d) * float(s_) / steps).round())
-				if seen.has(px):
-					continue
-				var k := (float(i - 1) + float(s_) / steps) / (n - 1)
-				seen[px] = true
-				if c.arm:                                # frilly oral arms: 2-3 px ribbons
-					var col := _c_arm.lerp(_c_arm_hi, 0.5 + 0.5 * sin(_t * 2.0 + k * 9.0 + c.ph))
-					col.a = 0.9 * a
-					var wdt := 3 if k < 0.35 else (2 if k < 0.75 else 1)
-					tent.draw_rect(Rect2(Vector2(px) - Vector2(floorf(wdt / 2.0), 0), Vector2(wdt, 1)), col)
-				else:
-					var col := _c_tent.lerp(_c_tip, k)
-					col.a = (0.95 - k * 0.4) * a
-					tent.draw_rect(Rect2(Vector2(px), Vector2.ONE), col)
+			var k := float(i - 1) / (n - 1)
+			var q := pts[i]
+			var col: Color
+			if c.arm:
+				col = _c_arm.lerp(_c_arm_hi, 0.5 + 0.5 * sin(_t * 2.0 + k * 9.0 + c.ph))
+				col.a = 0.9 * a
+				ap.append(last)
+				ap.append(q)
+				ac.append(col)
+			else:
+				col = _c_tent.lerp(_c_tip, k)
+				col.a = (0.95 - k * 0.4) * a
+				tp.append(last)
+				tp.append(q)
+				tc.append(col)
 			last = q
+	if not tp.is_empty():
+		tent.draw_multiline_colors(tp, tc, -1.0)
+	if not ap.is_empty():
+		tent.draw_multiline_colors(ap, ac, 2.0)
 
 
 # ------------------------------------------------------------------ combat

@@ -1,55 +1,5 @@
 [
  {
-  "name": "dolphin",
-  "category": "creature",
-  "file": "assets/creatures/dolphin.png",
-  "frames": 8,
-  "behaviour": "traverse",
-  "drops": [],
-  "biome": "reef",
-  "when": "day",
-  "ai": "traverse",
-  "disposition": "friendly",
-  "hp": 60,
-  "speed": 70,
-  "swim_frames": 8,
-  "fps": 7,
-  "body": [
-   16,
-   5
-  ],
-  "tilt": 0.5,
-  "desc": "Friendly dolphins: pods of 2-3 sweep across the reef in one direction, then leave.",
-  "rarity": "rare",
-  "rarity_name": "Rare"
- },
- {
-  "name": "sunfish",
-  "category": "creature",
-  "file": "assets/creatures/sunfish.png",
-  "frames": 6,
-  "behaviour": "cruise",
-  "drops": [],
-  "biome": "reef",
-  "ai": "cruise",
-  "disposition": "friendly",
-  "hp": 120,
-  "speed": 9,
-  "band": "upper",
-  "swim_frames": 6,
-  "fps": 4,
-  "body": [
-   18,
-   17
-  ],
-  "true_form": "assets/creatures/sunfish_true.png",
-  "true_damage": 600,
-  "true_wave": 150,
-  "desc": "Ocean sunfish: rare, enormous and slow, sculling its tall fins high in the water column. At noon (12-1 PM) every sunfish becomes a true sunfish: a glowing golden sun that nothing can hurt. Touch one and it pulses out a huge, fast wave in every direction (600 damage).",
-  "rarity": "rare",
-  "rarity_name": "Rare"
- },
- {
   "name": "manta_ray",
   "category": "creature",
   "file": "assets/creatures/manta_ray.png",
@@ -66,9 +16,13 @@
   "biome": "reef",
   "when": "day",
   "ai": "cruise",
-  "disposition": "friendly",
+  "disposition": "passive",
   "hp": 200,
   "speed": 14,
+  "damage": 30,
+  "aggro_range": 160,
+  "attack_range": 20,
+  "attack_cooldown": 1.5,
   "band": "upper",
   "swim_frames": 8,
   "fps": 3,
@@ -76,9 +30,33 @@
    30,
    10
   ],
-  "desc": "Manta ray: a huge, gentle blue-black ray with a white underside, twice the size of a bat ray. By day it glides slowly through the upper water over every biome, beating its great wings. Passive.",
+  "desc": "Manta ray: a huge, gentle blue-black ray with a white underside, twice the size of a bat ray. By day it glides slowly through the upper water over every biome, beating its great wings. Gentle until you hit it: then it turns and slams into you.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "giant",
+  "eco_size": 5,
+  "eco_class": "defensive",
+  "eco_pts": 4,
+  "prey_kind": "giant",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 150,
+   "max": 1,
+   "meals": [
+    2,
+    4
+   ],
+   "rest": [
+    3,
+    8
+   ]
+  },
+  "layer": [
+   20,
+   38
+  ]
  },
  {
   "name": "lumpsucker",
@@ -94,7 +72,12 @@
   "speed": 18,
   "desc": "Lumpsucker: lumpy little fish that builds an egg nest on a kelp frond, roams, then returns to it.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish"
  },
  {
   "name": "wrasse",
@@ -121,7 +104,12 @@
   },
   "desc": "Small wrasse: busy green-blue fish darting between kelp fronds in small groups.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "damselfish",
@@ -148,7 +136,12 @@
   },
   "desc": "Orange damselfish (garibaldi): rare bright-orange loners or pairs guarding their own patch of kelp or rock.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "kelp_perch",
@@ -175,13 +168,18 @@
   },
   "desc": "Kelp perch: silvery-olive schools gliding through the mid-water between the fronds.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 2,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "dogfish",
   "category": "creature",
   "file": "assets/creatures/dogfish.png",
-  "frames": 7,
+  "frames": 11,
   "behaviour": "bottom",
   "drops": [
    [
@@ -202,12 +200,28 @@
   "disposition": "friendly",
   "hp": 30,
   "speed": 30,
-  "buried_frame": 6,
-  "swim_frames": 6,
-  "fps": 7,
+  "buried_frame": 10,
+  "swim_frames": 10,
+  "fps": 10,
   "desc": "Dogfish: spotted bottom shark. Kicks up sand, buries itself, bursts away in a sand cloud when approached.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "shark",
+  "eco_size": 4,
+  "eco_class": "passive",
+  "eco_pts": 2,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 110,
+   "max": 2
+  },
+  "layer": [
+   1,
+   6
+  ]
  },
  {
   "name": "rockfish",
@@ -228,7 +242,20 @@
   "contact_damage": 8,
   "desc": "Rockfish: spiny and territorial. Sits by its rock; touching it hurts, hitting it makes it defend its patch.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 60,
+   "max": 1,
+   "ambush": true
+  }
  },
  {
   "name": "seabass",
@@ -251,9 +278,37 @@
    5
   ],
   "tilt": 0.35,
-  "desc": "Giant sea bass: big and slow, patrolling the open gaps in the forest.",
+  "snap_range": 5,
+  "snap_damage": 22,
+  "snap_cd": 1.6,
+  "snap_frame": 2,
+  "desc": "Giant sea bass: big and slow, patrolling the open gaps in the forest. It never chases you, but swim right up against it and it snaps (22).",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "fish",
+  "eco_size": 4,
+  "eco_class": "passive",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 130,
+   "meals": [
+    2,
+    3
+   ],
+   "rest": [
+    3,
+    8
+   ],
+   "max": 3
+  },
+  "layer": [
+   6,
+   18
+  ]
  },
  {
   "name": "crab_red_s",
@@ -271,7 +326,12 @@
   "group": "crab",
   "desc": "Red crab (small): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "crab_red_m",
@@ -289,7 +349,12 @@
   "group": "crab",
   "desc": "Red crab (medium): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "crab_red_l",
@@ -307,7 +372,12 @@
   "group": "crab",
   "desc": "Red crab (large): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "crab_sand_s",
@@ -325,7 +395,12 @@
   "group": "crab",
   "desc": "Sand crab (small): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "crab_sand_m",
@@ -343,7 +418,12 @@
   "group": "crab",
   "desc": "Sand crab (medium): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "crab_sand_l",
@@ -361,7 +441,12 @@
   "group": "crab",
   "desc": "Sand crab (large): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "crab_blue_s",
@@ -379,7 +464,12 @@
   "group": "crab",
   "desc": "Blue crab (small): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "crab_blue_m",
@@ -397,7 +487,12 @@
   "group": "crab",
   "desc": "Blue crab (medium): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "crab_blue_l",
@@ -415,7 +510,12 @@
   "group": "crab",
   "desc": "Blue crab (large): walks the seabed and rocks, steps over ledges, pinches if you touch it, scuttles off when you come close, hides by rubble.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "lionfish",
@@ -450,7 +550,16 @@
   "tilt": 0.25,
   "desc": "Lionfish: big, banded and venomous. Notices you from far off and charges; its spines hit very hard. By night the stronger black scorpionfish take their place on the Rocky Reef.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "layer": [
+   1,
+   7
+  ]
  },
  {
   "name": "clownfish",
@@ -477,7 +586,44 @@
   },
   "desc": "Clownfish: small orange-and-white groups circling rocks and pillar bases.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "clarks_anemonefish",
+  "category": "creature",
+  "file": "assets/creatures/clarks_anemonefish.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "rocky",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 4,
+  "school": {
+   "count": [
+    2,
+    3
+   ],
+   "speed": 14,
+   "jitter": 1.0,
+   "span": [
+    44,
+    26
+   ]
+  },
+  "desc": "Clark's anemonefish: a rare cousin of the clownfish, black with three bright white bands, circling the rocks of the Rocky Reef in twos and threes.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
  },
  {
   "name": "stonefish",
@@ -500,7 +646,19 @@
   "ground": true,
   "desc": "Stonefish: camouflaged as a pebbly rock on the bottom. Come within 3 blocks and it bursts off the seabed at you (26, and venom: 3 damage a second for 4 s); touching it is just as painful.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 2,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 40,
+   "max": 1
+  }
  },
  {
   "name": "blenny",
@@ -522,7 +680,12 @@
   ],
   "desc": "Blenny: perches on rock tops, hops in short bursts, darts into crevices and peeks out.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish"
  },
  {
   "name": "rock_crab_orange",
@@ -541,7 +704,12 @@
   "group": "rock_crab",
   "desc": "Orange rock crab: the common crab, patrolling rock surfaces. Pinches when touched.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "rock_crab_red",
@@ -559,7 +727,12 @@
   "contact_damage": 8,
   "desc": "Red crab: twitchy and aggressive; raises its claws and rushes you when you get close.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "rock_crab_pebble",
@@ -577,7 +750,12 @@
   "contact_damage": 3,
   "desc": "Pebble crab: tiny and speckled like the pebbles; sits still until you're right on it.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "rock_crab_purple",
@@ -595,7 +773,12 @@
   "contact_damage": 5,
   "desc": "Purple crab: unusual colouring; bolts into the nearest rock crevice when approached.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "rock_crab_hermit",
@@ -614,7 +797,12 @@
   "shell_frame": 2,
   "desc": "Hermit crab: trundles across the sand in a shell, withdraws into it when you come near.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "crust",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "crab"
  },
  {
   "name": "giant_hermit",
@@ -646,7 +834,12 @@
   "only_drops": true,
   "desc": "Giant Hermit Crab: a hermit crab the size of a boulder, living in a barnacled conch with an anemone growing on it. It snaps a huge crusher claw at anything close; hurt it and it pulls into its shell (taking only a tenth of the damage), then rolls at you before popping back out. Found on the Rocky Reef's sand once the Dark Goliath is gone.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "crust",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 4,
+  "prey_kind": "crab"
  },
  {
   "name": "rock_crab_large",
@@ -664,247 +857,12 @@
   "contact_damage": 14,
   "desc": "Large rock crab: big and territorial; raises its claws and chases you off its boulder.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
- },
- {
-  "name": "seastar_orange_m",
-  "category": "creature",
-  "file": "assets/creatures/seastar_orange_m.png",
-  "frames": 4,
-  "behaviour": "drift",
-  "drops": [
-   [
-    "starfish_arm",
-    0.35,
-    1,
-    1
-   ]
-  ],
-  "biome": "rocky",
-  "ai": "drift",
-  "disposition": "friendly",
-  "hp": 11,
-  "speed": 6,
-  "group": "seastar",
-  "swim_frames": 4,
-  "fps": 1.6,
-  "body": [
-   5.5,
-   5.5
-  ],
-  "desc": "Orange sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
-  "rarity": "common",
-  "rarity_name": "Common"
- },
- {
-  "name": "seastar_orange_l",
-  "category": "creature",
-  "file": "assets/creatures/seastar_orange_l.png",
-  "frames": 4,
-  "behaviour": "drift",
-  "drops": [
-   [
-    "starfish_arm",
-    0.35,
-    1,
-    1
-   ]
-  ],
-  "biome": "rocky",
-  "ai": "drift",
-  "disposition": "friendly",
-  "hp": 15,
-  "speed": 6,
-  "group": "seastar",
-  "swim_frames": 4,
-  "fps": 1.6,
-  "body": [
-   7.5,
-   7.5
-  ],
-  "desc": "Orange sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
-  "rarity": "common",
-  "rarity_name": "Common"
- },
- {
-  "name": "seastar_red_m",
-  "category": "creature",
-  "file": "assets/creatures/seastar_red_m.png",
-  "frames": 4,
-  "behaviour": "drift",
-  "drops": [
-   [
-    "starfish_arm",
-    0.35,
-    1,
-    1
-   ]
-  ],
-  "biome": "rocky",
-  "ai": "drift",
-  "disposition": "friendly",
-  "hp": 11,
-  "speed": 6,
-  "group": "seastar",
-  "swim_frames": 4,
-  "fps": 1.6,
-  "body": [
-   5.5,
-   5.5
-  ],
-  "desc": "Red sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
-  "rarity": "common",
-  "rarity_name": "Common"
- },
- {
-  "name": "seastar_red_l",
-  "category": "creature",
-  "file": "assets/creatures/seastar_red_l.png",
-  "frames": 4,
-  "behaviour": "drift",
-  "drops": [
-   [
-    "starfish_arm",
-    0.35,
-    1,
-    1
-   ]
-  ],
-  "biome": "rocky",
-  "ai": "drift",
-  "disposition": "friendly",
-  "hp": 15,
-  "speed": 6,
-  "group": "seastar",
-  "swim_frames": 4,
-  "fps": 1.6,
-  "body": [
-   7.5,
-   7.5
-  ],
-  "desc": "Red sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
-  "rarity": "common",
-  "rarity_name": "Common"
- },
- {
-  "name": "seastar_purple_m",
-  "category": "creature",
-  "file": "assets/creatures/seastar_purple_m.png",
-  "frames": 4,
-  "behaviour": "drift",
-  "drops": [
-   [
-    "starfish_arm",
-    0.35,
-    1,
-    1
-   ]
-  ],
-  "biome": "rocky",
-  "ai": "drift",
-  "disposition": "friendly",
-  "hp": 11,
-  "speed": 6,
-  "group": "seastar",
-  "swim_frames": 4,
-  "fps": 1.6,
-  "body": [
-   5.5,
-   5.5
-  ],
-  "desc": "Purple sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
-  "rarity": "common",
-  "rarity_name": "Common"
- },
- {
-  "name": "seastar_purple_l",
-  "category": "creature",
-  "file": "assets/creatures/seastar_purple_l.png",
-  "frames": 4,
-  "behaviour": "drift",
-  "drops": [
-   [
-    "starfish_arm",
-    0.35,
-    1,
-    1
-   ]
-  ],
-  "biome": "rocky",
-  "ai": "drift",
-  "disposition": "friendly",
-  "hp": 15,
-  "speed": 6,
-  "group": "seastar",
-  "swim_frames": 4,
-  "fps": 1.6,
-  "body": [
-   7.5,
-   7.5
-  ],
-  "desc": "Purple sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
-  "rarity": "common",
-  "rarity_name": "Common"
- },
- {
-  "name": "seastar_brown_m",
-  "category": "creature",
-  "file": "assets/creatures/seastar_brown_m.png",
-  "frames": 4,
-  "behaviour": "drift",
-  "drops": [
-   [
-    "starfish_arm",
-    0.35,
-    1,
-    1
-   ]
-  ],
-  "biome": "rocky",
-  "ai": "drift",
-  "disposition": "friendly",
-  "hp": 11,
-  "speed": 6,
-  "group": "seastar",
-  "swim_frames": 4,
-  "fps": 1.6,
-  "body": [
-   5.5,
-   5.5
-  ],
-  "desc": "Brown sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
-  "rarity": "common",
-  "rarity_name": "Common"
- },
- {
-  "name": "seastar_brown_l",
-  "category": "creature",
-  "file": "assets/creatures/seastar_brown_l.png",
-  "frames": 4,
-  "behaviour": "drift",
-  "drops": [
-   [
-    "starfish_arm",
-    0.35,
-    1,
-    1
-   ]
-  ],
-  "biome": "rocky",
-  "ai": "drift",
-  "disposition": "friendly",
-  "hp": 15,
-  "speed": 6,
-  "group": "seastar",
-  "swim_frames": 4,
-  "fps": 1.6,
-  "body": [
-   7.5,
-   7.5
-  ],
-  "desc": "Brown sea star: big as you are, drifting and slowly turning through open water, arms rippling.",
-  "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Uncommon",
+  "niche": "crust",
+  "eco_size": 3,
+  "eco_class": "passive",
+  "eco_pts": 2,
+  "prey_kind": "crab"
  },
  {
   "name": "urchin_purple_s",
@@ -937,9 +895,9 @@
   "disposition": "friendly",
   "hp": 21,
   "speed": 0,
-  "radius": 5.0,
-  "spike_len": 15.5,
-  "spikes": 26,
+  "radius": 2.5,
+  "spike_len": 7.8,
+  "spikes": 21,
   "spike_col": "#6a3a92",
   "tip_col": "#c8a0e8",
   "contact_damage": 20,
@@ -947,7 +905,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_purple_s",
@@ -980,9 +943,9 @@
   "disposition": "friendly",
   "hp": 21,
   "speed": 5,
-  "radius": 5.0,
-  "spike_len": 15.5,
-  "spikes": 26,
+  "radius": 2.5,
+  "spike_len": 7.8,
+  "spikes": 21,
   "spike_col": "#6a3a92",
   "tip_col": "#c8a0e8",
   "contact_damage": 20,
@@ -990,7 +953,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (purple, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_purple_m",
@@ -1023,9 +991,9 @@
   "disposition": "friendly",
   "hp": 25,
   "speed": 0,
-  "radius": 6.5,
-  "spike_len": 17.8,
-  "spikes": 30,
+  "radius": 3.25,
+  "spike_len": 8.9,
+  "spikes": 24,
   "spike_col": "#6a3a92",
   "tip_col": "#c8a0e8",
   "contact_damage": 23,
@@ -1033,7 +1001,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_purple_m",
@@ -1066,9 +1039,9 @@
   "disposition": "friendly",
   "hp": 25,
   "speed": 5,
-  "radius": 6.5,
-  "spike_len": 17.8,
-  "spikes": 30,
+  "radius": 3.25,
+  "spike_len": 8.9,
+  "spikes": 24,
   "spike_col": "#6a3a92",
   "tip_col": "#c8a0e8",
   "contact_damage": 23,
@@ -1076,7 +1049,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (purple, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_purple_l",
@@ -1109,9 +1087,9 @@
   "disposition": "friendly",
   "hp": 30,
   "speed": 0,
-  "radius": 8.0,
-  "spike_len": 20.0,
-  "spikes": 34,
+  "radius": 4.0,
+  "spike_len": 10.0,
+  "spikes": 27,
   "spike_col": "#6a3a92",
   "tip_col": "#c8a0e8",
   "contact_damage": 26,
@@ -1119,7 +1097,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_purple_l",
@@ -1152,9 +1135,9 @@
   "disposition": "friendly",
   "hp": 30,
   "speed": 5,
-  "radius": 8.0,
-  "spike_len": 20.0,
-  "spikes": 34,
+  "radius": 4.0,
+  "spike_len": 10.0,
+  "spikes": 27,
   "spike_col": "#6a3a92",
   "tip_col": "#c8a0e8",
   "contact_damage": 26,
@@ -1162,7 +1145,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (purple, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_black_s",
@@ -1195,9 +1183,9 @@
   "disposition": "friendly",
   "hp": 21,
   "speed": 0,
-  "radius": 5.0,
-  "spike_len": 15.5,
-  "spikes": 26,
+  "radius": 2.5,
+  "spike_len": 7.8,
+  "spikes": 21,
   "spike_col": "#2c2638",
   "tip_col": "#7a7094",
   "contact_damage": 20,
@@ -1205,7 +1193,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_black_s",
@@ -1238,9 +1231,9 @@
   "disposition": "friendly",
   "hp": 21,
   "speed": 5,
-  "radius": 5.0,
-  "spike_len": 15.5,
-  "spikes": 26,
+  "radius": 2.5,
+  "spike_len": 7.8,
+  "spikes": 21,
   "spike_col": "#2c2638",
   "tip_col": "#7a7094",
   "contact_damage": 20,
@@ -1248,7 +1241,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (black, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_black_m",
@@ -1281,9 +1279,9 @@
   "disposition": "friendly",
   "hp": 25,
   "speed": 0,
-  "radius": 6.5,
-  "spike_len": 17.8,
-  "spikes": 30,
+  "radius": 3.25,
+  "spike_len": 8.9,
+  "spikes": 24,
   "spike_col": "#2c2638",
   "tip_col": "#7a7094",
   "contact_damage": 23,
@@ -1291,7 +1289,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_black_m",
@@ -1324,9 +1327,9 @@
   "disposition": "friendly",
   "hp": 25,
   "speed": 5,
-  "radius": 6.5,
-  "spike_len": 17.8,
-  "spikes": 30,
+  "radius": 3.25,
+  "spike_len": 8.9,
+  "spikes": 24,
   "spike_col": "#2c2638",
   "tip_col": "#7a7094",
   "contact_damage": 23,
@@ -1334,7 +1337,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (black, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_black_l",
@@ -1367,9 +1375,9 @@
   "disposition": "friendly",
   "hp": 30,
   "speed": 0,
-  "radius": 8.0,
-  "spike_len": 20.0,
-  "spikes": 34,
+  "radius": 4.0,
+  "spike_len": 10.0,
+  "spikes": 27,
   "spike_col": "#2c2638",
   "tip_col": "#7a7094",
   "contact_damage": 26,
@@ -1377,7 +1385,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_black_l",
@@ -1410,9 +1423,9 @@
   "disposition": "friendly",
   "hp": 30,
   "speed": 5,
-  "radius": 8.0,
-  "spike_len": 20.0,
-  "spikes": 34,
+  "radius": 4.0,
+  "spike_len": 10.0,
+  "spikes": 27,
   "spike_col": "#2c2638",
   "tip_col": "#7a7094",
   "contact_damage": 26,
@@ -1420,7 +1433,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (black, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_darkred_s",
@@ -1453,9 +1471,9 @@
   "disposition": "friendly",
   "hp": 21,
   "speed": 0,
-  "radius": 5.0,
-  "spike_len": 15.5,
-  "spikes": 26,
+  "radius": 2.5,
+  "spike_len": 7.8,
+  "spikes": 21,
   "spike_col": "#7c2228",
   "tip_col": "#e07068",
   "contact_damage": 20,
@@ -1463,7 +1481,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_darkred_s",
@@ -1496,9 +1519,9 @@
   "disposition": "friendly",
   "hp": 21,
   "speed": 5,
-  "radius": 5.0,
-  "spike_len": 15.5,
-  "spikes": 26,
+  "radius": 2.5,
+  "spike_len": 7.8,
+  "spikes": 21,
   "spike_col": "#7c2228",
   "tip_col": "#e07068",
   "contact_damage": 20,
@@ -1506,7 +1529,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (darkred, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_darkred_m",
@@ -1539,9 +1567,9 @@
   "disposition": "friendly",
   "hp": 25,
   "speed": 0,
-  "radius": 6.5,
-  "spike_len": 17.8,
-  "spikes": 30,
+  "radius": 3.25,
+  "spike_len": 8.9,
+  "spikes": 24,
   "spike_col": "#7c2228",
   "tip_col": "#e07068",
   "contact_damage": 23,
@@ -1549,7 +1577,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_darkred_m",
@@ -1582,9 +1615,9 @@
   "disposition": "friendly",
   "hp": 25,
   "speed": 5,
-  "radius": 6.5,
-  "spike_len": 17.8,
-  "spikes": 30,
+  "radius": 3.25,
+  "spike_len": 8.9,
+  "spikes": 24,
   "spike_col": "#7c2228",
   "tip_col": "#e07068",
   "contact_damage": 23,
@@ -1592,7 +1625,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (darkred, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_darkred_l",
@@ -1625,9 +1663,9 @@
   "disposition": "friendly",
   "hp": 30,
   "speed": 0,
-  "radius": 8.0,
-  "spike_len": 20.0,
-  "spikes": 34,
+  "radius": 4.0,
+  "spike_len": 10.0,
+  "spikes": 27,
   "spike_col": "#7c2228",
   "tip_col": "#e07068",
   "contact_damage": 26,
@@ -1635,7 +1673,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_darkred_l",
@@ -1668,9 +1711,9 @@
   "disposition": "friendly",
   "hp": 30,
   "speed": 5,
-  "radius": 8.0,
-  "spike_len": 20.0,
-  "spikes": 34,
+  "radius": 4.0,
+  "spike_len": 10.0,
+  "spikes": 27,
   "spike_col": "#7c2228",
   "tip_col": "#e07068",
   "contact_damage": 26,
@@ -1678,7 +1721,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (darkred, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_brown_s",
@@ -1711,9 +1759,9 @@
   "disposition": "friendly",
   "hp": 21,
   "speed": 0,
-  "radius": 5.0,
-  "spike_len": 15.5,
-  "spikes": 26,
+  "radius": 2.5,
+  "spike_len": 7.8,
+  "spikes": 21,
   "spike_col": "#664630",
   "tip_col": "#c8a070",
   "contact_damage": 20,
@@ -1721,7 +1769,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_brown_s",
@@ -1754,9 +1807,9 @@
   "disposition": "friendly",
   "hp": 21,
   "speed": 5,
-  "radius": 5.0,
-  "spike_len": 15.5,
-  "spikes": 26,
+  "radius": 2.5,
+  "spike_len": 7.8,
+  "spikes": 21,
   "spike_col": "#664630",
   "tip_col": "#c8a070",
   "contact_damage": 20,
@@ -1764,7 +1817,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (brown, s): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_brown_m",
@@ -1797,9 +1855,9 @@
   "disposition": "friendly",
   "hp": 25,
   "speed": 0,
-  "radius": 6.5,
-  "spike_len": 17.8,
-  "spikes": 30,
+  "radius": 3.25,
+  "spike_len": 8.9,
+  "spikes": 24,
   "spike_col": "#664630",
   "tip_col": "#c8a070",
   "contact_damage": 23,
@@ -1807,7 +1865,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_brown_m",
@@ -1840,9 +1903,9 @@
   "disposition": "friendly",
   "hp": 25,
   "speed": 5,
-  "radius": 6.5,
-  "spike_len": 17.8,
-  "spikes": 30,
+  "radius": 3.25,
+  "spike_len": 8.9,
+  "spikes": 24,
   "spike_col": "#664630",
   "tip_col": "#c8a070",
   "contact_damage": 23,
@@ -1850,7 +1913,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (brown, m): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_brown_l",
@@ -1883,9 +1951,9 @@
   "disposition": "friendly",
   "hp": 30,
   "speed": 0,
-  "radius": 8.0,
-  "spike_len": 20.0,
-  "spikes": 34,
+  "radius": 4.0,
+  "spike_len": 10.0,
+  "spikes": 27,
   "spike_col": "#664630",
   "tip_col": "#c8a070",
   "contact_damage": 26,
@@ -1893,7 +1961,12 @@
   "group": "urchin",
   "desc": "Seabed sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. At night on the Rocky Reef surface there are far more of them, and they creep slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_float_brown_l",
@@ -1926,9 +1999,9 @@
   "disposition": "friendly",
   "hp": 30,
   "speed": 5,
-  "radius": 8.0,
-  "spike_len": 20.0,
-  "spikes": 34,
+  "radius": 4.0,
+  "spike_len": 10.0,
+  "spikes": 27,
   "spike_col": "#664630",
   "tip_col": "#c8a070",
   "contact_damage": 26,
@@ -1936,7 +2009,12 @@
   "group": "urchin_float",
   "desc": "Floating sea urchin (brown, l): long spines pulse in and out; touching extended spines hurts. Hit it with melee while the spines are pulled in. Drifts slowly through open water, rising and sinking. At night on the Rocky Reef surface there are far more of them, and they drift slowly toward you.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_mini_purple",
@@ -1963,9 +2041,9 @@
   "disposition": "friendly",
   "hp": 8,
   "speed": 0,
-  "radius": 3.0,
-  "spike_len": 5.5,
-  "spikes": 14,
+  "radius": 1.5,
+  "spike_len": 2.8,
+  "spikes": 12,
   "spike_col": "#6a3a92",
   "tip_col": "#c8a0e8",
   "contact_damage": 12,
@@ -1973,7 +2051,12 @@
   "group": "urchin_mini",
   "desc": "Mini sea urchin (purple): a thumb-sized urchin that grows in clusters of 3-6 on the ledges and boulders of the Rocky Reef. Short spines that still sting (12): pick your way past them, don't just swim through.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_mini_black",
@@ -2000,9 +2083,9 @@
   "disposition": "friendly",
   "hp": 8,
   "speed": 0,
-  "radius": 3.0,
-  "spike_len": 5.5,
-  "spikes": 14,
+  "radius": 1.5,
+  "spike_len": 2.8,
+  "spikes": 12,
   "spike_col": "#2c2638",
   "tip_col": "#7a7094",
   "contact_damage": 12,
@@ -2010,7 +2093,12 @@
   "group": "urchin_mini",
   "desc": "Mini sea urchin (black): a thumb-sized urchin that grows in clusters of 3-6 on the ledges and boulders of the Rocky Reef. Short spines that still sting (12): pick your way past them, don't just swim through.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_mini_darkred",
@@ -2037,9 +2125,9 @@
   "disposition": "friendly",
   "hp": 8,
   "speed": 0,
-  "radius": 3.0,
-  "spike_len": 5.5,
-  "spikes": 14,
+  "radius": 1.5,
+  "spike_len": 2.8,
+  "spikes": 12,
   "spike_col": "#7c2228",
   "tip_col": "#e07068",
   "contact_damage": 12,
@@ -2047,7 +2135,12 @@
   "group": "urchin_mini",
   "desc": "Mini sea urchin (darkred): a thumb-sized urchin that grows in clusters of 3-6 on the ledges and boulders of the Rocky Reef. Short spines that still sting (12): pick your way past them, don't just swim through.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "urchin"
  },
  {
   "name": "urchin_mini_brown",
@@ -2074,9 +2167,9 @@
   "disposition": "friendly",
   "hp": 8,
   "speed": 0,
-  "radius": 3.0,
-  "spike_len": 5.5,
-  "spikes": 14,
+  "radius": 1.5,
+  "spike_len": 2.8,
+  "spikes": 12,
   "spike_col": "#664630",
   "tip_col": "#c8a070",
   "contact_damage": 12,
@@ -2084,7 +2177,12 @@
   "group": "urchin_mini",
   "desc": "Mini sea urchin (brown): a thumb-sized urchin that grows in clusters of 3-6 on the ledges and boulders of the Rocky Reef. Short spines that still sting (12): pick your way past them, don't just swim through.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "urchin"
  },
  {
   "name": "lump_eggs",

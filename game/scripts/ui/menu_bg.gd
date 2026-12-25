@@ -8,7 +8,7 @@ var VW := 320.0                    # the view size (wider / taller on other scre
 var VH := 180.0
 const SCHOOLS := ["fish_yellow", "fish_blue", "fish_orange", "fish_pink", "tang", "chromis", "wrasse", "damselfish",
 	"clownfish", "fairy_basslet", "cardinalfish", "kelp_perch", "red_snapper", "arctic_char", "cod"]
-const BIG := ["dolphin", "sunfish", "whitetip", "seabass", "narwhal", "barracuda", "lionfish", "spikefin", "puffer",
+const BIG := ["bottlenose_dolphin", "spinner_dolphin", "sunfish", "whitetip", "seabass", "narwhal", "barracuda", "lionfish", "spikefin", "puffer_porcupine",
 	"lanternjaw", "bull_shark", "dogfish", "kelp_bass"]
 const DRIFT := ["lions_mane", "sea_angel"]
 
@@ -199,7 +199,7 @@ func _spawn_school(x0 := -1.0) -> void:
 func _spawn_big(x0 := -1.0) -> void:
 	var name_: String = BIG[randi() % BIG.size()]
 	var dir := 1.0 if randf() < 0.5 else -1.0
-	var pod := 3 if name_ == "dolphin" else (2 if name_ == "narwhal" else 1)
+	var pod := 3 if name_.ends_with("_dolphin") else (2 if name_ == "narwhal" else 1)
 	var y := randf_range(40, VH - 50)
 	for i in pod:
 		var s = _sprite(name_, _front)

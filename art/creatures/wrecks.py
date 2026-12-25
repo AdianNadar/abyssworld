@@ -20,6 +20,7 @@ from pixelkit.rig import capsule
 
 from art.creatures.fauna import bend, eye, finish, sheet, EYE
 from art.creatures.arctic import body_fill
+from art.creatures import sharks
 
 EXPORT = {}
 REVIEW = ["wrecks_lineup", "wrecks_big", "drowned_frames"]
@@ -452,13 +453,15 @@ def weapon_arm(kind):
 B = dict(biome="wrecks")
 SAIL_FRAMES = SAIL_SWIM + SAIL_IDLE + 3
 SPECIES = {
-    "bull_shark": (bull_shark, SHARK_SWIM + SHARK_BITE, dict(B, ai="hunter", disposition="hostile", hp=260, speed=26,
+    "bull_shark": (sharks.bull_shark, sharks.SWIM + sharks.BITE, dict(B, ai="hunter", disposition="hostile", hp=260, speed=26,
                 burst=96, accel=70, turn=2.2, attack_turn=2.8, damage=36, notice=170, attack_range=12, attack_cooldown=0.9,
-                give_up=420, chase_time=22.0, rest=5.0, swim_frames=SHARK_SWIM, bite_frame=SHARK_SWIM, fps=5.0,
-                body=[34, 8], body_off=-2, mouth=40, climb=0.6, tilt=0.6, flip_cd=0.9, behind=0.3, turn_keep=0.62,
+                give_up=420, chase_time=22.0, rest=5.0, swim_frames=sharks.SWIM, bite_frame=sharks.SWIM, fps=6.0,
+                jaws={"open": sharks.SWIM, "wide": sharks.SWIM + 1, "snap": sharks.SWIM + 2, "open_at": 44},
+                skins=["assets/creatures/bull_shark.png", "assets/creatures/bull_shark_b.png", "assets/creatures/bull_shark_c.png"],
+                body=[36, 9], body_off=-2, mouth=42, climb=0.6, tilt=0.6, flip_cd=0.9, behind=0.3, turn_keep=0.62,
                 drops=[["sharkfin", 0.5, 1, 1]],
                 desc="Bull shark: a thick, muscular predator more than twice your length with a broad blunt snout and a "
-                     "tall dorsal. The first natural hunter that truly hunts you: it picks you up from far off, pursues "
+                     "tall dorsal, often carrying old red scars. The first natural hunter that truly hunts you: it picks you up from far off, pursues "
                      "over long distances with powerful tail strokes, bites hard, swings round and comes back again. "
                      "Uncommon by day, the most dangerous thing in the Wrecks; at night more of them roam the "
                      "wrecks, and the rare hammerhead is stronger still.")),
@@ -469,14 +472,14 @@ SPECIES = {
                 desc="Barracuda: long, narrow and silver with a jutting jaw of fangs. Hangs almost still near the wrecks, "
                      "watching. The moment it has a clear line to you it rockets in, snaps once and carries on straight "
                      "past, then swims off and lines up again. It never simply chases.")),
-    "swordfish": (swordfish, BARR_SWIM + 2, dict(B, ai="ambusher", disposition="hostile", hp=130, speed=16, burst=260,
-                accel=440, turn=3.0, damage=34, sight=170, attack_range=14, attack_cooldown=2.0, swim_frames=BARR_SWIM,
+    "swordfish": (swordfish, BARR_SWIM + 2, dict(B, ai="marlin", disposition="hostile", hp=130, speed=16, burst=300,
+                accel=480, turn=3.0, damage=34, attack_range=14, attack_cooldown=2.0, swim_frames=BARR_SWIM,
                 dash_frame=BARR_SWIM, bite_frame=BARR_SWIM + 1, fps=5.0, body=[22, 4], body_off=0, mouth=30, climb=0.9,
                 tilt=0.9, flip_cd=0.3, behind=0.25, turn_keep=0.5, drops=[],
                 desc="Swordfish: a heavy blue-black torpedo with a silver belly, a tall crescent fin and a long flat "
-                     "sword of a bill. Hunts like a barracuda but harder and faster: it hangs and watches, then with a "
-                     "clear line rockets in, slashes once and tears on past before lining up again. Only seen on the "
-                     "Wrecks surface after the Dark Goliath has fallen.")),
+                     "sword of a bill. It doesn't stop for anything: it streaks across from one side to the other, "
+                     "running through any fish in its way, and slashes you hard if you're in its path. Only seen on "
+                     "the Wrecks surface after the Dark Goliath has fallen.")),
     "ghostfish": (ghostfish, GHOST_SWIM, dict(B, ai="ghost", disposition="hostile", hp=24, speed=20, burst=125, accel=240,
                 turn=6.0, damage=11, notice=120, attack_range=8, attack_cooldown=1.3, swim_frames=GHOST_SWIM, fps=6.0,
                 body=[6, 3], body_off=1, mouth=11, climb=1.3, tilt=1.3, flip_cd=0.15, behind=0.1, turn_keep=0.85,
@@ -527,6 +530,10 @@ def build():
         EXPORT[name] = f"game/assets/creatures/{name}.png"
         entries.append(dict(name=name, category="creature", file=f"assets/creatures/{name}.png", frames=len(frames),
                             behaviour=extra["ai"], **extra) | ({} if "drops" in extra else {"drops": []}))
+    for sk in ("b", "c"):                   # bull shark scar variants (manifest `skins`)
+        name = f"bull_shark_{sk}"
+        out[name] = sheet([sharks.bull_shark(i, sk) for i in range(sharks.SWIM + sharks.BITE)])
+        EXPORT[name] = f"game/assets/creatures/{name}.png"
     for kind in ("cutlass", "musket"):
         name = f"drowned_{kind}_arm"
         out[name] = weapon_arm(kind)

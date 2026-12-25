@@ -94,6 +94,7 @@ const TESTS := [
 	{"id": "t_wrecks", "title": "The Wrecks", "biome": "wrecks"},
 	{"id": "t_dark", "title": "Dark Caverns", "biome": "reef", "start": "dark"},
 	{"id": "t_full", "title": "Full Ocean", "biome": "reef", "full": true},
+	{"id": "t_gallery", "title": "Creature Gallery", "biome": "reef", "start": "gallery"},   # every creature in a tank (gallery.gd)
 ]
 
 const PARADISE := {"id": "paradise", "title": "Ocean Paradise", "biome": "reef", "start": "paradise",

@@ -38,7 +38,25 @@
   "drops": [],
   "desc": "Wolffish: a long grey-blue fish with dark bands and a big blunt head full of fangs. Lives alone in the Arctic caves and comes straight for you.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "urchin",
+    "crab",
+    "starfish"
+   ],
+   "r": 140,
+   "max": 3
+  },
+  "layer": [
+   1,
+   6
+  ]
  },
  {
   "name": "sea_anemone_white",
@@ -61,7 +79,12 @@
   "drops": [],
   "desc": "Sea anemone (white): grows in clusters on the Arctic cave floors, its crown of fine tentacles waving. Can be cut down.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "anemone"
  },
  {
   "name": "sea_anemone_orange",
@@ -84,7 +107,12 @@
   "drops": [],
   "desc": "Sea anemone (orange): grows in clusters on the Arctic cave floors.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "anemone"
  },
  {
   "name": "sea_anemone_pink",
@@ -107,7 +135,12 @@
   "drops": [],
   "desc": "Sea anemone (pink): grows in clusters on the Arctic cave floors.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "bottom",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "anemone"
  },
  {
   "name": "blobfish",
@@ -136,13 +169,18 @@
   "only_drops": true,
   "desc": "Blobfish: a rare, sagging pink blob drifting slowly near the Arctic cave floors. Leaves 2-3 gloop.",
   "rarity": "super_rare",
-  "rarity_name": "Super Rare"
+  "rarity_name": "Super Rare",
+  "niche": "fish",
+  "eco_size": 3,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish"
  },
  {
   "name": "greenland_shark_young",
   "category": "creature",
   "file": "assets/creatures/greenland_shark_young.png",
-  "frames": 10,
+  "frames": 13,
   "behaviour": "stalker",
   "biome": "arctic",
   "ai": "stalker",
@@ -160,15 +198,21 @@
   "approaches": 2,
   "give_up": 140,
   "rest": 6.0,
-  "swim_frames": 8,
-  "bite_frame": 8,
-  "fps": 2.0,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "fps": 2.5,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 30
+  },
   "body": [
-   27,
+   28,
    5
   ],
   "body_off": -2,
-  "mouth": 29,
+  "mouth": 31,
   "tilt": 0.42,
   "climb": 0.42,
   "flip_cd": 2.4,
@@ -192,6 +236,25 @@
   ],
   "desc": "Young Greenland shark: a smaller, less aggressive version of the scarred giant, found mostly in the Arctic caves. It notices you only from close by and gives up sooner.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "shark",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish",
+    "squid",
+    "crab",
+    "spider"
+   ],
+   "r": 140,
+   "max": 3
+  },
+  "layer": [
+   2,
+   12
+  ]
  }
 ]

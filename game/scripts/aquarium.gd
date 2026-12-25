@@ -8,10 +8,10 @@ const HALF_W := 70                        # levelled tiles each side of spawn
 ## [tank id, x offset from spawn (bottom-left cell), residents]
 const ROW := [
 	["fishbowl", -40, ["tang", "blenny"]],
-	["tank_small", -32, ["seahorse_yellow", "seahorse_orange", "blenny"]],
-	["tank_medium", -22, ["puffer", "tang", "tang", "tang", "crab_red_m"]],
+	["tank_small", -32, ["pacific_seahorse", "bigbelly_seahorse", "blenny"]],
+	["tank_medium", -22, ["puffer_spotted", "tang", "tang", "tang", "crab_red_m"]],
 	["tank_large", 8, ["lionfish", "spikefin", "seabass", "leafy_seadragon", "scorpionfish", "rock_crab_hermit"]],
-	["tank_large", 28, ["sea_turtle", "whitetip", "seastar_glow"]],
+	["tank_large", 28, ["sea_turtle", "whitetip", "mosaic_star_glow"]],
 	["tank_medium", 48, ["port_jackson", "moray"]],
 ]
 

@@ -1,0 +1,126 @@
+[
+ {
+  "name": "pacific_seahorse",
+  "category": "creature",
+  "file": "assets/creatures/pacific_seahorse.png",
+  "frames": 4,
+  "behaviour": "hover",
+  "ai": "hover",
+  "disposition": "friendly",
+  "speed": 5,
+  "fps": 6,
+  "swim_frames": 4,
+  "drops": [],
+  "biome": "reef",
+  "hp": 10,
+  "body": [
+   5,
+   9
+  ],
+  "desc": "Pacific seahorse: the classic orange seahorse, slender and spiky-crowned, bobbing upright by the coral on the reef and in its caves, tail curled and fins buzzing.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   1,
+   5
+  ]
+ },
+ {
+  "name": "bigbelly_seahorse",
+  "category": "creature",
+  "file": "assets/creatures/bigbelly_seahorse.png",
+  "frames": 4,
+  "behaviour": "hover",
+  "ai": "hover",
+  "disposition": "friendly",
+  "speed": 5,
+  "fps": 6,
+  "swim_frames": 4,
+  "drops": [],
+  "biome": "reef",
+  "hp": 14,
+  "body": [
+   6,
+   10
+  ],
+  "desc": "Big-bellied seahorse: a large yellow seahorse with a round pot belly and a long snout, drifting slowly by the coral on the reef and in its caves, and among the kelp of the Kelp Forest, above and below.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   1,
+   5
+  ]
+ },
+ {
+  "name": "knysna_seahorse",
+  "category": "creature",
+  "file": "assets/creatures/knysna_seahorse.png",
+  "frames": 4,
+  "behaviour": "hover",
+  "ai": "hover",
+  "disposition": "friendly",
+  "speed": 5,
+  "fps": 6,
+  "swim_frames": 4,
+  "drops": [],
+  "biome": "reef",
+  "hp": 10,
+  "body": [
+   5,
+   8
+  ],
+  "desc": "Knysna seahorse: a short, hunched purple seahorse with a stubby snout, a tall crown and a tight little tail curl. Found by the coral on the reef and in its caves.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   1,
+   5
+  ]
+ },
+ {
+  "name": "bartholomews_seahorse",
+  "category": "creature",
+  "file": "assets/creatures/bartholomews_seahorse.png",
+  "frames": 4,
+  "behaviour": "hover",
+  "ai": "hover",
+  "disposition": "friendly",
+  "speed": 5,
+  "fps": 6,
+  "swim_frames": 4,
+  "drops": [],
+  "biome": "reef",
+  "hp": 10,
+  "body": [
+   5,
+   9
+  ],
+  "desc": "Bartholomew's seahorse: purple-grey and covered in raised pink bumps. A rarer seahorse of the reef caves and the Dark Caverns.",
+  "rarity": "rare",
+  "rarity_name": "Rare",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   1,
+   5
+  ]
+ }
+]

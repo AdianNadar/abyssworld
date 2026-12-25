@@ -18,16 +18,17 @@ Biome nights:
   lemon_shark       Kelp Forest: a yellowish, slightly smaller bull shark (predator.gd hunter).
   woolly_sculpin    Arctic: the sculpin's shaggy cold-water cousin.
   icefish           Arctic: pale, see-through, duck-billed; hostile; drops 2-3 antifreeze.
-  urchin_glow       Rocky Reef: a glowing urchin, 5-10 biog.   seastar_glow: a glowing sea star, 5-10 biog.
+  urchin_glow       Rocky Reef: a glowing urchin, 5-10 biog.   (glowing sea stars: art/creatures/starfish.py)
   port_jackson      Rocky Reef: a horn shark with a dark harness pattern; bites if you come close.
   scorpionfish      Rocky Reef: black scorpionfish (they replace the lionfish at night).
   hammerhead        The Wrecks: rare, stronger than a bull shark.
   cookie_cutter     The Wrecks: a small cigar shark that latches on (Sucked: -20% damage for 10 s).
-Also exported here: sunfish_true (fauna.sunfish's golden noon form).
+The true sunfish of noon is in art/creatures/sunfish.py.
 """
 import math
 import random
 
+from art.creatures import sharks
 from pixelkit import Canvas, ramp, hd
 from pixelkit.catalog import write_manifest
 from art.creatures.rarity import tag
@@ -668,23 +669,25 @@ SPECIES = {
                 desc="Leafy seadragon: a super rare night visitor to the Kelp Forest, its body hung with leaf-shaped "
                      "fins so it looks like a drifting piece of kelp. It hides in the kelp and slips away when you "
                      "come close. 30% chance to leave Dragon Kelp, which calls one to ride.")),
-    "lemon_shark": (lemon_shark, SHARK_SWIM + SHARK_BITE, dict(biome="kelp", ai="hunter", disposition="hostile", hp=200,
+    "lemon_shark": ((lambda f: sharks.shark(f, sharks.LEMON)), sharks.SWIM + sharks.BITE, dict(biome="kelp", ai="hunter", disposition="hostile", hp=200,
                 speed=26, burst=92, accel=70, turn=2.3, attack_turn=2.9, damage=30, notice=160, attack_range=11,
-                attack_cooldown=0.9, give_up=400, chase_time=20.0, rest=5.0, swim_frames=SHARK_SWIM,
-                bite_frame=SHARK_SWIM, fps=5.0, body=[30, 7], body_off=-2, mouth=34, climb=0.6, tilt=0.6, flip_cd=0.85,
+                attack_cooldown=0.9, give_up=400, chase_time=20.0, rest=5.0, swim_frames=sharks.SWIM,
+                bite_frame=sharks.SWIM, jaws={"open": sharks.SWIM, "wide": sharks.SWIM + 1, "snap": sharks.SWIM + 2, "open_at": 42}, fps=8.0, body=[32, 7], body_off=-2, mouth=38, climb=0.6, tilt=0.6, flip_cd=0.85,
                 behind=0.3, turn_keep=0.62, drops=[],
                 desc="Lemon shark: a sandy-yellow shark, a little smaller than a bull shark, that hunts the Kelp Forest "
                      "at night just like one: spots you from far off, pursues, bites (30), swings round and comes again.")),
+    "blacktip_reef_shark": ((lambda f: sharks.shark(f, sharks.BLACKTIP)), sharks.SWIM + sharks.BITE, dict(biome="rocky", ai="hunter",
+                disposition="hostile", hp=150, speed=30, burst=104, accel=80, turn=2.6, attack_turn=3.1, damage=24, notice=150,
+                attack_range=10, attack_cooldown=0.85, give_up=360, chase_time=16.0, rest=4.0, pack=[1, 2], swim_frames=sharks.SWIM,
+                bite_frame=sharks.SWIM, jaws={"open": sharks.SWIM, "wide": sharks.SWIM + 1, "snap": sharks.SWIM + 2, "open_at": 36}, fps=8.5,
+                body=[28, 6], body_off=-2, mouth=33, climb=0.6, tilt=0.6, flip_cd=0.8, behind=0.3, turn_keep=0.62, drops=[], when="night",
+                desc="Blacktip reef shark: a small, quick sandy-grey shark with every fin dipped in black. Ones and twos "
+                     "patrol the Rocky Reef after dark, hunting the reef fish, and they come for you too (24).")),
     "urchin_glow": (None, 1, None),          # built below (urchin.gd entry)
-    "seastar_glow": (seastar_glow, fauna.STAR_FRAMES, dict(biome="rocky", ai="drift", disposition="friendly", hp=15,
-                speed=6, swim_frames=fauna.STAR_FRAMES, fps=1.6, body=[6, 6], drops=[["biog", 1.0, 5, 10]],
-                only_drops=True,
-                desc="Glowing sea star: a rare night drifter over the Rocky Reef, softly lit teal. The only sea star out "
-                     "after dark. Drops 5-10 biog.")),
-    "port_jackson": (port_jackson, SHARK_SWIM + SHARK_BITE, dict(biome="rocky", ai="grouper", disposition="hostile",
+    "port_jackson": ((lambda f: sharks.shark(f, sharks.PORT_JACKSON)), sharks.SWIM + sharks.BITE, dict(biome="rocky", ai="grouper", disposition="hostile",
                 hp=120, speed=12, burst=70, accel=60, turn=2.2, attack_turn=2.8, damage=20, close=44, notice=60,
                 attack_range=9, attack_cooldown=1.1, give_up=220, chase_time=8.0, rest=4.0, bottom=True,
-                swim_frames=SHARK_SWIM, bite_frame=SHARK_SWIM, fps=4.0, body=[22, 6], body_off=-1, mouth=26,
+                swim_frames=sharks.SWIM, bite_frame=sharks.SWIM, jaws={"open": sharks.SWIM, "wide": sharks.SWIM + 1, "snap": sharks.SWIM + 2, "open_at": 30}, fps=6.5, body=[24, 6], body_off=-1, mouth=28,
                 climb=0.6, tilt=0.5, flip_cd=0.6, behind=0.3, turn_keep=0.65, drops=[],
                 desc="Port Jackson shark: a stout horn shark with a dark harness pattern and spined fins, nosing along "
                      "the Rocky Reef seabed at night. Leave it be - but come too close and it bites (20).")),
@@ -692,11 +695,12 @@ SPECIES = {
                 speed=44, aggro_range=110, attack_range=14, attack_cooldown=0.8, contact_damage=26,
                 swim_frames=SCORP_SWIM, fps=5, body=[9, 5], tilt=0.25, drops=[],
                 desc="Black scorpionfish: at night these replace the Rocky Reef's lionfish - bigger, blacker and "
-                     "meaner. Spots you from far off and charges; its spines hit even harder (30).")),
-    "hammerhead": (hammerhead, SHARK_SWIM + SHARK_BITE, dict(biome="wrecks", ai="hunter", disposition="hostile", hp=380,
+                     "meaner - and they lurk in its tunnels day and night. Spots you from far off and charges; "
+                     "its spines hit even harder (30).")),
+    "hammerhead": ((lambda f: sharks.shark(f, sharks.HAMMER)), sharks.SWIM + sharks.BITE, dict(biome="wrecks", ai="hunter", disposition="hostile", hp=380,
                 speed=28, burst=110, accel=80, turn=2.4, attack_turn=3.0, damage=46, notice=190, attack_range=12,
-                attack_cooldown=0.85, give_up=460, chase_time=26.0, rest=4.0, swim_frames=SHARK_SWIM,
-                bite_frame=SHARK_SWIM, fps=5.0, body=[38, 8], body_off=-2, mouth=44, climb=0.65, tilt=0.6,
+                attack_cooldown=0.85, give_up=460, chase_time=26.0, rest=4.0, swim_frames=sharks.SWIM,
+                bite_frame=sharks.SWIM, jaws={"open": sharks.SWIM, "wide": sharks.SWIM + 1, "snap": sharks.SWIM + 2, "open_at": 50}, fps=8.0, body=[40, 8], body_off=-2, mouth=46, climb=0.65, tilt=0.6,
                 flip_cd=0.8, behind=0.3, turn_keep=0.65, drops=[],
                 desc="Hammerhead: a rare night hunter over The Wrecks, longer and stronger than a bull shark, its "
                      "flat hammer of a head sweeping the water. It hunts like a bull shark, only harder (46).")),
@@ -723,9 +727,10 @@ SPECIES = {
                 tilt=1.0, flip_cd=0.12, behind=0.12, turn_keep=0.85, pack=[2, 3], drops=[],
                 desc="High-hat: a little black-and-white striped drum fish with a towering first dorsal, schooling in "
                      "twos and threes in every biome at night. Like red snappers: hit one and they all turn on you.")),
-    "frilled_shark": (None, FRILL_SWIM + FRILL_BITE, dict(N, ai="frilled", disposition="hostile", hp=300, speed=22,
+    "frilled_shark": (None, sharks.FRILL_SWIM + sharks.BITE, dict(N, ai="frilled", disposition="hostile", hp=300, speed=22,
                 burst=88, accel=70, turn=2.6, attack_turn=3.2, damage=60, notice=150, attack_range=10, attack_cooldown=1.0,
-                give_up=420, chase_time=20.0, rest=5.0, swim_frames=FRILL_SWIM, bite_frame=FRILL_SWIM, fps=4.0,
+                give_up=420, chase_time=20.0, rest=5.0, swim_frames=sharks.FRILL_SWIM, bite_frame=sharks.FRILL_SWIM, fps=4.0,
+                jaws={"open": sharks.FRILL_SWIM, "wide": sharks.FRILL_SWIM + 1, "snap": sharks.FRILL_SWIM + 2, "open_at": 36},
                 body=[12, 4], body_off=13, mouth=26, climb=0.8, tilt=0.8, flip_cd=0.5, behind=0.3, turn_keep=0.7,
                 length=96, girth=4.2, body_col="#5a4e44", back_col="#3e342e", belly_col="#8a7c6c", fin_col="#4a3e36",
                 drops=[],
@@ -747,7 +752,7 @@ def build():
         if name == "urchin_glow":
             continue
         if name == "frilled_shark":
-            fn = frilled_head
+            fn = sharks.frilled_head
         cv = sheet([fn(i) for i in range(n)])
         out[name] = cv
         EXPORT[name] = f"game/assets/creatures/{name}.png"
@@ -761,18 +766,16 @@ def build():
     out["urchin_glow"] = urchin_glow_body()
     EXPORT["urchin_glow"] = "game/assets/creatures/urchin_glow.png"
     entries.append(dict(name="urchin_glow", category="creature", file="assets/creatures/urchin_glow.png", frames=1,
-                        ai="urchin", behaviour="urchin", biome="rocky", disposition="friendly", hp=int(6 + r * 3), speed=0,
-                        radius=r, spike_len=round(r * 1.5 + 8, 1), spikes=int(14 + r * 2.5), spike_col="#3ab0c0",
-                        tip_col="#c0fff4", contact_damage=int(9 + r * 2.2), floating=False, glow_light="#7af0e0",
+                        ai="urchin", behaviour="urchin", biome="rocky", disposition="friendly", hp=int(6 + fauna.URCHIN_R0["m"] * 3), speed=0,
+                        radius=r, spike_len=round((r / fauna.URCHIN_K * 1.5 + 8) * fauna.URCHIN_K, 1), spikes=int((14 + r / fauna.URCHIN_K * 2.5) * 0.8), spike_col="#3ab0c0",
+                        tip_col="#c0fff4", contact_damage=int(9 + fauna.URCHIN_R0["m"] * 2.2), floating=False, glow_light="#7af0e0",
                         drops=[["urchin_flesh", 1.0, 1, 1], ["urchin_spike", 1.0, 1, 1], ["biog", 1.0, 5, 10],
                                ["spiky_mace", 0.04, 1, 1]], only_drops=True,
                         desc="Glowing sea urchin: a rare-ish night urchin of the Rocky Reef, its shell and spines lit "
                              "teal. Like every urchin at night it creeps toward you. Drops 5-10 biog."))
-    # Dragon Kelp's ride sheet (a bigger seadragon) and the true sunfish of noon
+    # Dragon Kelp's ride sheet (a bigger seadragon)
     out["leafy_seadragon_ride"] = sheet([seadragon(i, RIDE_FRAMES, 1.7) for i in range(RIDE_FRAMES)])
     EXPORT["leafy_seadragon_ride"] = "game/assets/creatures/leafy_seadragon_ride.png"
-    out["sunfish_true"] = sheet([fauna.sunfish(i, true=True) for i in range(SWIM)])
-    EXPORT["sunfish_true"] = "game/assets/creatures/sunfish_true.png"
     write_manifest("assets/creatures/night.json", tag(entries))
     small = [k for k in out if out[k].h <= 20]
     big = [k for k in out if out[k].h > 20]

@@ -3,7 +3,7 @@
   "name": "bull_shark",
   "category": "creature",
   "file": "assets/creatures/bull_shark.png",
-  "frames": 10,
+  "frames": 13,
   "behaviour": "hunter",
   "biome": "wrecks",
   "ai": "hunter",
@@ -21,15 +21,26 @@
   "give_up": 420,
   "chase_time": 22.0,
   "rest": 5.0,
-  "swim_frames": 8,
-  "bite_frame": 8,
-  "fps": 5.0,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "fps": 6.0,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 44
+  },
+  "skins": [
+   "assets/creatures/bull_shark.png",
+   "assets/creatures/bull_shark_b.png",
+   "assets/creatures/bull_shark_c.png"
+  ],
   "body": [
-   34,
-   8
+   36,
+   9
   ],
   "body_off": -2,
-  "mouth": 40,
+  "mouth": 42,
   "climb": 0.6,
   "tilt": 0.6,
   "flip_cd": 0.9,
@@ -55,9 +66,34 @@
     1
    ]
   ],
-  "desc": "Bull shark: a thick, muscular predator more than twice your length with a broad blunt snout and a tall dorsal. The first natural hunter that truly hunts you: it picks you up from far off, pursues over long distances with powerful tail strokes, bites hard, swings round and comes back again. Uncommon by day, the most dangerous thing in the Wrecks; at night more of them roam the wrecks, and the rare hammerhead is stronger still.",
+  "desc": "Bull shark: a thick, muscular predator more than twice your length with a broad blunt snout and a tall dorsal, often carrying old red scars. The first natural hunter that truly hunts you: it picks you up from far off, pursues over long distances with powerful tail strokes, bites hard, swings round and comes back again. Uncommon by day, the most dangerous thing in the Wrecks; at night more of them roam the wrecks, and the rare hammerhead is stronger still.",
   "rarity": "rare",
-  "rarity_name": "Rare"
+  "rarity_name": "Rare",
+  "niche": "shark",
+  "eco_size": 5,
+  "eco_class": "hostile",
+  "eco_pts": 4,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish",
+    "octopus"
+   ],
+   "r": 180,
+   "meals": [
+    3,
+    5
+   ],
+   "rest": [
+    1,
+    4
+   ],
+   "max": 4
+  },
+  "layer": [
+   6,
+   20
+  ]
  },
  {
   "name": "barracuda",
@@ -108,24 +144,39 @@
   ],
   "desc": "Barracuda: long, narrow and silver with a jutting jaw of fangs. Hangs almost still near the wrecks, watching. The moment it has a clear line to you it rockets in, snaps once and carries on straight past, then swims off and lines up again. It never simply chases.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "eats": {
+   "kinds": [
+    "fish"
+   ],
+   "r": 150,
+   "max": 3
+  },
+  "layer": [
+   14,
+   28
+  ]
  },
  {
   "name": "swordfish",
   "category": "creature",
   "file": "assets/creatures/swordfish.png",
   "frames": 8,
-  "behaviour": "ambusher",
+  "behaviour": "marlin",
   "biome": "wrecks",
-  "ai": "ambusher",
+  "ai": "marlin",
   "disposition": "hostile",
   "hp": 130,
   "speed": 16,
-  "burst": 260,
-  "accel": 440,
+  "burst": 300,
+  "accel": 480,
   "turn": 3.0,
   "damage": 34,
-  "sight": 170,
   "attack_range": 14,
   "attack_cooldown": 2.0,
   "swim_frames": 6,
@@ -151,9 +202,18 @@
     1
    ]
   ],
-  "desc": "Swordfish: a heavy blue-black torpedo with a silver belly, a tall crescent fin and a long flat sword of a bill. Hunts like a barracuda but harder and faster: it hangs and watches, then with a clear line rockets in, slashes once and tears on past before lining up again. Only seen on the Wrecks surface after the Dark Goliath has fallen.",
-  "rarity": "rare",
-  "rarity_name": "Rare"
+  "desc": "Swordfish: a heavy blue-black torpedo with a silver belly, a tall crescent fin and a long flat sword of a bill. It doesn't stop for anything: it streaks across from one side to the other, running through any fish in its way, and slashes you hard if you're in its path. Only seen on the Wrecks surface after the Dark Goliath has fallen.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 4,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "fish",
+  "layer": [
+   18,
+   34
+  ]
  },
  {
   "name": "ghostfish",
@@ -207,7 +267,16 @@
   ],
   "desc": "Ghostfish: pale, see-through spectral fish trailing veil fins and a faint ghost-light, spine showing, eyes glowing. They hang motionless, then burst away in jerky darts, change direction in an instant and ram you in small groups, dart back, and come again.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 2,
+  "prey_kind": "fish",
+  "layer": [
+   6,
+   20
+  ]
  },
  {
   "name": "red_snapper",
@@ -262,7 +331,16 @@
   ],
   "desc": "Red snapper: rosy red schooling fish with big eyes, common around the wrecks. Harmless in tight schools - until you hit one. Then the whole school nearby turns on you and bites together, before it calms down and regroups.",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "shoal",
+  "eco_size": 2,
+  "eco_class": "defensive",
+  "eco_pts": 1,
+  "prey_kind": "fish",
+  "layer": [
+   6,
+   18
+  ]
  },
  {
   "name": "octopus",
@@ -317,7 +395,12 @@
   ],
   "desc": "Red octopus: lurks on wreck timber and rocks, its skin shifting to match what it clings to. Eight arms move on their own, curling, reaching and gripping the surface as it crawls. Come close and it lashes out, grabbing you and holding on while it squeezes, then jets off into the wreckage in a cloud of ink.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "octopus"
  },
  {
   "name": "drowned_cutlass",
@@ -369,7 +452,12 @@
   ],
   "desc": "Drowned sailor (cutlass): the ghost of a deckhand in a torn striped shirt and bandana, pale and gaunt with glowing eyes, hair and shirt tails drifting. Floats through the wrecks with a weightless flutter, finds its way to you around the timbers, then raises its cutlass, holds it back and slashes in a wide arc.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "other"
  },
  {
   "name": "drowned_musket",
@@ -423,6 +511,11 @@
   ],
   "desc": "Drowned sailor (musket): a long-coated, tricorned ghost that keeps its distance. It levels its musket and visibly aims - a glint gathers at the muzzle - then fires a glowing spectral ball. Too close and it backs off or slips behind wreckage to line up another shot.",
   "rarity": "uncommon",
-  "rarity_name": "Uncommon"
+  "rarity_name": "Uncommon",
+  "niche": "hunter",
+  "eco_size": 3,
+  "eco_class": "hostile",
+  "eco_pts": 3,
+  "prey_kind": "other"
  }
 ]

@@ -1,0 +1,263 @@
+[
+ {
+  "name": "garibaldi",
+  "category": "creature",
+  "file": "assets/creatures/garibaldi.png",
+  "frames": 6,
+  "behaviour": "guard",
+  "drops": [],
+  "biome": "kelp",
+  "ai": "guard",
+  "disposition": "friendly",
+  "hp": 24,
+  "speed": 26,
+  "dart": 120,
+  "guard_r": 40,
+  "swim_frames": 6,
+  "fps": 6,
+  "body": [
+   6,
+   4
+  ],
+  "tilt": 0.3,
+  "desc": "Garibaldi: a blazing orange damselfish that claims a crevice in the Kelp caves and guards it. Anything that comes too close - fish or diver - gets a furious dart and a shove, but it does no damage.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "swell_shark",
+  "category": "creature",
+  "file": "assets/creatures/swell_shark.png",
+  "frames": 14,
+  "behaviour": "cruiser",
+  "drops": [
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
+   ]
+  ],
+  "biome": "kelp",
+  "ai": "cruiser",
+  "disposition": "passive",
+  "hp": 90,
+  "speed": 9,
+  "burst": 60,
+  "accel": 50,
+  "turn": 2.0,
+  "attack_turn": 2.6,
+  "damage": 12,
+  "close": 0,
+  "snap_chance": 0.0,
+  "attack_range": 8,
+  "attack_cooldown": 1.2,
+  "give_up": 200,
+  "chase_time": 6.0,
+  "rest": 8.0,
+  "bottom": true,
+  "puff": 13,
+  "puff_r": 34,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "fps": 6.0,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 26
+  },
+  "body": [
+   18,
+   5
+  ],
+  "body_off": -1,
+  "mouth": 22,
+  "climb": 0.6,
+  "tilt": 0.4,
+  "flip_cd": 0.7,
+  "behind": 0.3,
+  "turn_keep": 0.6,
+  "desc": "Swell shark: a small, stout catshark freckled pale over brown saddles, resting in the nooks of the Kelp caves. Swim right up to it and it gulps water and puffs itself up round. Harmless unless you hit it - then it bites back (12).",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "shark",
+  "eco_size": 3,
+  "eco_class": "defensive",
+  "eco_pts": 2,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "fish",
+    "crab"
+   ],
+   "r": 60,
+   "max": 1,
+   "ambush": true
+  }
+ },
+ {
+  "name": "horn_shark",
+  "category": "creature",
+  "file": "assets/creatures/horn_shark.png",
+  "frames": 13,
+  "behaviour": "cruiser",
+  "drops": [
+   [
+    "shark_fin_charm",
+    0.02,
+    1,
+    1
+   ]
+  ],
+  "biome": "kelp",
+  "ai": "cruiser",
+  "disposition": "passive",
+  "hp": 110,
+  "speed": 10,
+  "burst": 62,
+  "accel": 55,
+  "turn": 2.1,
+  "attack_turn": 2.6,
+  "damage": 16,
+  "close": 0,
+  "snap_chance": 0.0,
+  "attack_range": 9,
+  "attack_cooldown": 1.1,
+  "give_up": 220,
+  "chase_time": 7.0,
+  "rest": 5.0,
+  "bottom": true,
+  "swim_frames": 10,
+  "bite_frame": 10,
+  "fps": 6.5,
+  "jaws": {
+   "open": 10,
+   "wide": 11,
+   "snap": 12,
+   "open_at": 26
+  },
+  "body": [
+   24,
+   6
+  ],
+  "body_off": -1,
+  "mouth": 28,
+  "climb": 0.6,
+  "tilt": 0.5,
+  "flip_cd": 0.6,
+  "behind": 0.3,
+  "turn_keep": 0.65,
+  "desc": "Horn shark: a stubby brown shark spattered with black spots, with a high brow and spines on its fins, crawling the Kelp cave floors and crunching crabs. Leave it be - hit it and it bites (16).",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "shark",
+  "eco_size": 3,
+  "eco_class": "defensive",
+  "eco_pts": 2,
+  "prey_kind": "shark",
+  "eats": {
+   "kinds": [
+    "crab"
+   ],
+   "r": 110,
+   "max": 2
+  }
+ },
+ {
+  "name": "giant_kelpfish",
+  "category": "creature",
+  "file": "assets/creatures/giant_kelpfish.png",
+  "frames": 6,
+  "behaviour": "hide",
+  "drops": [],
+  "biome": "kelp",
+  "ai": "hide",
+  "disposition": "friendly",
+  "hp": 20,
+  "speed": 14,
+  "swim_frames": 6,
+  "fps": 4,
+  "body": [
+   10,
+   3
+  ],
+  "desc": "Giant kelpfish: a long, flat, olive fish shaped just like a kelp blade, hanging among the plants of the Kelp Forest and its caves. It slips away into the fronds when you come close. Harmless.",
+  "rarity": "uncommon",
+  "rarity_name": "Uncommon",
+  "niche": "small",
+  "eco_size": 2,
+  "eco_class": "passive",
+  "eco_pts": 1,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "pink_maomao",
+  "category": "creature",
+  "file": "assets/creatures/pink_maomao.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "kelp",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    5,
+    9
+   ],
+   "speed": 20,
+   "jitter": 1.0,
+   "span": [
+    90,
+    44
+   ]
+  },
+  "desc": "Pink maomao: hot pink school fish speckled blue-violet, hanging in bright clouds round the kelp and in the caves below.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ },
+ {
+  "name": "butterfly_perch",
+  "category": "creature",
+  "file": "assets/creatures/butterfly_perch.png",
+  "frames": 2,
+  "behaviour": "school",
+  "drops": [],
+  "biome": "kelp",
+  "ai": "school",
+  "disposition": "friendly",
+  "hp": 5,
+  "school": {
+   "count": [
+    4,
+    8
+   ],
+   "speed": 18,
+   "jitter": 0.9,
+   "span": [
+    80,
+    40
+   ]
+  },
+  "desc": "Butterfly perch: glowing orange-pink perch with a black blotch on each side, schooling round the kelp and through the cave archways.",
+  "rarity": "common",
+  "rarity_name": "Common",
+  "niche": "school",
+  "eco_size": 1,
+  "eco_class": "none",
+  "eco_pts": 0,
+  "prey_kind": "fish"
+ }
+]

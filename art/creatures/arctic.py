@@ -26,6 +26,7 @@ before they turn round, flip_cd = minimum seconds between turns, turn_keep = spe
 import math
 import random
 
+from art.creatures import sharks
 from pixelkit import Canvas, ramp, shade
 from pixelkit.catalog import write_manifest
 from art.creatures.rarity import tag
@@ -495,28 +496,16 @@ SPECIES = {
                 turn=4.5, swim_frames=6, glide_frame=6, fps=9, body=[7, 3], body_off=0, mouth=11, tilt=1.15, climb=1.15, flip_cd=0.25, behind=0.12, turn_keep=0.85, pack=[2, 5], curious=70, shy=30,
                 desc="Penguins: packs of 2-5 in loose formation. Flipper strokes then long glides, rolling to follow their "
                      "path; curious swimmers that come close, then burst away. Completely harmless.")),
-    "greenland_shark": (gshark, SHARK_SWIM + SHARK_BITE, dict(A, ai="stalker", disposition="hostile", hp=380,
+    "greenland_shark": ((lambda f: sharks.shark(f, sharks.GREENLAND)), sharks.SWIM + sharks.BITE, dict(A, ai="stalker", disposition="hostile", hp=380,
                 speed=10.5, burst=45, accel=13.5, turn=0.9, attack_turn=1.6, damage=40, notice=130, attack_range=18,
-                attack_cooldown=1.6, approaches=6, give_up=260, rest=6.0, swim_frames=SHARK_SWIM, bite_frame=SHARK_SWIM, fps=2.0,
-                body=[60, 11], body_off=-4, mouth=64, tilt=0.42, climb=0.42, flip_cd=2.4, behind=0.7, turn_keep=0.55, sink_dark=True,
+                attack_cooldown=1.6, approaches=6, give_up=260, rest=6.0, swim_frames=sharks.SWIM, bite_frame=sharks.SWIM, fps=2.5,
+                jaws={"open": sharks.SWIM, "wide": sharks.SWIM + 1, "snap": sharks.SWIM + 2, "open_at": 60},
+                body=[62, 11], body_off=-4, mouth=68, tilt=0.42, climb=0.42, flip_cd=2.4, behind=0.7, turn_keep=0.55, sink_dark=True,
                 drops=[["sharkfin", 0.5, 1, 1]],
                 desc="Greenland shark: a slow, scarred giant five times your length, with a clouded, faintly glowing "
                      "eye and a jaw full of teeth. It cruises the deep water, sometimes sinking into the dark. When it "
                      "notices you it turns, surges and bites, swings round and comes back again and again; it only gives "
                      "up once you get well away.")),
-    "walrus": (walrus, WAL_SWIM + WAL_CHARGE, dict(A, ai="charger", disposition="hostile", hp=240, speed=26, charge=140,
-                accel=55, turn=2.4, damage=42, aggro_range=130, windup=0.5, chase_time=15.0, leash=360, attack_range=16,
-                attack_cooldown=0.9, swim_frames=WAL_SWIM, charge_frame=WAL_SWIM, fps=3.6, body=[24, 11], body_off=-10, mouth=24, tusk=36, tilt=0.55, climb=0.55, flip_cd=1.0, behind=0.35, turn_keep=0.6,
-                calves=[1, 2], calf="walrus_calf",
-                desc="Walrus: huge, bulky and very aggressive. Usually trailed by one or two calves. Come anywhere near and "
-                     "it turns on you, lowers its head and charges tusks-first, again and again; touch a calf and it comes "
-                     "for you. Tusk hits are brutal.")),
-    "walrus_calf": (walrus_calf, WAL_SWIM + WAL_CHARGE, dict(A, ai="charger", disposition="hostile",
-                hp=60, speed=30, charge=110, accel=70, turn=3.2, damage=14, aggro_range=90, windup=0.45, chase_time=8.0, leash=200,
-                attack_range=8, attack_cooldown=1.0, swim_frames=WAL_SWIM, charge_frame=WAL_SWIM, fps=4.5, body=[13, 6],
-                body_off=-4, mouth=16, tusk=18, tilt=0.65, climb=0.65, flip_cd=0.6, behind=0.25, turn_keep=0.7, young=True,
-                desc="Walrus calf: greyer, big-headed and tusk-less, tagging along behind its mother. Feisty: it joins her "
-                     "charges and butts you itself, and hurting it brings the mother down on you.")),
     "narwhal": (narwhal, SWIM, dict(A, ai="pod", disposition="passive", hp=150, speed=17, charge=92, accel=30, turn=1.0,
                 damage=26, attack_range=12, attack_cooldown=1.8, anger_time=16.0, alert_range=220, pack=[2, 3],
                 swim_frames=SWIM, fps=3.0, body=[33, 6], body_off=-19, mouth=54, tilt=0.5, climb=0.5, flip_cd=1.5, behind=0.5, turn_keep=0.6,
@@ -525,10 +514,12 @@ SPECIES = {
     "lions_mane": (jelly_bell, JELLY_FRAMES, dict(A, ai="jelly", disposition="passive", hp=40, speed=5, fps=1.1,
                 bell=[11, 6], contact_damage=9, tentacles=14, tentacle_len=62, oral_arms=5, sting_cd=0.7,
                 tentacle_col="#ffa066", tentacle_tip="#ffe2c4", arm_col="#c8483a", arm_hi="#f08a5a", drops=[["biog_ball", 1.0, 1, 3]],
+                brood=[["lions_mane_medium", 0, 2], ["lions_mane_small", 3, 6]], brood_chance=0.75,
                 desc="Lion's mane jellyfish: a glowing orange bell trailing tentacles twice your length. The bell pulses "
                      "it gently along; every tentacle sways on its own and lags behind turns. Bell and tentacles both "
                      "sting. Only the bell can be hurt; when it dies the tentacles go limp and drift down. At night "
-                     "far more of them gather in the Arctic's open water.")),
+                     "far more of them gather in the Arctic's open water. Usually it drifts with its family: a medium "
+                     "one or two and a handful of little ones.")),
     "sea_spider": (spider_body, 3, dict(A, ai="spider", disposition="hostile", hp=180, speed=16, rush=34, damage=30,
                 aggro_range=72, swipe_range=40, windup=0.7, swipe_time=0.45, attack_cooldown=1.6, chase_time=5.0,
                 leash=150, threat_frame=2, leg_span=56, leg_len=[20, 26], body=[13, 9], drops=[["crab_meat", 0.25, 1, 1]],
@@ -574,7 +565,7 @@ def build():
         lin.paste(fr, x, LH - 1 - c.h)
         x += fw + 3
     out["arctic_lineup"] = lin
-    big = ["greenland_shark", "walrus", "walrus_calf", "narwhal", "penguin", "lions_mane", "sea_spider", "sea_spider_young", "cod"]
+    big = ["greenland_shark", "narwhal", "penguin", "lions_mane", "sea_spider", "sea_spider_young", "cod"]
     bw = max(out[k].w for k in big)
     bf = Canvas(min(bw, 900) + 4, sum(out[k].h + 3 for k in big) + 2)
     y = 2

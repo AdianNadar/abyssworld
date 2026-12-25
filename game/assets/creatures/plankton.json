@@ -42,7 +42,12 @@
   "desc": "Reef plankton: big glittering swarms of tiny glowing motes in every colour, drifting and swirling near the surface. They part round you and burst apart when you strike.",
   "biome": "reef",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "plankton",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "plankton"
  },
  {
   "name": "plankton_kelp",
@@ -85,7 +90,12 @@
   "desc": "Kelp plankton: drifting clouds of golden-green diatom chains catching the light between the kelp.",
   "biome": "kelp",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "plankton",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "plankton"
  },
  {
   "name": "plankton_arctic",
@@ -128,7 +138,12 @@
   "desc": "Arctic plankton: pale blue copepods kicking along in loose clouds just under the ice.",
   "biome": "arctic",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "plankton",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "plankton"
  },
  {
   "name": "plankton_wrecks",
@@ -170,7 +185,12 @@
   "desc": "Wreck plankton: white, ghostly motes drifting slowly over the wrecks.",
   "biome": "wrecks",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "plankton",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "plankton"
  },
  {
   "name": "sea_angel",
@@ -209,7 +229,12 @@
   "sting_chance": 0.1,
   "sting_time": 1.0,
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "plankton",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "plankton"
  },
  {
   "name": "krill",
@@ -251,6 +276,11 @@
   "desc": "Krill: little pink shrimp swarming through the Arctic's open water in flickering clouds that scatter when you lunge.",
   "biome": "arctic",
   "rarity": "common",
-  "rarity_name": "Common"
+  "rarity_name": "Common",
+  "niche": "plankton",
+  "eco_size": 1,
+  "eco_class": "passive",
+  "eco_pts": 0,
+  "prey_kind": "krill"
  }
 ]
